@@ -1,0 +1,90 @@
+@model EMP.Models.Manufacturer
+@{
+    ViewData["Title"] = "Üretici Analizi";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">@Model.CompanyName - Analiz</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-action="Manufacturers">Üreticiler</a></li>
+        <li class="breadcrumb-item active">Analiz ve Puanlama</li>
+    </ol>
+
+    <div class="row">
+        <!-- İstatistikler -->
+        <div class="col-xl-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-dark text-white">
+                    <h6 class="m-0 font-weight-bold">Performans İstatistikleri</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.ManufacturerStats.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Son Güncelleme</th>
+                                        <th>Toplam Ürün</th>
+                                        <th>Aktif Ürün</th>
+                                        <th>Ort. Puan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var stat in Model.ManufacturerStats)
+                                    {
+                                        <tr>
+                                            <td>@stat.LastUpdated?.ToString("dd.MM.yyyy")</td>
+                                            <td>@stat.TotalProducts</td>
+                                            <td>@stat.ActiveProducts</td>
+                                            <td>@stat.AvgRating?.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">Henüz istatistik verisi bulunmuyor.</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Değerlendirmeler -->
+        <div class="col-xl-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">Müşteri Puanları ve Yorumlar</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.ManufacturerRatings.Any())
+                    {
+                        @foreach (var rating in Model.ManufacturerRatings)
+                        {
+                            <div class="border-bottom mb-3 pb-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@rating.User?.FirstName @rating.User?.LastName</strong>
+                                    <span class="text-warning">
+                                        @for(int i=0; i<5; i++) {
+                                            <i class="@(i < rating.Rating ? "fas" : "far") fa-star"></i>
+                                        }
+                                    </span>
+                                </div>
+                                <p class="small text-muted mb-1">@rating.Comments</p>
+                                <small class="text-secondary">@rating.RatingDate?.ToString("dd.MM.yyyy")</small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">Henüz değerlendirme yapılmamış.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

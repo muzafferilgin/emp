@@ -1,0 +1,137 @@
+@model EMP.Models.Address
+@{
+    bool isEdit = Model?.AddressId > 0;
+    ViewData["Title"] = isEdit ? "Adres Düzenle" : "Yeni Adres Ekle";
+}
+
+<header class="top-bar">
+    <a asp-action="Index" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>@ViewData["Title"]</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            @(isEdit ? "Mevcut adres bilgilerinizi güncelleyin." : "Yeni bir teslimat veya fatura adresi tanımlayın.")
+        </p>
+
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+            @Html.AntiForgeryToken()
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="AddressId" />
+                <input type="hidden" asp-for="CustomerId" />
+            }
+
+            <div class="section-title">Genel Bilgiler</div>
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="AddressName">Adres Başlığı</label>
+                    <input asp-for="AddressName" placeholder="Örn: Merkez Ofis, Ev, Depo" required />
+                    <span asp-validation-for="AddressName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="AddressType">Adres Tipi</label>
+                    <select asp-for="AddressType">
+                        <option value="both">Fatura & Teslimat</option>
+                        <option value="billing">Sadece Fatura</option>
+                        <option value="shipping">Sadece Teslimat</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="FullName">Alıcı Ad Soyad / Firma Ünvanı</label>
+                <input asp-for="FullName" placeholder="Teslim alacak kişinin adı veya firma adı" required />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="section-title">İletişim Bilgileri</div>
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="CellPhone">Cep Telefonu</label>
+                    <input asp-for="CellPhone" type="tel" placeholder="05xx ..." required />
+                    <span asp-validation-for="CellPhone" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="HomePhone">Sabit Telefon (Opsiyonel)</label>
+                    <input asp-for="HomePhone" type="tel" />
+                </div>
+            </div>
+
+            <div class="section-title">Adres Detayları</div>
+            <div class="form-group">
+                <label asp-for="AddressLine1">Adres Satırı 1</label>
+                <textarea asp-for="AddressLine1" rows="2" placeholder="Mahalle, Sokak, No..." required></textarea>
+                <span asp-validation-for="AddressLine1" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AddressLine2">Adres Satırı 2 (Opsiyonel)</label>
+                <textarea asp-for="AddressLine2" rows="2" placeholder="Daire, Kat, Bina Adı..."></textarea>
+            </div>
+
+            <div class="grid-row-3">
+                <div class="form-group">
+                    <label asp-for="City">Şehir</label>
+                    <input asp-for="City" required />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="District">İlçe</label>
+                    <input asp-for="District" required />
+                    <span asp-validation-for="District" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PostalCode">Posta Kodu</label>
+                    <input asp-for="PostalCode" />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label class="checkbox-group">
+                    <input asp-for="IsDefault" type="checkbox" />
+                    <span>Bu adresi varsayılan olarak ayarla</span>
+                </label>
+            </div>
+
+            <button type="submit" class="primary-btn submit-btn" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-save"></i> @(isEdit ? "Adresi Güncelle" : "Adresi Kaydet")
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .form-card {
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 20px auto;
+        }
+        .section-title { font-size: 16px; font-weight: 600; margin: 30px 0 16px 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); background: rgba(255,255,255,0.08); }
+        textarea { resize: vertical; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-secondary); }
+        .checkbox-group input { width: auto; }
+        .text-danger { font-size: 12px; color: #f04438; margin-top: 4px; display: block; }
+    </style>
+}

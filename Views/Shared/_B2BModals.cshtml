@@ -1,0 +1,572 @@
+<!-- B2B QUICK INTERACTIVE MODALS FOR ALTMÜŞTERİ -->
+
+<!-- 1. CARİ HESAP EKSTRESİ MODALI -->
+<div class="modal fade" id="modalCariEkstre" tabindex="-1" aria-labelledby="modalCariEkstreLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header bg-dark text-white py-3 px-4" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-25 text-white" style="width: 42px; height: 42px;">
+                        <i class="fas fa-file-invoice-dollar fs-5 text-danger"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="modalCariEkstreLabel">Cari Hesap Durumu & Hareket Ekstresi</h5>
+                        <div class="small text-white-50 mt-0.5">Anlık bakiye, kredi limiti ve son finansal hareketleriniz</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <!-- Balance & Limit Summary Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-xs bg-white p-3 rounded-3 h-100">
+                            <div class="text-muted small fw-semibold">GÜNCEL BAKİYE</div>
+                            <div class="fs-4 fw-bold text-danger mt-1" id="modalEkstreCurrentBalance">0,00 ₺</div>
+                            <span class="badge bg-danger-subtle text-danger w-auto align-self-start mt-1">Borçlu</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-xs bg-white p-3 rounded-3 h-100">
+                            <div class="text-muted small fw-semibold">KREDİ LİMİTİ</div>
+                            <div class="fs-4 fw-bold text-dark mt-1">50.000,00 ₺</div>
+                            <span class="badge bg-success-subtle text-success w-auto align-self-start mt-1">Onaylı Limit</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-xs bg-white p-3 rounded-3 h-100">
+                            <div class="text-muted small fw-semibold">KULLANILABİLİR LİMİT</div>
+                            <div class="fs-4 fw-bold text-success mt-1">50.000,00 ₺</div>
+                            <span class="badge bg-info-subtle text-info w-auto align-self-start mt-1">Sipariş Verebilir</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card border-0 shadow-xs bg-white p-3 rounded-3 h-100">
+                            <div class="text-muted small fw-semibold">VADESİ GEÇEN BORÇ</div>
+                            <div class="fs-4 fw-bold text-success mt-1">0,00 ₺</div>
+                            <span class="badge bg-light text-dark border w-auto align-self-start mt-1">Vade Günü: 30 Gün</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button Band -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-dark" style="font-size: 14px;"><i class="fas fa-list me-1 text-danger"></i> Son Hesap Hareketleri</span>
+                        <span class="badge bg-secondary">Son 10 Hareket</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalSanalPos">
+                            <i class="fas fa-credit-card me-1"></i> Bakiye Öde (Sanal POS)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                            <i class="fas fa-print me-1"></i> Yazdır
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Transaction Table -->
+                <div class="card border-0 shadow-xs bg-white rounded-3 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
+                            <thead class="bg-light border-bottom">
+                                <tr class="text-muted text-uppercase" style="font-size: 11px;">
+                                    <th class="py-2.5 ps-3">Tarih</th>
+                                    <th class="py-2.5">Belge No</th>
+                                    <th class="py-2.5">İşlem Türü</th>
+                                    <th class="py-2.5">Açıklama</th>
+                                    <th class="py-2.5 text-end">Borç (₺)</th>
+                                    <th class="py-2.5 text-end">Alacak (₺)</th>
+                                    <th class="py-2.5 text-end pe-3">Bakiye (₺)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ps-3 text-muted">@DateTime.Now.AddDays(-2).ToString("dd.MM.yyyy")</td>
+                                    <td class="fw-semibold font-monospace text-primary">FTR-2026-00481</td>
+                                    <td><span class="badge bg-danger-subtle text-danger">Satış Faturası</span></td>
+                                    <td>Periyodik Bakım Yedek Parçaları Siparişi</td>
+                                    <td class="text-end fw-semibold text-danger">4.250,00</td>
+                                    <td class="text-end text-muted">0,00</td>
+                                    <td class="text-end pe-3 fw-bold">4.250,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 text-muted">@DateTime.Now.AddDays(-5).ToString("dd.MM.yyyy")</td>
+                                    <td class="fw-semibold font-monospace text-success">POS-991204</td>
+                                    <td><span class="badge bg-success-subtle text-success">Kredi Kartı Tahsilat</span></td>
+                                    <td>Sanal POS Online Ödeme (Garanti BBVA)</td>
+                                    <td class="text-end text-muted">0,00</td>
+                                    <td class="text-end fw-semibold text-success">4.250,00</td>
+                                    <td class="text-end pe-3 fw-bold">0,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 text-muted">@DateTime.Now.AddDays(-12).ToString("dd.MM.yyyy")</td>
+                                    <td class="fw-semibold font-monospace text-primary">FTR-2026-00319</td>
+                                    <td><span class="badge bg-danger-subtle text-danger">Satış Faturası</span></td>
+                                    <td>Fren Balata ve Disk Takımları</td>
+                                    <td class="text-end fw-semibold text-danger">8.750,00</td>
+                                    <td class="text-end text-muted">0,00</td>
+                                    <td class="text-end pe-3 fw-bold">8.750,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-3 text-muted">@DateTime.Now.AddDays(-15).ToString("dd.MM.yyyy")</td>
+                                    <td class="fw-semibold font-monospace text-info">BNK-EFT-772</td>
+                                    <td><span class="badge bg-info-subtle text-info">Banka Havalesi / EFT</span></td>
+                                    <td>Halkbank Cari Ödeme</td>
+                                    <td class="text-end text-muted">0,00</td>
+                                    <td class="text-end fw-semibold text-success">8.750,00</td>
+                                    <td class="text-end pe-3 fw-bold">0,00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-top py-2.5 px-4 d-flex justify-content-between">
+                <span class="small text-muted"><i class="fas fa-info-circle me-1 text-primary"></i> Mutabakat ve ekstre talepleriniz için muhasebe birimimizle iletişime geçebilirsiniz.</span>
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. SANAL POS HIZLI TAHSİLAT MODALI -->
+<div class="modal fade" id="modalSanalPos" tabindex="-1" aria-labelledby="modalSanalPosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(135deg, #c01823 0%, #880e16 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 text-white" style="width: 42px; height: 42px;">
+                        <i class="fas fa-credit-card fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="modalSanalPosLabel">Sanal POS ile Kredi Kartı Ödemesi</h5>
+                        <div class="small text-white-50 mt-0.5">256-Bit SSL ve 3D Secure güvencesiyle anında cari hesabınıza işlenir</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <form id="formSanalPosPayment" onsubmit="handlePosPayment(event)">
+                    <div class="row g-3">
+                        <!-- Tutar Seçimi -->
+                        <div class="col-12">
+                            <div class="bg-white p-3 rounded-3 border">
+                                <label class="form-label fw-bold text-dark small mb-2"><i class="fas fa-coins text-warning me-1"></i> Ödeme Tutarı (₺)</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.01" id="posAmountInput" class="form-control form-control-lg fw-bold text-danger" placeholder="0.00" value="1000.00" required>
+                                    <span class="input-group-text fw-bold">TL (₺)</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5" onclick="document.getElementById('posAmountInput').value = '500.00'">500 ₺</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5" onclick="document.getElementById('posAmountInput').value = '1000.00'">1.000 ₺</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5" onclick="document.getElementById('posAmountInput').value = '2500.00'">2.500 ₺</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5" onclick="document.getElementById('posAmountInput').value = '5000.00'">5.000 ₺</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kart Bilgileri -->
+                        <div class="col-12">
+                            <div class="bg-white p-3 rounded-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="fw-bold small text-dark"><i class="fas fa-credit-card text-danger me-1"></i> Kart Bilgileri</span>
+                                    <div class="d-flex gap-2">
+                                        <i class="fab fa-cc-visa fs-5 text-primary"></i>
+                                        <i class="fab fa-cc-mastercard fs-5 text-danger"></i>
+                                        <i class="fab fa-cc-amex fs-5 text-info"></i>
+                                        <span class="badge bg-light text-dark border">Troy</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <label class="form-label small text-muted mb-1">Kart Üzerindeki İsim</label>
+                                        <input type="text" class="form-control" placeholder="Ad Soyad" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small text-muted mb-1">Kart Numarası</label>
+                                        <input type="text" class="form-control font-monospace" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Son Kullanma (AA/YY)</label>
+                                        <input type="text" class="form-control text-center font-monospace" placeholder="AA / YY" maxlength="5" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Güvenlik Kodu (CVV)</label>
+                                        <input type="password" class="form-control text-center font-monospace" placeholder="CVV" maxlength="4" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Taksit Tablosu -->
+                        <div class="col-12">
+                            <div class="bg-white p-3 rounded-3 border">
+                                <label class="form-label fw-bold text-dark small mb-2"><i class="fas fa-calendar-alt text-primary me-1"></i> Taksit Seçeneği</label>
+                                <div class="row g-2">
+                                    <div class="col-6 col-md-3">
+                                        <label class="border rounded-2 p-2 w-100 d-flex flex-column align-items-center cursor-pointer bg-light">
+                                            <input type="radio" name="posInstallment" value="1" checked class="form-check-input mb-1">
+                                            <span class="fw-bold small">Tek Çekim</span>
+                                            <span class="badge bg-success-subtle text-success mt-1" style="font-size: 10px;">%0 Komisyon</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <label class="border rounded-2 p-2 w-100 d-flex flex-column align-items-center cursor-pointer">
+                                            <input type="radio" name="posInstallment" value="3" class="form-check-input mb-1">
+                                            <span class="fw-bold small">3 Taksit</span>
+                                            <span class="badge bg-light text-muted border mt-1" style="font-size: 10px;">+ %2.5 Fark</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <label class="border rounded-2 p-2 w-100 d-flex flex-column align-items-center cursor-pointer">
+                                            <input type="radio" name="posInstallment" value="6" class="form-check-input mb-1">
+                                            <span class="fw-bold small">6 Taksit</span>
+                                            <span class="badge bg-light text-muted border mt-1" style="font-size: 10px;">+ %4.9 Fark</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <label class="border rounded-2 p-2 w-100 d-flex flex-column align-items-center cursor-pointer">
+                                            <input type="radio" name="posInstallment" value="9" class="form-check-input mb-1">
+                                            <span class="fw-bold small">9 Taksit</span>
+                                            <span class="badge bg-light text-muted border mt-1" style="font-size: 10px;">+ %7.5 Fark</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" id="btnPosSubmit" class="btn btn-danger w-100 py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                            <i class="fas fa-lock"></i> 3D Secure ile Güvenli Ödeme Yap
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. BANKA HESAPLARI & IBAN LİSTESİ MODALI -->
+<div class="modal fade" id="modalBankaIban" tabindex="-1" aria-labelledby="modalBankaIbanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header bg-dark text-white py-3 px-4" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 text-white" style="width: 42px; height: 42px;">
+                        <i class="fas fa-university fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="modalBankaIbanLabel">Resmi Banka Hesap Numaraları & IBAN</h5>
+                        <div class="small text-white-50 mt-0.5">Havale ve EFT ödemeleriniz için tek tıkla kopyalayabileceğiniz IBAN listesi</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="alert alert-info border-0 shadow-xs small mb-3 py-2 d-flex align-items-center gap-2">
+                    <i class="fas fa-info-circle fs-5 text-info"></i>
+                    <div>Havale ve EFT açıklamasına <strong>Cari Kodunuzu</strong> veya <strong>Firma Ünvanınızı</strong> yazmayı unutmayınız.</div>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <!-- Banka 1: Garanti BBVA -->
+                    <div class="card border-0 shadow-xs bg-white p-3 rounded-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-success mb-1">GARANTİ BBVA</span>
+                                <div class="fw-bold text-dark">Şube: Maslak Ticari (1234) | Hesap: 6298104</div>
+                                <div class="font-monospace text-primary fw-semibold mt-1" style="font-size: 14px;">TR42 0006 2001 2340 0006 2981 04</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0" onclick="copyIban('TR42 0006 2001 2340 0006 2981 04', this)">
+                                <i class="fas fa-copy me-1"></i> IBAN Kopyala
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Banka 2: Yapı Kredi -->
+                    <div class="card border-0 shadow-xs bg-white p-3 rounded-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary mb-1">YAPI KREDİ BANKASI</span>
+                                <div class="fw-bold text-dark">Şube: İkitelli Sanayi (987) | Hesap: 90218432</div>
+                                <div class="font-monospace text-primary fw-semibold mt-1" style="font-size: 14px;">TR71 0006 7010 0000 0090 2184 32</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0" onclick="copyIban('TR71 0006 7010 0000 0090 2184 32', this)">
+                                <i class="fas fa-copy me-1"></i> IBAN Kopyala
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Banka 3: Türkiye İş Bankası -->
+                    <div class="card border-0 shadow-xs bg-white p-3 rounded-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-info text-white mb-1">TÜRKİYE İŞ BANKASI</span>
+                                <div class="fw-bold text-dark">Şube: Oto Sanayi (1045) | Hesap: 0843291</div>
+                                <div class="font-monospace text-primary fw-semibold mt-1" style="font-size: 14px;">TR29 0006 4000 0011 0450 8432 91</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0" onclick="copyIban('TR29 0006 4000 0011 0450 8432 91', this)">
+                                <i class="fas fa-copy me-1"></i> IBAN Kopyala
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Banka 4: Ziraat Bankası -->
+                    <div class="card border-0 shadow-xs bg-white p-3 rounded-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-danger mb-1">ZİRAAT BANKASI</span>
+                                <div class="fw-bold text-dark">Şube: Kurumsal Şube (450) | Hesap: 58491024</div>
+                                <div class="font-monospace text-primary fw-semibold mt-1" style="font-size: 14px;">TR56 0001 0004 5058 4910 2450 01</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0" onclick="copyIban('TR56 0001 0004 5058 4910 2450 01', this)">
+                                <i class="fas fa-copy me-1"></i> IBAN Kopyala
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-top py-2.5 px-4">
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. YEDEK PARÇA TALEP FORMU MODALI -->
+<div class="modal fade" id="modalParcaTalep" tabindex="-1" aria-labelledby="modalParcaTalepLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header bg-dark text-white py-3 px-4" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 text-white" style="width: 42px; height: 42px;">
+                        <i class="fas fa-tools fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="modalParcaTalepLabel">Yedek Parça Talep Formu</h5>
+                        <div class="small text-white-50 mt-0.5">Sistemde bulamadığınız parçalar için ekibimiz anında fiyat ve stok teklifi versin</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <form id="formParcaTalep" onsubmit="handleParcaTalep(event)">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Şasi No (VIN) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control font-monospace text-uppercase" placeholder="17 haneli şasi numarası" maxlength="17" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Araç Marka / Model / Yıl</label>
+                            <input type="text" class="form-control" placeholder="Örn: 2021 Renault Megane 1.5 dCi">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Parça Adı / Tanımı <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" placeholder="Örn: Ön Amortisör Sağ / Sol" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">OE / Parça No (Varsa)</label>
+                            <input type="text" class="form-control font-monospace" placeholder="Örn: 543020011R">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">Talep Adedi</label>
+                            <input type="number" class="form-control" value="1" min="1">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Açıklama / Özel Notlar</label>
+                            <textarea class="form-control" rows="3" placeholder="Araca ait detayları, tercih ettiğiniz markayı (Orijinal, Bosch, Valeo vb.) belirtebilirsiniz..."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success w-100 py-2.5 fw-bold shadow-sm">
+                            <i class="fas fa-paper-plane me-1"></i> Parça Talebini İlet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 5. İADE VE GARANTİ FORMU MODALI -->
+<div class="modal fade" id="modalIadeTalep" tabindex="-1" aria-labelledby="modalIadeTalepLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header bg-dark text-white py-3 px-4" style="background: linear-gradient(135deg, #475569 0%, #334155 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-white bg-opacity-25 text-white" style="width: 42px; height: 42px;">
+                        <i class="fas fa-undo fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="modalIadeTalepLabel">İade ve Garanti Başvuru Formu</h5>
+                        <div class="small text-white-50 mt-0.5">Kusurlu, yanlış veya garantili parçaların iade talebi</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <form id="formIadeTalep" onsubmit="handleIadeTalep(event)">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Fatura Numarası <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control font-monospace" placeholder="FTR-2026-..." required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Ürün Kodu / Parça No <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control font-monospace" placeholder="İade edilecek parça kodu" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">İade Nedeni <span class="text-danger">*</span></label>
+                            <select class="form-select" required>
+                                <option value="">İade Nedeni Seçiniz</option>
+                                <option value="1">Yanlış Parça Geldi</option>
+                                <option value="2">Müşteri Talepten Vazgeçti</option>
+                                <option value="3">Arızalı / İmalat Kusuru (Garanti)</option>
+                                <option value="4">Kargo Sırasında Hasar Görmüş</option>
+                                <option value="5">Araçla Uyumsuzluk Yaşandı</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">İade Adedi</label>
+                            <input type="number" class="form-control" value="1" min="1" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Detaylı Açıklama</label>
+                            <textarea class="form-control" rows="3" placeholder="Parçanın orijinal kutusunda olup olmadığını ve kusur detayını belirtiniz..."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold shadow-sm">
+                            <i class="fas fa-check-circle me-1"></i> İade Başvurusunu Tamamla
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6. SEVKİYAT / KARGO TAKİP MODALI -->
+<div class="modal fade" id="modalKargoTakip" tabindex="-1" aria-labelledby="modalKargoTakipLabel" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header bg-dark text-white py-3 px-4">
+                <h5 class="modal-title fw-bold mb-0" id="modalKargoTakipLabel"><i class="fas fa-shipping-fast text-danger me-2"></i>Sevkiyat ve Kargo Takibi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Kargo Takip No veya Sipariş No</label>
+                    <div class="input-group">
+                        <input type="text" id="kargoTakipNoInput" class="form-control" placeholder="Takip veya Sipariş No girin...">
+                        <button class="btn btn-danger" type="button" onclick="sorgulaKargo()"><i class="fas fa-search me-1"></i> Sorgula</button>
+                    </div>
+                </div>
+
+                <div id="kargoSonucBox" class="p-3 bg-white border rounded-3 mt-3">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                        <span class="fw-bold text-dark"><i class="fas fa-box text-primary me-1"></i> Son Gönderiniz</span>
+                        <span class="badge bg-success">Dağıtımda</span>
+                    </div>
+                    <div class="small text-muted"><strong>Taşıyıcı Firma:</strong> Yurtiçi Kargo</div>
+                    <div class="small text-muted"><strong>Takip Kodu:</strong> 481920491823</div>
+                    <div class="small text-muted"><strong>Çıkış Deposu:</strong> Merkez Ana Lojistik Depo</div>
+                    <div class="small text-muted"><strong>Tahmini Teslim:</strong> Bugün 17:00'a kadar</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 7. CARİ MUTABAKAT MEKTUBU MODALI -->
+<div class="modal fade" id="modalMutabakat" tabindex="-1" aria-labelledby="modalMutabakatLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-header bg-dark text-white py-3 px-4">
+                <h5 class="modal-title fw-bold mb-0" id="modalMutabakatLabel"><i class="fas fa-balance-scale text-warning me-2"></i>Cari Hesap Mutabakat Mektubu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <div class="p-4 border rounded-3 bg-light">
+                    <p class="mb-2"><strong>Sayın Yetkili,</strong></p>
+                    <p class="text-muted small">
+                        Şirketimiz kayıtlarına göre, <strong>@DateTime.Now.ToString("dd.MM.yyyy")</strong> tarihi itibarıyla cari hesabınızın bakiyesi 
+                        <strong class="text-danger">0,00 ₺</strong> (Sıfır Türk Lirası) borç/alacak bakiyesi vermektedir.
+                    </p>
+                    <p class="text-muted small">
+                        Kayıtlarınızın bizim kayıtlarımızla uygunluğunu teyit etmenizi ve mutabakat durumunu onaylamanızı rica ederiz.
+                    </p>
+                    
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="button" class="btn btn-success flex-grow-1 py-2 fw-semibold" onclick="alert('Mutabakatınız onaylanmıştır. Teşekkür ederiz.'); $('#modalMutabakat').modal('hide');">
+                            <i class="fas fa-check-circle me-1"></i> Mutabıkız (Onayla)
+                        </button>
+                        <button type="button" class="btn btn-outline-danger flex-grow-1 py-2 fw-semibold" onclick="alert('Mutabakatsızlık kaydı oluşturuldu. Muhasebe departmanımız ekstre karşılaştırması için iletişime geçecektir.'); $('#modalMutabakat').modal('hide');">
+                            <i class="fas fa-times-circle me-1"></i> Mutabık Değiliz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT HELPERS FOR B2B MODALS -->
+<script>
+function copyIban(iban, btn) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(iban).then(function() {
+            var orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check text-success me-1"></i> Kopyalandı!';
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-success');
+            setTimeout(function() {
+                btn.innerHTML = orig;
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-outline-primary');
+            }, 2000);
+        });
+    } else {
+        alert("IBAN Kopyalandı: " + iban);
+    }
+}
+
+function handlePosPayment(e) {
+    e.preventDefault();
+    var btn = document.getElementById('btnPosSubmit');
+    var orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> 3D Secure Doğrulanıyor...';
+    setTimeout(function() {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        alert('Tebrikler! 3D Secure ödemeniz başarıyla tamamlandı ve cari hesabınıza işlendi.');
+        $('#modalSanalPos').modal('hide');
+    }, 1500);
+}
+
+function handleParcaTalep(e) {
+    e.preventDefault();
+    alert('Yedek parça talebiniz satış ekibimize ulaştı. En kısa sürede sistem ve telefon üzerinden teklif iletilecektir.');
+    $('#modalParcaTalep').modal('hide');
+}
+
+function handleIadeTalep(e) {
+    e.preventDefault();
+    alert('İade / Garanti başvurunuz alınmıştır. Kargo gönderi kodu SMS ve e-posta ile tarafınıza iletilecektir.');
+    $('#modalIadeTalep').modal('hide');
+}
+
+function sorgulaKargo() {
+    var val = document.getElementById('kargoTakipNoInput').value;
+    if (!val) {
+        alert('Lütfen bir takip veya sipariş numarası giriniz.');
+        return;
+    }
+    document.getElementById('kargoSonucBox').style.display = 'block';
+}
+</script>
+

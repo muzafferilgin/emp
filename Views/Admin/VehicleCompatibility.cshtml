@@ -1,0 +1,152 @@
+@model EMP.Models.VehicleCompatibilityViewModel
+@{
+    ViewData["Title"] = "Araç Uyumluluk Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Araç Uyumluluk Yönetimi</h1>
+    <div class="card mb-4 border-left-info">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Düzenlenen Ürün</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">[@Model.ProductNumber] @Model.ProductName</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sol Panel: Yeni Ekleme Formu -->
+        <div class="col-xl-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">Toplu Araç Ekle</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddCompatibility" method="post" id="compatForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ProductKey" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">1. Marka Seçin</label>
+                            <select asp-for="SelectedManufacturerId" class="form-select select2" id="brandSelect">
+                                <option value="">-- Marka Seçiniz --</option>
+                                @foreach (var brand in Model.Manufacturers ?? new())
+                                {
+                                    <option value="@brand.ManufacturerId">@brand.CompanyName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">2. Model Seçin (Opsiyonel)</label>
+                            <div class="alert alert-light border p-2 small text-muted mb-2">
+                                <i class="fas fa-info-circle"></i> Model seçmezseniz markanın <b>TÜM</b> modelleri eklenir.
+                            </div>
+                            <select asp-for="SelectedModelIds" class="form-select" id="modelSelect" multiple style="height: 150px;">
+                                <!-- AJAX ile dolacak -->
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">3. Motor Seçin (Opsiyonel)</label>
+                            <div class="alert alert-light border p-2 small text-muted mb-2">
+                                <i class="fas fa-info-circle"></i> Motor seçmezseniz modellerin <b>TÜM</b> motorları eklenir.
+                            </div>
+                            <select asp-for="SelectedEngineIds" class="form-select" id="engineSelect" multiple style="height: 150px;">
+                                <!-- AJAX ile dolacak -->
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-link"></i> Seçilenleri Parçaya Bağla
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Panel: Mevcut Uyumluluklar Listesi -->
+        <div class="col-xl-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Bağlı Araçlar (@Model.CurrentCompatibilities.Count)</h6>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Yazdır
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
+                        <table class="table table-sm table-bordered table-hover" id="compatTable">
+                            <thead class="table-dark sticky-top">
+                                <tr>
+                                    <th>Marka</th>
+                                    <th>Model</th>
+                                    <th>Motor / Tip</th>
+                                    <th width="50"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.CurrentCompatibilities)
+                                {
+                                    <tr>
+                                        <td>@item.BrandName</td>
+                                        <td>@item.ModelName</td>
+                                        <td><small>@item.EngineName</small></td>
+                                        <td>
+                                            <form asp-action="DeleteCompatibility" asp-route-id="@item.CompatId" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-link text-danger p-0" onclick="return confirm('Bu bağlantıyı silmek istediğinize emin misiniz?')">
+                                                    <i class="fas fa-unlink"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Marka Değiştiğinde Modelleri Getir
+            $('#brandSelect').change(function () {
+                var brandId = $(this).val();
+                $('#modelSelect').empty();
+                $('#engineSelect').empty();
+                
+                if (brandId) {
+                    $.getJSON('/yoneticim/ModelleriGetir/' + brandId, function (data) {
+                        $.each(data, function (i, item) {
+                            $('#modelSelect').append($('<option>', { value: item.id, text: item.name }));
+                        });
+                    });
+                }
+            });
+
+            // Modeller Değiştiğinde Motorları Getir
+            $('#modelSelect').change(function () {
+                var modelIds = $(this).val().join(',');
+                $('#engineSelect').empty();
+                
+                if (modelIds) {
+                    $.getJSON('/yoneticim/MotorlariGetir?modelIds=' + modelIds, function (data) {
+                        $.each(data, function (i, item) {
+                            $('#engineSelect').append($('<option>', { value: item.id, text: item.name }));
+                        });
+                    });
+                }
+            });
+        });
+    </script>
+}

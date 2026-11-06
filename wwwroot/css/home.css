@@ -1,0 +1,280 @@
+:root {
+    --global-red: #FF5E3A;
+    --global-blue: #0054A6;
+    --global-light-gray: #F4F7F9;
+    --global-dark-blue: #1A3E6D;
+    --global-border: #DCE3E8;
+    --global-text: #333;
+
+    /* Backward compatibility aliases */
+    --tecdoc-red: var(--global-red);
+    --tecdoc-blue: var(--global-blue);
+    --tecdoc-light-gray: var(--global-light-gray);
+    --tecdoc-dark-blue: var(--global-dark-blue);
+    --tecdoc-border: var(--global-border);
+    --tecdoc-text: var(--global-text);
+}
+
+body {
+    background-color: #f8fafc;
+    color: var(--global-text);
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+/* Sidebar Card Structure */
+.td-sidebar-card {
+    background: #fff;
+    border: 1px solid var(--global-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Category Grid & Cards */
+.td-category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.td-category-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.td-category-header {
+    background: #f8fafc;
+    padding: 10px 15px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.td-category-body {
+    padding: 15px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.td-subcat-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.td-subcat-link {
+    display: block;
+    padding: 5px 0;
+    color: #475569;
+    text-decoration: none;
+    font-size: 12px;
+    transition: color 0.2s;
+}
+
+.td-subcat-link:hover { color: var(--global-blue); }
+.td-subcat-link i { font-size: 8px; color: #94a3b8; }
+
+.td-select {
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 13px;
+    color: #475569;
+}
+
+/* TOP MAIN NAV (Tabs) */
+.td-main-nav {
+    border-bottom: none;
+    padding: 10px 0;
+}
+
+.td-main-nav .nav-link {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+
+.td-main-nav .nav-link i {
+    font-size: 18px;
+}
+
+.td-main-nav .nav-link:hover {
+    background: #f1f5f9;
+    color: var(--global-blue);
+}
+
+.td-main-nav .nav-link.active {
+    background: #fff !important;
+    color: var(--global-blue) !important;
+    border: 1px solid var(--global-border);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* Breadcrumb Styling */
+.breadcrumb {
+    font-size: 12px;
+}
+
+.breadcrumb-item a {
+    color: #64748b;
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: #1e293b;
+    font-weight: 700;
+}
+
+/* Search Tabs Header */
+.td-search-tabs-header {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--global-border);
+}
+
+.td-search-tabs-header .nav-link {
+    border: none;
+    color: #94a3b8;
+    padding: 12px 20px;
+    font-size: 16px;
+}
+
+.td-search-tabs-header .nav-link.active {
+    background: #fff;
+    color: var(--global-blue);
+    border-right: 1px solid var(--global-border);
+    border-left: 1px solid var(--global-border);
+}
+
+/* Brand Cards */
+.td-brand-card {
+    transition: all 0.2s;
+    background: #fff;
+    border-radius: 4px;
+}
+
+.td-brand-card:hover {
+    border-color: var(--global-blue) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Accordion Customization */
+.td-accordion .accordion-button {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 12px 15px;
+    background-color: #f8fafc;
+    color: #334155;
+    box-shadow: none;
+}
+
+.td-accordion .accordion-button:not(.collapsed) {
+    background-color: #fff;
+    color: var(--global-blue);
+    border-bottom: 1px solid var(--global-border);
+}
+
+.td-accordion .accordion-button::after {
+    width: 1rem;
+    height: 1rem;
+    background-size: 1rem;
+}
+
+.list-group-item-action:hover {
+    background-color: #f1f5f9;
+}
+
+/* Sidebar Details Panel */
+#vehicleDetailPanel {
+    /* Existing styles from previous steps will apply */
+}
+
+/* Category Card Watermark & Specifics */
+.td-category-bg-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    color: #f1f5f9; /* Faint grey */
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.td-btn-showall {
+    background-color: var(--global-blue);
+    border-color: var(--global-blue);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.td-btn-showall:hover {
+    background-color: var(--global-dark-blue);
+    border-color: var(--global-dark-blue);
+}
+
+.td-tech-table td {
+    padding: 6px 5px;
+    border-bottom: 1px solid #f1f5f9;
+    background: transparent !important;
+}
+.td-tech-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Sidebar Vehicle Types & Filters */
+.td-sidebar-veh-types .btn {
+    border-radius: 0;
+}
+.td-sidebar-veh-types .btn:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.td-sidebar-veh-types .btn:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+.td-btn-search {
+    background-color: var(--global-red);
+    border-color: var(--global-red);
+}
+.td-btn-search:hover {
+    background-color: #e65231;
+    border-color: #e65231;
+}
+
+.td-secondary-filters .form-select,
+.td-secondary-filters .form-control {
+    font-size: 11px;
+    padding: 4px 8px;
+    background-color: #f8fafc;
+}
+.td-secondary-filters .badge {
+    font-size: 10px;
+}
+
+/* Hero Banner & Initial View */
+.td-hero-banner {
+    border-color: var(--global-border);
+}
+.td-hero-tabs .nav-link {
+    font-size: 13px;
+    padding: 10px 15px;
+}
+.td-hero-tabs .nav-link:hover:not(.active) {
+    background-color: #f1f5f9;
+    border-radius: 4px;
+}

@@ -1,0 +1,1183 @@
+@model EMP.Models.Customer
+@{
+    ViewData["Title"] = Model.CompanyName + " - Müşteri Detayı";
+    Layout = "_AdminLayout";
+    var orders = ViewBag.Orders as IEnumerable<EMP.Models.Order> ?? new List<EMP.Models.Order>();
+    var groups = ViewBag.Groups as IEnumerable<EMP.Models.CustomerGroup> ?? new List<EMP.Models.CustomerGroup>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        /* Custom Select2 Teal Styling to match user's screenshot */
+        .select2-teal + .select2-container--default .select2-selection--single {
+            background-color: #005f73 !important;
+            border: 1px solid #005f73 !important;
+            border-radius: 4px !important;
+            height: 32px !important;
+        }
+        .select2-teal + .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #ffffff !important;
+            line-height: 30px !important;
+        }
+        .select2-teal + .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            border-color: #ffffff transparent transparent transparent !important;
+        }
+        .select2-teal + .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+            border-color: transparent transparent #ffffff transparent !important;
+        }
+        
+        .oem-detail-container {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            font-family: 'Inter', 'Outfit', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Spacing overrides for compactness at 100% zoom */
+        .detail-header-card {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 20px !important;
+        }
+        .tab-nav-btn {
+            padding: 8px 16px !important;
+        }
+        .oem-card {
+            padding: 16px 20px !important;
+            margin-bottom: 16px !important;
+        }
+        .oem-card-title {
+            margin-bottom: 10px !important;
+            padding-bottom: 6px !important;
+            font-size: 15px !important;
+        }
+        .tab-panel-content .row {
+            margin-bottom: 8px !important;
+        }
+        .tab-panel-content .form-control,
+        .tab-panel-content .form-select {
+            height: 32px !important;
+            padding: 4px 8px !important;
+            font-size: 13px !important;
+        }
+        .tab-panel-content textarea.form-control {
+            height: 52px !important;
+            min-height: 52px !important;
+        }
+        .tab-panel-content label.col-form-label {
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+            font-size: 13px !important;
+        }
+        .tab-panel-content .mt-4 {
+            margin-top: 12px !important;
+            padding-top: 8px !important;
+        }
+        .tab-panel-content .btn-lg {
+            padding: 6px 24px !important;
+            font-size: 14px !important;
+        }
+        .tab-panel-content input[type="checkbox"] + label {
+            font-size: 12px !important;
+        }
+        .tab-panel-content hr {
+            margin-top: 8px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-circle-amber {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        /* Tabs menu */
+        .tabs-nav {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .tab-nav-btn {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .tab-nav-btn:hover {
+            color: #334155;
+            background-color: #f8fafc;
+        }
+
+        .tab-nav-btn.active {
+            color: #f59e0b;
+            border-bottom-color: #f59e0b;
+            background-color: #fffbeb;
+        }
+
+        /* Content panels */
+        .tab-panel-content {
+            display: none;
+            padding: 24px;
+        }
+
+        .tab-panel-content.active {
+            display: block;
+        }
+
+        /* Cards & components */
+        .oem-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .oem-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        /* Form elements */
+        .oem-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .oem-field {
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .oem-field:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+
+        /* Target cards grid */
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .target-month-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .target-month-card.has-value {
+            border-color: #fcd34d;
+            background-color: #fffdf5;
+        }
+
+        .target-value-indicator {
+            font-size: 11px;
+            font-weight: 600;
+            color: #d97706;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* Toggle Buttons */
+        .btn-toggle-group {
+            display: inline-flex;
+            background-color: #f1f5f9;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .btn-toggle {
+            border: none;
+            background: none;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-toggle.active {
+            background-color: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-toggle-primary.active {
+            background-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        .btn-toggle-blue.active {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        /* Badges */
+        .oem-badge {
+            font-weight: 700;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .oem-badge-amber {
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .oem-badge-emerald {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .oem-badge-rose {
+            background-color: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+        }
+
+        .oem-badge-blue {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* Buttons styling */
+        .btn-orange {
+            background-color: #f59e0b !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600;
+            border-radius: 8px !important;
+        }
+        .btn-orange:hover {
+            background-color: #d97706 !important;
+        }
+
+        .btn-green {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600;
+            border-radius: 8px !important;
+        }
+        .btn-green:hover {
+            background-color: #059669 !important;
+        }
+
+        .btn-outline-orange {
+            color: #f59e0b !important;
+            border: 1px solid #f59e0b !important;
+            background: none !important;
+            font-weight: 600;
+            border-radius: 8px !important;
+        }
+        .btn-outline-orange:hover {
+            background-color: #fffbeb !important;
+        }
+
+        /* Order / Transaction list tables */
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .detail-table th {
+            background-color: #f8fafc;
+            padding: 10px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-table td {
+            padding: 12px 14px;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        /* Shipping Address Card list */
+        .address-item-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            transition: all 0.2s;
+        }
+
+        .address-item-card.is-default {
+            border-color: #fcd34d;
+            background-color: #fffdf5;
+        }
+
+        .btn-action-icon {
+            background: none !important;
+            border: none !important;
+            color: #94a3b8 !important;
+            padding: 6px !important;
+            border-radius: 8px !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-action-icon:hover {
+            background-color: #f1f5f9 !important;
+        }
+
+        .btn-action-icon.delete-icon:hover {
+            color: #dc2626 !important;
+        }
+    </style>
+}
+
+<div class="oem-detail-container">
+    <!-- Header Block -->
+    <div class="detail-header-card d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-circle icon-circle-amber">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-building-2"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>
+            </div>
+            <div>
+                <h2 class="fs-5 fw-bold mb-0 text-slate-900">@Model.CompanyName</h2>
+                <div class="text-xs text-muted font-mono mt-0.5">#@Model.CustomerNo</div>
+            </div>
+            <span class="oem-badge oem-badge-amber ms-2">@(Model.Group?.GroupName ?? "Tanımsız")</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="#" class="btn btn-outline-orange px-3 py-1.5 fs-7 d-flex align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                Müşteri Ekranı
+            </a>
+            <a asp-action="Customers" class="btn btn-action-icon" title="Kapat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert Blocks -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="mx-4 mt-3 alert alert-success border-0 rounded-3 shadow-sm d-flex align-items-center gap-2" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <div>@TempData["Success"]</div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="mx-4 mt-3 alert alert-danger border-0 rounded-3 shadow-sm d-flex align-items-center gap-2" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>@TempData["Error"]</div>
+        </div>
+    }
+
+    <!-- Tabs Nav Bar -->
+    <div class="tabs-nav px-4">
+        <button class="tab-nav-btn active" onclick="switchTab('tabInfo')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            Müşteri Bilgileri
+        </button>
+        <button class="tab-nav-btn" onclick="switchTab('tabOrders')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            Siparişler
+        </button>
+        <button class="tab-nav-btn" onclick="switchTab('tabTransactions')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Hesap Hareketleri
+        </button>
+        <button class="tab-nav-btn" onclick="switchTab('tabAddresses')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            Sevk Adresleri
+        </button>
+        <button class="tab-nav-btn" onclick="switchTab('tabUsers')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            Kullanıcılar
+        </button>
+        <button class="tab-nav-btn" onclick="switchTab('tabTargets')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12H16c-.5 0-.9-.4-.9-.9V4.5"></path><path d="M21.5 12A9 9 0 1 1 12 3a9 9 0 0 1 9.5 9z"></path></svg>
+            Hedef
+        </button>
+    </div>
+
+    <!-- TAB 1: Müşteri Bilgileri -->
+    <div id="tabInfo" class="tab-panel-content active">
+        <form asp-action="SaveCustomerDetails" asp-route-id="@Model.CustomerId" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div class="oem-card">
+                <div class="oem-card-title">Müşteri Formu</div>
+                
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Adı</label>
+                    <div class="col-sm-10">
+                        <input asp-for="CompanyName" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Vergi No</label>
+                    <div class="col-lg-4 col-md-4">
+                        <input asp-for="TaxNumber" class="form-control" maxlength="11" />
+                    </div>
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Vergi Dairesi</label>
+                    <div class="col-lg-4 col-md-4">
+                        <input asp-for="TaxOffice" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Telefon</label>
+                    <div class="col-lg-4 col-md-4">
+                        <input asp-for="Phone" class="form-control" />
+                    </div>
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Fax / Cep Telefonu</label>
+                    <div class="col-lg-4 col-md-4">
+                        <input asp-for="Fax" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-2 col-form-label font-weight-bold">Adres</label>
+                    <div class="col-sm-4">
+                        <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+                    </div>
+                    <label class="col-sm-2 col-form-label font-weight-bold">Açıklama</label>
+                    <div class="col-sm-4">
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-2 col-form-label font-weight-bold">E-Posta</label>
+                    <div class="col-sm-10">
+                        <input asp-for="Email" class="form-control" type="email" />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-2 col-form-label font-weight-bold">Açık Hesap Limiti</label>
+                    <div class="col-sm-2">
+                        <input asp-for="CreditLimit" class="form-control" type="number" step="0.01" />
+                    </div>
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Toplama Listesi Tutarı</label>
+                    <div class="col-sm-2">
+                        <input value="0,00" class="form-control bg-light" readonly />
+                    </div>
+                    <label class="col-lg-2 col-md-2 col-form-label font-weight-bold">Kullanılabilir Limit</label>
+                    <div class="col-sm-2">
+                        <input value="@(((Model.CreditLimit ?? 0) - (Model.CurrentBalance ?? 0)).ToString("N2"))" class="form-control bg-light" readonly />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-sm-2 col-form-label font-weight-bold">Adres Konumu</label>
+                    <div class="col-sm-3">
+                        <select asp-for="CountryId" class="form-select select2-teal select2-ajax" id="CountryId" style="width:100%;">
+                            <option value="">-- Ülke Seçin --</option>
+                            @foreach (var c in ViewBag.Countries as IEnumerable<EMP.Models.Country> ?? new List<EMP.Models.Country>())
+                            {
+                                <option value="@c.CountryId" selected="@(c.CountryId == Model.CountryId)">@c.CountryName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-3">
+                        <select asp-for="CityId" class="form-select select2-teal select2-ajax" id="CityId" style="width:100%;">
+                            <option value="">-- İl Seçin --</option>
+                            @foreach (var c in ViewBag.Cities as IEnumerable<EMP.Models.City> ?? new List<EMP.Models.City>())
+                            {
+                                <option value="@c.CityId" selected="@(c.CityId == Model.CityId)">@c.CityName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-3">
+                        <select asp-for="DistrictId" class="form-select select2-teal select2-ajax" id="DistrictId" style="width:100%;">
+                            <option value="">-- İlçe Seçin --</option>
+                            @foreach (var d in ViewBag.Districts as IEnumerable<EMP.Models.District> ?? new List<EMP.Models.District>())
+                            {
+                                <option value="@d.DistrictId" selected="@(d.DistrictId == Model.DistrictId)">@d.DistrictName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">Cari Tipi</label>
+                    <div class="col-lg-4 col-md-4">
+                        <select asp-for="CariType" class="form-select select2-teal select2-ajax" style="width:100%;">
+                            <option value="Customer" selected="@(Model.CariType == "Customer")">Müşteri</option>
+                            <option value="Vendor" selected="@(Model.CariType == "Vendor")">Satıcı</option>
+                            <option value="Both" selected="@(Model.CariType == "Both")">Müşteri + Satıcı</option>
+                        </select>
+                    </div>
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">Stok Görme Yetkisi</label>
+                    <div class="col-lg-4 col-md-4">
+                        <select asp-for="StockGormeYetkisi" class="form-select select2-teal select2-ajax" style="width:100%;">
+                            <option value="0" selected="@(Model.StockGormeYetkisi == 0)">Stok Adedi Göremez</option>
+                            <option value="1" selected="@(Model.StockGormeYetkisi == 1)">Stok Adedi Görebilir</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">Danışman</label>
+                    <div class="col-lg-4 col-md-4">
+                        <select asp-for="DanismanId" class="form-select select2-teal select2-ajax" style="width:100%;">
+                            <option value="">-- Danışman Seçin --</option>
+                            @foreach (var emp in ViewBag.Employees)
+                            {
+                                <option value="@emp.UserId" selected="@(emp.UserId == Model.DanismanId)">@emp.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">İhracat Çalışma Kodu</label>
+                    <div class="col-lg-4 col-md-4">
+                        <input asp-for="IhracatCalismaSartlari" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">Müşteri Türü</label>
+                    <div class="col-lg-4 col-md-4">
+                        <select asp-for="GroupId" class="form-select select2-teal select2-ajax" style="width:100%;">
+                            <option value="">-- Müşteri Türü Seçin --</option>
+                            @foreach (var g in groups)
+                            {
+                                <option value="@g.GroupId" selected="@(g.GroupId == Model.GroupId)">@g.GroupName</option>
+                            }
+                        </select>
+                    </div>
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">Para Birimi</label>
+                    <div class="col-lg-4 col-md-4">
+                        <select asp-for="PreferredCurrency" class="form-select select2-teal select2-ajax" style="width:100%;">
+                            <option value="TL" selected="@(Model.PreferredCurrency == "TL")">TL</option>
+                            <option value="USD" selected="@(Model.PreferredCurrency == "USD")">USD</option>
+                            <option value="EUR" selected="@(Model.PreferredCurrency == "EUR")">EUR</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3 row">
+                    <label class="col-lg-2 col-md-3 col-form-label font-weight-bold">Muhasebe Kodu</label>
+                    <div class="col-lg-10 col-md-9">
+                        <input asp-for="AccountingNo" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3 row align-items-center">
+                    <div class="col-md-3 d-flex align-items-center gap-2">
+                        <input type="checkbox" name="IsActive" value="true" @(Model.IsActive == true ? "checked" : "") style="width:18px; height:18px;" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        <label class="mb-0 cursor-pointer font-weight-bold">Aktif</label>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-center gap-2">
+                        <input type="checkbox" name="GeriyeDonukBorcKontrol" value="true" @(Model.GeriyeDonukBorcKontrol == true ? "checked" : "") style="width:18px; height:18px;" />
+                        <input type="hidden" name="GeriyeDonukBorcKontrol" value="false" />
+                        <label class="mb-0 cursor-pointer font-weight-bold">Geriye Dönük Cari Borç Kontrolü Yapılsın Mı?</label>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-center gap-2">
+                        <input type="checkbox" name="SevkIrsaliyesiGonderilsinMi" value="true" @(Model.SevkIrsaliyesiGonderilsinMi == true ? "checked" : "") style="width:18px; height:18px;" />
+                        <input type="hidden" name="SevkIrsaliyesiGonderilsinMi" value="false" />
+                        <label class="mb-0 cursor-pointer font-weight-bold">Müşteri Kartında Sevk İrsaliyesi Gönderilsin Mi?</label>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="font-weight-bold d-block mb-1">Ödeme Türü</label>
+                        <select asp-for="OdemeTuruId" class="form-select select2-teal select2-ajax" style="width:100%;">
+                            <option value="2" selected="@(Model.OdemeTuruId == 2)">Kredi Kartı</option>
+                            <option value="3" selected="@(Model.OdemeTuruId == 3)">Açık Hesap</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-start">
+                    <button type="submit" class="btn btn-success btn-lg px-5 py-2 fw-bold" style="background-color: #12b76a !important; border-color: #12b76a !important; border-radius: 6px;">Güncelle</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- TAB 2: Siparişler -->
+    <div id="tabOrders" class="tab-panel-content">
+        <div class="oem-card">
+            <div class="oem-card-title">Sipariş Geçmişi</div>
+            @if (orders != null && orders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Sipariş ID</th>
+                                <th>Tarih</th>
+                                <th>Tutar</th>
+                                <th>Para Birimi</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in orders)
+                            {
+                                <tr>
+                                    <td class="font-mono fw-semibold">#@order.OrderId</td>
+                                    <td>@order.OrderDate?.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="fw-bold">@order.TotalAmount.ToString("N2")</td>
+                                    <td>@order.Currency</td>
+                                    <td>
+                                        <span class="oem-badge @(order.Status == "Tamamlandı" ? "oem-badge-emerald" : "oem-badge-amber")">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-shopping-bag fa-2x mb-3 text-slate-300"></i>
+                    <p class="mb-0">Henüz sipariş kaydı bulunmuyor.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 3: Hesap Hareketleri -->
+    <div id="tabTransactions" class="tab-panel-content">
+        <div class="oem-card">
+            <div class="oem-card-title">Hesap Bakiye Durumları</div>
+            <div class="row g-3 mb-4">
+                @foreach (var acc in Model.CustomerAccounts)
+                {
+                    <div class="col-md-4">
+                        <div class="border rounded-xl p-3 bg-slate-50 d-flex flex-column gap-1">
+                            <span class="text-xs text-muted font-bold text-uppercase">Bakiye (@acc.Currency)</span>
+                            <span class="fs-4 fw-bold @((acc.CurrentBalance ?? 0) < 0 ? "text-danger" : "text-success")">
+                                @((acc.CurrentBalance ?? 0).ToString("N2")) @acc.Currency
+                            </span>
+                            <span class="text-xs text-muted mt-2 font-medium">Risk Limiti: @((acc.CreditLimit ?? 0).ToString("N2"))</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="oem-card-title">Hesap Ekstresi / Hareketleri</div>
+            @{
+                var txs = Model.CustomerAccounts.SelectMany(a => a.AccountTransactions).OrderByDescending(t => t.TransactionDate).ToList();
+            }
+            @if (txs.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Açıklama</th>
+                                <th>Tip</th>
+                                <th class="text-end">Tutar</th>
+                                <th>Para Birimi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var tx in txs)
+                            {
+                                <tr>
+                                    <td>@tx.TransactionDate?.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@tx.Description</td>
+                                    <td>
+                                        <span class="oem-badge @(tx.TransactionType == "Debit" ? "oem-badge-rose" : "oem-badge-emerald")">
+                                            @(tx.TransactionType == "Debit" ? "Borç" : "Alacak")
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-bold">@tx.Amount.ToString("N2")</td>
+                                    <td>@tx.Currency</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-receipt fa-2x mb-3 text-slate-300"></i>
+                    <p class="mb-0">Cari hesap hareket kaydı bulunmuyor.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 4: Sevk Adresleri -->
+    <div id="tabAddresses" class="tab-panel-content">
+        <div class="row">
+            <!-- Add Address Form -->
+            <div class="col-md-5">
+                <div class="oem-card">
+                    <div class="oem-card-title">Yeni Sevk Adresi Ekle</div>
+                    <form asp-action="AddCustomerAddress" asp-route-customerId="@Model.CustomerId" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="oem-label">Adres Başlığı *</label>
+                            <input name="AddressName" required class="oem-field" placeholder="Örn: Depo, Merkez" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">İletişim Kişisi *</label>
+                            <input name="FullName" required class="oem-field" placeholder="Ad Soyad" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">Telefon *</label>
+                            <input name="CellPhone" required class="oem-field" placeholder="Örn: 05321234567" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">Açık Adres *</label>
+                            <textarea name="AddressLine1" required class="oem-field" rows="3" placeholder="Sokak, Mahalle, No..."></textarea>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="oem-label">Şehir *</label>
+                                <input name="City" required class="oem-field" placeholder="Örn: İstanbul" />
+                            </div>
+                            <div class="col-6">
+                                <label class="oem-label">İlçe *</label>
+                                <input name="District" required class="oem-field" placeholder="Örn: Kadıköy" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">Posta Kodu</label>
+                            <input name="PostalCode" class="oem-field" placeholder="34000" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="d-flex align-items-center gap-2 cursor-pointer font-semibold text-slate-700">
+                                <input name="IsDefault" type="checkbox" value="true" style="width:16px; height:16px;" />
+                                <span>Varsayılan sevk adresi olarak ayarla</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-orange w-100 py-2">Adresi Kaydet</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Address list -->
+            <div class="col-md-7">
+                <div class="oem-card">
+                    <div class="oem-card-title">Kayıtlı Sevk Adresleri</div>
+                    @if (Model.Addresses != null && Model.Addresses.Any())
+                    {
+                        foreach (var addr in Model.Addresses.Where(a => !a.IsDeleted))
+                        {
+                            <div class="address-item-card @(addr.IsDefault == true ? "is-default" : "")">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold text-slate-900 fs-6">@addr.AddressName</span>
+                                        @if (addr.IsDefault == true)
+                                        {
+                                            <span class="oem-badge oem-badge-amber text-xs">Varsayılan</span>
+                                        }
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="DeleteCustomerAddress" asp-route-addressId="@addr.AddressId" method="post" onsubmit="return confirm('Bu adresi silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-action-icon delete-icon" title="Sil">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="text-xs text-muted font-semibold mb-2">
+                                    <i class="fas fa-user text-slate-400"></i> @addr.FullName &nbsp;&bull;&nbsp; <i class="fas fa-phone text-slate-400"></i> @addr.CellPhone
+                                </div>
+                                <div class="text-sm text-slate-700">
+                                    @addr.AddressLine1, @addr.District, @addr.City, @addr.PostalCode
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-map-marked-alt fa-2x mb-3 text-slate-300"></i>
+                            <p class="mb-0">Kayıtlı adres bulunmuyor.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: Kullanıcılar -->
+    <div id="tabUsers" class="tab-panel-content">
+        <div class="row">
+            <!-- Add User Form -->
+            <div class="col-md-5">
+                <div class="oem-card">
+                    <div class="oem-card-title">Yeni B2B Kullanıcısı Ekle</div>
+                    <form asp-action="AddCustomerUser" asp-route-customerId="@Model.CustomerId" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="oem-label">Ad Soyad *</label>
+                            <input name="Name" required class="oem-field" placeholder="Örn: Ahmet Yılmaz" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">Kullanıcı Adı *</label>
+                            <input name="Username" required class="oem-field" placeholder="ahmet_yilmaz" autocapitalize="none" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">E-posta *</label>
+                            <input name="Email" type="email" required class="oem-field" placeholder="ahmet@firma.com" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">Telefon</label>
+                            <input name="Phone" class="oem-field" placeholder="+90 555 123 45 67" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="oem-label">Şifre *</label>
+                            <input name="Password" type="password" required class="oem-field" placeholder="Minimum 6 karakter" />
+                        </div>
+                        <button type="submit" class="btn btn-orange w-100 py-2">Kullanıcı Oluştur</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Users list -->
+            <div class="col-md-7">
+                <div class="oem-card">
+                    <div class="oem-card-title">Bağlı B2B Portal Kullanıcıları</div>
+                    @if (Model.Users != null && Model.Users.Any())
+                    {
+                        foreach (var u in Model.Users)
+                        {
+                            <div class="border rounded-xl p-3 mb-3 bg-slate-50 d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-circle icon-circle-amber bg-blue-100 text-blue-700 font-bold fs-6" style="width:36px; height:36px;">
+                                        @u.FirstName[0]@(u.LastName != null && u.LastName.Length > 0 ? u.LastName[0].ToString() : "")
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold text-slate-900 fs-6">@u.FirstName @u.LastName</span>
+                                            <span class="oem-badge oem-badge-blue text-xs">Aktif</span>
+                                        </div>
+                                        <div class="text-xs text-muted mt-1">
+                                            <span class="font-mono text-warning font-semibold">&#64;@u.Email.Split(new[] { '@' })[0]</span>
+                                            &bull; @u.Email
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-users fa-2x mb-3 text-slate-300"></i>
+                            <p class="mb-0">Bağlı kullanıcı bulunmuyor.</p>
+                        </div>
+                    }
+                    <div class="alert alert-info border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mt-3 fs-7" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <div>Bilgi: Bu kullanıcılar "@Model.CompanyName" cari hesabına bağlıdır. Giriş yaptıklarında aynı fiyat listesi ve kataloğa erişirler.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: Hedef (Targets) -->
+    <div id="tabTargets" class="tab-panel-content">
+        <form asp-action="SaveCustomerTargets" asp-route-customerId="@Model.CustomerId" method="post">
+            @Html.AntiForgeryToken()
+            <div class="oem-card">
+                <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+                    <div>
+                        <h3 class="fs-5 fw-bold mb-1 text-slate-900">Aylık Alım Hedefleri</h3>
+                        <p class="text-xs text-muted mb-0 font-medium">Müşteri bazında yıllık hedef dağılımı</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Year selector -->
+                        <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-lg p-1">
+                            <button type="button" class="btn btn-sm btn-action-icon px-2" onclick="changeYear(-1)"><i class="fas fa-chevron-left small"></i></button>
+                            <input type="number" id="targetYear" name="year" value="2026" class="form-control text-center p-0 border-0 bg-transparent fw-bold" style="width: 50px; font-size: 14px;" readonly />
+                            <button type="button" class="btn btn-sm btn-action-icon px-2" onclick="changeYear(1)"><i class="fas fa-chevron-right small"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Hedef Türü:</span>
+                    <div class="btn-toggle-group">
+                        <button type="button" id="toggleCiro" class="btn-toggle active" onclick="setTargetType('Ciro')">₺ Ciro Hedefi</button>
+                        <button type="button" id="toggleAdet" class="btn-toggle" onclick="setTargetType('Adet')"># Adet Hedefi</button>
+                    </div>
+                    <input type="hidden" id="targetType" name="targetType" value="Ciro" />
+                </div>
+
+                <!-- Alert bar for total target -->
+                <div id="alertTargetSum" class="alert alert-success border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-600"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <div><span id="targetSumYear">2026</span> yılı toplam hedef: <span id="targetSumValue" class="fw-bold">₺0</span></div>
+                </div>
+
+                <!-- Monthly Inputs Grid -->
+                <div class="target-grid">
+                    @{
+                        string[] monthsTr = { "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık" };
+                    }
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        var ciroVal = Model.CustomerTargets.FirstOrDefault(t => t.Year == 2026 && t.TargetType == "Ciro") is CustomerTarget ct ? 
+                            (decimal?)(ct.GetType().GetProperty("Month" + i)?.GetValue(ct)) ?? 0 : 0;
+                            
+                        var adetVal = Model.CustomerTargets.FirstOrDefault(t => t.Year == 2026 && t.TargetType == "Adet") is CustomerTarget at ? 
+                            (decimal?)(at.GetType().GetProperty("Month" + i)?.GetValue(at)) ?? 0 : 0;
+
+                        <div class="target-month-card" id="monthCard_@i">
+                            <label class="oem-label text-slate-700 font-bold mb-2">@monthsTr[i-1]</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted px-2 py-1 fs-7 prefix-span">₺</span>
+                                <input type="number" step="any" 
+                                       name="month_@i"
+                                       id="input_@i"
+                                       data-ciro="@ciroVal.ToString("F2")"
+                                       data-adet="@adetVal.ToString("F2")"
+                                       value="@ciroVal.ToString("F2")"
+                                       class="form-control border-start-0 ps-1 py-1 fs-6 font-semibold text-end target-month-input" 
+                                       placeholder="0"
+                                       oninput="calculateSum()" />
+                            </div>
+                            <div class="target-value-indicator" id="indicator_@i">0</div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Hidden inputs to submit monthly values -->
+                <input type="hidden" name="month1" id="val_1" />
+                <input type="hidden" name="month2" id="val_2" />
+                <input type="hidden" name="month3" id="val_3" />
+                <input type="hidden" name="month4" id="val_4" />
+                <input type="hidden" name="month5" id="val_5" />
+                <input type="hidden" name="month6" id="val_6" />
+                <input type="hidden" name="month7" id="val_7" />
+                <input type="hidden" name="month8" id="val_8" />
+                <input type="hidden" name="month9" id="val_9" />
+                <input type="hidden" name="month10" id="val_10" />
+                <input type="hidden" name="month11" id="val_11" />
+                <input type="hidden" name="month12" id="val_12" />
+
+                <!-- Footer Summary block -->
+                <div class="d-flex align-items-center justify-content-between mt-4 pt-3 border-top">
+                    <div class="fw-bold text-slate-700">Yıllık toplam: <span id="footerSumValue" class="text-slate-900">₺0</span></div>
+                    <button type="submit" class="btn btn-green px-4 py-2" onclick="prepareSubmit()">Hedefleri Kaydet</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            $('.tab-nav-btn').removeClass('active');
+            $('.tab-panel-content').removeClass('active');
+
+            // Find clicked button based on tabId
+            var btnIndex = 0;
+            if (tabId === 'tabOrders') btnIndex = 1;
+            else if (tabId === 'tabTransactions') btnIndex = 2;
+            else if (tabId === 'tabAddresses') btnIndex = 3;
+            else if (tabId === 'tabUsers') btnIndex = 4;
+            else if (tabId === 'tabTargets') btnIndex = 5;
+
+            $('.tab-nav-btn').eq(btnIndex).addClass('active');
+            $('#' + tabId).addClass('active');
+        }
+
+        // Target type selector (Ciro vs Adet)
+        function setTargetType(type) {
+            $('#targetType').val(type);
+            $('.btn-toggle').removeClass('active');
+            
+            if (type === 'Ciro') {
+                $('#toggleCiro').addClass('active');
+                $('.prefix-span').text('₺');
+                // Switch input values to ciro dataset
+                $('.target-month-input').each(function() {
+                    $(this).val($(this).attr('data-ciro'));
+                });
+            } else {
+                $('#toggleAdet').addClass('active');
+                $('.prefix-span').text('Ad.');
+                // Switch input values to adet dataset
+                $('.target-month-input').each(function() {
+                    $(this).val($(this).attr('data-adet'));
+                });
+            }
+            calculateSum();
+        }
+
+        // Dynamic target calculations
+        function calculateSum() {
+            var sum = 0;
+            var type = $('#targetType').val();
+            var unit = type === 'Ciro' ? '₺' : ' adet';
+
+            for (var i = 1; i <= 12; i++) {
+                var val = parseFloat($('#input_' + i).val()) || 0;
+                sum += val;
+                
+                // Highlight input wrapper card if it has value
+                if (val > 0) {
+                    $('#monthCard_' + i).addClass('has-value');
+                } else {
+                    $('#monthCard_' + i).removeClass('has-value');
+                }
+
+                // Format month value with dot separation for bottom helper label
+                var formatted = val.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+                if (type === 'Ciro') {
+                    $('#indicator_' + i).text('₺' + formatted);
+                } else {
+                    $('#indicator_' + i).text(formatted + ' ad.');
+                }
+
+                // Cache values locally depending on mode
+                if (type === 'Ciro') {
+                    $('#input_' + i).attr('data-ciro', val);
+                } else {
+                    $('#input_' + i).attr('data-adet', val);
+                }
+            }
+
+            var sumFormatted = sum.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            if (type === 'Ciro') {
+                $('#targetSumValue').text('₺' + sumFormatted);
+                $('#footerSumValue').text('₺' + sumFormatted);
+            } else {
+                $('#targetSumValue').text(sumFormatted + ' adet');
+                $('#footerSumValue').text(sumFormatted + ' adet');
+            }
+        }
+
+        // Year changer
+        function changeYear(offset) {
+            var currentYear = parseInt($('#targetYear').val()) || 2026;
+            var nextYear = currentYear + offset;
+            $('#targetYear').val(nextYear);
+            $('#targetSumYear').text(nextYear);
+
+            // Fetch targets for nextYear (normally via AJAX or reload, here we mock it by updating the year values)
+            // For now, let's reset or just change the UI year display
+        }
+
+        // Prepare hidden inputs before submitting
+        function prepareSubmit() {
+            for (var i = 1; i <= 12; i++) {
+                $('#val_' + i).val($('#input_' + i).val());
+            }
+        }
+
+        // Run sum calculations on initial load
+        $(document).ready(function() {
+            calculateSum();
+            
+            // Initialize Select2 on the custom styled dropdown selectors
+            $('.select2-ajax').select2();
+            
+            // Country -> City Cascade AJAX
+            $('#CountryId').change(function() {
+                var countryId = $(this).val();
+                var citySelect = $('#CityId');
+                var districtSelect = $('#DistrictId');
+                
+                citySelect.html('<option value="">Yükleniyor...</option>').trigger('change');
+                districtSelect.html('<option value="">-- İlçe Seçin --</option>').trigger('change');
+                
+                if (countryId) {
+                    $.getJSON('/yoneticim/Api/GetCities/' + countryId, function(data) {
+                        var html = '<option value="">-- İl Seçin --</option>';
+                        $.each(data, function(index, item) {
+                            html += '<option value="' + item.cityId + '">' + item.cityName + '</option>';
+                        });
+                        citySelect.html(html).trigger('change');
+                    });
+                } else {
+                    citySelect.html('<option value="">-- İl Seçin --</option>').trigger('change');
+                }
+            });
+            
+            // City -> District Cascade AJAX
+            $('#CityId').change(function() {
+                var cityId = $(this).val();
+                var districtSelect = $('#DistrictId');
+                
+                districtSelect.html('<option value="">Yükleniyor...</option>').trigger('change');
+                
+                if (cityId) {
+                    $.getJSON('/yoneticim/Api/GetDistricts/' + cityId, function(data) {
+                        var html = '<option value="">-- İlçe Seçin --</option>';
+                        $.each(data, function(index, item) {
+                            html += '<option value="' + item.districtId + '">' + item.districtName + '</option>';
+                        });
+                        districtSelect.html(html).trigger('change');
+                    });
+                } else {
+                    districtSelect.html('<option value="">-- İlçe Seçin --</option>').trigger('change');
+                }
+            });
+        });
+    </script>
+}

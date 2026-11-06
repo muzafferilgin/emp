@@ -1,0 +1,107 @@
+@model IEnumerable<EMP.Models.AuthRole>
+@{
+    ViewData["Title"] = "Rol Yönetimi";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Rol ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateRole" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Rol Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Sistem Rolleri</h1>
+        <p>Giriş yetkilerini belirleyen rolleri ve bu rollere sahip kullanıcı sayılarını buradan takip edebilirsiniz.</p>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" style="background: rgba(240, 68, 56, 0.1); color: #f04438; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(240, 68, 56, 0.2);">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <table class="customer-table">
+        <thead>
+            <tr>
+                <th>Rol Id</th>
+                <th>Rol Adı</th>
+                <th>Kullanıcı Sayısı</th>
+                <th>Damga (Stamp)</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td>
+                        <span style="font-family: monospace; color: var(--text-secondary);">#@role.Id</span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--primary); font-size: 15px;">
+                            <i class="fas fa-shield-alt"></i> @role.RoleName
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge-count">@role.Users.Count Kullanıcı</span>
+                    </td>
+                    <td style="font-size: 11px; color: var(--text-secondary); max-width: 200px;">
+                        @(role.ConcurrencyStamp ?? "-")
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a asp-action="EditRole" asp-route-id="@role.Id" class="action-btn" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="DeleteRole" asp-route-id="@role.Id" method="post" onsubmit="return confirm('Bu rolü silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn text-danger" title="Sil" style="background:none; border:none; cursor:pointer;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .badge-count {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .action-btn { color: var(--text-secondary); transition: color 0.3s; font-size: 16px; text-decoration: none; }
+        .action-btn:hover { color: var(--primary); }
+    </style>
+}

@@ -1,0 +1,93 @@
+@model IEnumerable<EMP.Models.Vehicle>
+@{
+    ViewData["Title"] = "Araçlar";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Araç/Motor ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateVehicle" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Araç Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Araç Listesi (Motor Tipleri)</h1>
+        <p>Sistemdeki detaylı araç ve motor tiplerini yönetin.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.2); color: #12b76a; padding: 12px 20px; border-radius: 12px; margin-bottom: 20px; font-size: 14px;">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Araç ID / Global ID</th>
+                    <th>Marka</th>
+                    <th>Model</th>
+                    <th>Motor Seçeneği</th>
+                    <th>Güç (kW/HP)</th>
+                    <th>Motor Kodu</th>
+                    <th>Dönem</th>
+                    <th>Durum</th>
+                    <th width="100">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr class="searchable-row">
+                        <td><strong style="color: var(--primary);">#@(v.VehicleOldId ?? v.VehicleId)</strong></td>
+                        <td style="font-weight: 500;">@(v.Manufacturer?.CompanyName ?? "-")</td>
+                        <td>@(v.Model?.ModelName ?? "-")</td>
+                        <td class="search-target" style="font-weight: 600;">@v.EShortName</td>
+                        <td>@(!string.IsNullOrEmpty(v.KWPower) ? $"{v.KWPower} kW / {v.Hpower} hp" : $"{v.Hpower} hp")</td>
+                        <td>@(v.EngineType ?? "-")</td>
+                        <td>@(v.ProductionPeriod ?? "-")</td>
+                        <td>
+                            @if (v.IsActive) {
+                                <span style="color: #12b76a; font-weight: 500;"><i class="fas fa-check-circle"></i> Aktif</span>
+                            } else {
+                                <span style="color: #f04438; font-weight: 500;"><i class="fas fa-times-circle"></i> Pasif</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 8px;">
+                                <a asp-action="EditVehicle" asp-route-id="@v.VehicleId" class="action-btn" title="Düzenle">
+                                    <i class="fas fa-edit"></i> Düzenle
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-row').filter(function() {
+                    $(this).toggle($(this).find('.search-target').text().toLowerCase().indexOf(value) > -1 || 
+                                 $(this).find('td:nth-child(2)').text().toLowerCase().indexOf(value) > -1 ||
+                                 $(this).find('td:nth-child(3)').text().toLowerCase().indexOf(value) > -1 ||
+                                 $(this).find('td:nth-child(6)').text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+        });
+    </script>
+}

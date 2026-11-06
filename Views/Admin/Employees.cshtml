@@ -1,0 +1,118 @@
+@model IEnumerable<EMP.Models.Employee>
+@{
+    ViewData["Title"] = "Personel Yönetimi";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Personel veya departman ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateEmployee" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Personel Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Personel Yönetimi</h1>
+        <p>Sistem yöneticilerini ve firma temsilcilerini buradan yönetebilirsiniz.</p>
+    </div>
+
+    <table class="customer-table">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Unvan / Departman</th>
+                <th>Bağlı Kurum</th>
+                <th>Maaş</th>
+                <th>Notlar</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in Model)
+            {
+                <tr>
+                    <td>
+                        <div style="font-weight: 600;">@emp.User?.FirstName @emp.User?.LastName</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">@emp.User?.Email</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">@(emp.Title ?? "-")</div>
+                        <div style="font-size: 12px; color: var(--primary);">@(emp.Department ?? "Genel")</div>
+                    </td>
+                    <td>
+                        @(emp.Customer?.CompanyName ?? "İç Personel")
+                    </td>
+                    <td>
+                        @(emp.Salary?.ToString("C") ?? "-")
+                    </td>
+                    <td style="max-width: 200px; font-size: 12px; color: var(--text-secondary);">
+                        @(emp.Notes?.Length > 50 ? emp.Notes.Substring(0, 50) + "..." : emp.Notes ?? "-")
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a asp-action="EditEmployee" asp-route-id="@emp.EmployeeId" class="action-btn" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="DeleteEmployee" asp-route-id="@emp.EmployeeId" method="post" onsubmit="return confirm('Bu personeli silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn text-danger" title="Sil">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-user-friends fa-3x" style="margin-bottom: 15px; opacity: 0.2;"></i>
+                        <p>Henüz kayıtlı personel bulunmamaktadır.</p>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .action-btn:hover { color: var(--primary); }
+    </style>
+}

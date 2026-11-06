@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Otomobil Yedek Parça B2B Portalı</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/EMP.styles.css" asp-append-version="true" />
+    <style>
+        .navbar-brand { font-weight: 800; letter-spacing: -1px; }
+        .nav-link { font-weight: 500; }
+        .dropdown-item i { width: 20px; }
+        .cart-bounce {
+            animation: cartBounceAnim 0.5s ease-in-out;
+        }
+        @@keyframes cartBounceAnim {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.35) rotate(-8deg); }
+            60% { transform: scale(0.9) rotate(4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .header-cart-link:hover {
+            border-color: #c01823 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* B2B Header & Navigation Styles */
+        .b2b-main-header {
+            z-index: 1030;
+        }
+        .b2b-nav-item {
+            color: #ffffff !important;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 11px 16px !important;
+            text-transform: capitalize;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+        }
+        .b2b-nav-item:hover, .b2b-nav-item.active {
+            background-color: rgba(0, 0, 0, 0.15);
+            border-bottom-color: #facc15;
+            color: #ffffff !important;
+        }
+        .b2b-dropdown-menu {
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.08);
+            font-size: 13px;
+            margin-top: 0 !important;
+        }
+        .b2b-dropdown-menu .dropdown-item {
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+        .b2b-dropdown-menu .dropdown-item:hover {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding-left: 20px;
+        }
+        .b2b-mega-menu {
+            border-radius: 0 0 10px 10px;
+            border: 1px solid rgba(0,0,0,0.08);
+            margin-top: 0 !important;
+        }
+        .b2b-mega-list li {
+            margin-bottom: 8px;
+        }
+        .b2b-mega-list li a {
+            text-decoration: none;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            display: inline-block;
+        }
+        .b2b-mega-list li a:hover {
+            color: #c01823;
+            transform: translateX(4px);
+        }
+        .b2b-btn-firsat {
+            border-color: #10b981 !important;
+            color: #047857 !important;
+            animation: firsatGlow 2.5s infinite;
+        }
+        @@keyframes firsatGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .b2b-header-wrapper .btn {
+            white-space: nowrap;
+        }
+        .b2b-header-search .form-control:focus {
+            box-shadow: none;
+            border-color: #c01823;
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+    <!-- B2B Top Header & Red Navigation Bar -->
+    <header class="b2b-main-header sticky-top shadow-sm">
+        @await Component.InvokeAsync("B2BHeader")
+    </header>
+
+    <div id="main-content">
+        <!-- BİLDİRİM SİSTEMİ (ALERTS) -->
+        <div class="container-fluid px-4 mt-2">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+        </div>
+
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- B2B Footer -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5">
+        <div class="container-fluid px-4">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6 mb-2">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <span>GLOBAL VELO</span>
+                        <span class="badge bg-danger">B2B</span>
+                    </h5>
+                    <p class="text-white-50 small">
+                        Yetkili ve Özel Servisler, Toptan Yedek Parça Dağıtıcıları ve Perakende Mağazalar için yeni nesil B2B Otomotiv Tedarik ve Yönetim Sistemi.
+                    </p>
+                    <div class="d-flex align-items-center gap-2 text-white-50 small">
+                        <i class="fas fa-shield-alt text-success"></i> 256-Bit SSL Güvenli Altyapı
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6 mb-2">
+                    <h6 class="fw-bold mb-3 text-uppercase text-light" style="font-size: 13px;">Hızlı Menü</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="/" class="text-white-50 text-decoration-none hover-white">Ana Sayfa</a></li>
+                        <li class="mb-2"><a href="#searchPanel" class="text-white-50 text-decoration-none hover-white">Parça Arama</a></li>
+                        <li class="mb-2"><a href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos" class="text-white-50 text-decoration-none hover-white">Sanal POS Ödeme</a></li>
+                        <li class="mb-2"><a href="#" data-bs-toggle="modal" data-bs-target="#modalBankaIban" class="text-white-50 text-decoration-none hover-white">IBAN Hesapları</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-3 col-6 mb-2">
+                    <h6 class="fw-bold mb-3 text-uppercase text-light" style="font-size: 13px;">Hizmetler</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre" class="text-white-50 text-decoration-none hover-white">Cari Hesap Ekstresi</a></li>
+                        <li class="mb-2"><a href="#" data-bs-toggle="modal" data-bs-target="#modalParcaTalep" class="text-white-50 text-decoration-none hover-white">Özel Parça Talebi</a></li>
+                        <li class="mb-2"><a href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep" class="text-white-50 text-decoration-none hover-white">İade & Garanti</a></li>
+                        <li class="mb-2"><a href="#" data-bs-toggle="modal" data-bs-target="#modalKargoTakip" class="text-white-50 text-decoration-none hover-white">Kargo Takip</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-12 mb-2">
+                    <h6 class="fw-bold mb-3 text-uppercase text-light" style="font-size: 13px;">Satış & Destek</h6>
+                    <p class="text-white-50 small mb-2">
+                        <i class="fas fa-phone-alt me-2 text-danger"></i> 444 7 965 / Dahili: 1172<br />
+                        <i class="fas fa-envelope me-2 text-danger"></i> destek@globalveloparts.com<br />
+                        <i class="fas fa-clock me-2 text-danger"></i> Hafta İçi: 08:30 - 18:30
+                    </p>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center small text-white-50">
+                <div>&copy; @DateTime.Now.Year - Tüm Hakları Saklıdır.</div>
+                <div>Global Velo Otomotiv B2B Bilişim Altyapısı</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared AltMüşteri Modals -->
+    @await Html.PartialAsync("_B2BModals")
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

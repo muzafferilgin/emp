@@ -1,0 +1,278 @@
+@model IEnumerable<EMP.Models.SupplierWarehouseShelf>
+@{
+    ViewData["Title"] = "Raf Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Raf veya depo ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateShelf" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Raf Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Raf Yönetimi (Ayarlar)</h1>
+        <p>Depolardaki rafları oluşturun, öncelik sıralarını düzenleyin ve rezervasyona kapatma ayarlarını yönetin.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.2); color: #12b76a; padding: 12px 20px; border-radius: 12px; margin-bottom: 20px; font-size: 14px;">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="sortable-th" data-col="id" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Raf Kodu / ID</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th class="sortable-th" data-col="shelf-name" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Raf Adı</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th class="sortable-th" data-col="wh-name" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Bulunduğu Depo</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th class="sortable-th" data-col="priority1" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Öncelik 1 / 2</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th class="sortable-th" data-col="closed" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Rezervasyona Kapalı</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th class="sortable-th" data-col="date" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Oluşturulma Tarihi</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th class="sortable-th" data-col="status" title="Sıralamak için tıklayın">
+                    <div class="th-content">
+                        <span>Durum</span>
+                        <i class="fas fa-sort sort-icon"></i>
+                    </div>
+                </th>
+                <th style="text-align: right; padding-right: 20px;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var shelf in Model)
+            {
+                <tr class="searchable-row" 
+                    data-id="@shelf.ShelfId"
+                    data-shelf-name="@(shelf.ShelfName ?? "")"
+                    data-wh-name="@(shelf.Warehouse?.WarehouseName ?? "")"
+                    data-priority1="@shelf.Priority1"
+                    data-priority2="@shelf.Priority2"
+                    data-closed="@(shelf.IsClosedToReservation ? 1 : 0)"
+                    data-date="@shelf.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")"
+                    data-status="@(shelf.IsActive ? 1 : 0)">
+                    <td><strong style="color: var(--primary);">#@shelf.ShelfId</strong></td>
+                    <td class="search-target-shelf" style="font-weight: 600;">@shelf.ShelfName</td>
+                    <td class="search-target-wh" style="color: #38bdf8; font-weight: 500;">@(shelf.Warehouse?.WarehouseName ?? "-")</td>
+                    <td>
+                        <span class="badge badge-priority1">Ö1: @shelf.Priority1</span>
+                        <span class="badge badge-priority2">Ö2: @shelf.Priority2</span>
+                    </td>
+                    <td>
+                        @if (shelf.IsClosedToReservation) {
+                            <span class="badge badge-closed"><i class="fas fa-lock"></i> Evet</span>
+                        } else {
+                            <span class="badge badge-open"><i class="fas fa-lock-open"></i> Hayır</span>
+                        }
+                    </td>
+                    <td>@shelf.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        @if (shelf.IsActive) {
+                            <span style="color: #12b76a; font-weight: 500;"><i class="fas fa-check-circle"></i> Aktif</span>
+                        } else {
+                            <span style="color: #f04438; font-weight: 500;"><i class="fas fa-times-circle"></i> Pasif</span>
+                        }
+                    </td>
+                    <td style="text-align: right; padding-right: 20px;">
+                        <div style="display: inline-flex; gap: 8px;">
+                            <a asp-action="EditShelf" asp-route-id="@shelf.ShelfId" class="action-btn" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="DeleteShelf" asp-route-id="@shelf.ShelfId" method="post"
+                                  onsubmit="return confirm('@shelf.ShelfName rafını silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn" title="Sil" style="background:none; border:none; cursor:pointer; color: #f04438;">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .data-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        .sortable-th {
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .sortable-th:hover {
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+        }
+        .th-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .sort-icon {
+            font-size: 11px;
+            color: var(--text-secondary);
+            opacity: 0.4;
+            transition: all 0.2s ease;
+        }
+        .sortable-th:hover .sort-icon {
+            opacity: 1;
+            color: #fff;
+        }
+        .sortable-th.sort-asc .sort-icon,
+        .sortable-th.sort-desc .sort-icon {
+            opacity: 1;
+            color: var(--primary);
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 4px;
+            display: inline-block;
+        }
+        .badge-priority1 { background: rgba(127, 86, 217, 0.1); color: #7f56d9; }
+        .badge-priority2 { background: rgba(0, 134, 201, 0.1); color: #0086c9; }
+        .badge-closed { background: rgba(240, 68, 56, 0.1); color: #f04438; }
+        .badge-open { background: rgba(18, 183, 106, 0.1); color: #12b76a; }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s;
+        }
+        .action-btn:hover { color: var(--primary); transform: scale(1.1); }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Search filter
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-row').filter(function() {
+                    var shelfName = ($(this).data('shelf-name') || '').toLowerCase();
+                    var whName = ($(this).data('wh-name') || '').toLowerCase();
+                    $(this).toggle(shelfName.indexOf(value) > -1 || whName.indexOf(value) > -1);
+                });
+            });
+
+            // Sorting logic
+            var currentSortCol = '';
+            var currentSortDir = 'asc'; // 'asc' or 'desc'
+
+            $('.sortable-th').on('click', function() {
+                var col = $(this).data('col');
+                if (!col) return;
+
+                if (currentSortCol === col) {
+                    currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+                } else {
+                    currentSortCol = col;
+                    currentSortDir = 'asc';
+                }
+
+                // Reset all icons
+                $('.sortable-th').removeClass('sort-asc sort-desc');
+                $('.sortable-th .sort-icon').removeClass('fa-sort-up fa-sort-down').addClass('fa-sort');
+
+                // Update active column icon
+                $(this).addClass(currentSortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+                var icon = $(this).find('.sort-icon');
+                icon.removeClass('fa-sort').addClass(currentSortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down');
+
+                var rows = $('tbody tr.searchable-row').get();
+
+                rows.sort(function(a, b) {
+                    var valA = $(a).data(col);
+                    var valB = $(b).data(col);
+
+                    if (valA === undefined || valA === null) valA = '';
+                    if (valB === undefined || valB === null) valB = '';
+
+                    var comparison = 0;
+                    if (typeof valA === 'number' && typeof valB === 'number') {
+                        comparison = valA - valB;
+                    } else if (col === 'id' || col === 'priority1' || col === 'priority2' || col === 'closed' || col === 'status') {
+                        comparison = Number(valA) - Number(valB);
+                    } else {
+                        comparison = String(valA).localeCompare(String(valB), 'tr', { sensitivity: 'base', numeric: true });
+                    }
+
+                    return currentSortDir === 'asc' ? comparison : -comparison;
+                });
+
+                $.each(rows, function(index, row) {
+                    $('tbody').append(row);
+                });
+            });
+        });
+    </script>
+}

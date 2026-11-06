@@ -1,0 +1,380 @@
+B2B Excel Dosyası - Detaylı Yapısal Analiz Raporu
+Analiz Tarihi: 2026-02-04
+Dosya: b2b deneme.xlsx
+Toplam Worksheet: 6
+Toplam Kolon: 43
+Toplam Sorun: 12
+
+📊 Worksheet'lere Genel Bakış
+Worksheet	Satır Sayısı	Kolon Sayısı	Sorun Sayısı
+Urunler	10,565	24	10
+kırılım	337	4	0
+TÜM ARAÇ	25,423	7	1
+ÜRÜN ARAÇ	231,933	9	1
+oem-araç	82,236	4	0
+Markalar	855	2	0
+🔴 Tespit Edilen Kritik Sorunlar
+1. Ürünler Worksheet'i - 10 Sorun
+CAUTION
+
+Bu worksheet en fazla sorunu barındırıyor. Veri kalitesi ve tip tutarlılığı sorunları mevcut.
+
+🔴 Kritik Seviye Sorunlar
+Karışık Veri Tipleri (3 kolon):
+
+İÇ: int (978), float (20), str (2)
+DIŞ: int (952), float (39), str (9)
+GENİŞLİK: int (906), str (63), float (31)
+WARNING
+
+Bu üç kolon, ürün ölçülerini temsil ediyor ancak veri tipleri karışık. String içeren değerler muhtemelen "N/A", "-", veya format hataları. Veritabanında numeric olmalılar.
+
+🟡 Uyarı Seviyesi Sorunlar
+Tamamen Boş Kolonlar (2 kolon):
+
+görsel: %100 NULL (10,564 kayıt)
+MOTOR KODU: %100 NULL (10,564 kayıt)
+NOTE
+
+Bu kolonlar hiç kullanılmıyor. Veritabanı tasarımında nullable olarak tanımlanmalı veya kaldırılmalı.
+
+Non-Unique ID Kolonları (4 kolon):
+
+ÜRÜN SİSTEMDEKİ KODU: 100 unique / 10,564 kayıt (%0.9)
+ÜRÜN GRUP ID: 100 unique / 10,564 kayıt (%0.9)
+PARÇA KOD: 100 unique / 10,564 kayıt (%0.9)
+tecdoc parça kodu: 100 unique / 10,564 kayıt (%0.9)
+IMPORTANT
+
+Bu kolonların isimleri ID/Kod içermesine rağmen unique değil! Muhtemelen ürün varyantları (farklı markalar, fiyatlar) aynı parça kodunu paylaşıyor. Bu, many-to-one ilişki gerektirir.
+
+Kolon Yapısı Detayları:
+
+Kolon	Tip	NULL %	Unique	Min-Max	Notlar
+ÜRÜN SİSTEMDEKİ KODU	str	0%	100	-	Primary key değil!
+ÜRÜN GRUP ID	str	0%	100	-	Foreign key adayı
+görsel	NULL	100%	0	-	Kullanılmıyor
+PARÇA KOD	str	0%	100	-	Marka + parça no
+tecdoc parça kodu	str	0%	100	-	Standardize kod
+MARKA	str	0%	2	-	FAG, SNR
+başlık	str	0%	2	-	Ürün kategorisi
+fiyat1	int	0%	49	2-50	EUR cinsinden
+fiyat2	float	0%	49	2.3-57.5	-
+fiyat3	float	0%	49	2.2-55.0	-
+stok1/2/3	str	0%	2	-	VAR/YOK
+ANA GRUP	int	0%	1	5	Hep 5!
+ALT GRUP	int	0%	2	8-9	-
+İÇ/DIŞ/GENİŞLİK	mixed	0%	36/64/81	0-148	⚠️ Karışık tipler
+MOTOR KODU	NULL	100%	0	-	Kullanılmıyor
+2. TÜM ARAÇ Worksheet'i - 1 Sorun
+Boş İlk Kolon:
+
+Column_1: %100 NULL (25,422 kayıt)
+NOTE
+
+Excel'de muhtemelen boş bir kolon var, temizlenmeli.
+
+Problemli Kolon Yapısı:
+
+AAAA ve AAAAA: Anlamsız kolon isimleri
+AAAA muhtemelen → Araç Markası
+AAAAA muhtemelen → Araç Modeli + Motor Bilgisi (birleştirilmiş)
+Örnek Veri:
+
+AAAA: "ABARTH"
+AAAAA: "ABARTHABARTH RITMO (138A_) 130 TC 2.004.83 - 12.87961301995"
+WARNING
+
+AAAAA kolonu denormalize edilmiş! Marka, model, motor, tarih, güç bilgileri tek kolondasınız. Ayrıştırılmalı.
+
+3. ÜRÜN ARAÇ Worksheet'i - 1 Sorun
+Non-Unique ID:
+
+GRUP ID: 25 unique / 231,932 kayıt (%0.01)
+IMPORTANT
+
+Bu worksheet ürün-araç eşleştirme tablosu (many-to-many). GRUP ID'nin unique olmaması normal ama composite primary key gerekli.
+
+Duplicate Kolonlar:
+
+Üretici Numarası (boşluklu)
+ÜreticiNumarası (boşluksuz)
+CAUTION
+
+Aynı bilgi iki farklı formatta! Veritabanında sadece temiz versiyonu olmalı.
+
+4. kırılım, oem-araç, Markalar Worksheet'leri - Sorun Yok ✅
+Bu worksheet'ler temiz ve iyi yapılandırılmış.
+
+🔗 İlişki Analizi
+WARNING
+
+Otomatik ilişki tespit edilemedi! Bu ciddi bir normalizasyon problemi.
+
+Tespit Edilen Potansiyel İlişkiler (Manuel)
+ÜRÜN GRUP ID
+ANA GRUP + ALT GRUP
+Model ile eşleşme
+MARKA
+tecdoc parça kodu
+URUNLER
+string
+URUN_SISTEMDEKI_KODU
+PK
+string
+URUN_GRUP_ID
+FK
+string
+PARCA_KOD
+string
+tecdoc_parca_kodu
+FK
+string
+MARKA
+FK
+int
+fiyat1
+float
+fiyat2
+float
+fiyat3
+URUN_ARAC
+string
+GRUP_ID
+FK
+string
+UreticiNumarasi
+FK
+string
+Arac_Marka
+FK
+string
+Tip
+KIRILIM
+int
+ANA_GRUP
+PK
+int
+ALT_GRUP
+PK
+TUM_ARAC
+int
+ARAC
+PK
+int
+MODEL
+PK
+string
+MARKA_ADI
+string
+MODEL_ADI
+MARKALAR
+int
+TecDoc_ID
+PK
+string
+Marka_Adi
+OEM_ARAC
+string
+Uretici
+string
+Uretici_Numarasi
+FK
+string
+OE_Marka
+string
+OE_Numarasi
+🎯 Normalizasyon Önerileri
+1. Ürünler Tablosu
+Mevcut Durum: Denormalize
+Sorun:
+
+Aynı parça kodu için birden fazla kayıt (farklı markalar)
+Fiyat ve stok bilgileri ürünle birleştirilmiş
+Önerilen Yapı (3NF):
+Products (Ana Ürün Bilgisi)
+
+sql
+CREATE TABLE Products (
+    ProductID INT PRIMARY KEY IDENTITY,
+    ProductCode NVARCHAR(50) NOT NULL UNIQUE,
+    TecDocCode NVARCHAR(50),
+    Title NVARCHAR(200),
+    CategoryID INT FOREIGN KEY,
+    InnerDiameter DECIMAL(10,2),
+    OuterDiameter DECIMAL(10,2),
+    Width DECIMAL(10,2),
+    INDEX idx_tecdoc (TecDocCode),
+    INDEX idx_product_code (ProductCode)
+);
+ProductVariants (Marka Varyantları)
+
+sql
+CREATE TABLE ProductVariants (
+    VariantID INT PRIMARY KEY IDENTITY,
+    ProductID INT FOREIGN KEY REFERENCES Products(ProductID),
+    ManufacturerID INT FOREIGN KEY REFERENCES Manufacturers(ManufacturerID),
+    ManufacturerPartCode NVARCHAR(100),
+    SystemCode NVARCHAR(50) UNIQUE,
+    ImageURL NVARCHAR(500),
+    INDEX idx_product (ProductID),
+    INDEX idx_manufacturer (ManufacturerID)
+);
+Pricing (Fiyatlandırma)
+
+sql
+CREATE TABLE Pricing (
+    PricingID INT PRIMARY KEY IDENTITY,
+    VariantID INT FOREIGN KEY REFERENCES ProductVariants(VariantID),
+    PriceLevel INT, -- 1, 2, 3
+    Price DECIMAL(10,2),
+    Currency NVARCHAR(3) DEFAULT 'EUR',
+    StockStatus NVARCHAR(20), -- VAR, YOK
+    EffectiveDate DATETIME DEFAULT GETDATE(),
+    INDEX idx_variant (VariantID)
+);
+2. Araç Tablosu
+Mevcut Durum: Kötü Yapı
+Sorunlar:
+
+AAAA, AAAAA gibi anlamsız kolon isimleri
+Birleştirilmiş veri (marka+model+motor)
+İlk kolon tamamen boş
+Önerilen Yapı:
+VehicleBrands
+
+sql
+CREATE TABLE VehicleBrands (
+    BrandID INT PRIMARY KEY,
+    BrandName NVARCHAR(100) NOT NULL UNIQUE
+);
+VehicleModels
+
+sql
+CREATE TABLE VehicleModels (
+    ModelID INT PRIMARY KEY,
+    BrandID INT FOREIGN KEY REFERENCES VehicleBrands(BrandID),
+    ModelName NVARCHAR(200),
+    INDEX idx_brand (BrandID)
+);
+VehicleEngines
+
+sql
+CREATE TABLE VehicleEngines (
+    EngineID INT PRIMARY KEY IDENTITY,
+    ModelID INT FOREIGN KEY REFERENCES VehicleModels(ModelID),
+    EngineName NVARCHAR(100),
+    PowerKW INT,
+    PowerPS INT,
+    Displacement INT, -- ccm
+    StartYear INT,
+    EndYear INT,
+    ProductionStartMonth INT,
+    ProductionEndMonth INT,
+    INDEX idx_model (ModelID)
+);
+3. Ürün-Araç İlişkisi
+Mevcut Durum: İyi Yapı, Ama Temizlik Gerekli
+Sorunlar:
+
+Duplicate kolonlar (Üretici Numarası vs ÜreticiNumarası)
+Model Year string formatında ("08.66 - 07.68")
+Önerilen Yapı:
+ProductVehicleCompatibility
+
+sql
+CREATE TABLE ProductVehicleCompatibility (
+    CompatibilityID INT PRIMARY KEY IDENTITY,
+    ProductID INT FOREIGN KEY REFERENCES Products(ProductID),
+    EngineID INT FOREIGN KEY REFERENCES VehicleEngines(EngineID),
+    StartDate DATE,
+    EndDate DATE,
+    INDEX idx_product (ProductID),
+    INDEX idx_engine (EngineID),
+    INDEX idx_dates (StartDate, EndDate)
+);
+4. OEM Numaralar
+Önerilen Yapı:
+OEMNumbers
+
+sql
+CREATE TABLE OEMNumbers (
+    OEMID INT PRIMARY KEY IDENTITY,
+    ProductID INT FOREIGN KEY REFERENCES Products(ProductID),
+    OEMBrand NVARCHAR(100),
+    OEMNumber NVARCHAR(100),
+    ManufacturerID INT FOREIGN KEY REFERENCES Manufacturers(ManufacturerID),
+    INDEX idx_product (ProductID),
+    INDEX idx_oem_number (OEMNumber)
+);
+🛠️ Veri Kalitesi İyileştirmeleri
+Acil Düzeltmeler
+İÇ, DIŞ, GENİŞLİK Kolonları
+
+python
+# String değerleri temizle
+def clean_dimension(value):
+    if isinstance(value, str):
+        if value in ['0', '-', 'N/A', '']:
+            return None
+        try:
+            return float(value)
+        except:
+            return None
+    return value
+Boş Kolonları Kaldır
+
+görsel → NULL olarak bırak veya kaldır
+MOTOR KODU → Kaldır
+Column_1 (TÜM ARAÇ) → Kaldır
+Duplicate Kolonları Birleştir
+
+Üretici Numarası → UreticiNumarasi (trim whitespace)
+AAAAA Kolonunu Ayrıştır
+
+python
+# Regex pattern to parse combined data
+pattern = r'(.*?)(.*?)\s+([\d.]+)\s+-\s+([\d.]+)([\d]+)([\d]+)([\d]+)'
+📈 İndeks Önerileri
+Kritik İndeksler (Mutlaka Gerekli)
+sql
+-- Ürün aramaları için
+CREATE INDEX idx_products_tecdoc ON Products(TecDocCode);
+CREATE INDEX idx_products_code ON Products(ProductCode);
+-- Araç uyumluluk sorguları için
+CREATE INDEX idx_compatibility_product ON ProductVehicleCompatibility(ProductID);
+CREATE INDEX idx_compatibility_engine ON ProductVehicleCompatibility(EngineID);
+CREATE INDEX idx_compatibility_dates ON ProductVehicleCompatibility(StartDate, EndDate);
+-- OEM numarası aramaları için
+CREATE INDEX idx_oem_number ON OEMNumbers(OEMNumber);
+CREATE INDEX idx_oem_product ON OEMNumbers(ProductID);
+-- Varyant aramaları için
+CREATE INDEX idx_variants_product ON ProductVariants(ProductID);
+CREATE INDEX idx_variants_manufacturer ON ProductVariants(ManufacturerID);
+🚨 Öncelikli Aksiyon Listesi
+Acil - İÇ/DIŞ/GENİŞLİK kolonlarındaki string değerleri temizle
+Acil - AAAAA kolonunu ayrıştır (marka, model, motor, tarih, güç)
+Yüksek - Ürünler tablosunu normalize et (Products, ProductVariants, Pricing)
+Yüksek - Duplicate kolonları kaldır
+Orta - Boş kolonları temizle
+Orta - Araç tablosunu yeniden yapılandır
+Düşük - İndeksleri ekle
+📝 Sonuç ve Öneriler
+IMPORTANT
+
+Mevcut Excel yapısı veritabanı tasarımı için uygun değil. Ciddi normalizasyon gerekiyor.
+
+Ana Sorunlar:
+✅ Denormalizasyon - Veriler birleştirilmiş
+✅ Veri Kalitesi - Karışık tipler, boş kolonlar
+✅ İsimlendirme - Anlamsız kolon isimleri
+✅ Duplicate Veriler - Aynı bilgi farklı formatlarda
+Başarılı Noktalar:
+✅ kırılım worksheet'i iyi yapılandırılmış
+✅ oem-araç worksheet'i temiz
+✅ Markalar worksheet'i basit ve etkili
+Tavsiyeler:
+ETL Pipeline oluşturun (Excel → Normalize DB)
+Veri validasyon kuralları ekleyin
+Foreign key constraints kullanın
+Transaction logging yapın veri kaybını önlemek için

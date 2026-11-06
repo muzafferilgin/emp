@@ -1,0 +1,1037 @@
+@model IEnumerable<EMP.Models.Discount>
+@{
+    ViewData["Title"] = "Kampanya ve İskonto Yönetimi";
+    Layout = "_AdminLayout";
+
+    var list = Model?.ToList() ?? new List<EMP.Models.Discount>();
+    var now = DateTime.Now;
+    int totalCount = list.Count;
+    int activeCount = list.Count(d => d.IsActive == true && (d.ValidTo == null || d.ValidTo >= now));
+    int productAndGroupCount = list.Count(d => d.DiscountScope == "product" || d.DiscountScope == "product_group" || d.DiscountScope == "category" || d.DiscountScope == "brand");
+    int customerFocusedCount = list.Count(d => d.DiscountScope == "customer_group" || !string.IsNullOrEmpty(d.CustomerTypeRestriction) || d.DiscountCustomerGroups.Any());
+    int totalUsed = list.Sum(d => d.UsedCount ?? 0);
+}
+
+<header class="top-bar">
+    <div class="search-box" style="width: 380px;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="campaignSearchInput" placeholder="Kampanya adı, kupon kodu veya kapsam ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="Create" class="primary-btn" style="text-decoration: none; padding: 11px 22px; border-radius: 12px; background: linear-gradient(135deg, #7f56d9 0%, #0086c9 100%); box-shadow: 0 6px 20px rgba(127, 86, 217, 0.35);">
+            <i class="fas fa-plus-circle"></i> Yeni Kampanya Oluştur
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <!-- Hero Header -->
+    <div class="campaign-hero">
+        <div>
+            <div class="hero-eyebrow">
+                <i class="fas fa-bolt"></i> B2B & E-TİCARET KAMPANYA MOTORU
+            </div>
+            <h1>Kampanyalar ve Dinamik İskontolar</h1>
+            <p>Ürün bazlı, parça grubu bazlı, kategori/marka bazlı ve müşteri türü (Bayi / VIP) odaklı kampanya kurgularınızı tek merkezden yönetin.</p>
+        </div>
+        <div class="hero-quick-stats">
+            <div class="mini-stat">
+                <span class="mini-label">Toplam Kullanım</span>
+                <span class="mini-val">@totalUsed <small>Sipariş</small></span>
+            </div>
+            <div class="mini-divider"></div>
+            <div class="mini-stat">
+                <span class="mini-label">Sistem Durumu</span>
+                <span class="mini-val" style="color: #12b76a;"><i class="fas fa-circle" style="font-size: 9px;"></i> Otomatik Hesaplama Aktif</span>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="toast-banner success">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <i class="fas fa-check-circle" style="font-size: 18px;"></i>
+                <span>@TempData["Success"]</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;"><i class="fas fa-times"></i></button>
+        </div>
+    }
+
+    <!-- 4 KPI Stats Cards -->
+    <div class="stats-grid" style="margin-bottom: 28px;">
+        <div class="stat-card purple">
+            <div class="stat-icon">
+                <i class="fas fa-bullhorn"></i>
+            </div>
+            <div class="stat-details">
+                <h3>Toplam Kampanya</h3>
+                <div class="value">@totalCount</div>
+                <span class="trend up"><i class="fas fa-layer-group"></i> Tüm kurgular</span>
+            </div>
+        </div>
+
+        <div class="stat-card" style="border-color: rgba(18, 183, 106, 0.25);">
+            <div class="stat-icon" style="background: rgba(18, 183, 106, 0.12); color: #12b76a;">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div class="stat-details">
+                <h3>Aktif Kampanyalar</h3>
+                <div class="value" style="color: #12b76a;">@activeCount</div>
+                <span class="trend up">Şu an sepette geçerli</span>
+            </div>
+        </div>
+
+        <div class="stat-card blue">
+            <div class="stat-icon">
+                <i class="fas fa-boxes-stacked"></i>
+            </div>
+            <div class="stat-details">
+                <h3>Ürün & Parça Grubu Bazlı</h3>
+                <div class="value">@productAndGroupCount</div>
+                <span class="trend" style="color: #38bdf8;">Stok & grup hedefli</span>
+            </div>
+        </div>
+
+        <div class="stat-card gold">
+            <div class="stat-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-details">
+                <h3>Müşteri Türü & Bayi Özel</h3>
+                <div class="value">@customerFocusedCount</div>
+                <span class="trend" style="color: #f79009;">Cari grubu ayrıcalıklı</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Piyasada En Çok Tercih Edilen Hazır Kampanya Kurguları (1-Tıkla Başlat) -->
+    <div class="template-strip">
+        <div class="template-strip-header">
+            <div>
+                <h4><i class="fas fa-wand-magic-sparkles" style="color: #a78bfa;"></i> Piyasada En Çok Yapılan Kampanya Şablonları ile Hızlı Başla</h4>
+                <p>Tek tıkla hazır B2B yedek parça kampanya kurgusunu yükleyin ve kendi ürün/müşteri gruplarınıza uyarlayın.</p>
+            </div>
+        </div>
+        <div class="template-cards-row">
+            <a asp-action="Create" asp-route-template="product_group_percent" class="tpl-card">
+                <div class="tpl-icon purple"><i class="fas fa-layer-group"></i></div>
+                <div class="tpl-info">
+                    <span class="tpl-badge">ÜRÜN GRUBU BAZLI</span>
+                    <strong>Parça Grubu % İskonto</strong>
+                    <small>Fren, Filtre, Debriyaj vb. gruplarda yüzdesel sezon indirimi</small>
+                </div>
+                <i class="fas fa-arrow-right tpl-arrow"></i>
+            </a>
+
+            <a asp-action="Create" asp-route-template="buy_x_pay_y" class="tpl-card">
+                <div class="tpl-icon rose"><i class="fas fa-gift"></i></div>
+                <div class="tpl-info">
+                    <span class="tpl-badge">ÇOK AL AZ ÖDE / BEDELSİZ</span>
+                    <strong>10 Al 9 Öde (Koli Fırsatı)</strong>
+                    <small>Sarf malzemeleri, filtre ve balatalarda adet/koli bazlı bedelsiz ürün</small>
+                </div>
+                <i class="fas fa-arrow-right tpl-arrow"></i>
+            </a>
+
+            <a asp-action="Create" asp-route-template="b2b_cascade" class="tpl-card">
+                <div class="tpl-icon amber"><i class="fas fa-handshake"></i></div>
+                <div class="tpl-info">
+                    <span class="tpl-badge">MÜŞTERİ TÜRÜ BAZLI</span>
+                    <strong>Bayi Özel %15 + %5 Kaskad</strong>
+                    <small>Sadece Bayi, Altın veya VIP cari gruplarına özel kademeli iskonto</small>
+                </div>
+                <i class="fas fa-arrow-right tpl-arrow"></i>
+            </a>
+
+            <a asp-action="Create" asp-route-template="product_spotlight" class="tpl-card">
+                <div class="tpl-icon emerald"><i class="fas fa-box-open"></i></div>
+                <div class="tpl-info">
+                    <span class="tpl-badge">ÜRÜN BAZLI</span>
+                    <strong>Seçili Ürünlerde Stok Eritme</strong>
+                    <small>Belirli OEM / stok kartlarında özel indirim veya net kampanya fiyatı</small>
+                </div>
+                <i class="fas fa-arrow-right tpl-arrow"></i>
+            </a>
+
+            <a asp-action="Create" asp-route-template="cart_threshold" class="tpl-card">
+                <div class="tpl-icon sky"><i class="fas fa-shopping-basket"></i></div>
+                <div class="tpl-info">
+                    <span class="tpl-badge">SEPET BAZLI</span>
+                    <strong>5.000 TL Üzeri 500 TL İndirim</strong>
+                    <small>Sepet büyüklüğünü artıran baremli anında TL indirim kurgusu</small>
+                </div>
+                <i class="fas fa-arrow-right tpl-arrow"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-tabs">
+            <button type="button" class="filter-tab active" data-filter="all">
+                Tümü <span class="tab-count">@totalCount</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="active">
+                <i class="fas fa-circle" style="color:#12b76a; font-size:8px;"></i> Aktif <span class="tab-count">@activeCount</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="product">
+                <i class="fas fa-cube"></i> Ürün Bazlı
+            </button>
+            <button type="button" class="filter-tab" data-filter="product_group">
+                <i class="fas fa-layer-group"></i> Ürün Grubu Bazlı
+            </button>
+            <button type="button" class="filter-tab" data-filter="customer_group">
+                <i class="fas fa-users"></i> Müşteri Türü / Grubu
+            </button>
+            <button type="button" class="filter-tab" data-filter="category_brand">
+                <i class="fas fa-tags"></i> Kategori & Marka
+            </button>
+            <button type="button" class="filter-tab" data-filter="global">
+                <i class="fas fa-globe"></i> Genel Sepet
+            </button>
+        </div>
+    </div>
+
+    <!-- Campaigns Table -->
+    <div class="table-responsive" style="margin-top: 0;">
+        <table class="data-table" id="campaignsTable">
+            <thead>
+                <tr>
+                    <th style="width: 28%;">Kampanya & Kupon Kodu</th>
+                    <th style="width: 16%;">İndirim Kurgusu</th>
+                    <th style="width: 22%;">Kapsam & Hedef Kitle</th>
+                    <th style="width: 14%;">Geçerlilik & Kota</th>
+                    <th style="width: 8%; text-align:center;">Öncelik</th>
+                    <th style="width: 12%; text-align:right;">Durum & İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!list.Any())
+                {
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 60px 20px;">
+                            <div style="font-size: 42px; color: var(--text-secondary); margin-bottom: 12px;"><i class="fas fa-ticket-alt"></i></div>
+                            <h3 style="font-size: 18px; margin-bottom: 6px;">Henüz tanımlı kampanya bulunmuyor</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px;">Yukarıdaki hazır şablonlardan birini seçerek veya yeni kampanya oluşturarak hemen başlayabilirsiniz.</p>
+                            <a asp-action="Create" class="primary-btn" style="display:inline-flex; text-decoration:none;">
+                                <i class="fas fa-plus"></i> İlk Kampanyayı Oluştur
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in list)
+                {
+                    bool isExpired = item.ValidTo.HasValue && item.ValidTo.Value < now;
+                    bool isEffectiveActive = item.IsActive == true && !isExpired;
+                    string scope = (item.DiscountScope ?? "global").ToLowerInvariant();
+                    string dtype = (item.DiscountType ?? "yüzde").ToLowerInvariant();
+                    string badgeColor = string.IsNullOrWhiteSpace(item.BadgeColor) ? "purple" : item.BadgeColor;
+                    bool hasCustomerTarget = scope == "customer_group" || !string.IsNullOrWhiteSpace(item.CustomerTypeRestriction) || item.DiscountCustomerGroups.Any();
+
+                    var prodCount = string.IsNullOrWhiteSpace(item.ApplicableProducts) ? 0 : item.ApplicableProducts.Split(new[] { ',', ';', '|' }, StringSplitOptions.RemoveEmptyEntries).Length;
+                    var pgList = string.IsNullOrWhiteSpace(item.ApplicableProductGroups)
+                        ? new string[0]
+                        : (item.ApplicableProductGroups.Contains("||")
+                            ? item.ApplicableProductGroups.Split("||", StringSplitOptions.RemoveEmptyEntries)
+                            : item.ApplicableProductGroups.Split(',', StringSplitOptions.RemoveEmptyEntries));
+
+                    <tr class="campaign-row"
+                        data-active="@(isEffectiveActive ? "true" : "false")"
+                        data-scope="@scope"
+                        data-customer="@(hasCustomerTarget ? "true" : "false")"
+                        data-search="@($"{item.CampaignName} {item.DiscountCode} {item.Description} {item.ApplicableProductGroups} {item.CustomerTypeRestriction}".ToLowerInvariant())">
+                        <td>
+                            <div style="display: flex; align-items: flex-start; gap: 14px;">
+                                <div class="camp-avatar @badgeColor">
+                                    @if (dtype == "x_al_y_ode")
+                                    {
+                                        <i class="fas fa-gift"></i>
+                                    }
+                                    else if (dtype == "kargo_bedava")
+                                    {
+                                        <i class="fas fa-truck-fast"></i>
+                                    }
+                                    else if (dtype == "sabit")
+                                    {
+                                        <i class="fas fa-lira-sign"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-percent"></i>
+                                    }
+                                </div>
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom: 4px;">
+                                        <span style="font-weight: 700; font-size: 15px; color: var(--text-primary);">
+                                            @(string.IsNullOrWhiteSpace(item.CampaignName) ? item.DiscountCode : item.CampaignName)
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(item.BadgeText))
+                                        {
+                                            <span class="mini-badge @badgeColor">@item.BadgeText</span>
+                                        }
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="code-chip" onclick="copyCode('@item.DiscountCode', this)" title="Kodu Kopyala">
+                                            <i class="fas fa-ticket-alt"></i>
+                                            <span>@item.DiscountCode</span>
+                                            <i class="far fa-copy copy-ic"></i>
+                                        </button>
+                                        @if (item.IsAutoApply == false)
+                                        {
+                                            <span class="apply-mode coupon"><i class="fas fa-key"></i> Kupon Kodlu</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="apply-mode auto"><i class="fas fa-bolt"></i> Otomatik</span>
+                                        }
+                                        @if (item.CanCombine == true)
+                                        {
+                                            <span class="apply-mode combine" title="Diğer indirimlerle birleşebilir"><i class="fas fa-link"></i> Birleşebilir</span>
+                                        }
+                                        @if (item.ShowOnBanner == true && !string.IsNullOrWhiteSpace(item.BannerImageUrl))
+                                        {
+                                            <span class="apply-mode" style="background:rgba(244,63,94,0.16); color:#fda4af; border:1px solid rgba(244,63,94,0.35);">
+                                                <i class="fas fa-tv"></i> Ana Sayfa Slider'da
+                                            </span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.BannerImageUrl))
+                                    {
+                                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+                                            <a href="@item.BannerImageUrl" target="_blank" title="Kampanya Banner Görselini Büyüt">
+                                                <img src="@item.BannerImageUrl" alt="Banner" style="height: 34px; width: 112px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18);" />
+                                            </a>
+                                            @if (!string.IsNullOrWhiteSpace(item.BannerTargetUrl))
+                                            {
+                                                <a href="@item.BannerTargetUrl" target="_blank" style="font-size: 11px; color: #38bdf8; text-decoration: none;">
+                                                    <i class="fas fa-arrow-up-right-from-square"></i> Hedef Link
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                                    {
+                                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px; max-width: 390px; line-height: 1.4;">
+                                            @item.Description
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- İndirim Kurgusu -->
+                        <td>
+                            @if (dtype == "x_al_y_ode")
+                            {
+                                <div class="value-pill rose">
+                                    @(item.BuyQuantity ?? 10) AL @(item.PayQuantity ?? 9) ÖDE
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+                                    @((item.BuyQuantity ?? 10) - (item.PayQuantity ?? 9)) Adet Bedelsiz Ürün
+                                </div>
+                            }
+                            else if (dtype == "kargo_bedava")
+                            {
+                                <div class="value-pill sky">
+                                    <i class="fas fa-truck"></i> ÜCRETSİZ KARGO
+                                </div>
+                                @if ((item.MinOrderAmount ?? 0) > 0)
+                                {
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+                                        Min. Sepet: @item.MinOrderAmount?.ToString("N0") TL
+                                    </div>
+                                }
+                            }
+                            else if (dtype == "sabit")
+                            {
+                                <div class="value-pill emerald">
+                                    @item.DiscountValue.ToString("N0") TL İNDİRİM
+                                </div>
+                                @if ((item.MinOrderAmount ?? 0) > 0)
+                                {
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+                                        Min. Sepet: @item.MinOrderAmount?.ToString("N0") TL
+                                    </div>
+                                }
+                            }
+                            else if (dtype == "ozel_fiyat")
+                            {
+                                <div class="value-pill amber">
+                                    NET @item.DiscountValue.ToString("N2") TL
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+                                    Sabit Kampanya Fiyatı
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="value-pill purple">
+                                    %@item.DiscountValue.ToString("0.##")
+                                    @if ((item.SecondaryDiscountValue ?? 0) > 0)
+                                    {
+                                        <span>+ %@item.SecondaryDiscountValue?.ToString("0.##")</span>
+                                    }
+                                    İSKONTO
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 5px;">
+                                    @if ((item.MinQuantity ?? 1) > 1)
+                                    {
+                                        <span>Min. @item.MinQuantity Adet Alımda</span>
+                                    }
+                                    else if ((item.MinOrderAmount ?? 0) > 0)
+                                    {
+                                        <span>Min. @item.MinOrderAmount?.ToString("N0") TL Sepette</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Alt limitsiz net oran</span>
+                                    }
+                                </div>
+                            }
+                        </td>
+
+                        <!-- Kapsam & Hedef Kitle -->
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 6px;">
+                                @if (scope == "product")
+                                {
+                                    <span class="scope-tag product">
+                                        <i class="fas fa-cube"></i> Ürün Bazlı (@(prodCount > 0 ? $"{prodCount} Seçili Ürün" : "Stok Kartı"))
+                                    </span>
+                                }
+                                else if (scope == "product_group")
+                                {
+                                    <span class="scope-tag product-group">
+                                        <i class="fas fa-layer-group"></i> Ürün Grubu Bazlı (@(pgList.Length > 0 ? $"{pgList.Length} Grup" : "Parça Grubu"))
+                                    </span>
+                                    @if (pgList.Any())
+                                    {
+                                        <div style="font-size: 11.5px; color: var(--text-secondary);">
+                                            @string.Join(" • ", pgList.Take(3)) @(pgList.Length > 3 ? $" +{pgList.Length - 3}" : "")
+                                        </div>
+                                    }
+                                }
+                                else if (scope == "category")
+                                {
+                                    <span class="scope-tag category">
+                                        <i class="fas fa-folder-tree"></i> Kategori Bazlı (@item.DiscountCategories.Count Kategori)
+                                    </span>
+                                    @if (item.DiscountCategories.Any())
+                                    {
+                                        <div style="font-size: 11.5px; color: var(--text-secondary);">
+                                            @string.Join(", ", item.DiscountCategories.Where(c => c.Category != null).Select(c => c.Category!.CategoryNameTr).Take(3))
+                                        </div>
+                                    }
+                                }
+                                else if (scope == "brand")
+                                {
+                                    <span class="scope-tag brand">
+                                        <i class="fas fa-copyright"></i> Marka Bazlı (@item.DiscountBrands.Count Marka)
+                                    </span>
+                                    @if (item.DiscountBrands.Any())
+                                    {
+                                        <div style="font-size: 11.5px; color: var(--text-secondary);">
+                                            @string.Join(", ", item.DiscountBrands.Where(b => b.Manufacturer != null).Select(b => b.Manufacturer!.CompanyName).Take(3))
+                                        </div>
+                                    }
+                                }
+                                else if (scope == "customer_group")
+                                {
+                                    <span class="scope-tag customer">
+                                        <i class="fas fa-user-tag"></i> Müşteri Türü / Grubu Özel
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="scope-tag global">
+                                        <i class="fas fa-globe"></i> Tüm Ürünler & Genel Sepet
+                                    </span>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(item.CustomerTypeRestriction) || item.DiscountCustomerGroups.Any())
+                                {
+                                    <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+                                        <i class="fas fa-users" style="font-size: 11px; color: #f79009;"></i>
+                                        @if (!string.IsNullOrWhiteSpace(item.CustomerTypeRestriction))
+                                        {
+                                            <span class="cust-chip">@item.CustomerTypeRestriction.ToUpperInvariant()</span>
+                                        }
+                                        @foreach (var cg in item.DiscountCustomerGroups.Where(x => x.Group != null).Take(3))
+                                        {
+                                            <span class="cust-chip">@cg.Group!.GroupName</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </td>
+
+                        <!-- Geçerlilik & Kota -->
+                        <td>
+                            <div style="font-size: 12.5px; color: var(--text-primary); font-weight: 500;">
+                                <i class="far fa-calendar-alt" style="color: var(--text-secondary); margin-right: 4px;"></i>
+                                @(item.ValidFrom?.ToString("dd.MM.yyyy") ?? "Başlangıçsız") - @(item.ValidTo?.ToString("dd.MM.yyyy") ?? "Süresiz")
+                            </div>
+                            @{
+                                var prodQuotas = EMP.Models.CampaignQuotaHelper.Parse(item.ProductQuotasJson);
+                                int totalProdQuota = prodQuotas.Values.Where(q => q.Quota > 0).Sum(q => q.Quota);
+                                int totalProdSold = prodQuotas.Values.Where(q => q.Quota > 0).Sum(q => q.Sold);
+
+                                int used = totalProdQuota > 0 ? totalProdSold : (item.UsedCount ?? 0);
+                                int? limit = totalProdQuota > 0 ? totalProdQuota : item.UsageLimit;
+                                int pct = (limit.HasValue && limit.Value > 0) ? Math.Min(100, (int)Math.Round((double)used * 100 / limit.Value)) : 15;
+                            }
+                            <div style="margin-top: 8px;">
+                                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); margin-bottom:4px;">
+                                    <span>@(totalProdQuota > 0 ? "Kampanya Kotası:" : "Satış / Kullanım:") <strong style="color:var(--text-primary);">@used</strong> / @(limit?.ToString() ?? "∞") Adet</span>
+                                    @if (item.ValidTo.HasValue && item.ValidTo.Value >= now)
+                                    {
+                                        int daysLeft = (int)Math.Ceiling((item.ValidTo.Value - now).TotalDays);
+                                        <span style="color:#38bdf8;">@daysLeft gün kaldı</span>
+                                    }
+                                </div>
+                                <div class="quota-bar">
+                                    <div class="quota-fill" style="width: @(pct)%;"></div>
+                                </div>
+                                @if (item.AutoEndOnStockOut ?? true)
+                                {
+                                    <div style="font-size: 10.5px; color: #fbbf24; margin-top: 4px;">
+                                        <i class="fas fa-bolt"></i> Kota/Stok bitince otomatik biter
+                                    </div>
+                                }
+                            </div>
+                        </td>
+
+                        <!-- Öncelik -->
+                        <td style="text-align: center;">
+                            <span class="priority-circle" title="Öncelik Sırası">@item.DiscountPriority</span>
+                        </td>
+
+                        <!-- Durum & İşlem -->
+                        <td style="text-align: right;">
+                            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+                                <label class="toggle-switch" title="Aktif / Pasif Değiştir">
+                                    <input type="checkbox" checked="@(item.IsActive == true)" onchange="toggleCampaignStatus(@item.DiscountId, this)" />
+                                    <span class="toggle-slider"></span>
+                                </label>
+
+                                <a asp-action="Edit" asp-route-id="@item.DiscountId" class="icon-action-btn edit" title="Kampanyayı Düzenle">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+
+                                <form asp-action="Duplicate" asp-route-id="@item.DiscountId" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="icon-action-btn copy" title="Kampanyayı Kopyala / Çoğalt">
+                                        <i class="far fa-clone"></i>
+                                    </button>
+                                </form>
+
+                                <form asp-action="Delete" asp-route-id="@item.DiscountId" method="post" onsubmit="return confirm('Bu kampanyayı kalıcı olarak silmek istediğinize emin misiniz?');" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="icon-action-btn delete" title="Sil">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            @if (isExpired)
+                            {
+                                <div style="font-size: 11px; color: #f04438; margin-top: 5px; font-weight: 600;">
+                                    <i class="fas fa-clock"></i> Süresi Doldu
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .campaign-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            background: linear-gradient(135deg, rgba(127, 86, 217, 0.14) 0%, rgba(0, 134, 201, 0.1) 100%);
+            border: 1px solid rgba(127, 86, 217, 0.25);
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+        }
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #a78bfa;
+            background: rgba(127, 86, 217, 0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .campaign-hero h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .campaign-hero p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            max-width: 680px;
+        }
+        .hero-quick-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(12, 17, 29, 0.65);
+            border: 1px solid var(--border-color);
+            padding: 16px 24px;
+            border-radius: 16px;
+            white-space: nowrap;
+        }
+        .mini-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .mini-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .mini-val {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .mini-divider {
+            width: 1px;
+            height: 34px;
+            background: var(--border-color);
+        }
+
+        .toast-banner.success {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(18, 183, 106, 0.12);
+            border: 1px solid rgba(18, 183, 106, 0.3);
+            color: #32d583;
+            padding: 14px 20px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Template Strip */
+        .template-strip {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px 24px;
+            margin-bottom: 28px;
+        }
+        .template-strip-header h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .template-strip-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .template-cards-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 14px;
+        }
+        .tpl-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .tpl-card:hover {
+            transform: translateY(-3px);
+            background: rgba(127, 86, 217, 0.08);
+            border-color: rgba(127, 86, 217, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+        .tpl-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .tpl-icon.purple { background: rgba(127, 86, 217, 0.15); color: #a78bfa; }
+        .tpl-icon.rose { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+        .tpl-icon.amber { background: rgba(247, 144, 9, 0.15); color: #fbbf24; }
+        .tpl-icon.emerald { background: rgba(18, 183, 106, 0.15); color: #34d399; }
+        .tpl-icon.sky { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+
+        .tpl-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding-right: 14px;
+        }
+        .tpl-badge {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #98a2b3;
+        }
+        .tpl-info strong {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .tpl-info small {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+        .tpl-arrow {
+            position: absolute;
+            right: 14px;
+            top: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            transition: transform 0.2s;
+        }
+        .tpl-card:hover .tpl-arrow {
+            transform: translateX(3px);
+            color: #a78bfa;
+        }
+
+        /* Filter Tabs */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .filter-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-tab {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .filter-tab:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .filter-tab.active {
+            background: rgba(127, 86, 217, 0.16);
+            border-color: rgba(127, 86, 217, 0.5);
+            color: #fff;
+            font-weight: 600;
+        }
+        .tab-count {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        /* Table elements */
+        .camp-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .camp-avatar.purple { background: rgba(127, 86, 217, 0.15); color: #a78bfa; border: 1px solid rgba(127, 86, 217, 0.3); }
+        .camp-avatar.emerald { background: rgba(18, 183, 106, 0.15); color: #34d399; border: 1px solid rgba(18, 183, 106, 0.3); }
+        .camp-avatar.amber { background: rgba(247, 144, 9, 0.15); color: #fbbf24; border: 1px solid rgba(247, 144, 9, 0.3); }
+        .camp-avatar.rose { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+        .camp-avatar.sky { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3); }
+
+        .mini-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .mini-badge.purple { background: rgba(127, 86, 217, 0.2); color: #c4b5fd; }
+        .mini-badge.emerald { background: rgba(18, 183, 106, 0.2); color: #6ee7b7; }
+        .mini-badge.amber { background: rgba(247, 144, 9, 0.2); color: #fde68a; }
+        .mini-badge.rose { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+        .mini-badge.sky { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; }
+
+        .code-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: monospace;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .code-chip:hover {
+            border-color: #a78bfa;
+            background: rgba(127, 86, 217, 0.12);
+            color: #fff;
+        }
+        .apply-mode {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .apply-mode.auto { background: rgba(18, 183, 106, 0.1); color: #34d399; }
+        .apply-mode.coupon { background: rgba(247, 144, 9, 0.12); color: #fbbf24; }
+        .apply-mode.combine { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
+
+        .value-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+        .value-pill.purple { background: rgba(127, 86, 217, 0.15); color: #c4b5fd; border: 1px solid rgba(127, 86, 217, 0.3); }
+        .value-pill.emerald { background: rgba(18, 183, 106, 0.15); color: #6ee7b7; border: 1px solid rgba(18, 183, 106, 0.3); }
+        .value-pill.amber { background: rgba(247, 144, 9, 0.15); color: #fde68a; border: 1px solid rgba(247, 144, 9, 0.3); }
+        .value-pill.rose { background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+        .value-pill.sky { background: rgba(14, 165, 233, 0.15); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.3); }
+
+        .scope-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+            width: fit-content;
+        }
+        .scope-tag.product { background: rgba(16, 185, 129, 0.12); color: #34d399; }
+        .scope-tag.product-group { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
+        .scope-tag.category { background: rgba(168, 85, 247, 0.12); color: #c084fc; }
+        .scope-tag.brand { background: rgba(236, 72, 153, 0.12); color: #f472b6; }
+        .scope-tag.customer { background: rgba(247, 144, 9, 0.14); color: #fbbf24; }
+        .scope-tag.global { background: rgba(255, 255, 255, 0.06); color: #cbd5e1; }
+
+        .cust-chip {
+            font-size: 10.5px;
+            font-weight: 600;
+            background: rgba(247, 144, 9, 0.14);
+            border: 1px solid rgba(247, 144, 9, 0.3);
+            color: #fbbf24;
+            padding: 1px 7px;
+            border-radius: 6px;
+        }
+
+        .quota-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .quota-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7f56d9, #38bdf8);
+            border-radius: 6px;
+        }
+
+        .priority-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: rgba(255, 255, 255, 0.12);
+            transition: .25s;
+            border-radius: 22px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #12b76a;
+        }
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        .icon-action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+        .icon-action-btn.edit:hover { background: rgba(127, 86, 217, 0.2); color: #c4b5fd; border-color: rgba(127, 86, 217, 0.4); }
+        .icon-action-btn.copy:hover { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+        .icon-action-btn.delete:hover { background: rgba(240, 68, 56, 0.2); color: #fda4af; border-color: rgba(240, 68, 56, 0.4); }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function copyCode(code, btn) {
+            navigator.clipboard.writeText(code);
+            const icon = btn.querySelector('.copy-ic');
+            icon.className = 'fas fa-check copy-ic';
+            btn.style.borderColor = '#12b76a';
+            btn.style.color = '#34d399';
+            setTimeout(() => {
+                icon.className = 'far fa-copy copy-ic';
+                btn.style.borderColor = '';
+                btn.style.color = '';
+            }, 1500);
+        }
+
+        function toggleCampaignStatus(id, checkbox) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+            fetch(`/Campaigns/ToggleStatus/${id}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'RequestVerificationToken': token || ''
+                }
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (!res.success) {
+                    checkbox.checked = !checkbox.checked;
+                    alert(res.message || 'Durum güncellenemedi.');
+                } else {
+                    const row = checkbox.closest('.campaign-row');
+                    if (row) row.setAttribute('data-active', res.isActive ? 'true' : 'false');
+                }
+            })
+            .catch(() => {
+                checkbox.checked = !checkbox.checked;
+            });
+        }
+
+        $(document).ready(function () {
+            let activeFilter = 'all';
+
+            function applyFilters() {
+                const search = ($('#campaignSearchInput').val() || '').toLowerCase().trim();
+                $('.campaign-row').each(function () {
+                    const $row = $(this);
+                    const rowScope = $row.attr('data-scope');
+                    const rowActive = $row.attr('data-active') === 'true';
+                    const rowCustomer = $row.attr('data-customer') === 'true';
+                    const rowText = $row.attr('data-search') || '';
+
+                    let matchTab = true;
+                    if (activeFilter === 'active') matchTab = rowActive;
+                    else if (activeFilter === 'product') matchTab = (rowScope === 'product');
+                    else if (activeFilter === 'product_group') matchTab = (rowScope === 'product_group');
+                    else if (activeFilter === 'customer_group') matchTab = (rowScope === 'customer_group' || rowCustomer);
+                    else if (activeFilter === 'category_brand') matchTab = (rowScope === 'category' || rowScope === 'brand');
+                    else if (activeFilter === 'global') matchTab = (rowScope === 'global');
+
+                    const matchSearch = !search || rowText.indexOf(search) > -1;
+                    $row.toggle(matchTab && matchSearch);
+                });
+            }
+
+            $('.filter-tab').on('click', function () {
+                $('.filter-tab').removeClass('active');
+                $(this).addClass('active');
+                activeFilter = $(this).data('filter');
+                applyFilters();
+            });
+
+            $('#campaignSearchInput').on('input', applyFilters);
+        });
+    </script>
+}

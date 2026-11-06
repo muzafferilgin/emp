@@ -1,0 +1,247 @@
+@model EMP.Models.AdminUserViewModel
+@{
+    bool isEdit = Model.AuthUserId > 0;
+    ViewData["Title"] = isEdit ? "Kullanıcı Düzenle" : "Yeni Kullanıcı Ekle";
+}
+
+<header class="top-bar">
+    <a asp-action="Users" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>@ViewData["Title"]</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            @(isEdit ? "Kullanıcının giriş bilgilerini ve yetkilerini güncelleyin." : "Sistem için yeni bir kullanıcı hesabı ve profili oluşturun.")
+        </p>
+
+        <form asp-action="@(isEdit ? "EditUser" : "CreateUser")" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="AuthUserId" />
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="section-title">Giriş Bilgileri</div>
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="Email">E-posta (Kullanıcı Adı)</label>
+                    <input asp-for="Email" type="email" required />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password">@(isEdit ? "Yeni Şifre (Değiştirmek istemiyorsanız boş bırakın)" : "Şifre")</label>
+                    <input asp-for="Password" type="password" required="@(!isEdit)" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="section-title">Profil Bilgileri</div>
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="FirstName">Ad</label>
+                    <input asp-for="FirstName" required />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName">Soyad</label>
+                    <input asp-for="LastName" required />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                          <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="PhoneNumber">Telefon Numarası</label>
+                    <input asp-for="PhoneNumber" type="tel" placeholder="05xx ..." />
+                </div>
+                <div class="form-group">
+                    <label asp-for="TenantId">Bağlı B2B Sitesi (Firma/Şube)</label>
+                    <select asp-for="TenantId" id="TenantIdSelect">
+                        <option value="">--- B2B Sitesi Seçin (Opsiyonel) ---</option>
+                        @if (Model.AvailableTenants != null)
+                        {
+                            foreach (var t in Model.AvailableTenants)
+                            {
+                                <option value="@t.TenantId">@t.Name (@t.TenantId)</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="CustomerId">Bağlı Şirket (Müşteri)</label>
+                    <select asp-for="CustomerId" id="CustomerIdSelect">
+                        <option value="">--- Şirket Seçin (Opsiyonel) ---</option>
+                        @if (Model.AvailableCustomers != null)
+                        {
+                            foreach (var c in Model.AvailableCustomers)
+                            {
+                                <option value="@c.CustomerId" data-tenant="@c.TenantId">@c.CompanyName</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Role">Bu Kiracıdaki Rolü (Tenant Role)</label>
+                    <select asp-for="Role">
+                        <option value="">--- Varsayılan (Customer / Bayi) ---</option>
+                        <option value="Admin">Admin (Firma Yöneticisi)</option>
+                        <option value="Personel">Personel (Firma Çalışanı)</option>
+                        <option value="Customer">Customer (Bayi / Müşteri)</option>
+                        <option value="SuperAdmin">SuperAdmin (Sistem Yöneticisi)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Yetkilendirme (Roller)</div>
+        <div class="roles-container">
+            @if (Model.AvailableRoles != null)
+            {
+                foreach (var role in Model.AvailableRoles)
+                {
+                    <label class="role-checkbox" title="@role.NormalizedRoleName">
+                        <input type="checkbox" name="SelectedRoleIds" value="@role.Id" 
+                               @(Model.SelectedRoleIds.Contains(role.Id) ? "checked" : "") />
+                        <div class="role-box">
+                            <i class="fas fa-user-tag"></i>
+                            <span>@role.RoleName</span>
+                        </div>
+                    </label>
+                }
+            }
+        </div>
+
+        <div class="section-title">Özel Yetkiler (Claims)</div>
+        <p class="subtitle" style="font-size: 12px; margin-bottom: 10px;">Rollerden bağımsız, kullanıcıya özel anahtar-değer yetkileri tanımlayın.</p>
+        <div id="claims-container">
+            @for (int i = 0; i < Model.UserClaims.Count; i++)
+            {
+                <div class="claim-row" id="claim-row-@i">
+                    <input type="hidden" name="UserClaims[@i].IsDeleted" id="claim-deleted-@i" value="false" />
+                    <input type="text" name="UserClaims[@i].Type" value="@Model.UserClaims[i].Type" placeholder="Yetki Adı (örn: CanDiscount)" />
+                    <input type="text" name="UserClaims[@i].Value" value="@Model.UserClaims[i].Value" placeholder="Değer (örn: True)" />
+                    <button type="button" class="remove-claim" onclick="removeClaim(@i)"><i class="fas fa-times"></i></button>
+                </div>
+            }
+        </div>
+        <button type="button" class="secondary-btn" style="width: auto; padding: 8px 16px; margin-top: 10px; font-size: 13px;" onclick="addClaim()">
+            <i class="fas fa-plus"></i> Yeni Yetki Ekle
+        </button>
+
+        <div class="section-title">Hesap Durumu</div>
+        <div class="form-group">
+            <label class="toggle-group">
+                <input asp-for="IsLocked" type="checkbox" />
+                <span>Hesabı Kilitle (Girişi engelle)</span>
+            </label>
+        </div>
+
+        <button type="submit" class="primary-btn submit-btn" style="width: 100%; margin-top: 20px;">
+            <i class="fas fa-save"></i> @(isEdit ? "Kullanıcıyı Güncelle" : "Kullanıcı Oluştur")
+        </button>
+    </form>
+</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+let claimIndex = @Model.UserClaims.Count;
+function addClaim() {
+    const container = document.getElementById('claims-container');
+    const div = document.createElement('div');
+    div.className = 'claim-row';
+    div.id = `claim-row-${claimIndex}`;
+    div.innerHTML = `
+        <input type="hidden" name="UserClaims[${claimIndex}].IsDeleted" id="claim-deleted-${claimIndex}" value="false" />
+        <input type="text" name="UserClaims[${claimIndex}].Type" placeholder="Yetki Adı" />
+        <input type="text" name="UserClaims[${claimIndex}].Value" placeholder="Değer" />
+        <button type="button" class="remove-claim" onclick="removeClaim(${claimIndex})"><i class="fas fa-times"></i></button>
+    `;
+    container.appendChild(div);
+    claimIndex++;
+}
+function removeClaim(index) {
+    document.getElementById(`claim-deleted-${index}`).value = "true";
+    document.getElementById(`claim-row-${index}`).style.display = 'none';
+}
+
+$(document).ready(function() {
+    function filterCustomers() {
+        var selectedTenant = $('#TenantIdSelect').val();
+        var customerSelect = $('#CustomerIdSelect');
+        
+        customerSelect.find('option').each(function() {
+            var option = $(this);
+            var tenant = option.attr('data-tenant');
+            if (!tenant) {
+                option.show();
+            } else if (selectedTenant && tenant === selectedTenant) {
+                option.show();
+            } else {
+                option.hide();
+            }
+        });
+        
+        var selectedOption = customerSelect.find('option:selected');
+        if (selectedOption.length && selectedOption.css('display') === 'none') {
+            customerSelect.val('');
+        }
+    }
+    
+    $('#TenantIdSelect').on('change', filterCustomers);
+    filterCustomers();
+});
+</script>`claim-row-${index}`).style.display = 'none';
+    }
+</script>
+
+@section Styles {
+    <style>
+        .claim-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .claim-row input { flex: 1; }
+        .remove-claim { background: rgba(240, 68, 56, 0.1); color: #f04438; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+        .form-card {
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 20px auto;
+        }
+        .section-title { font-size: 16px; font-weight: 600; margin: 30px 0 16px 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+        }
+        select option { background-color: #101828; color: white; }
+        .roles-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 30px; }
+        .role-checkbox input { display: none; }
+        .role-box {
+            padding: 15px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .role-checkbox input:checked + .role-box {
+            background: rgba(0, 112, 240, 0.1);
+            border-color: #0070f0;
+            color: #0070f0;
+        }
+        .toggle-group { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-secondary); }
+        .toggle-group input { width: auto; }
+        .text-danger { font-size: 12px; color: #f04438; }
+    </style>
+}

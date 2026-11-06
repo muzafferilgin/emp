@@ -1,0 +1,529 @@
+@model EMP.Models.AdminProductSearchViewModel
+@{
+    ViewData["Title"] = "Ürün Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <form asp-action="Products" method="get" id="searchForm" style="width: 100%;">
+            <input type="text" name="SearchTerm" value="@Model.SearchTerm" placeholder="Ürün adı veya parça numarası ile ara..." autocomplete="off">
+            <input type="hidden" name="Source" value="@Model.Source" />
+            <input type="hidden" name="StatusFilter" value="@Model.StatusFilter" />
+            <input type="hidden" name="Page" value="1" />
+        </form>
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateAdvancedProduct" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus-circle"></i> Yeni Lokal Ürün Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Ürün ve Parça Kataloğu</h1>
+        <p>Global ürün kataloğu ve firmanıza özel yerel ürünler arasından hızlıca filtreleme yaparak stok ve fiyat yönetimi sağlayın.</p>
+    </div>
+
+    <!-- Alert Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 bg-success bg-opacity-25 text-white mb-3" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 bg-danger bg-opacity-25 text-white mb-3" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Filter Pills (All / Global / Local) -->
+    <div class="d-flex gap-2 mb-3 overflow-auto pb-1">
+        <a href="@Url.Action("Products", new { Source = "", SearchTerm = Model.SearchTerm, StatusFilter = Model.StatusFilter, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, Page = 1, PageSize = Model.PageSize })"
+           class="filter-pill @(string.IsNullOrEmpty(Model.Source) ? "active" : "")">
+            <i class="fas fa-boxes"></i>
+            <span>Tümü</span>
+            <span class="badge-count">@Model.TotalCount.ToString("N0")</span>
+        </a>
+        <a href="@Url.Action("Products", new { Source = "global", SearchTerm = Model.SearchTerm, StatusFilter = Model.StatusFilter, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, Page = 1, PageSize = Model.PageSize })"
+           class="filter-pill @(Model.Source == "global" || Model.Source == "tecdoc" ? "active" : "")">
+            <i class="fas fa-database text-info"></i>
+            <span>Global Ürünleri</span>
+            <span class="badge-count">@Model.TecDocCount.ToString("N0")</span>
+        </a>
+        <a href="@Url.Action("Products", new { Source = "local", SearchTerm = Model.SearchTerm, StatusFilter = Model.StatusFilter, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, Page = 1, PageSize = Model.PageSize })"
+           class="filter-pill @(Model.Source == "local" ? "active" : "")">
+            <i class="fas fa-tag text-warning"></i>
+            <span>Lokal Ürünler</span>
+            <span class="badge-count">@Model.LocalCount.ToString("N0")</span>
+        </a>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-card">
+        <form asp-action="Products" method="get" class="filters-grid">
+            <input type="hidden" name="SearchTerm" value="@Model.SearchTerm" />
+            <input type="hidden" name="Source" value="@Model.Source" />
+            
+            <div class="filter-group">
+                <label>Üretici / Marka</label>
+                <select name="ManufacturerId" onchange="this.form.submit()">
+                    <option value="">-- Tüm Üreticiler --</option>
+                    @foreach (var m in Model.Manufacturers ?? new())
+                    {
+                        <!option value="@m.ManufacturerId" @(Model.ManufacturerId == m.ManufacturerId ? "selected" : "")>@m.CompanyName</!option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Kategori</label>
+                <select name="CategoryId" onchange="this.form.submit()">
+                    <option value="">-- Tüm Kategoriler --</option>
+                    @foreach (var c in Model.Categories ?? new())
+                    {
+                        <!option value="@c.CategoryId" @(Model.CategoryId == c.CategoryId ? "selected" : "")>@c.CategoryNameTr</!option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Aktiflik Durumu</label>
+                <select name="StatusFilter" onchange="this.form.submit()">
+                    <option value="">-- Tüm Durumlar --</option>
+                    <!option value="active" @(Model.StatusFilter == "active" ? "selected" : "")>Sadece Aktifler</!option>
+                    <!option value="passive" @(Model.StatusFilter == "passive" ? "selected" : "")>Sadece Pasifler</!option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Sayfa Başına</label>
+                <select name="PageSize" onchange="this.form.submit()">
+                    <!option value="20" @(Model.PageSize == 20 ? "selected" : "")>20 Kayıt</!option>
+                    <!option value="50" @(Model.PageSize == 50 ? "selected" : "")>50 Kayıt</!option>
+                    <!option value="100" @(Model.PageSize == 100 ? "selected" : "")>100 Kayıt</!option>
+                </select>
+            </div>
+            
+            <div class="filter-stats">
+                <span class="total-count">Filtreye uygun <strong>@Model.TotalItems.ToString("N0")</strong> ürün listeleniyor.</span>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Results.Any())
+    {
+        <div class="empty-state-card" style="background: var(--card-bg); border: 1px dashed var(--border-color); border-radius: 20px; padding: 60px; text-align: center; margin-top: 20px;">
+            <i class="fas fa-search fa-3x mb-3" style="opacity: 0.2;"></i>
+            <p>Aradığınız kriterlere uygun ürün bulunamadı.<br>Lütfen farklı anahtar kelimeler deneyin veya filtreleri temizleyin.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card-container" style="background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); overflow: hidden; margin-top: 20px;">
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th style="padding-left: 24px;">No / Referans</th>
+                        <th>Ürün Adı / Marka</th>
+                        <th style="width: 110px;">Kaynak</th>
+                        <th>Üretici</th>
+                        <th>Liste Fiyatı</th>
+                        <th>KDV</th>
+                        <th style="padding-right: 24px; width: 140px;" class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Results)
+                    {
+                        var isPassive = item.IsActive == false;
+                        <tr id="row-@item.ProductKey" class="product-row @(isPassive ? "row-passive" : "")">
+                            <td style="padding-left: 24px;">
+                                <div class="d-flex flex-column">
+                                    <span style="font-weight: 700; color: var(--primary); font-size: 15px;">@item.ProductNumber</span>
+                                    <span style="font-size: 11px; color: #888; letter-spacing: 0.5px;">KEY: @(item.ProductKey ?? "Oluşturulmamış")</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-weight: 600; color: #fff;">@item.ProductName</div>
+                                <div class="d-flex align-items-center gap-2 mt-1">
+                                    <span class="badge-brand">@item.BrandName</span>
+                                    @if(item.QuantityInStock > 0) {
+                                        <span class="badge bg-success-soft text-success border-success-subtle" style="font-size: 10px;">Stokta: @item.QuantityInStock</span>
+                                    } else {
+                                        <span class="badge bg-danger-soft text-danger border-danger-subtle" style="font-size: 10px;">Stok Yok</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(item.CloneProductKey))
+                                    {
+                                        <span class="badge" style="background: rgba(127, 86, 217, 0.2); color: #b692f6; border: 1px solid rgba(127, 86, 217, 0.4); font-size: 10px;" title="Klonlanan Global Ürün: @item.CloneProductKey">
+                                            <i class="fas fa-link me-1"></i>Klon: @item.CloneProductKey
+                                        </span>
+                                    }
+                                </div>
+                                @if (item.Inventories != null && item.Inventories.Any(i => i.Warehouse != null))
+                                {
+                                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 5px;">
+                                        <i class="fas fa-warehouse" style="color: var(--primary); font-size: 10px; margin-right: 4px;"></i>
+                                        @string.Join(", ", item.Inventories.Where(i => i.Warehouse != null).Select(i => $"{i.Warehouse?.WarehouseName}/{i.Shelf?.ShelfName ?? "Rafsız"} ({i.StockQuantity})"))
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column gap-1 align-items-start">
+                                    @if (item.IsInTdc)
+                                    {
+                                        <span class="badge-global">
+                                            <i class="fas fa-database me-1"></i> Global
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-local">
+                                            <i class="fas fa-tag me-1"></i> Lokal
+                                        </span>
+                                        @if (isPassive)
+                                        {
+                                            <span class="badge-status-passive" id="status-badge-@item.ProductKey">
+                                                <i class="fas fa-pause-circle me-1"></i> Pasif
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-status-active" id="status-badge-@item.ProductKey">
+                                                <i class="fas fa-check-circle me-1"></i> Aktif
+                                            </span>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-size: 13px;">@(item.Manufacturer?.CompanyName ?? "-")</div>
+                            </td>
+                            <td>
+                                <div style="font-weight: 700; color: #12b76a;">@item.BasePrice?.ToString("N2") @item.BaseCurrency</div>
+                            </td>
+                            <td>
+                                <div style="font-size: 12px; color: var(--text-secondary);">%@(item.TaxRate?.TaxRate1 ?? 0)</div>
+                            </td>
+                            <td style="padding-right: 24px;" class="text-end">
+                                <div style="display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
+                                    <a asp-action="EditAdvancedProduct" asp-route-id="@item.ProductKey" class="action-btn" title="Detay & Düzenle">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="VehicleCompatibility" asp-route-productKey="@item.ProductKey" class="action-btn" title="Araç Uyumluluğu">
+                                        <i class="fas fa-car"></i>
+                                    </a>
+                                    @if (item.IsInTdc)
+                                    {
+                                        <span class="badge bg-dark bg-opacity-50 text-muted border border-secondary border-opacity-25 px-2 py-1" style="font-size: 11px;" title="Global sistem ürünü: Değiştirilemez">
+                                            <i class="fas fa-lock me-1 text-secondary"></i> Korumalı
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" 
+                                                class="action-btn @(isPassive ? "text-success" : "text-warning") toggle-status-btn" 
+                                                id="toggle-btn-@item.ProductKey"
+                                                style="background:none; border:none; cursor:pointer; padding:0;" 
+                                                onclick="confirmToggleProductStatus(this, '@item.ProductKey', '@Html.Raw(item.ProductName?.Replace("'", "\\'"))', @(isPassive ? "true" : "false"))" 
+                                                title="@(isPassive ? "Lokal Ürünü Aktifleştir" : "Lokal Ürünü Pasife Al")">
+                                            <i class="fas @(isPassive ? "fa-play-circle" : "fa-pause-circle")"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    Sayfa <strong>@Model.Page</strong> / @Model.TotalPages
+                </div>
+                <div class="pagination-links">
+                    @if (Model.Page > 1)
+                    {
+                        <a href="@Url.Action("Products", new { Source = Model.Source, SearchTerm = Model.SearchTerm, StatusFilter = Model.StatusFilter, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, Page = Model.Page - 1, PageSize = Model.PageSize })" class="page-link">
+                            <i class="fas fa-chevron-left"></i> Geri
+                        </a>
+                    }
+                    
+                    @{
+                        int startPage = Math.Max(1, Model.Page - 2);
+                        int endPage = Math.Min(Model.TotalPages, startPage + 4);
+                        if (endPage - startPage < 4) startPage = Math.Max(1, endPage - 4);
+                    }
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        <a href="@Url.Action("Products", new { Source = Model.Source, SearchTerm = Model.SearchTerm, StatusFilter = Model.StatusFilter, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, Page = i, PageSize = Model.PageSize })" class="page-link @(i == Model.Page ? "active" : "")">@i</a>
+                    }
+
+                    @if (Model.Page < Model.TotalPages)
+                    {
+                        <a href="@Url.Action("Products", new { Source = Model.Source, SearchTerm = Model.SearchTerm, StatusFilter = Model.StatusFilter, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, Page = Model.Page + 1, PageSize = Model.PageSize })" class="page-link">
+                            İleri <i class="fas fa-chevron-right"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Gizli Silme Formu -->
+<form id="deleteProductForm" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Styles {
+    <style>
+        .filter-pill {
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 0.825rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: #98a2b3;
+            background: #101828;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .filter-pill:hover {
+            color: #f9fafb;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: #1d2939;
+        }
+        .filter-pill.active {
+            background: #7f56d9;
+            color: #ffffff;
+            border-color: #7f56d9;
+            box-shadow: 0 2px 8px rgba(127, 86, 217, 0.35);
+        }
+        .filter-pill .badge-count {
+            background: rgba(255, 255, 255, 0.2);
+            color: inherit;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 0.725rem;
+        }
+
+        .badge-global, .badge-tecdoc {
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+        }
+        .badge-local {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .filters-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 20px; }
+        .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: flex-end; }
+        .filter-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 500; }
+        .filter-group select { width: 100%; padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 10px; color: white; outline: none; }
+        .filter-stats { display: flex; align-items: center; height: 42px; padding-left: 20px; border-left: 1px solid var(--border-color); }
+        .total-count { font-size: 13px; color: var(--text-secondary); }
+        .total-count strong { color: var(--primary); }
+
+        .product-table { width: 100%; border-collapse: collapse; }
+        .product-table th { padding: 16px; background: rgba(255, 255, 255, 0.02); text-align: left; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+        .product-table td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        
+        .badge-brand { background: rgba(127, 86, 217, 0.1); color: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; margin-top: 4px; display: inline-block; }
+        
+        .action-btn { color: var(--text-secondary); transition: 0.3s; font-size: 16px; }
+        .action-btn:hover { color: var(--primary); transform: scale(1.1); }
+        
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding: 0 10px; }
+        .pagination-info { font-size: 13px; color: var(--text-secondary); }
+        .pagination-links { display: flex; gap: 8px; }
+        .page-link { padding: 8px 16px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; color: white; text-decoration: none; font-size: 14px; transition: 0.3s; }
+        .page-link:hover { border-color: var(--primary); background: rgba(127, 86, 217, 0.05); }
+        .page-link.active { background: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+        .bg-success-soft { background: rgba(18, 183, 106, 0.1); }
+        .bg-danger-soft { background: rgba(240, 68, 56, 0.1); }
+        .border-success-subtle { border: 1px solid rgba(18, 183, 106, 0.2); }
+        .border-danger-subtle { border: 1px solid rgba(240, 68, 56, 0.2); }
+
+        .badge-status-active {
+            background: rgba(18, 183, 106, 0.15);
+            color: #32d583;
+            border: 1px solid rgba(18, 183, 106, 0.3);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .badge-status-passive {
+            background: rgba(240, 68, 56, 0.15);
+            color: #f97066;
+            border: 1px solid rgba(240, 68, 56, 0.3);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .row-passive {
+            opacity: 0.65;
+            background: rgba(255, 255, 255, 0.015);
+        }
+        .row-passive:hover {
+            opacity: 0.95;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function() {
+            // Typing delay for search to avoid too many requests
+            let searchTimer;
+            $('#searchForm input[name="SearchTerm"]').on('keyup', function() {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    $('#searchForm').submit();
+                }, 800);
+            });
+        });
+
+        function confirmToggleProductStatus(btn, productKey, name, isCurrentlyPassive) {
+            var actionTitle = isCurrentlyPassive ? 'Lokal Ürünü Aktifleştir' : 'Lokal Ürünü Pasife Al';
+            var actionHtml = isCurrentlyPassive 
+                ? `<strong>"${name}"</strong> adlı lokal ürünü yeniden <strong>aktif</strong> duruma getirmek ve satışa açmak istiyor musunuz?`
+                : `<strong>"${name}"</strong> adlı lokal ürünü <strong>pasife</strong> almak istediğinize emin misiniz?<br><small class="text-muted">Ürün satış ve müşteri ekranlarında gizlenecek ancak ortak lokal katalog havuzunda korunmaya devam edecektir.</small>`;
+            var confirmBtnText = isCurrentlyPassive 
+                ? '<i class="fas fa-play-circle me-1"></i> Evet, Aktifleştir' 
+                : '<i class="fas fa-pause-circle me-1"></i> Evet, Pasife Al';
+            var confirmBtnColor = isCurrentlyPassive ? '#12b76a' : '#f59e0b';
+
+            Swal.fire({
+                title: actionTitle,
+                html: actionHtml,
+                icon: isCurrentlyPassive ? 'question' : 'warning',
+                showCancelButton: true,
+                confirmButtonColor: confirmBtnColor,
+                cancelButtonColor: '#475467',
+                confirmButtonText: confirmBtnText,
+                cancelButtonText: 'Vazgeç'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'İşleniyor...',
+                        text: 'Lütfen bekleyin, durum güncelleniyor.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    var token = $('input[name="__RequestVerificationToken"]').first().val();
+
+                    $.ajax({
+                        url: '/yoneticim/UrunSil/' + encodeURIComponent(productKey),
+                        type: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        data: {
+                            __RequestVerificationToken: token
+                        },
+                        success: function(response) {
+                            if (response && response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: response.isActive ? 'Aktifleştirildi!' : 'Pasife Alındı!',
+                                    text: response.message || 'Ürün durumu güncellendi.',
+                                    timer: 1800,
+                                    showConfirmButton: false
+                                });
+
+                                var $tr = $(btn).closest('tr');
+                                var $badge = $('#status-badge-' + CSS.escape(productKey));
+                                var $btn = $(btn);
+
+                                if (response.isActive) {
+                                    // Artık Aktif
+                                    $tr.removeClass('row-passive');
+                                    $badge.removeClass('badge-status-passive')
+                                          .addClass('badge-status-active')
+                                          .html('<i class="fas fa-check-circle me-1"></i> Aktif');
+                                    
+                                    $btn.removeClass('text-success')
+                                        .addClass('text-warning')
+                                        .attr('title', 'Lokal Ürünü Pasife Al');
+                                    $btn.find('i').removeClass('fa-play-circle').addClass('fa-pause-circle');
+                                    $btn.attr('onclick', `confirmToggleProductStatus(this, '${productKey}', '${name.replace(/'/g, "\\'")}', false)`);
+                                } else {
+                                    // Artık Pasif
+                                    $tr.addClass('row-passive');
+                                    $badge.removeClass('badge-status-active')
+                                          .addClass('badge-status-passive')
+                                          .html('<i class="fas fa-pause-circle me-1"></i> Pasif');
+                                    
+                                    $btn.removeClass('text-warning')
+                                        .addClass('text-success')
+                                        .attr('title', 'Lokal Ürünü Aktifleştir');
+                                    $btn.find('i').removeClass('fa-pause-circle').addClass('fa-play-circle');
+                                    $btn.attr('onclick', `confirmToggleProductStatus(this, '${productKey}', '${name.replace(/'/g, "\\'")}', true)`);
+                                }
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'İşlem Başarısız',
+                                    text: (response && response.message) ? response.message : 'İşlem gerçekleştirilemedi.'
+                                });
+                            }
+                        },
+                        error: function(xhr) {
+                            var errMsg = 'Sunucu ile iletişim kurulurken bir hata oluştu.';
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                errMsg = xhr.responseJSON.message;
+                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Hata!',
+                                text: errMsg
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}

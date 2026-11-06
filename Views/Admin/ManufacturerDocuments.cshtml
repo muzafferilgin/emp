@@ -1,0 +1,103 @@
+@model IEnumerable<EMP.Models.ManufacturerDocument>
+@{
+    ViewData["Title"] = "Üretici Dokümanları";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">@ViewBag.ManufacturerName - Dokümanlar</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-action="Manufacturers">Üreticiler</a></li>
+        <li class="breadcrumb-item active">Dokümanlar</li>
+    </ol>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">Yeni Doküman Yükle</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddManufacturerDocument" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="manufacturerId" value="@ViewBag.ManufacturerId" />
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Doküman Adı</label>
+                            <input name="docName" class="form-control" required placeholder="Örn: ISO Belgesi" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Doküman Tipi</label>
+                            <select name="docType" class="form-select">
+                                <option value="Sertifika">Sertifika</option>
+                                <option value="Katalog">Katalog</option>
+                                <option value="Sözleşme">Sözleşme</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Dosya Seç (PDF, JPG, PNG)</label>
+                            <input type="file" name="file" class="form-control" required />
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">Yükle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Yüklü Dokümanlar</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ad</th>
+                                    <th>Tip</th>
+                                    <th>Tarih</th>
+                                    <th>Dosya</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.DocumentName</td>
+                                        <td>@item.DocumentType</td>
+                                        <td>@item.UploadDate?.ToString("dd.MM.yyyy")</td>
+                                        <td>
+                                            <a href="@item.DocumentPath" target="_blank" class="btn btn-sm btn-outline-info">
+                                                <i class="fas fa-external-link-alt"></i> Görüntüle
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <form asp-action="DeleteManufacturerDocument" asp-route-id="@item.DocumentId" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bu dokümanı silmek istediğinize emin misiniz?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!Model.Any())
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center">Henüz doküman yüklenmemiş.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

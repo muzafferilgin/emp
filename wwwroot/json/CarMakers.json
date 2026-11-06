@@ -1,0 +1,750 @@
+[
+  {
+    "value": "-1",
+    "text": "Select make"
+  },
+  {
+    "value": "16",
+    "text": "BMW"
+  },
+  {
+    "value": "121",
+    "text": "VW"
+  },
+  {
+    "value": "5",
+    "text": "AUDI"
+  },
+  {
+    "value": "74",
+    "text": "MERCEDES-BENZ"
+  },
+  {
+    "value": "36",
+    "text": "FORD"
+  },
+  {
+    "value": "117",
+    "text": "VAUXHALL"
+  },
+  {
+    "value": "93",
+    "text": "RENAULT"
+  },
+  {
+    "value": "88",
+    "text": "PEUGEOT"
+  },
+  {
+    "value": "111",
+    "text": "TOYOTA"
+  },
+  {
+    "value": "120",
+    "text": "VOLVO"
+  },
+  {
+    "value": "3854",
+    "text": "ABARTH"
+  },
+  {
+    "value": "609",
+    "text": "AC"
+  },
+  {
+    "value": "1505",
+    "text": "ACURA"
+  },
+  {
+    "value": "1480",
+    "text": "AIXAM"
+  },
+  {
+    "value": "2",
+    "text": "ALFA ROMEO"
+  },
+  {
+    "value": "866",
+    "text": "ALPINA"
+  },
+  {
+    "value": "810",
+    "text": "ALPINE"
+  },
+  {
+    "value": "4730",
+    "text": "ALVIS"
+  },
+  {
+    "value": "1360",
+    "text": "ARO"
+  },
+  {
+    "value": "3495",
+    "text": "ARTEGA"
+  },
+  {
+    "value": "879",
+    "text": "ASIA MOTORS"
+  },
+  {
+    "value": "2242",
+    "text": "ASKAM (FARGO/DESOTO)"
+  },
+  {
+    "value": "881",
+    "text": "ASTON MARTIN"
+  },
+  {
+    "value": "5",
+    "text": "AUDI"
+  },
+  {
+    "value": "6",
+    "text": "AUSTIN"
+  },
+  {
+    "value": "1538",
+    "text": "AUSTIN-HEALEY"
+  },
+  {
+    "value": "3",
+    "text": "AUTO UNION"
+  },
+  {
+    "value": "799",
+    "text": "AUTOBIANCHI"
+  },
+  {
+    "value": "2845",
+    "text": "AUVERLAND"
+  },
+  {
+    "value": "134",
+    "text": "BARKAS"
+  },
+  {
+    "value": "10",
+    "text": "BEDFORD"
+  },
+  {
+    "value": "815",
+    "text": "BENTLEY"
+  },
+  {
+    "value": "1485",
+    "text": "BERTONE"
+  },
+  {
+    "value": "3762",
+    "text": "BESTURN (FAW)"
+  },
+  {
+    "value": "16",
+    "text": "BMW"
+  },
+  {
+    "value": "136",
+    "text": "BORGWARD"
+  },
+  {
+    "value": "4161",
+    "text": "BRABUS"
+  },
+  {
+    "value": "788",
+    "text": "BUGATTI"
+  },
+  {
+    "value": "816",
+    "text": "BUICK"
+  },
+  {
+    "value": "3136",
+    "text": "BUICK (SGM)"
+  },
+  {
+    "value": "3122",
+    "text": "BYD"
+  },
+  {
+    "value": "819",
+    "text": "CADILLAC"
+  },
+  {
+    "value": "1489",
+    "text": "CARBODIES"
+  },
+  {
+    "value": "2915",
+    "text": "CASALINI"
+  },
+  {
+    "value": "1490",
+    "text": "CATERHAM"
+  },
+  {
+    "value": "2887",
+    "text": "CHERY"
+  },
+  {
+    "value": "138",
+    "text": "CHEVROLET"
+  },
+  {
+    "value": "20",
+    "text": "CHRYSLER"
+  },
+  {
+    "value": "21",
+    "text": "CITROЁN"
+  },
+  {
+    "value": "4896",
+    "text": "CUPRA"
+  },
+  {
+    "value": "139",
+    "text": "DACIA"
+  },
+  {
+    "value": "185",
+    "text": "DAEWOO"
+  },
+  {
+    "value": "24",
+    "text": "DAF"
+  },
+  {
+    "value": "25",
+    "text": "DAIHATSU"
+  },
+  {
+    "value": "26",
+    "text": "DAIMLER"
+  },
+  {
+    "value": "1495",
+    "text": "DE TOMASO"
+  },
+  {
+    "value": "4269",
+    "text": "DFSK"
+  },
+  {
+    "value": "29",
+    "text": "DODGE"
+  },
+  {
+    "value": "3497",
+    "text": "DR"
+  },
+  {
+    "value": "4468",
+    "text": "DS"
+  },
+  {
+    "value": "142",
+    "text": "EBRO"
+  },
+  {
+    "value": "700",
+    "text": "FERRARI"
+  },
+  {
+    "value": "35",
+    "text": "FIAT"
+  },
+  {
+    "value": "3738",
+    "text": "FISKER"
+  },
+  {
+    "value": "36",
+    "text": "FORD"
+  },
+  {
+    "value": "2864",
+    "text": "FORD ASIA / OCEANIA"
+  },
+  {
+    "value": "808",
+    "text": "FORD OTOSAN"
+  },
+  {
+    "value": "776",
+    "text": "FORD USA"
+  },
+  {
+    "value": "775",
+    "text": "FSO"
+  },
+  {
+    "value": "148",
+    "text": "GAZ"
+  },
+  {
+    "value": "3697",
+    "text": "GEELY (GLEAGLE)"
+  },
+  {
+    "value": "4473",
+    "text": "GENESIS"
+  },
+  {
+    "value": "4657",
+    "text": "GERMAN E-CARS"
+  },
+  {
+    "value": "812",
+    "text": "GLAS"
+  },
+  {
+    "value": "39",
+    "text": "GMC"
+  },
+  {
+    "value": "4752",
+    "text": "GOUPIL"
+  },
+  {
+    "value": "2903",
+    "text": "GREAT WALL"
+  },
+  {
+    "value": "3968",
+    "text": "HAVAL"
+  },
+  {
+    "value": "801",
+    "text": "HOLDEN"
+  },
+  {
+    "value": "45",
+    "text": "HONDA"
+  },
+  {
+    "value": "1506",
+    "text": "HUMMER"
+  },
+  {
+    "value": "183",
+    "text": "HYUNDAI"
+  },
+  {
+    "value": "1507",
+    "text": "INDIGO"
+  },
+  {
+    "value": "1526",
+    "text": "INFINITI"
+  },
+  {
+    "value": "52",
+    "text": "INNOCENTI"
+  },
+  {
+    "value": "54",
+    "text": "ISUZU"
+  },
+  {
+    "value": "55",
+    "text": "IVECO"
+  },
+  {
+    "value": "56",
+    "text": "JAGUAR"
+  },
+  {
+    "value": "882",
+    "text": "JEEP"
+  },
+  {
+    "value": "2589",
+    "text": "JIANGLING LANDWIND"
+  },
+  {
+    "value": "2888",
+    "text": "JINBEI"
+  },
+  {
+    "value": "7030",
+    "text": "KG MOBILITY"
+  },
+  {
+    "value": "184",
+    "text": "KIA"
+  },
+  {
+    "value": "4163",
+    "text": "KOENIGSEGG"
+  },
+  {
+    "value": "2760",
+    "text": "KTM"
+  },
+  {
+    "value": "63",
+    "text": "LADA"
+  },
+  {
+    "value": "701",
+    "text": "LAMBORGHINI"
+  },
+  {
+    "value": "64",
+    "text": "LANCIA"
+  },
+  {
+    "value": "1820",
+    "text": "LAND ROVER"
+  },
+  {
+    "value": "1380",
+    "text": "LDV"
+  },
+  {
+    "value": "5194",
+    "text": "LEVC"
+  },
+  {
+    "value": "842",
+    "text": "LEXUS"
+  },
+  {
+    "value": "1513",
+    "text": "LIGIER"
+  },
+  {
+    "value": "1200",
+    "text": "LINCOLN"
+  },
+  {
+    "value": "4187",
+    "text": "LLOYD"
+  },
+  {
+    "value": "802",
+    "text": "LOTUS"
+  },
+  {
+    "value": "3047",
+    "text": "LTI"
+  },
+  {
+    "value": "6519",
+    "text": "LUCID"
+  },
+  {
+    "value": "4612",
+    "text": "LYNK & CO"
+  },
+  {
+    "value": "1280",
+    "text": "MAHINDRA"
+  },
+  {
+    "value": "69",
+    "text": "MAN"
+  },
+  {
+    "value": "908",
+    "text": "MARUTI"
+  },
+  {
+    "value": "771",
+    "text": "MASERATI"
+  },
+  {
+    "value": "3300",
+    "text": "MAXUS"
+  },
+  {
+    "value": "2164",
+    "text": "MAYBACH"
+  },
+  {
+    "value": "72",
+    "text": "MAZDA"
+  },
+  {
+    "value": "1518",
+    "text": "MCLAREN"
+  },
+  {
+    "value": "845",
+    "text": "MEGA"
+  },
+  {
+    "value": "74",
+    "text": "MERCEDES-BENZ"
+  },
+  {
+    "value": "161",
+    "text": "MERCURY"
+  },
+  {
+    "value": "75",
+    "text": "MG"
+  },
+  {
+    "value": "3961",
+    "text": "MIA ELECTRIC"
+  },
+  {
+    "value": "4219",
+    "text": "MICROCAR"
+  },
+  {
+    "value": "1522",
+    "text": "MINELLI"
+  },
+  {
+    "value": "1523",
+    "text": "MINI"
+  },
+  {
+    "value": "77",
+    "text": "MITSUBISHI"
+  },
+  {
+    "value": "803",
+    "text": "MORGAN"
+  },
+  {
+    "value": "78",
+    "text": "MORRIS"
+  },
+  {
+    "value": "813",
+    "text": "MOSKVICH"
+  },
+  {
+    "value": "80",
+    "text": "NISSAN"
+  },
+  {
+    "value": "81",
+    "text": "NSU"
+  },
+  {
+    "value": "1141",
+    "text": "OLDSMOBILE"
+  },
+  {
+    "value": "84",
+    "text": "OPEL"
+  },
+  {
+    "value": "4164",
+    "text": "PAGANI"
+  },
+  {
+    "value": "1531",
+    "text": "PANTHER"
+  },
+  {
+    "value": "88",
+    "text": "PEUGEOT"
+  },
+  {
+    "value": "181",
+    "text": "PIAGGIO"
+  },
+  {
+    "value": "3046",
+    "text": "PININFARINA"
+  },
+  {
+    "value": "850",
+    "text": "PLYMOUTH"
+  },
+  {
+    "value": "5152",
+    "text": "POLARIS"
+  },
+  {
+    "value": "4817",
+    "text": "POLESTAR"
+  },
+  {
+    "value": "774",
+    "text": "PONTIAC"
+  },
+  {
+    "value": "92",
+    "text": "PORSCHE"
+  },
+  {
+    "value": "778",
+    "text": "PROTON"
+  },
+  {
+    "value": "1580",
+    "text": "PUCH"
+  },
+  {
+    "value": "3689",
+    "text": "RAM"
+  },
+  {
+    "value": "4660",
+    "text": "RAVON"
+  },
+  {
+    "value": "93",
+    "text": "RENAULT"
+  },
+  {
+    "value": "694",
+    "text": "RENAULT TRUCKS"
+  },
+  {
+    "value": "705",
+    "text": "ROLLS-ROYCE"
+  },
+  {
+    "value": "95",
+    "text": "ROVER"
+  },
+  {
+    "value": "4152",
+    "text": "RUF"
+  },
+  {
+    "value": "99",
+    "text": "SAAB"
+  },
+  {
+    "value": "171",
+    "text": "SANTANA"
+  },
+  {
+    "value": "1497",
+    "text": "SATURN"
+  },
+  {
+    "value": "2714",
+    "text": "SCION"
+  },
+  {
+    "value": "104",
+    "text": "SEAT"
+  },
+  {
+    "value": "1547",
+    "text": "SHELBY"
+  },
+  {
+    "value": "3156",
+    "text": "SHUANGHUAN AUTO"
+  },
+  {
+    "value": "106",
+    "text": "SKODA"
+  },
+  {
+    "value": "1138",
+    "text": "SMART"
+  },
+  {
+    "value": "2755",
+    "text": "SPYKER"
+  },
+  {
+    "value": "175",
+    "text": "SSANGYONG"
+  },
+  {
+    "value": "176",
+    "text": "STEYR"
+  },
+  {
+    "value": "4015",
+    "text": "STREETSCOOTER"
+  },
+  {
+    "value": "107",
+    "text": "SUBARU"
+  },
+  {
+    "value": "109",
+    "text": "SUZUKI"
+  },
+  {
+    "value": "110",
+    "text": "TALBOT"
+  },
+  {
+    "value": "178",
+    "text": "TATA (TELCO)"
+  },
+  {
+    "value": "3328",
+    "text": "TESLA"
+  },
+  {
+    "value": "3514",
+    "text": "THINK"
+  },
+  {
+    "value": "111",
+    "text": "TOYOTA"
+  },
+  {
+    "value": "187",
+    "text": "TRABANT"
+  },
+  {
+    "value": "112",
+    "text": "TRIUMPH"
+  },
+  {
+    "value": "861",
+    "text": "TVR"
+  },
+  {
+    "value": "1553",
+    "text": "UAZ"
+  },
+  {
+    "value": "1554",
+    "text": "UMM"
+  },
+  {
+    "value": "117",
+    "text": "VAUXHALL"
+  },
+  {
+    "value": "4256",
+    "text": "VICTORY"
+  },
+  {
+    "value": "120",
+    "text": "VOLVO"
+  },
+  {
+    "value": "121",
+    "text": "VW"
+  },
+  {
+    "value": "186",
+    "text": "WARTBURG"
+  },
+  {
+    "value": "907",
+    "text": "WESTFIELD"
+  },
+  {
+    "value": "1558",
+    "text": "WIESMANN"
+  },
+  {
+    "value": "124",
+    "text": "ZASTAVA"
+  },
+  {
+    "value": "678",
+    "text": "ZUENDAPP"
+  }
+]

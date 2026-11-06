@@ -1,0 +1,626 @@
+@model IEnumerable<EMP.Models.CartItem>
+@{
+    ViewData["Title"] = "Sepetim";
+    decimal totalTax = 0;
+    decimal subTotal = 0;
+    int totalQuantity = 0;
+    const decimal FreeShippingThreshold = 1500m;
+}
+
+<div class="container my-4">
+    <!-- Breadcrumb & Başlık -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 text-xs">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>Ana Sayfa</a></li>
+                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Sepetim</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="fas fa-shopping-bag text-primary"></i> Alışveriş Sepetim
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle fs-6 py-1 px-2.5" id="cart-item-badge">
+                    @Model.Sum(i => i.Quantity ?? 0) Ürün
+                </span>
+            </h1>
+        </div>
+        @if (Model.Any())
+        {
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="confirmClearCart()">
+                    <i class="fas fa-trash-alt me-1.5"></i> Sepeti Temizle
+                </button>
+                <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="fas fa-arrow-left me-1.5"></i> Alışverişe Devam Et
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- BOŞ SEPET GÖRÜNÜMÜ -->
+    <div id="empty-cart-container" class="@(Model.Any() ? "d-none" : "")">
+        <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-3">
+            <div class="py-4">
+                <div class="empty-cart-icon-box mx-auto mb-4 d-flex align-items-center justify-content-center">
+                    <i class="fas fa-shopping-cart fa-3x text-muted opacity-50"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-2">Sepetinizde Ürün Bulunmuyor</h3>
+                <p class="text-muted max-w-md mx-auto mb-4" style="max-width: 480px;">
+                    Aradığınız yedek parçayı OE numarası, parça kodu veya araç markanıza göre anında bulup sepetinize ekleyebilirsiniz.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a href="/" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                        <i class="fas fa-search me-2"></i> Parça Aramaya Başla
+                    </a>
+                    <a href="/Admin/CatalogSearch" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                        <i class="fas fa-th-large me-2"></i> Global Kataloğunu İncele
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOLU SEPET GÖRÜNÜMÜ -->
+    @if (Model.Any())
+    {
+        <div id="full-cart-container" class="row g-4">
+            <!-- SOL KOLON: ÜRÜN LİSTESİ -->
+            <div class="col-lg-8">
+                <!-- Ücretsiz Kargo İlerleme Çubuğu -->
+                @{
+                    foreach (var item in Model)
+                    {
+                        var itemNet = (item.UnitPrice ?? 0) * (item.Quantity ?? 0);
+                        var itemVat = itemNet * ((item.TaxRate ?? 0) / 100);
+                        subTotal += itemNet;
+                        totalTax += itemVat;
+                        totalQuantity += item.Quantity ?? 0;
+                    }
+                    decimal initialGrandTotal = subTotal + totalTax;
+                    decimal remainingFreeShipping = Math.Max(0, FreeShippingThreshold - initialGrandTotal);
+                    int progressPercent = Math.Min(100, (int)((initialGrandTotal / FreeShippingThreshold) * 100));
+                }
+
+                <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1 text-sm">
+                        <span class="fw-semibold text-dark d-flex align-items-center gap-1.5">
+                            <i class="fas fa-truck text-success"></i>
+                            <span id="free-shipping-text">
+                                @if (initialGrandTotal >= FreeShippingThreshold)
+                                {
+                                    <span class="text-success fw-bold">Tebrikler! Siparişinizde Kargo ÜCRETSİZ!</span>
+                                }
+                                else
+                                {
+                                    <span>Ücretsiz kargo fırsatına kalan: <strong class="text-primary" id="free-shipping-remaining">@remainingFreeShipping.ToString("N2") TL</strong></span>
+                                }
+                            </span>
+                        </span>
+                        <span class="small text-muted" id="free-shipping-threshold-info">1.500 TL üzeri kargo bedava</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 999px;">
+                        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+                             id="free-shipping-progress" 
+                             role="progressbar" 
+                             style="width: @progressPercent%;" 
+                             aria-valuenow="@progressPercent" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <!-- Sepet Tablosu / Kart Listesi -->
+                <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark">Sepetteki Parçalar (<span id="cart-item-count-text">@Model.Count()</span> Kalem)</span>
+                        <span class="text-xs text-muted">Birim Fiyatlara B2B İndirimleri Dahildir</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="cart-items-table">
+                            <thead class="table-light text-secondary text-xs uppercase">
+                                <tr>
+                                    <th scope="col" style="min-width: 250px;">Ürün Bilgisi</th>
+                                    <th scope="col" class="text-center" style="width: 140px;">Miktar</th>
+                                    <th scope="col" class="text-end" style="width: 120px;">Birim (Net)</th>
+                                    <th scope="col" class="text-end" style="width: 80px;">KDV</th>
+                                    <th scope="col" class="text-end" style="width: 130px;">Toplam (KDV'li)</th>
+                                    <th scope="col" class="text-center" style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    var lineSubtotal = (item.UnitPrice ?? 0) * (item.Quantity ?? 0);
+                                    var lineTax = lineSubtotal * ((item.TaxRate ?? 0) / 100);
+                                    var lineTotal = lineSubtotal + lineTax;
+                                    int stock = item.Product?.QuantityInStock ?? 0;
+
+                                    <tr id="cart-row-@item.CartItemId" class="cart-item-row position-relative">
+                                        <!-- Ürün Bilgisi -->
+                                        <td>
+                                            <div class="d-flex align-items-start gap-3 py-1">
+                                                <div class="product-thumb-placeholder bg-light rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; border: 1px solid #e2e8f0;">
+                                                    <i class="fas fa-cogs text-secondary fs-5"></i>
+                                                </div>
+                                                <div>
+                                                    <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="text-dark fw-bold text-decoration-none hover-primary mb-1 d-block lh-sm" style="font-size: 0.925rem;">
+                                                        @(item.Product?.ProductName ?? "Ürün Adı Belirtilmemiş")
+                                                    </a>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2 text-xs text-muted mb-1">
+                                                        <span class="badge bg-light text-dark border">
+                                                            <i class="fas fa-tag me-1 text-primary"></i>@(item.Product?.BrandName ?? "Genel")
+                                                        </span>
+                                                        <span>Ref: <strong class="text-secondary font-monospace">@(item.Product?.ProductNumber ?? item.ProductKey)</strong></span>
+                                                    </div>
+                                                    <!-- Stok Durumu -->
+                                                    <div class="text-xs">
+                                                        @if (stock > 0)
+                                                        {
+                                                            <span class="text-success"><i class="fas fa-check-circle me-1"></i>Stokta var (@stock adet)</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-danger fw-semibold"><i class="fas fa-times-circle me-1"></i>Tükendi</span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Miktar Stepper -->
+                                        <td class="text-center">
+                                            <div class="d-inline-flex align-items-center border rounded-3 bg-white shadow-2xs overflow-hidden" style="height: 34px;">
+                                                <button type="button" 
+                                                        class="btn btn-link text-secondary p-0 px-2.5 text-decoration-none border-0 hover-bg-light btn-cart-dec" 
+                                                        onclick="updateCartItemQty(@item.CartItemId, -1)" 
+                                                        title="1 Azalt"
+                                                        style="height: 100%;">
+                                                    <i class="fas fa-minus small"></i>
+                                                </button>
+                                                <input type="number" 
+                                                       id="qty-input-@item.CartItemId"
+                                                       value="@item.Quantity" 
+                                                       min="1" 
+                                                       max="@(stock > 0 ? stock : 999)" 
+                                                       class="form-control form-control-sm text-center border-0 p-0 fw-bold text-dark cart-qty-input" 
+                                                       style="width: 44px; height: 100%; box-shadow: none;"
+                                                       onchange="onQtyDirectChange(@item.CartItemId, this.value, @stock)" />
+                                                <button type="button" 
+                                                        class="btn btn-link text-secondary p-0 px-2.5 text-decoration-none border-0 hover-bg-light btn-cart-inc" 
+                                                        onclick="updateCartItemQty(@item.CartItemId, 1)" 
+                                                        title="1 Arttır"
+                                                        style="height: 100%;">
+                                                    <i class="fas fa-plus small"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+
+                                        <!-- Net Birim Fiyat -->
+                                        <td class="text-end fw-semibold text-secondary" style="font-size: 0.9rem;">
+                                            @item.UnitPrice?.ToString("N2") @item.Currency
+                                        </td>
+
+                                        <!-- KDV -->
+                                        <td class="text-end text-muted small">
+                                            %@item.TaxRate?.ToString("N0")
+                                        </td>
+
+                                        <!-- Satır Toplamı (KDV Dahil) -->
+                                        <td class="text-end fw-bold text-primary" style="font-size: 0.975rem;" id="line-total-@item.CartItemId">
+                                            @lineTotal.ToString("N2") @item.Currency
+                                        </td>
+
+                                        <!-- Sil Butonu -->
+                                        <td class="text-center">
+                                            <button type="button" 
+                                                    class="btn btn-link text-danger p-1 text-decoration-none hover-scale border-0" 
+                                                    onclick="removeCartItem(@item.CartItemId, '@(item.Product?.ProductName ?? "Ürün")')" 
+                                                    title="Ürünü Sepetten Kaldır">
+                                                <i class="far fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Güven ve Teslimat Notları -->
+                <div class="row g-3 mt-2">
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-white rounded-3 border d-flex align-items-center gap-3">
+                            <i class="fas fa-shield-alt fa-2x text-primary"></i>
+                            <div>
+                                <div class="fw-bold small text-dark">256-Bit SSL Güvenlik</div>
+                                <div class="text-xs text-muted">Ödemeleriniz şifrelenir</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-white rounded-3 border d-flex align-items-center gap-3">
+                            <i class="fas fa-truck-fast fa-2x text-success"></i>
+                            <div>
+                                <div class="fw-bold small text-dark">Hızlı Sevkiyat</div>
+                                <div class="text-xs text-muted">Aynı gün kargoya teslim</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-white rounded-3 border d-flex align-items-center gap-3">
+                            <i class="fas fa-check-circle fa-2x text-info"></i>
+                            <div>
+                                <div class="fw-bold small text-dark">%100 Orijinal / Garantili</div>
+                                <div class="text-xs text-muted">B2B Distribütör güvencesi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ KOLON: SİPARİŞ ÖZETİ (STICKY) -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 85px;">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                            <i class="fas fa-receipt text-primary"></i> Sipariş Özeti
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Ara Toplam -->
+                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-secondary">
+                            <span>Ara Toplam (Net):</span>
+                            <span class="fw-semibold text-dark" id="summary-subtotal">@subTotal.ToString("N2") TL</span>
+                        </div>
+
+                        <!-- KDV -->
+                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-secondary">
+                            <span>KDV Toplamı:</span>
+                            <span class="fw-semibold text-dark" id="summary-tax">@totalTax.ToString("N2") TL</span>
+                        </div>
+
+                        <!-- Kargo Bedeli -->
+                        <div class="d-flex justify-content-between align-items-center mb-3 text-secondary">
+                            <span>Kargo:</span>
+                            <span id="summary-shipping">
+                                @if (initialGrandTotal >= FreeShippingThreshold)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">ÜCRETSİZ</span>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">Teslimatta / Standart</span>
+                                }
+                            </span>
+                        </div>
+
+                        <!-- Kupon Kodu Alanı -->
+                        <div class="input-group mb-3">
+                            <input type="text" id="coupon-input" class="form-control form-control-sm" placeholder="İndirim / Kupon Kodu" style="border-radius: 6px 0 0 6px;" />
+                            <button class="btn btn-outline-secondary btn-sm" type="button" onclick="applyCoupon()" style="border-radius: 0 6px 6px 0;">
+                                Uygula
+                            </button>
+                        </div>
+
+                        <hr class="my-3 text-secondary-subtle">
+
+                        <!-- GENEL TOPLAM -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <span class="h6 fw-bold text-dark d-block m-0">Ödenecek Tutar</span>
+                                <span class="text-xs text-muted">(KDV Dahil)</span>
+                            </div>
+                            <span class="h4 fw-bolder text-primary m-0" id="summary-grand-total">
+                                @initialGrandTotal.ToString("N2") TL
+                            </span>
+                        </div>
+
+                        <!-- AKSİYON BUTONLARI -->
+                        <div class="d-grid gap-2.5">
+                            <a href="/Checkout" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm hover-elevate">
+                                <i class="fas fa-credit-card"></i> Siparişi Tamamla
+                            </a>
+                            <a href="/" class="btn btn-outline-secondary rounded-pill py-2.5 fw-semibold text-xs">
+                                <i class="fas fa-search me-1.5"></i> Başka Parça Ara
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light py-3 text-center border-top">
+                        <span class="text-xs text-muted d-flex align-items-center justify-content-center gap-1.5">
+                            <i class="fas fa-lock text-success"></i> Güvenli SSL ödeme altyapısıyla korunmaktadır.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Sepeti Temizle Onay Modalı -->
+<div class="modal fade" id="clearCartModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3 text-danger">
+                    <i class="fas fa-trash-alt fa-3x"></i>
+                </div>
+                <h5 class="fw-bold mb-2 text-dark">Sepeti Temizle?</h5>
+                <p class="text-muted small mb-4">Sepetinizdeki tüm ürünler çıkarılacaktır. Bu işlem geri alınamaz.</p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-danger rounded-pill fw-bold" onclick="executeClearCart()">Evet, Sepeti Temizle</button>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Vazgeç</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Anti-Forgery Token
+        function getCsrfToken() {
+            var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (tokenInput) return tokenInput.value;
+            var hidden = $('input[name="__RequestVerificationToken"]').first().val();
+            return hidden || '';
+        }
+
+        // AJAX ile Miktar Güncelleme (+ / -)
+        function updateCartItemQty(cartItemId, delta) {
+            var input = $('#qty-input-' + cartItemId);
+            var currentVal = parseInt(input.val()) || 1;
+            var newVal = currentVal + delta;
+            var maxVal = parseInt(input.attr('max')) || 999;
+
+            if (newVal < 1) {
+                removeCartItem(cartItemId, 'Bu ürünü');
+                return;
+            }
+
+            if (newVal > maxVal) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'warning',
+                    title: 'Stok Sınırı',
+                    text: 'Bu üründen maksimum ' + maxVal + ' adet ekleyebilirsiniz.',
+                    showConfirmButton: false,
+                    timer: 2500
+                });
+                return;
+            }
+
+            sendQtyUpdateAjax(cartItemId, newVal);
+        }
+
+        // Doğrudan Input Değişimi
+        function onQtyDirectChange(cartItemId, val, maxStock) {
+            var newVal = parseInt(val) || 1;
+            if (newVal < 1) newVal = 1;
+            if (maxStock > 0 && newVal > maxStock) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'warning',
+                    title: 'Stok Yetersiz',
+                    text: 'En fazla ' + maxStock + ' adet alabilirsiniz.',
+                    showConfirmButton: false,
+                    timer: 2500
+                });
+                newVal = maxStock;
+                $('#qty-input-' + cartItemId).val(newVal);
+            }
+            sendQtyUpdateAjax(cartItemId, newVal);
+        }
+
+        // Backend'e AJAX Miktar Gönderimi
+        function sendQtyUpdateAjax(cartItemId, quantity) {
+            var input = $('#qty-input-' + cartItemId);
+            input.prop('disabled', true);
+
+            $.ajax({
+                url: '/Cart/UpdateQuantityAjax',
+                type: 'POST',
+                data: {
+                    cartItemId: cartItemId,
+                    quantity: quantity,
+                    __RequestVerificationToken: getCsrfToken()
+                },
+                success: function(res) {
+                    input.prop('disabled', false);
+                    if (res.success) {
+                        input.val(quantity);
+                        $('#line-total-' + cartItemId).text(res.lineTotal);
+                        updateSummaryUI(res);
+                    } else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Miktar Güncellenemedi',
+                            text: res.message,
+                            confirmButtonColor: '#0054A6'
+                        });
+                        if (res.currentQuantity) input.val(res.currentQuantity);
+                    }
+                },
+                error: function() {
+                    input.prop('disabled', false);
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'error',
+                        title: 'Bağlantı hatası oluştu.',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                }
+            });
+        }
+
+        // AJAX ile Kalem Silme
+        function removeCartItem(cartItemId, productName) {
+            Swal.fire({
+                title: 'Ürünü Çıkar?',
+                text: '"' + productName + '" sepetinizden çıkarılacak.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Evet, Çıkar',
+                cancelButtonText: 'Vazgeç'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var row = $('#cart-row-' + cartItemId);
+                    row.css('opacity', '0.4');
+
+                    $.ajax({
+                        url: '/Cart/RemoveItemAjax',
+                        type: 'POST',
+                        data: {
+                            cartItemId: cartItemId,
+                            __RequestVerificationToken: getCsrfToken()
+                        },
+                        success: function(res) {
+                            if (res.success) {
+                                row.fadeOut(300, function() {
+                                    $(this).remove();
+                                    if (res.isEmpty) {
+                                        $('#full-cart-container').remove();
+                                        $('#empty-cart-container').removeClass('d-none');
+                                        $('#cart-item-badge').text('0 Ürün');
+                                    } else {
+                                        updateSummaryUI(res);
+                                        var count = $('#cart-items-table tbody tr').length;
+                                        $('#cart-item-count-text').text(count);
+                                    }
+                                });
+
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: 'Ürün sepetten çıkarıldı.',
+                                    showConfirmButton: false,
+                                    timer: 2000
+                                });
+                            }
+                        },
+                        error: function() {
+                            row.css('opacity', '1');
+                            Swal.fire('Hata', 'Ürün çıkarılamadı.', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Sepeti Temizleme
+        function confirmClearCart() {
+            var modal = new bootstrap.Modal(document.getElementById('clearCartModal'));
+            modal.show();
+        }
+
+        function executeClearCart() {
+            $('#clearCartModal').modal('hide');
+            $.ajax({
+                url: '/Cart/ClearCart',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: getCsrfToken()
+                },
+                success: function(res) {
+                    $('#full-cart-container').remove();
+                    $('#empty-cart-container').removeClass('d-none');
+                    $('#cart-item-badge').text('0 Ürün');
+                    $('.header-cart-badge').text('0').addClass('d-none');
+
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Sepet temizlendi.',
+                        showConfirmButton: false,
+                        timer: 2000
+                    });
+                }
+            });
+        }
+
+        // Sipariş Özeti ve Ücretsiz Kargo Göstergesini Güncelle
+        function updateSummaryUI(res) {
+            if (res.cartSubtotal) $('#summary-subtotal').text(res.cartSubtotal);
+            if (res.cartTax) $('#summary-tax').text(res.cartTax);
+            if (res.cartGrandTotal) $('#summary-grand-total').text(res.cartGrandTotal);
+            if (res.cartItemCount !== undefined) {
+                $('#cart-item-badge').text(res.cartItemCount + ' Ürün');
+                $('.header-cart-badge').text(res.cartItemCount);
+                if (res.cartItemCount > 0) $('.header-cart-badge').removeClass('d-none');
+            }
+
+            // Kargo durumu
+            if (res.isFreeShipping) {
+                $('#summary-shipping').html('<span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">ÜCRETSİZ</span>');
+                $('#free-shipping-text').html('<span class="text-success fw-bold">Tebrikler! Siparişinizde Kargo ÜCRETSİZ!</span>');
+                $('#free-shipping-progress').css('width', '100%');
+            } else {
+                $('#summary-shipping').html('<span class="small text-muted">Teslimatta / Standart</span>');
+                if (res.freeShippingRemaining) {
+                    $('#free-shipping-remaining').text(res.freeShippingRemaining);
+                    var percent = Math.min(100, Math.round((res.cartGrandTotalRaw / 1500) * 100));
+                    $('#free-shipping-progress').css('width', percent + '%');
+                }
+            }
+        }
+
+        function applyCoupon() {
+            var code = $('#coupon-input').val().trim();
+            if (!code) {
+                Swal.fire('Kupon Kodu', 'Lütfen bir kupon kodu giriniz.', 'info');
+                return;
+            }
+            Swal.fire({
+                icon: 'info',
+                title: 'Kupon Uygulandı',
+                text: 'Girilen kupon kodu (' + code + ') sipariş aşamasında cari kampanya kurallarına göre değerlendirilecektir.',
+                confirmButtonColor: '#0054A6'
+            });
+        }
+    </script>
+}
+
+<style>
+    .empty-cart-icon-box {
+        width: 100px;
+        height: 100px;
+        background-color: #f1f5f9;
+        border-radius: 50%;
+    }
+    .hover-primary:hover {
+        color: #0054A6 !important;
+    }
+    .hover-bg-light:hover {
+        background-color: #f8fafc;
+    }
+    .hover-scale {
+        transition: transform 0.15s ease;
+    }
+    .hover-scale:hover {
+        transform: scale(1.15);
+    }
+    .hover-elevate {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hover-elevate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 84, 166, 0.25) !important;
+    }
+    .cart-qty-input::-webkit-inner-spin-button,
+    .cart-qty-input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .cart-qty-input {
+        -moz-appearance: textfield;
+    }
+</style>

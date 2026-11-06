@@ -1,0 +1,315 @@
+@model EMP.ViewComponents.B2BHeaderViewModel
+
+<div class="b2b-header-wrapper bg-white">
+    <!-- 1. TOP UTILITY & CARI INFO BAR (Fluid Flexbox Layout) -->
+    <div class="container-fluid px-3 py-2 border-bottom">
+        <div class="d-flex align-items-center justify-content-between gap-3 flex-nowrap">
+            <!-- Brand / Logo -->
+            <div class="d-flex align-items-center flex-shrink-0">
+                <a class="d-inline-flex align-items-center text-decoration-none" href="/">
+                    <img src="@Model.TenantLogo" alt="@Model.TenantName" style="max-height: 38px; object-fit: contain;" onerror="this.src='/img/logos/logo-globalvelo-dark.png';" />
+                    <span class="badge bg-danger ms-2 fw-bold text-uppercase" style="font-size: 10px; letter-spacing: 0.5px; border-radius: 4px;">B2B</span>
+                </a>
+            </div>
+
+            <!-- Central Search Bar -->
+            <div class="flex-grow-1 mx-2" style="max-width: 480px; min-width: 200px;">
+                <form asp-controller="Home" asp-action="Search" method="get" class="b2b-header-search position-relative mb-0">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 text-muted" style="border-radius: 6px 0 0 6px;">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" name="query" class="form-control border-start-0 border-end-0 py-2" placeholder="Herhangi bir numara arama (OE, Parça No, vb.)" style="font-size: 13px;" />
+                        <button class="btn btn-dark px-3 fw-semibold text-nowrap" type="submit" style="border-radius: 0 6px 6px 0; font-size: 13px;">
+                            Ara
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Actions, Badges & User Profile -->
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <!-- Action Buttons (Desktop XXL) -->
+                <div class="d-none d-xxl-flex align-items-center gap-2">
+                    <a href="/Home/Search?query=Yeni" class="btn btn-sm btn-outline-info text-dark fw-semibold text-nowrap d-inline-flex align-items-center gap-1 shadow-xs px-2.5 py-1.5" style="font-size: 11px; border-radius: 20px;">
+                        <i class="fas fa-warehouse text-info"></i> Depo Giriş
+                    </a>
+                    <a href="/Home/Search?query=Fırsat" class="btn btn-sm btn-outline-success fw-semibold text-nowrap d-inline-flex align-items-center gap-1 shadow-xs px-2.5 py-1.5 b2b-btn-firsat" style="font-size: 11px; border-radius: 20px;">
+                        <i class="fas fa-bolt text-warning"></i> Fırsat Ürünleri
+                    </a>
+                </div>
+
+                <!-- Cari Bakiye / Cüzdan -->
+                <button type="button" class="btn btn-light btn-sm border text-nowrap d-flex align-items-center gap-1.5 shadow-xs px-2.5 py-1.5" style="border-radius: 6px;" data-bs-toggle="modal" data-bs-target="#modalCariEkstre" title="Cari Bakiye & Ekstre">
+                    <i class="fas fa-wallet text-secondary"></i>
+                    <span class="fw-bold text-dark" style="font-size: 11.5px;">@Model.CurrentBalance.ToString("N2") @Model.Currency</span>
+                </button>
+
+                <!-- Bildirimler -->
+                <div class="dropdown">
+                    <button class="btn btn-light btn-sm border position-relative shadow-xs px-2.5 py-1.5" style="border-radius: 6px;" type="button" data-bs-toggle="dropdown" title="Bildirimler">
+                        <i class="fas fa-bell text-secondary"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success" style="font-size: 9px;">
+                            3
+                        </span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-3" style="width: 290px; border-radius: 10px; font-size: 12px;">
+                        <h6 class="fw-bold mb-2 pb-1 border-bottom d-flex justify-content-between align-items-center">
+                            <span>Bildirimler</span>
+                            <span class="badge bg-success">Yeni</span>
+                        </h6>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="p-2 rounded bg-light border-start border-3 border-danger">
+                                <div class="fw-semibold text-dark">Kış Bakım Kampanyası Başladı!</div>
+                                <div class="text-muted" style="font-size: 11px;">Bosch & Monroe ürünlerinde ekstra %15 iskonto.</div>
+                            </div>
+                            <div class="p-2 rounded bg-light border-start border-3 border-primary">
+                                <div class="fw-semibold text-dark">Yeni Sevkiyat Depoya Giriş Yaptı</div>
+                                <div class="text-muted" style="font-size: 11px;">Hitachi Astemo & Elring parçaları stoklara eklendi.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sepet -->
+                @await Component.InvokeAsync("CartSummary")
+
+                <!-- Customer Details & Profile Dropdown -->
+                @if (Model.IsAuthenticated)
+                {
+                    <div class="dropdown ps-2 border-start">
+                        <button class="btn btn-light btn-sm border-0 d-flex flex-column text-end p-0 bg-transparent" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 11px; line-height: 1.25;">
+                            <div class="fw-bold text-dark d-flex align-items-center justify-content-end gap-1 text-nowrap">
+                                @if (Model.IsSuperAdmin)
+                                {
+                                    <span class="badge bg-danger text-white py-0.5 px-1.5" style="font-size: 9px;"><i class="fas fa-crown text-warning me-1"></i>SUPER</span>
+                                }
+                                else if (Model.IsAdmin)
+                                {
+                                    <span class="badge bg-warning text-dark py-0.5 px-1.5" style="font-size: 9px;"><i class="fas fa-shield-alt me-1"></i>ADMIN</span>
+                                }
+                                <span class="badge bg-secondary py-0.5 px-1.5" style="font-size: 9px;">@Model.CustomerNo</span>
+                                <span class="text-truncate" style="max-width: 170px;">@(string.IsNullOrWhiteSpace(Model.CompanyName) ? Model.UserName : Model.CompanyName)</span>
+                                <i class="fas fa-chevron-down text-muted ms-1" style="font-size: 9px;"></i>
+                            </div>
+                            <div class="text-muted mt-0.5 text-nowrap" style="font-size: 10px;">
+                                <span class="text-danger fw-semibold">Satış Destek:</span> @Model.AdvisorName | Cep: @Model.AdvisorPhone
+                            </div>
+                            <div class="text-muted text-nowrap" style="font-size: 10px;">
+                                <span class="text-danger fw-semibold">Dahili:</span> @Model.AdvisorInternal | Santral: @Model.SalesSupportPhone
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2 p-2" style="min-width: 250px; border-radius: 10px; font-size: 12.5px;">
+                            <li class="px-3 py-2 bg-light rounded mb-2">
+                                <div class="fw-bold text-dark text-truncate">@Model.UserName</div>
+                                <div class="text-muted small">@Model.RoleDisplayName</div>
+                            </li>
+                            @if (Model.IsAdmin)
+                            {
+                                <li class="px-2 py-1 mb-1">
+                                    <span class="badge bg-dark text-warning w-100 py-1.5 text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">
+                                        <i class="fas fa-shield-alt me-1"></i> Yetkili Yönetim Masası
+                                    </span>
+                                </li>
+                                <li><a class="dropdown-item py-2 fw-bold text-danger rounded" href="/Admin"><i class="fas fa-tachometer-alt me-2 text-danger"></i>Merkezi Yönetim Paneli</a></li>
+                                @if (Model.IsSuperAdmin)
+                                {
+                                    <li><a class="dropdown-item py-2 fw-semibold text-warning rounded" href="/Admin/OemSearches"><i class="fas fa-search me-2 text-warning"></i>OEM Aramaları Analitiği</a></li>
+                                }
+                                <li><hr class="dropdown-divider my-1"></li>
+                            }
+                            <li><a class="dropdown-item py-2 rounded" href="/Account/Profile"><i class="fas fa-id-card me-2 text-primary"></i>Profilim & Firma</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="/Account/Orders"><i class="fas fa-box me-2 text-success"></i>Siparişlerim</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="/Account/ChangePassword"><i class="fas fa-key me-2 text-secondary"></i>Şifre Değiştir</a></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li><a class="dropdown-item py-2 text-danger rounded fw-semibold" href="/Account/Logout"><i class="fas fa-sign-out-alt me-2"></i>Güvenli Çıkış</a></li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex align-items-center gap-1 ps-2">
+                        <a href="/Account/Login" class="btn btn-sm btn-outline-danger fw-semibold px-3 py-1.5" style="font-size: 12px; border-radius: 6px;">
+                            <i class="fas fa-sign-in-alt me-1"></i> Bayi Girişi
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SIGNATURE RED CORPORATE NAVIGATION BAR -->
+    <nav class="b2b-nav-bar navbar navbar-expand-lg navbar-dark p-0" style="background: linear-gradient(180deg, #c01823 0%, #a8121c 100%); border-top: 1px solid #d4222e; box-shadow: 0 3px 6px rgba(0,0,0,0.15);">
+        <div class="container-fluid px-3">
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler py-1 my-1 border-0" type="button" data-bs-toggle="collapse" data-bs-target="#b2bNavMenu" aria-controls="b2bNavMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Currency ticker for Mobile -->
+            <div class="d-lg-none text-white small fw-bold py-1">
+                <span>$ @Model.UsdRate.ToString("N2")</span> | <span>€ @Model.EurRate.ToString("N2")</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse" id="b2bNavMenu">
+                <ul class="navbar-nav me-auto align-items-lg-center">
+                    <!-- Ana Sayfa -->
+                    <li class="nav-item">
+                        <a class="nav-link b2b-nav-item active" href="/">
+                            <i class="fas fa-home me-1"></i> Ana Sayfa
+                        </a>
+                    </li>
+
+                    <!-- Arama -->
+                    <li class="nav-item">
+                        <a class="nav-link b2b-nav-item" href="#searchPanel" onclick="document.getElementById('searchPanel')?.scrollIntoView({behavior:'smooth'}); return false;">
+                            <i class="fas fa-search me-1"></i> Arama
+                        </a>
+                    </li>
+
+                    <!-- Sipariş Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle b2b-nav-item" href="#" id="navOrderDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-shopping-cart me-1"></i> Sipariş
+                        </a>
+                        <ul class="dropdown-menu shadow-lg border-0 b2b-dropdown-menu" aria-labelledby="navOrderDropdown">
+                            <li><a class="dropdown-item py-2" href="/Cart"><i class="fas fa-shopping-basket text-danger me-2"></i>Sepetim</a></li>
+                            <li><a class="dropdown-item py-2" href="/Account/Orders?status=pending"><i class="fas fa-clock text-warning me-2"></i>Onay Bekleyen Siparişler</a></li>
+                            <li><a class="dropdown-item py-2" href="/Account/Orders"><i class="fas fa-check-circle text-success me-2"></i>Onaylanmış Siparişler</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep"><i class="fas fa-undo text-info me-2"></i>İade Sepeti & Talepler</a></li>
+                            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre"><i class="fas fa-chart-line text-primary me-2"></i>Bakiye / Cari Durum</a></li>
+                            <li><a class="dropdown-item py-2" href="/Account/Orders"><i class="fas fa-calendar-alt text-secondary me-2"></i>Geçmiş Siparişlerim</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Sanal Pos Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle b2b-nav-item" href="#" id="navPosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-credit-card me-1"></i> Sanal Pos
+                        </a>
+                        <ul class="dropdown-menu shadow-lg border-0 b2b-dropdown-menu" aria-labelledby="navPosDropdown">
+                            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos"><i class="fas fa-money-check-alt text-success me-2"></i>Sanal Pos ile Hızlı Çekim / Ödeme</a></li>
+                            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalBankaIban"><i class="fas fa-university text-primary me-2"></i>Banka Hesapları & IBAN Listesi</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre"><i class="fas fa-file-invoice-dollar text-info me-2"></i>Ödeme & Tahsilat Raporları</a></li>
+                            <li><a class="dropdown-item py-2" href="#" onclick="alert('Tüm işlemler 256-Bit SSL ve 3D Secure ile korunmaktadır.'); return false;"><i class="fas fa-shield-alt text-danger me-2"></i>Güvenlik & Sanal Pos Sözleşmeleri</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- İşlemler (Mega Dropdown) -->
+                    <li class="nav-item dropdown position-static">
+                        <a class="nav-link dropdown-toggle b2b-nav-item" href="#" id="navOperationsMega" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-th-large me-1"></i> İşlemler
+                        </a>
+                        <div class="dropdown-menu shadow-lg border-0 w-100 p-4 b2b-mega-menu" aria-labelledby="navOperationsMega">
+                            <div class="row g-4">
+                                <!-- Column 1: Cari Hareket -->
+                                <div class="col-lg-4 col-md-6 border-end">
+                                    <h6 class="fw-bold text-danger text-uppercase mb-3 pb-1 border-bottom" style="font-size: 13px; letter-spacing: 0.5px;">
+                                        <i class="fas fa-file-invoice me-1"></i> Cari Hareket
+                                    </h6>
+                                    <ul class="list-unstyled b2b-mega-list">
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre"><i class="fas fa-chevron-right me-2 text-danger"></i>Cari Hesap Ekstresi</a></li>
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos"><i class="fas fa-chevron-right me-2 text-danger"></i>Cari Tahsilat / Kartla Ödeme</a></li>
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalBankaIban"><i class="fas fa-chevron-right me-2 text-danger"></i>IBAN - Banka Hesap Numaraları</a></li>
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalMutabakat"><i class="fas fa-chevron-right me-2 text-danger"></i>Cari Mutabakat Mektubu</a></li>
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre"><i class="fas fa-chevron-right me-2 text-danger"></i>Fatura Vade & Borç Yaşlandırma</a></li>
+                                        <li><a href="/Home/Search?query=Kampanya"><i class="fas fa-chevron-right me-2 text-danger"></i>Aktif Kampanyalar</a></li>
+                                    </ul>
+                                </div>
+
+                                <!-- Column 2: Diğer Hizmetler -->
+                                <div class="col-lg-4 col-md-6 border-end">
+                                    <h6 class="fw-bold text-danger text-uppercase mb-3 pb-1 border-bottom" style="font-size: 13px; letter-spacing: 0.5px;">
+                                        <i class="fas fa-truck me-1"></i> Diğer Hizmetler
+                                    </h6>
+                                    <ul class="list-unstyled b2b-mega-list">
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalKargoTakip"><i class="fas fa-chevron-right me-2 text-danger"></i>Sevkiyat / Kargo Takip</a></li>
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalParcaTalep"><i class="fas fa-chevron-right me-2 text-danger"></i>Yedek Parça Talep Formu</a></li>
+                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep"><i class="fas fa-chevron-right me-2 text-danger"></i>İade ve Garanti Formu</a></li>
+                                        <li><a href="/Home/Search?query=Bosch"><i class="fas fa-chevron-right me-2 text-danger"></i>Tedarikçilerimiz & Markalar</a></li>
+                                        <li><a href="#" onclick="alert('Destek hattı: ' + '@Model.AdvisorPhone' + ' Dahili: ' + '@Model.AdvisorInternal'); return false;"><i class="fas fa-chevron-right me-2 text-danger"></i>İstek, Görüş ve Canlı Destek</a></li>
+                                    </ul>
+                                </div>
+
+                                <!-- Column 3: Ayarlar & Hesap -->
+                                <div class="col-lg-4 col-md-12">
+                                    <h6 class="fw-bold text-danger text-uppercase mb-3 pb-1 border-bottom" style="font-size: 13px; letter-spacing: 0.5px;">
+                                        <i class="fas fa-cog me-1"></i> Ayarlar & Güvenlik
+                                    </h6>
+                                    <ul class="list-unstyled b2b-mega-list">
+                                        @if (Model.IsAdmin)
+                                        {
+                                            <li><a href="/Admin" class="text-danger fw-bold"><i class="fas fa-shield-alt me-2 text-warning"></i>Merkezi Yönetim Paneli</a></li>
+                                            @if (Model.IsSuperAdmin)
+                                            {
+                                                <li><a href="/Admin/OemSearches" class="text-warning fw-bold"><i class="fas fa-search me-2 text-warning"></i>OEM Aramaları Analitiği</a></li>
+                                            }
+                                            <li><hr class="my-1"></li>
+                                        }
+                                        <li><a href="/Account/Profile"><i class="fas fa-chevron-right me-2 text-danger"></i>Firma & Bayi Bilgilerim</a></li>
+                                        <li><a href="/Account/ChangePassword"><i class="fas fa-chevron-right me-2 text-danger"></i>Bayi Giriş Şifresi Değiştir</a></li>
+                                        <li><a href="/Account/Addresses"><i class="fas fa-chevron-right me-2 text-danger"></i>Teslimat Adreslerim</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Dedicated Admin Menu Tab (Visible only to Admin / SuperAdmin) -->
+                    @if (Model.IsAdmin)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle b2b-nav-item" href="#" id="navAdminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: rgba(0, 0, 0, 0.25); border-bottom-color: #facc15; color: #fef08a !important;">
+                                <i class="fas fa-user-shield me-1 text-warning"></i> Yönetim Paneli
+                            </a>
+                            <ul class="dropdown-menu shadow-lg border-0 b2b-dropdown-menu" aria-labelledby="navAdminDropdown" style="min-width: 240px;">
+                                <li class="px-3 py-2 bg-light border-bottom">
+                                    <div class="fw-bold text-dark small"><i class="fas fa-crown text-warning me-1"></i> Admin Yönetim Masası</div>
+                                    <div class="text-muted" style="font-size: 10px;">ERP & Katalog Denetimi</div>
+                                </li>
+                                <li><a class="dropdown-item py-2 fw-semibold text-danger" href="/Admin"><i class="fas fa-tachometer-alt me-2 text-danger"></i>Admin Dashboard</a></li>
+                                <li><a class="dropdown-item py-2" href="/Admin/Products"><i class="fas fa-boxes me-2 text-primary"></i>Ürün & Stok Yönetimi</a></li>
+                                <li><a class="dropdown-item py-2" href="/Admin/Customers"><i class="fas fa-users me-2 text-success"></i>Müşteriler & Cariler</a></li>
+                                <li><a class="dropdown-item py-2" href="/Admin/Orders"><i class="fas fa-clipboard-list me-2 text-info"></i>Sipariş Yönetimi</a></li>
+                                <li><a class="dropdown-item py-2" href="/Campaigns"><i class="fas fa-tags me-2 text-warning"></i>Kampanya Yönetimi</a></li>
+                                <li><a class="dropdown-item py-2" href="/Admin/ExchangeRates"><i class="fas fa-money-bill-wave me-2 text-success"></i>Döviz Kurları</a></li>
+                                @if (Model.IsSuperAdmin)
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item py-2 text-warning fw-bold" href="/Admin/OemSearches"><i class="fas fa-search me-2 text-warning"></i>OEM Aramaları Analitiği</a></li>
+                                    <li><a class="dropdown-item py-2 text-secondary" href="/Admin/Tenants"><i class="fas fa-building me-2 text-secondary"></i>Kiracı (Tenant) Yönetimi</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+
+                    <!-- Çıkış -->
+                    @if (Model.IsAuthenticated)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link b2b-nav-item" href="/Account/Logout">
+                                <i class="fas fa-power-off me-1"></i> Çıkış
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Right Corner: Cari Kod & Canlı Kurlar (Oto İsmail Style) -->
+                <div class="d-none d-lg-flex align-items-center text-white font-monospace ms-auto py-1" style="font-size: 12px; letter-spacing: 0.5px;">
+                    @if (Model.IsAuthenticated)
+                    {
+                        <span class="me-3 fw-bold text-warning opacity-90"><i class="fas fa-id-badge me-1"></i>@Model.CustomerNo</span>
+                    }
+                    <div class="d-flex align-items-center gap-2 bg-dark bg-opacity-25 px-2.5 py-1 rounded" style="border: 1px solid rgba(255,255,255,0.15);">
+                        <span><strong class="text-warning">USD:</strong> @Model.UsdRate.ToString("N4")</span>
+                        <span class="opacity-50">|</span>
+                        <span><strong class="text-warning">EUR:</strong> @Model.EurRate.ToString("N4")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>

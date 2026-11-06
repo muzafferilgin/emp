@@ -1,0 +1,83 @@
+@model EMP.Models.CustomerAccount
+@{
+    ViewData["Title"] = "Hesap Bakiyesi Düzenle";
+}
+
+<header class="top-bar">
+    <a asp-action="CustomerAccounts" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>Bakiye ve Kredi Tanımla</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            <strong>@(Model.Customer?.CompanyName ?? "Şirket")</strong> için finansal limitleri güncelleyin.
+        </p>
+
+        <form asp-action="EditAccount" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="AccountId" />
+
+            <div class="form-group">
+                <label asp-for="CurrentBalance">Mevcut Bakiye</label>
+                <div style="position: relative;">
+                    <input asp-for="CurrentBalance" type="number" step="0.01" />
+                    <span class="input-suffix">@Model.Currency</span>
+                </div>
+                <p class="helper-text">Pozitif değer alacaklı, negatif değer borçlu durumu ifade eder.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CreditLimit">Kredi Limiti</label>
+                <div style="position: relative;">
+                    <input asp-for="CreditLimit" type="number" step="0.01" />
+                    <span class="input-suffix">@Model.Currency</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Currency">Para Birimi</label>
+                <select asp-for="Currency">
+                    <option value="TL">Türk Lirası (TL)</option>
+                    <option value="USD">Amerikan Doları (USD)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="primary-btn submit-btn" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-save"></i> Güncelle ve Kaydet
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .form-card {
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 20px auto;
+        }
+        .form-group { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        select option { background-color: #101828; color: white; }
+        input:focus, select:focus { border-color: var(--primary); }
+        .input-suffix { position: absolute; right: 15px; top: 12px; color: var(--text-secondary); font-size: 13px; pointer-events: none; }
+        .helper-text { font-size: 12px; color: var(--text-secondary); margin-top: 5px; }
+    </style>
+}

@@ -1,0 +1,326 @@
+@model EMP.Models.FastSalesViewModel
+@{
+    ViewData["Title"] = "Hızlı Satış (POS)";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-barcode"></i>
+        <input type="text" id="productSearch" placeholder="Parça No veya İsim ile Hızlı Ürün Ara..." autocomplete="off">
+        <div id="searchResults" class="search-results-popup d-none"></div>
+    </div>
+    <div class="top-actions">
+        <div class="live-total">
+            <span class="label">GENEL TOPLAM</span>
+            <span class="value" id="grandTotalHeader">0,00 TL</span>
+        </div>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <form asp-action="CompleteFastSale" method="post" id="posForm">
+        @Html.AntiForgeryToken()
+        
+        <div class="pos-container">
+            <!-- Left Side: Items -->
+            <div class="pos-main">
+                <div class="card-container">
+                    <div class="table-responsive">
+                        <table class="pos-table">
+                            <thead>
+                                <tr>
+                                    <th>Ürün Bilgisi</th>
+                                    <th width="120">Miktar</th>
+                                    <th width="140">Birim Fiyat</th>
+                                    <th width="80">KDV</th>
+                                    <th width="140" class="text-end">Toplam</th>
+                                    <th width="60"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartItems">
+                                <!-- Dynamic rows here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="emptyState" class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Henüz ürün eklenmedi.<br>Yukarıdaki arama çubuğundan ürün ekleyerek başlayın.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Payment & Customer -->
+            <div class="pos-sidebar">
+                <div class="card-container sticky-card">
+                    <h3 class="section-title" style="margin-top:0"><i class="fas fa-user-circle"></i> Müşteri & Ödeme</h3>
+                    
+                    <div class="form-group">
+                        <label>Müşteri Seçin</label>
+                        <select asp-for="CustomerId" class="select2-modern">
+                            <option value="">-- Perakende (Genel Müşteri) --</option>
+                            @foreach (var c in Model.Customers ?? new())
+                            {
+                                <option value="@c.CustomerId">@c.CompanyName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ödeme Yöntemi</label>
+                        <select asp-for="PaymentMethod" id="payMethod">
+                            <option value="Nakit">Nakit (Kasaya Giriş)</option>
+                            <option value="KrediKartı">Kredi Kartı</option>
+                            <option value="Cari">Cari Hesaba Borç</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="cashDeskDiv">
+                        <label>İşlem Yapılacak Kasa</label>
+                        <select asp-for="CashDeskId">
+                            @foreach (var d in Model.CashDesks ?? new())
+                            {
+                                <option value="@d.CashDeskId">@d.CashDeskName (@d.Currency)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Satış Notu</label>
+                        <textarea asp-for="Notes" rows="2" placeholder="Örn: Nakit tahsil edildi..."></textarea>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-row">
+                            <span>Ara Toplam</span>
+                            <span id="subtotal">0,00 TL</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>KDV Toplam</span>
+                            <span id="taxTotal">0,00 TL</span>
+                        </div>
+                        <div class="summary-row grand-total">
+                            <span>GENEL TOPLAM</span>
+                            <span id="grandTotal">0,00 TL</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn pos-submit-btn">
+                        <i class="fas fa-check-double"></i> SATIŞI ONAYLA (F10)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Template Row -->
+<table class="d-none">
+    <tr id="itemTemplate">
+        <td>
+            <input type="hidden" name="Items[INDEX].ProductKey" class="item-id" />
+            <input type="hidden" name="Items[INDEX].TaxRate" class="item-taxrate" />
+            <div class="pos-item-title"></div>
+            <div class="pos-item-subtitle"></div>
+        </td>
+        <td>
+            <div class="qty-control">
+                <button type="button" class="qty-btn minus">-</button>
+                <input type="number" name="Items[INDEX].Quantity" class="item-qty" value="1" min="1" />
+                <button type="button" class="qty-btn plus">+</button>
+            </div>
+        </td>
+        <td>
+            <input type="number" name="Items[INDEX].UnitPrice" class="item-price" step="0.01" />
+        </td>
+        <td><span class="tax-badge">%0</span></td>
+        <td class="text-end fw-bold"><span class="item-total-display">0,00 TL</span></td>
+        <td class="text-center">
+            <button type="button" class="remove-item-btn"><i class="fas fa-trash-alt"></i></button>
+        </td>
+    </tr>
+</table>
+
+@section Styles {
+    <style>
+        .pos-container { display: flex; gap: 24px; align-items: flex-start; }
+        .pos-main { flex: 1; }
+        .pos-sidebar { width: 350px; }
+        
+        .card-container { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 20px; }
+        .sticky-card { position: sticky; top: 0; }
+        
+        .pos-table { width: 100%; border-collapse: collapse; }
+        .pos-table th { text-align: left; padding: 12px; color: var(--text-secondary); font-size: 13px; border-bottom: 1px solid var(--border-color); }
+        .pos-table td { padding: 16px 12px; border-bottom: 1px solid var(--border-color); }
+        
+        .pos-item-title { font-weight: 600; color: var(--primary); }
+        .pos-item-subtitle { font-size: 11px; color: var(--text-secondary); }
+        
+        .qty-control { display: flex; align-items: center; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden; width: 100px; }
+        .qty-btn { background: none; border: none; color: white; width: 30px; cursor: pointer; height: 32px; }
+        .qty-btn:hover { background: var(--primary); }
+        .item-qty { background: none; border: none; color: white; width: 40px; text-align: center; font-size: 13px; }
+        
+        .item-price { background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 8px; padding: 6px 10px; width: 100%; }
+        .tax-badge { font-size: 11px; background: rgba(127, 86, 217, 0.1); color: var(--primary); padding: 2px 6px; border-radius: 4px; }
+        
+        .remove-item-btn { background: none; border: none; color: #f04438; cursor: pointer; opacity: 0.6; transition: 0.3s; }
+        .remove-item-btn:hover { opacity: 1; transform: scale(1.1); }
+        
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.2; }
+        
+        .search-results-popup { position: absolute; top: 100%; left: 0; right: 0; background: #1a2235; border: 1px solid var(--border-color); border-radius: 12px; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-height: 400px; overflow-y: auto; }
+        .search-item { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.2s; }
+        .search-item:hover { background: var(--primary); }
+        .search-item .title { font-weight: 600; display: block; }
+        .search-item .price { font-size: 12px; color: var(--text-secondary); }
+        .search-item:hover .price { color: white; }
+        
+        .summary-box { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; margin: 20px 0; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); }
+        .grand-total { color: white; font-weight: 700; font-size: 18px; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px; }
+        
+        .pos-submit-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border-radius: 12px; }
+        
+        .section-title { font-size: 16px; font-weight: 600; color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        
+        .live-total { background: rgba(127, 86, 217, 0.1); border: 1px solid var(--primary); padding: 8px 16px; border-radius: 12px; display: flex; flex-direction: column; align-items: flex-end; }
+        .live-total .label { font-size: 10px; font-weight: 600; color: var(--primary); }
+        .live-total .value { font-size: 20px; font-weight: 700; color: white; }
+        
+        input, select, textarea { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 10px; color: white; outline: none; margin-top: 4px; }
+        label { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; display: block; }
+        .form-group { margin-bottom: 16px; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let itemIndex = 0;
+
+            // F10 Tuşu ile Kaydet
+            $(document).keydown(function(e) {
+                if (e.which == 121) { // F10
+                    $('#posForm').submit();
+                    return false;
+                }
+            });
+
+            // Ürün Arama (Ajax)
+            let searchTimer;
+            $('#productSearch').on('input', function () {
+                clearTimeout(searchTimer);
+                let term = $(this).val();
+                if (term.length < 2) { $('#searchResults').addClass('d-none'); return; }
+
+                searchTimer = setTimeout(() => {
+                    $.getJSON('/yoneticim/UrunAra?term=' + term, function (data) {
+                        let html = '';
+                        $.each(data, function (i, item) {
+                            html += `
+                                <div class="search-item" data-id="${item.productKey}" data-text="${item.text}" data-price="${item.price}" data-tax="${item.taxRate}">
+                                    <span class="title">${item.text}</span>
+                                    <span class="price">Fiyat: ${item.price.toFixed(2)} TL | KDV: %${item.taxRate}</span>
+                                </div>`;
+                        });
+                        if(data.length > 0) $('#searchResults').html(html).removeClass('d-none');
+                        else $('#searchResults').addClass('d-none');
+                    });
+                }, 300);
+            });
+
+            // Ürünü Listeye Ekle
+            $(document).on('click', '.search-item', function () {
+                let id = $(this).data('id');
+                let text = $(this).data('text');
+                let price = $(this).data('price');
+                let tax = $(this).data('tax');
+                
+                // Zaten var mı kontrolü
+                let existingRow = $(`#cartItems input.item-id[value="${id}"]`).closest('tr');
+                if(existingRow.length > 0) {
+                    let qtyInput = existingRow.find('.item-qty');
+                    qtyInput.val(parseInt(qtyInput.val()) + 1);
+                    calculateTotals();
+                } else {
+                    let row = $('#itemTemplate').clone().removeAttr('id');
+                    let parts = text.split(' - ');
+                    
+                    row.find('.item-id').attr('name', `Items[${itemIndex}].ProductKey`).val(id);
+                    row.find('.item-qty').attr('name', `Items[${itemIndex}].Quantity`);
+                    row.find('.item-price').attr('name', `Items[${itemIndex}].UnitPrice`).val(price);
+                    row.find('.item-taxrate').attr('name', `Items[${itemIndex}].TaxRate`).val(tax);
+                    
+                    row.find('.pos-item-title').text(parts[1] || text);
+                    row.find('.pos-item-subtitle').text(parts[0] || "");
+                    row.find('.tax-badge').text("%" + tax);
+
+                    $('#cartItems').append(row);
+                    itemIndex++;
+                }
+
+                $('#emptyState').addClass('d-none');
+                $('#searchResults').addClass('d-none');
+                $('#productSearch').val("").focus();
+                calculateTotals();
+            });
+
+            // Qty +/- Kontrolleri
+            $(document).on('click', '.qty-btn', function() {
+                let input = $(this).siblings('.item-qty');
+                let val = parseInt(input.val());
+                if($(this).hasClass('plus')) input.val(val + 1);
+                else if(val > 1) input.val(val - 1);
+                calculateTotals();
+            });
+
+            // Hesaplamalar
+            $(document).on('change input', '.item-qty, .item-price', calculateTotals);
+            $(document).on('click', '.remove-item-btn', function() { 
+                $(this).closest('tr').remove(); 
+                calculateTotals(); 
+            });
+
+            function calculateTotals() {
+                let sub = 0;
+                let tax = 0;
+
+                $('#cartItems tr').each(function() {
+                    let qty = parseFloat($(this).find('.item-qty').val()) || 0;
+                    let price = parseFloat($(this).find('.item-price').val()) || 0;
+                    let taxRate = parseFloat($(this).find('.item-taxrate').val()) || 0;
+                    
+                    let lineTotal = qty * price;
+                    let lineTax = lineTotal * (taxRate / 100);
+                    
+                    $(this).find('.item-total-display').text((lineTotal + lineTax).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + " TL");
+                    
+                    sub += lineTotal;
+                    tax += lineTax;
+                });
+
+                let grand = sub + tax;
+                $('#subtotal').text(sub.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + " TL");
+                $('#taxTotal').text(tax.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + " TL");
+                $('#grandTotal, #grandTotalHeader').text(grand.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + " TL");
+                
+                if($('#cartItems tr').length === 0) $('#emptyState').removeClass('d-none');
+            }
+
+            // Ödeme Yöntemi Değişimi
+            $('#payMethod').change(function() {
+                if($(this).val() === 'Nakit' || $(this).val() === 'KrediKartı') $('#cashDeskDiv').show();
+                else $('#cashDeskDiv').hide();
+            });
+
+            // Click outside search
+            $(document).click(function(e) {
+                if (!$(e.target).closest('.search-box').length) $('#searchResults').addClass('d-none');
+            });
+        });
+    </script>
+}

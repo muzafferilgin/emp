@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] | EMP Admin</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="~/yoneticim/style.css">
+    <style>
+        .sidebar-nav a { text-decoration: none; }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" style="text-decoration: none; display: block; width: 100%;">
+                    <div class="logo" style="cursor: pointer;">
+                        <i class="fas fa-microchip"></i>
+                        <span>EMP Admin</span>
+                    </div>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="pcoded-item pcoded-left-item" item-border="true" item-border-style="none" subitem-border="true">
+                    <li style="margin-bottom: 20px; padding: 0 10px;">
+                        <a href="/" style="background: rgba(56, 189, 248, 0.08); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; font-weight: 600; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.05);" onmouseover="this.style.background='rgba(56, 189, 248, 0.18)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.background='rgba(56, 189, 248, 0.08)'; this.style.transform='translateY(0)';">
+                            <span class="pcoded-micon"><i class="fas fa-store"></i></span>
+                            <span class="pcoded-mtext">Portal Ana Sayfa</span>
+                        </a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                        <a asp-controller="Admin" asp-action="Index">
+                            <span class="pcoded-micon"><i class="fas fa-chart-line"></i></span>
+                            <span class="pcoded-mtext">Dashboard</span>
+                        </a>
+                    </li>
+                    @{
+                        var isStockActive = ViewContext.RouteData.Values["Controller"]?.ToString() == "Stock" ||
+                                           (ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && 
+                                            (ViewContext.RouteData.Values["Action"]?.ToString() == "CriticalStockReport" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "Products" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "OemSearches" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "Warehouses" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "CreateWarehouse" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "EditWarehouse" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "Shelves" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "CreateShelf" ||
+                                             ViewContext.RouteData.Values["Action"]?.ToString() == "EditShelf"));
+                    }
+                    <li class="pcoded-hasmenu @(isStockActive ? "active open pcoded-trigger" : "")">
+                        <a href="javascript:void(0);">
+                            <span class="pcoded-micon"><i class="fas fa-truck"></i></span>
+                            <span class="pcoded-mtext">Stok Yönetimi</span>
+                            <span class="pcoded-mcaret">
+                                @if (isStockActive)
+                                {
+                                    <span class="toggle-char">—</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-char">+</span>
+                                }
+                            </span>
+                        </a>
+                        <ul class="pcoded-submenu" style="@(isStockActive ? "display: block;" : "display: none;")">
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Raf Aktarımı <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Virman Aktarımı <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "Products" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Products">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Stok Kartları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Stock" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")">
+                                <a asp-controller="Stock" asp-action="Index">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Stok Hareketleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Stock" && ViewContext.RouteData.Values["Action"]?.ToString() == "Create" && Context.Request.Query["type"].ToString() != "Çıkış" ? "active" : "")">
+                                <a asp-controller="Stock" asp-action="Create" asp-route-type="Giriş">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Stok Giriş Fişi</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "CriticalStockReport" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="CriticalStockReport">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kritik Stok Raporu</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Stock" && ViewContext.RouteData.Values["Action"]?.ToString() == "Create" && Context.Request.Query["type"].ToString() == "Çıkış" ? "active" : "")">
+                                <a asp-controller="Stock" asp-action="Create" asp-route-type="Çıkış">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Stok Çıkış Fişi</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Alım İade Faturası <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Cari İade Talepleri <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Hurda Çıkış Faturası <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Mal Kabul <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">İade Mal Kabulü <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Sayım <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Ürün Talebi <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "OemSearches" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                                    <a asp-controller="Admin" asp-action="OemSearches">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">OEM Aramaları</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
+                            }
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["Action"]?.ToString() == "Warehouses" || ViewContext.RouteData.Values["Action"]?.ToString() == "CreateWarehouse" || ViewContext.RouteData.Values["Action"]?.ToString() == "EditWarehouse") ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Warehouses">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Depo Ayarları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["Action"]?.ToString() == "Shelves" || ViewContext.RouteData.Values["Action"]?.ToString() == "CreateShelf" || ViewContext.RouteData.Values["Action"]?.ToString() == "EditShelf") ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Shelves">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Raf Ayarları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "CatalogSearch" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                        <a asp-controller="Admin" asp-action="CatalogSearch">
+                            <span class="pcoded-micon"><i class="fas fa-search-plus"></i></span>
+                            <span class="pcoded-mtext">Katalog Arama (Global)</span>
+                        </a>
+                    </li>
+                    @{
+                        var isOrderManagementActive = ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" &&
+                                                     (ViewContext.RouteData.Values["Action"]?.ToString() == "Orders" ||
+                                                      ViewContext.RouteData.Values["Action"]?.ToString() == "OrderDetail");
+                    }
+                    <li class="pcoded-hasmenu @(isOrderManagementActive ? "active open pcoded-trigger" : "")">
+                        <a href="javascript:void(0);">
+                            <span class="pcoded-micon"><i class="fas fa-clipboard-list"></i></span>
+                            <span class="pcoded-mtext">Sipariş Yönetimi</span>
+                            <span class="pcoded-mcaret">
+                                @if (isOrderManagementActive)
+                                {
+                                    <span class="toggle-char">—</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-char">+</span>
+                                }
+                            </span>
+                        </a>
+                        <ul class="pcoded-submenu" style="@(isOrderManagementActive ? "display: block;" : "display: none;")">
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "Orders" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Orders">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Siparişleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "SiparisTedarik" ? "active" : "")">
+                                <a href="/SiparisTedarik">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Alım Siparişleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">İade Talepleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "Products" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Products">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Stok Durumu</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    @{
+                        var isCariActive = ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" &&
+                                          (ViewContext.RouteData.Values["Action"]?.ToString() == "Customers" ||
+                                           ViewContext.RouteData.Values["Action"]?.ToString() == "CreateCustomer" ||
+                                           ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerDetails" ||
+                                           ViewContext.RouteData.Values["Action"]?.ToString() == "EditCustomer" ||
+                                           ViewContext.RouteData.Values["Action"]?.ToString() == "Addresses" ||
+                                           ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerGroups" ||
+                                           ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerGroupForm");
+                    }
+                    <li class="pcoded-hasmenu @(isCariActive ? "active open pcoded-trigger" : "")">
+                        <a href="javascript:void(0);">
+                            <span class="pcoded-micon"><i class="fas fa-users"></i></span>
+                            <span class="pcoded-mtext">Cari Kart Yönetimi</span>
+                            <span class="pcoded-mcaret">
+                                @if (isCariActive)
+                                {
+                                    <span class="toggle-char">—</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-char">+</span>
+                                }
+                            </span>
+                        </a>
+                        <ul class="pcoded-submenu" style="@(isCariActive ? "display: block;" : "display: none;")">
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["Action"]?.ToString() == "Customers" || ViewContext.RouteData.Values["Action"]?.ToString() == "CreateCustomer" || ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerDetails" || ViewContext.RouteData.Values["Action"]?.ToString() == "EditCustomer") ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Customers">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Kartlar</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "Addresses" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Addresses">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Adres Yönetimi</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerGroups" || ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerGroupForm") ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="CustomerGroups">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Grupları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    
+                    @{
+                        var isFinanceActive = ViewContext.RouteData.Values["Controller"]?.ToString() == "Finance" ||
+                                             (ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" &&
+                                              (ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerAccounts" ||
+                                               ViewContext.RouteData.Values["Action"]?.ToString() == "AccountTransactions" ||
+                                               ViewContext.RouteData.Values["Action"]?.ToString() == "CreateTransaction" ||
+                                               ViewContext.RouteData.Values["Action"]?.ToString() == "EditAccount"));
+                    }
+                    <li class="pcoded-hasmenu @(isFinanceActive ? "active open pcoded-trigger" : "")">
+                        <a href="javascript:void(0);">
+                            <span class="pcoded-micon"><i class="fas fa-wallet"></i></span>
+                            <span class="pcoded-mtext">Finans Yönetimi</span>
+                            <span class="pcoded-mcaret">
+                                @if (isFinanceActive)
+                                {
+                                    <span class="toggle-char">—</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-char">+</span>
+                                }
+                            </span>
+                        </a>
+                        <ul class="pcoded-submenu" style="@(isFinanceActive ? "display: block;" : "display: none;")">
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "CustomerAccounts" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="CustomerAccounts">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Hesapları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["Action"]?.ToString() == "AccountTransactions" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="AccountTransactions">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Hareketler</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Finance" && ViewContext.RouteData.Values["Action"]?.ToString() == "Reconciliation" ? "active" : "")">
+                                <a asp-controller="Finance" asp-action="Reconciliation">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Mutabakat</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Finance" && ViewContext.RouteData.Values["Action"]?.ToString() == "CashDesks" ? "active" : "")">
+                                <a asp-controller="Finance" asp-action="CashDesks">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kasa Tanımları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Finance" && ViewContext.RouteData.Values["Action"]?.ToString() == "CashTransactions" ? "active" : "")">
+                                <a asp-controller="Finance" asp-action="CashTransactions">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kasa Hareketleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "PricingRules" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                        <a asp-controller="Admin" asp-action="PricingRules">
+                            <span class="pcoded-micon"><i class="fas fa-tags"></i></span>
+                            <span class="pcoded-mtext">Fiyat Kuralları</span>
+                        </a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Campaigns" ? "active" : "")">
+                        <a asp-controller="Campaigns" asp-action="Index">
+                            <span class="pcoded-micon"><i class="fas fa-percentage"></i></span>
+                            <span class="pcoded-mtext">Kampanya Yönetimi</span>
+                        </a>
+                    </li>
+
+                    <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Employees" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                        <a asp-controller="Admin" asp-action="Employees">
+                            <span class="pcoded-micon"><i class="fas fa-user-tie"></i></span>
+                            <span class="pcoded-mtext">Personel</span>
+                        </a>
+                    </li>
+                    <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "FastSales" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                        <a asp-controller="Admin" asp-action="FastSales">
+                            <span class="pcoded-micon"><i class="fas fa-bolt"></i></span>
+                            <span class="pcoded-mtext">Hızlı Satış (POS)</span>
+                        </a>
+                    </li>
+                    
+
+
+
+                    <li class="@(ViewContext.RouteData.Values["Action"]?.ToString() == "ImportCenter" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" ? "active" : "")">
+                        <a asp-controller="Admin" asp-action="ImportCenter">
+                            <span class="pcoded-micon"><i class="fas fa-file-import"></i></span>
+                            <span class="pcoded-mtext">Veri Aktarım Merkezi</span>
+                        </a>
+                    </li>
+                    <li class="divider"></li>
+                    @{
+                        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+                        var isSettingsActive = ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && 
+                                              (currentAction == "Warehouses" || currentAction == "CreateWarehouse" || currentAction == "EditWarehouse" ||
+                                               currentAction == "Shelves" || currentAction == "CreateShelf" || currentAction == "EditShelf" ||
+                                               currentAction == "CriteriaTypes" ||
+                                               currentAction == "CustomerGroups" || currentAction == "CreateCustomerGroup" || currentAction == "EditCustomerGroup" ||
+                                               currentAction == "Categories" || currentAction == "CreateCategory" || currentAction == "EditCategory" ||
+                                               currentAction == "ProductGroups" || currentAction == "CreateProductGroup" || currentAction == "EditProductGroup" ||
+                                               currentAction == "ExchangeRates" ||
+                                               currentAction == "AllSuppliers" ||
+                                               currentAction == "Users" || currentAction == "CreateUser" || currentAction == "EditUser" ||
+                                               currentAction == "Roles" || currentAction == "CreateRole" || currentAction == "EditRole" ||
+                                               currentAction == "Manufacturers" || currentAction == "CreateManufacturer" || currentAction == "EditManufacturer" ||
+                                               currentAction == "UreticiAnaliz" || currentAction == "ManufacturerStats" ||
+                                               currentAction == "UreticiDokumanlar" || currentAction == "ManufacturerDocuments") ||
+                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "Brand";
+                    }
+                    <li class="pcoded-hasmenu @(isSettingsActive ? "active open pcoded-trigger" : "")">
+                        <a href="javascript:void(0);">
+                            <span class="pcoded-micon"><i class="fas fa-th-large"></i></span>
+                            <span class="pcoded-mtext">Ayarlar</span>
+                            <span class="pcoded-mcaret">
+                                @if (isSettingsActive)
+                                {
+                                    <span class="toggle-char">—</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-char">+</span>
+                                }
+                            </span>
+                        </a>
+                        <ul class="pcoded-submenu" style="@(isSettingsActive ? "display: block;" : "display: none;")">
+                            <li class="@(currentAction == "CriteriaTypes" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="CriteriaTypes">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kriter Türleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(currentAction == "CustomerGroups" || currentAction == "CreateCustomerGroup" || currentAction == "EditCustomerGroup" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="CustomerGroups">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Cari Türleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Cari Türlerine Göre Marka <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(currentAction == "Categories" || currentAction == "CreateCategory" || currentAction == "EditCategory" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Categories">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kategori Ayarları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(currentAction == "ProductGroups" || currentAction == "CreateProductGroup" || currentAction == "EditProductGroup" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="ProductGroups">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Parça Grup Ayarları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="@(currentAction == "AllSuppliers" ? "active" : "")">
+                                    <a asp-controller="Admin" asp-action="AllSuppliers">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">Tedarikçi Havuzu</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
+                            }
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Gider Kodları <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Diğer Gelir Ayarları <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(currentAction == "ExchangeRates" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="ExchangeRates">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kur Ayarları</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">Ek Ayarlar <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(currentAction == "Users" || currentAction == "CreateUser" || currentAction == "EditUser" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Users">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Kullanıcı Yönetimi</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(currentAction == "Roles" || currentAction == "CreateRole" || currentAction == "EditRole" ? "active" : "")">
+                                <a asp-controller="Admin" asp-action="Roles">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">Sistem Rolleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && (currentAction == "Manufacturers" || currentAction == "CreateManufacturer" || currentAction == "EditManufacturer" || currentAction == "UreticiAnaliz" || currentAction == "ManufacturerStats" || currentAction == "UreticiDokumanlar" || currentAction == "ManufacturerDocuments") ? "active" : "")">
+                                    <a asp-controller="Admin" asp-action="Manufacturers">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">Araç Üreticileri</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
+                                <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Brand" && ViewContext.RouteData.Values["Action"]?.ToString() == "VehicleModels" ? "active" : "")">
+                                    <a asp-controller="Brand" asp-action="VehicleModels">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">Model Yönetimi</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
+                                <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Brand" && ViewContext.RouteData.Values["Action"]?.ToString() == "Vehicles" ? "active" : "")">
+                                    <a asp-controller="Brand" asp-action="Vehicles">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">Araç Yönetimi</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
+                                <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Brand" && ViewContext.RouteData.Values["Action"]?.ToString() == "Engines" ? "active" : "")">
+                                    <a asp-controller="Brand" asp-action="Engines">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">Motor Yönetimi</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                    @{
+                        var isContactActive = false; // Add action checks in the future if contact subpages are implemented
+                    }
+                    <li class="pcoded-hasmenu @(isContactActive ? "active open pcoded-trigger" : "")">
+                        <a href="javascript:void(0);">
+                            <span class="pcoded-micon"><i class="fas fa-bullhorn"></i></span>
+                            <span class="pcoded-mtext">İletişim</span>
+                            <span class="pcoded-mcaret">
+                                @if (isContactActive)
+                                {
+                                    <span class="toggle-char">—</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-char">+</span>
+                                }
+                            </span>
+                        </a>
+                        <ul class="pcoded-submenu" style="@(isContactActive ? "display: block;" : "display: none;")">
+                            <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                                <a href="javascript:void(0);" style="pointer-events: none;">
+                                    <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                                    <span class="pcoded-mtext">İletişim Bilgileri <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li style="opacity: 0.5; cursor: not-allowed;" title="Yakında Hizmete Girecek">
+                        <a href="javascript:void(0);" style="pointer-events: none;">
+                            <span class="pcoded-micon"><i class="fas fa-lock" style="font-size: 11px;"></i></span>
+                            <span class="pcoded-mtext">Teknik Destek <small style="font-size: 10px; color: var(--text-secondary);">(Yakında)</small></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Account" asp-action="Logout" class="text-danger">
+                            <span class="pcoded-micon"><i class="fas fa-sign-out-alt"></i></span>
+                            <span class="pcoded-mtext">Çıkış Yap</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/yoneticim/script.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

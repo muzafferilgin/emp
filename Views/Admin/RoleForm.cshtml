@@ -1,0 +1,108 @@
+@model EMP.Models.AdminRoleViewModel
+@{
+    bool isEdit = Model.RoleId > 0;
+    ViewData["Title"] = isEdit ? "Rolü Düzenle" : "Yeni Rol Oluştur";
+}
+
+<header class="top-bar">
+    <a asp-action="Roles" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>@ViewData["Title"]</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            Sistem yetkilendirme seviyelerini belirlemek için rol tanımlarını güncelleyin.
+        </p>
+
+        <form asp-action="@(isEdit ? "EditRole" : "CreateRole")" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="RoleId" />
+
+            <div class="form-group">
+                <label asp-for="RoleName">Rol Adı</label>
+                <input asp-for="RoleName" placeholder="örn: SuperAdmin, Manager, Editor" required />
+                <span asp-validation-for="RoleName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConcurrencyStamp">Concurrency Stamp (Genellikle sistem tarafından üretilir)</label>
+                <input asp-for="ConcurrencyStamp" placeholder="Opsiyonel..." />
+            </div>
+
+            <div class="section-title">Rol Yetkileri (Claims)</div>
+            <p class="subtitle" style="font-size: 12px; margin-bottom: 10px;">Bu role sahip tüm kullanıcılar için geçerli olacak yetkileri tanımlayın.</p>
+            <div id="role-claims-container">
+                @for (int i = 0; i < Model.RoleClaims.Count; i++)
+                {
+                    <div class="claim-row" id="role-claim-row-@i">
+                        <input type="hidden" name="RoleClaims[@i].IsDeleted" id="role-claim-deleted-@i" value="false" />
+                        <input type="text" name="RoleClaims[@i].Type" value="@Model.RoleClaims[i].Type" placeholder="Yetki Adı" />
+                        <input type="text" name="RoleClaims[@i].Value" value="@Model.RoleClaims[i].Value" placeholder="Değer" />
+                        <button type="button" class="remove-claim" onclick="removeRoleClaim(@i)"><i class="fas fa-times"></i></button>
+                    </div>
+                }
+            </div>
+            <button type="button" class="secondary-btn" style="width: auto; padding: 8px 16px; margin-top: 10px; font-size: 13px;" onclick="addRoleClaim()">
+                <i class="fas fa-plus"></i> Yeni Rol Yetkisi Ekle
+            </button>
+
+            <button type="submit" class="primary-btn submit-btn" style="width: 100%; margin-top: 30px;">
+                <i class="fas fa-save"></i> @(isEdit ? "Rolü Güncelle" : "Rolü Oluştur")
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let roleClaimIndex = @Model.RoleClaims.Count;
+    function addRoleClaim() {
+        const container = document.getElementById('role-claims-container');
+        const div = document.createElement('div');
+        div.className = 'claim-row';
+        div.id = `role-claim-row-${roleClaimIndex}`;
+        div.innerHTML = `
+            <input type="hidden" name="RoleClaims[${roleClaimIndex}].IsDeleted" id="role-claim-deleted-${roleClaimIndex}" value="false" />
+            <input type="text" name="RoleClaims[${roleClaimIndex}].Type" placeholder="Yetki Adı" />
+            <input type="text" name="RoleClaims[${roleClaimIndex}].Value" placeholder="Değer" />
+            <button type="button" class="remove-claim" onclick="removeRoleClaim(${roleClaimIndex})"><i class="fas fa-times"></i></button>
+        `;
+        container.appendChild(div);
+        roleClaimIndex++;
+    }
+    function removeRoleClaim(index) {
+        document.getElementById(`role-claim-deleted-${index}`).value = "true";
+        document.getElementById(`role-claim-row-${index}`).style.display = 'none';
+    }
+</script>
+
+@section Styles {
+    <style>
+        .claim-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .claim-row input { flex: 1; }
+        .remove-claim { background: rgba(240, 68, 56, 0.1); color: #f04438; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+        .form-card {
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 20px auto;
+        }
+        .section-title { font-size: 16px; font-weight: 600; margin: 30px 0 12px 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; }
+        .form-group { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+        }
+        .text-danger { font-size: 12px; color: #f04438; }
+    </style>
+}

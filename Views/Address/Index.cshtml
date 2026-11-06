@@ -1,0 +1,249 @@
+@model IEnumerable<EMP.Models.Address>
+@{
+    ViewData["Title"] = "Adreslerim";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="addressSearch" placeholder="Adres başlığı ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="Create" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus-circle"></i> Yeni Adres Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Adres Yönetimi</h1>
+        <p>Kayıtlı teslimat ve fatura adreslerinizi buradan yönetebilirsiniz.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-card">
+            <i class="fas fa-map-marked-alt fa-3x mb-3"></i>
+            <p>Henüz kayıtlı bir adresiniz bulunmamaktadır.</p>
+            <a asp-action="Create" class="secondary-btn text-decoration-none" style="width:auto; display:inline-block; margin-top:10px;">
+                İlk Adresinizi Ekleyin
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="address-grid">
+            @foreach (var item in Model)
+            {
+                <div class="address-card @(item.IsDefault == true ? "is-default" : "")">
+                    <div class="address-header">
+                        <div class="title-wrap">
+                            <span class="type-icon">
+                                <i class="fas @(item.AddressType == "billing" ? "fa-file-invoice" : (item.AddressType == "shipping" ? "fa-truck" : "fa-map-marker-alt"))"></i>
+                            </span>
+                            <h3>@item.AddressName</h3>
+                        </div>
+                        @if (item.IsDefault == true)
+                        {
+                            <span class="default-badge">VARSAYILAN</span>
+                        }
+                    </div>
+                    
+                    <div class="address-body">
+                        <div class="full-name">@item.FullName</div>
+                        <p class="lines">
+                            @item.AddressLine1<br />
+                            @if (!string.IsNullOrEmpty(item.AddressLine2))
+                            {
+                                @item.AddressLine2<br />
+                            }
+                            <span class="location">@item.District / @item.City @item.PostalCode</span>
+                        </p>
+                        
+                        <div class="contact-info">
+                            <div class="info-item"><i class="fas fa-phone-alt"></i> @item.CellPhone</div>
+                            <div class="info-item"><i class="fas fa-tag"></i> @(item.AddressType == "both" ? "Fatura & Teslimat" : (item.AddressType == "billing" ? "Sadece Fatura" : "Sadece Teslimat"))</div>
+                        </div>
+                    </div>
+                    
+                    <div class="address-footer">
+                        <a asp-action="Edit" asp-route-id="@item.AddressId" class="edit-link">
+                            <i class="fas fa-edit"></i> Düzenle
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@item.AddressId" method="post" onsubmit="return confirm('Bu adresi silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="delete-btn">
+                                <i class="fas fa-trash-alt"></i> Sil
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .address-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        
+        .address-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .address-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .address-card.is-default {
+            border-color: var(--primary);
+            background: rgba(127, 86, 217, 0.05);
+        }
+        
+        .address-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .type-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+        
+        .address-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .default-badge {
+            font-size: 10px;
+            font-weight: 700;
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        
+        .address-body {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .full-name {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .location {
+            display: block;
+            margin-top: 4px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .contact-info {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .info-item i {
+            width: 16px;
+            color: var(--primary);
+        }
+        
+        .address-footer {
+            margin-top: 24px;
+            display: flex;
+            gap: 16px;
+        }
+        
+        .edit-link, .delete-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        
+        .edit-link {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            border: 1px solid var(--border-color);
+        }
+        
+        .edit-link:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .delete-btn {
+            background: rgba(240, 68, 56, 0.1);
+            color: #f04438;
+            border: 1px solid rgba(240, 68, 56, 0.2);
+            cursor: pointer;
+        }
+        
+        .delete-btn:hover {
+            background: #f04438;
+            color: white;
+        }
+        
+        .empty-state-card {
+            background: var(--card-bg);
+            border: 2px dashed var(--border-color);
+            border-radius: 24px;
+            padding: 60px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+    </style>
+}

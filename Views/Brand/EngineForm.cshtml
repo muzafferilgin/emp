@@ -1,0 +1,193 @@
+@model EMP.Models.Engine
+@{
+    bool isEdit = Model.EngineId > 0;
+    ViewData["Title"] = isEdit ? "Motor Detayını Düzenle" : "Yeni Motor Kodu Ekle";
+    Layout = "_AdminLayout";
+    var manufacturers = ViewBag.Manufacturers as IEnumerable<EMP.Models.Manufacturer>;
+}
+
+<header class="top-bar">
+    <a asp-action="Engines" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>@ViewData["Title"]</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            Motor kodunu ve teknik özelliklerini girin.
+        </p>
+
+        <form asp-action="@(isEdit ? "EditEngine" : "CreateEngine")" method="post">
+            @Html.AntiForgeryToken()
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="EngineId" />
+                <input type="hidden" asp-for="EngineOldId" />
+            }
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngineCode">Motor Kodu (Engine Code)</label>
+                    <input asp-for="EngineCode" required placeholder="Örn: K4M 760" />
+                    <span asp-validation-for="EngineCode" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ManufacturerId">Marka / Üretici</label>
+                    <select asp-for="ManufacturerId" required>
+                        <option value="">-- Marka Seçiniz --</option>
+                        @if (manufacturers != null)
+                        {
+                            foreach (var m in manufacturers)
+                            {
+                                <option value="@m.ManufacturerId" selected="@(m.ManufacturerId == Model.ManufacturerId)">@m.CompanyName</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngPowerKwStart">Güç Başlangıç (kW)</label>
+                    <input asp-for="EngPowerKwStart" placeholder="Örn: 82" />
+                    <span asp-validation-for="EngPowerKwStart" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EngPowerKwUpto">Güç Bitiş (kW - Opsiyonel)</label>
+                    <input asp-for="EngPowerKwUpto" placeholder="Örn: 90" />
+                    <span asp-validation-for="EngPowerKwUpto" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngPowerPsStart">Güç Başlangıç (PS / Beygir)</label>
+                    <input asp-for="EngPowerPsStart" placeholder="Örn: 112" />
+                    <span asp-validation-for="EngPowerPsStart" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EngPowerPsUpto">Güç Bitiş (PS - Opsiyonel)</label>
+                    <input asp-for="EngPowerPsUpto" placeholder="Örn: 122" />
+                    <span asp-validation-for="EngPowerPsUpto" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngCapacityCcmStart">Silindir Hacmi Başlangıç (cc)</label>
+                    <input asp-for="EngCapacityCcmStart" placeholder="Örn: 1598" />
+                    <span asp-validation-for="EngCapacityCcmStart" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EngCapacityCcmUpto">Silindir Hacmi Bitiş (cc - Opsiyonel)</label>
+                    <input asp-for="EngCapacityCcmUpto" placeholder="Örn: 1598" />
+                    <span asp-validation-for="EngCapacityCcmUpto" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngBore">Silindir Çapı (Bore - mm)</label>
+                    <input asp-for="EngBore" placeholder="Örn: 79.5" />
+                    <span asp-validation-for="EngBore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EngStroke">Strok Uzunluğu (Stroke - mm)</label>
+                    <input asp-for="EngStroke" placeholder="Örn: 80.5" />
+                    <span asp-validation-for="EngStroke" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngNumberOfCylinders">Silindir Sayısı</label>
+                    <input asp-for="EngNumberOfCylinders" type="number" placeholder="Örn: 4" />
+                    <span asp-validation-for="EngNumberOfCylinders" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EngNumberOfValves">Valf Sayısı</label>
+                    <input asp-for="EngNumberOfValves" type="number" placeholder="Örn: 16" />
+                    <span asp-validation-for="EngNumberOfValves" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="FuelType">Yakıt Tipi</label>
+                    <input asp-for="FuelType" placeholder="Örn: Benzin" />
+                    <span asp-validation-for="FuelType" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ChargeType">Aşırı Besleme Tipi (Charge Type)</label>
+                    <input asp-for="ChargeType" placeholder="Örn: Atmosferik / Turboşarj" />
+                    <span asp-validation-for="ChargeType" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EmissionNorm">Emisyon Normu</label>
+                    <input asp-for="EmissionNorm" placeholder="Örn: Euro 4, Euro 5" />
+                    <span asp-validation-for="EmissionNorm" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ProductionPeriod">Üretim Dönemi</label>
+                    <input asp-for="ProductionPeriod" placeholder="Örn: 2001 - 2008" />
+                    <span asp-validation-for="ProductionPeriod" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn submit-btn" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-save"></i> Kaydet ve Değişiklikleri Uygula
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .form-card {
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 40px auto;
+        }
+        .form-card h2 { margin-bottom: 8px; font-weight: 700; color: #fff; }
+        .subtitle { color: var(--text-secondary); font-size: 14px; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            background-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(127, 86, 217, 0.2);
+        }
+        .form-group select option {
+            background-color: #101828;
+            color: white;
+        }
+        .submit-btn {
+            padding: 14px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
+}

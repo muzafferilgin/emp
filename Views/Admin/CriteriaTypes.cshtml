@@ -1,0 +1,150 @@
+@model IEnumerable<EMP.Models.ProductCriteriaType>
+@{
+    ViewData["Title"] = "Kriter Türleri Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Kriter türü ara...">
+    </div>
+    <div class="top-actions">
+        <form asp-action="CreateCriteriaType" method="post" style="display: flex; gap: 10px; align-items: center;">
+            @Html.AntiForgeryToken()
+            <input type="text" name="name" placeholder="Yeni Kriter Türü Adı..." required 
+                   style="padding: 10px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px; width: 250px;">
+            <button type="submit" class="primary-btn" style="border: none; cursor: pointer; padding: 10px 20px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-plus"></i> Ekle
+            </button>
+        </form>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Kriter Türleri Yönetimi</h1>
+        <p>Ürünlerin teknik özelliklerini tanımlamakta kullanılan özellikleri (Örn: Kalınlık, Vida Diş Çapı, Yükseklik) yönetin.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.2); color: #12b76a; padding: 12px 20px; border-radius: 12px; margin-bottom: 20px; font-size: 14px;">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 15%;">Kriter ID</th>
+                <th>Kriter Türü Adı</th>
+                <th style="width: 25%;">Kullanılan Değer Sayısı</th>
+                <th style="width: 15%;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var type in Model)
+            {
+                <tr class="searchable-row">
+                    <td><strong style="color: var(--primary);">#@type.CriteriaTypeId</strong></td>
+                    <td class="search-target-name" style="font-weight: 600; font-size: 15px;">@type.CriteriaName</td>
+                    <td>
+                        <span class="badge badge-info">
+                            <i class="fas fa-list-ol"></i> @type.ProductCriteriaValues.Count adet değer
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <form asp-action="DeleteCriteriaType" asp-route-id="@type.CriteriaTypeId" method="post"
+                                  onsubmit="return confirm('@type.CriteriaName kriter türünü silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn text-danger" title="Sil" style="background:none; border:none; cursor:pointer; color: #f04438;">
+                                    <i class="fas fa-trash-alt"></i> Sil
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .data-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-info { 
+            background: rgba(56, 189, 248, 0.1); 
+            color: #38bdf8; 
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(240, 68, 56, 0.2);
+            background: rgba(240, 68, 56, 0.05);
+        }
+        .action-btn:hover { 
+            background: rgba(240, 68, 56, 0.15); 
+            transform: translateY(-1px); 
+            box-shadow: 0 4px 12px rgba(240, 68, 56, 0.1);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-row').filter(function() {
+                    var name = $(this).find('.search-target-name').text().toLowerCase();
+                    $(this).toggle(name.indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+}

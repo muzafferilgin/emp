@@ -1,0 +1,335 @@
+@model EMP.Models.Order
+@{
+    Layout = null;
+    var shipment = Model.Shipments.FirstOrDefault();
+    var payment = Model.Payments.FirstOrDefault();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Depo Sevk Fişi #@Model.OrderId - EMP Otomotiv</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #0f172a;
+            background-color: #f1f5f9;
+            font-size: 13px;
+            margin: 0;
+            padding: 0;
+        }
+        .slip-container {
+            max-width: 860px;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 36px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+        .barcode-box {
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 4px;
+            font-size: 17px;
+            font-weight: bold;
+            border: 2px solid #0f172a;
+            padding: 4px 14px;
+            display: inline-block;
+            background: #f8fafc;
+        }
+        .section-header {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #475569;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 4px;
+            margin-bottom: 10px;
+        }
+        .table-items {
+            border: 1px solid #cbd5e1;
+        }
+        .table-items th {
+            background-color: #e2e8f0 !important;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+        }
+        .table-items td {
+            padding: 8px 10px;
+            vertical-align: middle;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+        }
+        .check-box-col {
+            width: 45px;
+            text-align: center;
+        }
+        .check-square {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid #64748b;
+            border-radius: 3px;
+        }
+        .signature-card {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @@media print {
+            body {
+                background: #ffffff;
+            }
+            .slip-container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Yazdırma Kontrol Çubuğu -->
+    <div class="no-print bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center shadow-sm">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-boxes text-warning"></i>
+            <span class="fw-semibold">Depo Sevk Fişi & Çeki Listesi (Yazdırma Önizleme)</span>
+            <span class="badge bg-secondary">Sipariş #@Model.OrderId</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-sm btn-primary fw-bold px-3">
+                <i class="fas fa-print me-1"></i> Fişi Yazdır (Ctrl+P)
+            </button>
+            <button onclick="window.close()" class="btn btn-sm btn-outline-light px-3">
+                Kapat
+            </button>
+        </div>
+    </div>
+
+    <div class="slip-container">
+        <!-- ÜST BAŞLIK & ŞİRKET BİLGİSİ -->
+        <div class="row align-items-start border-bottom pb-3 mb-3">
+            <div class="col-7">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <h4 class="fw-bold text-dark mb-0" style="letter-spacing: -0.5px;">EMP OTOMOTİV</h4>
+                    <span class="badge bg-dark text-white font-monospace">LOJİSTİK & SEVK</span>
+                </div>
+                <div class="text-muted" style="font-size: 11px; line-height: 1.4;">
+                    EMP Otomotiv Yedek Parça İthalat İhracat San. ve Tic. Ltd. Şti.<br />
+                    Depo & Dağıtım Merkezi: İkitelli OSB, İpkas San. Sit. No: 42 Başakşehir / İSTANBUL<br />
+                    Tel: +90 (212) 485 00 00 | E-posta: depo@empparts.com
+                </div>
+            </div>
+            <div class="col-5 text-end">
+                <div class="h5 fw-bold text-dark mb-1">DEPO SEVK & ÇEKİ LİSTESİ</div>
+                <div class="barcode-box mb-1">*SEVK-@Model.OrderId*</div>
+                <div class="small text-muted">Tarih: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</div>
+                <div class="small text-muted">Sipariş Tarihi: @Model.OrderDate?.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+        </div>
+
+        <!-- SİPARİŞ & SEVKİYAT ÜST BİLGİLERİ -->
+        <div class="row g-3 mb-3">
+            <div class="col-6">
+                <div class="p-3 border rounded bg-light h-100">
+                    <div class="section-header">TESLİMAT / ALICI BİLGİLERİ</div>
+                    <div class="fw-bold fs-6 text-dark">
+                        @(Model.ShippingAddress?.FullName ?? $"{Model.User?.FirstName} {Model.User?.LastName}")
+                    </div>
+                    @if (Model.User?.Customer != null)
+                    {
+                        <div class="fw-semibold text-primary small">
+                            <i class="fas fa-building me-1"></i> @Model.User.Customer.CompanyName
+                        </div>
+                    }
+                    <div class="mt-1 small">
+                        <div>@Model.ShippingAddress?.AddressLine1</div>
+                        @if (!string.IsNullOrEmpty(Model.ShippingAddress?.AddressLine2))
+                        {
+                            <div>@Model.ShippingAddress.AddressLine2</div>
+                        }
+                        <div><strong>@Model.ShippingAddress?.District / @Model.ShippingAddress?.City</strong> @(!string.IsNullOrEmpty(Model.ShippingAddress?.PostalCode) ? $"({Model.ShippingAddress.PostalCode})" : "")</div>
+                        <div class="mt-1"><i class="fas fa-phone-alt me-1 text-muted"></i> <strong>Tel:</strong> @(Model.ShippingAddress?.CellPhone ?? Model.User?.Customer?.Phone ?? Model.User?.IdentityUser?.PhoneNumber ?? "—")</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="p-3 border rounded bg-light h-100">
+                    <div class="section-header">SEVKİYAT & SİPARİŞ DETAYI</div>
+                    <div class="row g-2 small">
+                        <div class="col-5 text-muted">Sipariş No:</div>
+                        <div class="col-7 fw-bold">#@Model.OrderId</div>
+
+                        <div class="col-5 text-muted">Satış Kanalı:</div>
+                        <div class="col-7 fw-semibold">
+                            @(Model.SalesChannel == "Tezgah" ? "Tezgah / Elden Teslim" : "Web B2B Portalı")
+                        </div>
+
+                        <div class="col-5 text-muted">Taşıyıcı Kargo:</div>
+                        <div class="col-7 fw-bold text-dark">
+                            @(shipment?.ShippingCompany ?? "Anlaşmalı Kargo / Elden")
+                        </div>
+
+                        <div class="col-5 text-muted">Takip Numarası:</div>
+                        <div class="col-7 font-monospace fw-bold">
+                            @(shipment?.TrackingNumber ?? "Henüz Girilmedi")
+                        </div>
+
+                        <div class="col-5 text-muted">Ödeme Durumu:</div>
+                        <div class="col-7">
+                            <span class="badge @(payment?.Status == "tamamlandı" ? "bg-success" : "bg-warning text-dark")">
+                                @(payment?.PaymentMethod == "cari" ? "B2B Cari" : (payment?.PaymentMethod == "kredi_karti" ? "Kredi Kartı" : "Havale/EFT")) - @(payment?.Status == "tamamlandı" ? "Ödendi" : "Bekliyor")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEVK EDİLECEK ÜRÜNLER TABLOSU -->
+        <div class="mb-3">
+            <div class="section-header d-flex justify-content-between align-items-center">
+                <span>TOPLANACAK / SEVK EDİLECEK ÜRÜNLER LİSTESİ</span>
+                <span class="text-muted fw-normal">Toplam @Model.OrderItems.Count() Çeşit / @Model.OrderItems.Sum(i => i.Quantity ?? 0) Parça</span>
+            </div>
+            <table class="table table-items mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 35px;" class="text-center">#</th>
+                        <th style="width: 140px;">Ürün Kodu / OEM</th>
+                        <th>Ürün Tanımı & Marka</th>
+                        <th style="width: 110px;" class="text-center">Depo / Raf</th>
+                        <th style="width: 75px;" class="text-center">Miktar</th>
+                        <th class="check-box-col">Toplandı</th>
+                        <th class="check-box-col">Kontrol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int rowIdx = 1; }
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td class="text-center text-muted fw-bold">@rowIdx</td>
+                            <td class="font-monospace fw-bold">
+                                @(item.Product?.ProductNumber ?? item.ProductKey)
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">
+                                    @(item.Product?.ProductName ?? item.ProductKey)
+                                </div>
+                                @if (!string.IsNullOrEmpty(item.Product?.Manufacturer?.CompanyName))
+                                {
+                                    <small class="text-muted">Üretici: <strong>@item.Product.Manufacturer.CompanyName</strong></small>
+                                }
+                            </td>
+                            <td class="text-center font-monospace small">
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fas fa-layer-group me-1 text-muted"></i>Ana Depo
+                                </span>
+                            </td>
+                            <td class="text-center fw-bold fs-6">
+                                @item.Quantity Adet
+                            </td>
+                            <td class="check-box-col">
+                                <span class="check-square"></span>
+                            </td>
+                            <td class="check-box-col">
+                                <span class="check-square"></span>
+                            </td>
+                        </tr>
+                        rowIdx++;
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ÖZEL SİPARİŞ & SEVKİYAT NOTLARI -->
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <div class="p-2 px-3 border rounded bg-light mb-3">
+                <div class="fw-bold text-dark small mb-1"><i class="fas fa-info-circle text-primary me-1"></i>Sipariş / Paketleme Notu:</div>
+                <div class="small text-muted font-monospace">@Model.Notes</div>
+            </div>
+        }
+
+        <!-- DEPO & TESLİMAT İMZA KUTULARI -->
+        <div class="mt-4">
+            <div class="section-header">KONTROL VE TESLİM ONAYLARI</div>
+            <div class="row g-3">
+                <div class="col-4">
+                    <div class="signature-card">
+                        <div>
+                            <div class="fw-bold text-dark small">1. HAZIRLAYAN (DEPO)</div>
+                            <div class="small text-muted">Ürünleri raftan toplayan</div>
+                        </div>
+                        <div class="small text-muted border-top pt-2">
+                            <div>Ad Soyad: ................................</div>
+                            <div class="d-flex justify-content-between mt-1">
+                                <span>Tarih/Saat: ..../..../........</span>
+                                <span>İmza: .........</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4">
+                    <div class="signature-card">
+                        <div>
+                            <div class="fw-bold text-dark small">2. KONTROL EDEN (SEVK)</div>
+                            <div class="small text-muted">Parça kontrol ve paketleme</div>
+                        </div>
+                        <div class="small text-muted border-top pt-2">
+                            <div>Ad Soyad: ................................</div>
+                            <div class="d-flex justify-content-between mt-1">
+                                <span>Tarih/Saat: ..../..../........</span>
+                                <span>İmza: .........</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4">
+                    <div class="signature-card">
+                        <div>
+                            <div class="fw-bold text-dark small">3. TESLİM ALAN (KARGO / MÜŞTERİ)</div>
+                            <div class="small text-muted">Paketleri teslim alan kurye/alıcı</div>
+                        </div>
+                        <div class="small text-muted border-top pt-2">
+                            <div>Firma / Kurye: ............................</div>
+                            <div class="d-flex justify-content-between mt-1">
+                                <span>Koli Adedi: [    ]</span>
+                                <span>İmza: .........</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DİPNOT -->
+        <div class="text-center text-muted small mt-4 pt-3 border-top" style="font-size: 10px;">
+            Bu belge depo içi toplama, çeki ve sevkiyat kontrol belgesidir. Mali değeri olan sevk irsaliyesi veya fatura yerine geçmez. | EMP Parts Lojistik v2.5
+        </div>
+    </div>
+</body>
+</html>

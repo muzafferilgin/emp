@@ -1,0 +1,260 @@
+@model EMP.Models.Vehicle
+@{
+    bool isEdit = Model.VehicleId > 0;
+    ViewData["Title"] = isEdit ? "Aracı Düzenle" : "Yeni Araç Ekle";
+    Layout = "_AdminLayout";
+    var manufacturers = ViewBag.Manufacturers as IEnumerable<EMP.Models.Manufacturer>;
+    var models = ViewBag.Models as IEnumerable<EMP.Models.VehicleModel>;
+    var engines = ViewBag.Engines as IEnumerable<EMP.Models.Engine>;
+}
+
+<header class="top-bar">
+    <a asp-action="Vehicles" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>@ViewData["Title"]</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            Araç ve motor tipi detaylarını girin.
+        </p>
+
+        <form asp-action="@(isEdit ? "EditVehicle" : "CreateVehicle")" method="post">
+            @Html.AntiForgeryToken()
+            @if (isEdit)
+            {
+                <input type="hidden" asp-for="VehicleId" />
+                <input type="hidden" asp-for="VehicleOldId" />
+            }
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="ManufacturerId">Marka / Üretici</label>
+                    <select asp-for="ManufacturerId" id="manuSelect" required>
+                        <option value="">-- Marka Seçiniz --</option>
+                        @if (manufacturers != null)
+                        {
+                            foreach (var m in manufacturers)
+                            {
+                                <option value="@m.ManufacturerId" selected="@(m.ManufacturerId == Model.ManufacturerId)">@m.CompanyName</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ModelId">Model</label>
+                    <select asp-for="ModelId" id="modelSelect" required>
+                        <option value="">-- Önce Marka Seçiniz --</option>
+                        @if (models != null)
+                        {
+                            foreach (var md in models)
+                            {
+                                if (md.ManufacturerId == Model.ManufacturerId || !isEdit)
+                                {
+                                    <option value="@md.ModelId" selected="@(md.ModelId == Model.ModelId)">@md.ModelName</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="ModelId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EShortName">Motor Seçeneği / Kısa Adı</label>
+                    <input asp-for="EShortName" required placeholder="Örn: 1.6 16V" />
+                    <span asp-validation-for="EShortName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EngineType">Motor Kodu (Engine Code)</label>
+                    <input asp-for="EngineType" placeholder="Örn: K4M 760" />
+                    <span asp-validation-for="EngineType" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="KWPower">Güç (kW)</label>
+                    <input asp-for="KWPower" placeholder="Örn: 82" />
+                    <span asp-validation-for="KWPower" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Hpower">Güç (HP / Beygir)</label>
+                    <input asp-for="Hpower" placeholder="Örn: 112" />
+                    <span asp-validation-for="Hpower" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="FuelType">Yakıt Tipi</label>
+                    <input asp-for="FuelType" placeholder="Örn: Benzin" />
+                    <span asp-validation-for="FuelType" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ProductionPeriod">Üretim Dönemi</label>
+                    <input asp-for="ProductionPeriod" placeholder="Örn: 2003 - 2009" />
+                    <span asp-validation-for="ProductionPeriod" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="BodyType">Kasa Tipi (Body Type)</label>
+                    <input asp-for="BodyType" placeholder="Örn: Sedan, Hatchback" />
+                    <span asp-validation-for="BodyType" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="DriveType">Çekiş Tipi (Drive Type)</label>
+                    <input asp-for="DriveType" placeholder="Örn: Önden Çekişli" />
+                    <span asp-validation-for="DriveType" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="BrakeSystem">Fren Sistemi</label>
+                    <input asp-for="BrakeSystem" placeholder="Örn: Disk/Kampana" />
+                    <span asp-validation-for="BrakeSystem" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="CapacityTech">Silindir Hacmi (cc)</label>
+                    <input asp-for="CapacityTech" placeholder="Örn: 1598" />
+                    <span asp-validation-for="CapacityTech" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="NumberOfCylinders">Silindir Sayısı</label>
+                    <input asp-for="NumberOfCylinders" type="number" placeholder="Örn: 4" />
+                    <span asp-validation-for="NumberOfCylinders" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="NumberOfValves">Valf Sayısı</label>
+                    <input asp-for="NumberOfValves" type="number" placeholder="Örn: 16" />
+                    <span asp-validation-for="NumberOfValves" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="EngineId">Motor Tipi Referansı (Opsiyonel)</label>
+                    <select asp-for="EngineId" id="engineSelect">
+                        <option value="">-- Önce Marka Seçiniz --</option>
+                        @if (engines != null)
+                        {
+                            foreach (var e in engines)
+                            {
+                                if (e.ManufacturerId == Model.ManufacturerId || !isEdit)
+                                {
+                                    <option value="@e.EngineId" selected="@(e.EngineId == Model.EngineId)">@e.EngineCode</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="EngineId" class="text-danger"></span>
+                </div>
+                <div class="form-group checkbox-group" style="display: flex; align-items: center; gap: 10px; margin-top: 30px;">
+                    <input asp-for="IsActive" type="checkbox" id="isActiveCheck" style="width: 20px; height: 20px; cursor: pointer;" />
+                    <label for="isActiveCheck" style="margin-bottom: 0; cursor: pointer; font-weight: 500;">Aktif</label>
+                    <span asp-validation-for="IsActive" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn submit-btn" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-save"></i> Kaydet ve Değişiklikleri Uygula
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .form-card {
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 40px auto;
+        }
+        .form-card h2 { margin-bottom: 8px; font-weight: 700; color: #fff; }
+        .subtitle { color: var(--text-secondary); font-size: 14px; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            background-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(127, 86, 217, 0.2);
+        }
+        .form-group select option {
+            background-color: #101828;
+            color: white;
+        }
+        .submit-btn {
+            padding: 14px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#manuSelect').on('change', function() {
+                var manuId = $(this).val();
+                
+                // Clear and reset Model selection
+                $('#modelSelect').empty().append('<option value="">-- Model Seçiniz --</option>');
+                $('#engineSelect').empty().append('<option value="">-- Motor Seçiniz (Opsiyonel) --</option>');
+                
+                if (manuId) {
+                    // Load models
+                    $.ajax({
+                        url: '/yoneticim/GetModelsByManufacturer/' + manuId,
+                        type: 'GET',
+                        success: function(data) {
+                            $.each(data, function(index, item) {
+                                $('#modelSelect').append('<option value="' + item.id + '">' + item.name + '</option>');
+                            });
+                        }
+                    });
+
+                    // Load engines
+                    $.ajax({
+                        url: '/yoneticim/GetEnginesByManufacturer/' + manuId,
+                        type: 'GET',
+                        success: function(data) {
+                            $.each(data, function(index, item) {
+                                $('#engineSelect').append('<option value="' + item.id + '">' + item.name + '</option>');
+                            });
+                        }
+                    });
+                } else {
+                    $('#modelSelect').append('<option value="">-- Önce Marka Seçiniz --</option>');
+                    $('#engineSelect').append('<option value="">-- Önce Marka Seçiniz --</option>');
+                }
+            });
+        });
+    </script>
+}

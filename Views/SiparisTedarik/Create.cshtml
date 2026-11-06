@@ -1,0 +1,931 @@
+@{
+    ViewData["Title"] = "Alım Siparişi Oluştur";
+    Layout = "_AdminLayout";
+    var vendors = ViewBag.Vendors as IEnumerable<EMP.Models.Customer>;
+    var warehouses = ViewBag.Warehouses as IEnumerable<EMP.Models.SupplierWarehouse>;
+}
+
+<style>
+    .po-container-custom {
+        background-color: #ffffff;
+        padding: 20px;
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        color: #333;
+        min-height: calc(100vh - 60px);
+    }
+    
+    .po-header-custom h4 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 2px;
+    }
+    .po-header-custom span {
+        font-size: 11px;
+        color: #888888;
+        display: block;
+        margin-bottom: 15px;
+    }
+
+    .po-card-custom {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .po-card-title-custom {
+        font-size: 11px;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        border-bottom: 2px solid #006978;
+        padding-bottom: 6px;
+        margin-bottom: 20px;
+    }
+
+    /* Strict Flex 2-Column Row */
+    .po-two-col-flex {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 50px !important;
+    }
+
+    .po-col-left, .po-col-right {
+        flex: 1 1 50% !important;
+        max-width: 50% !important;
+        width: 50% !important;
+    }
+
+    /* Form Row: Label on Left, Input on Right */
+    .po-field-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        margin-bottom: 12px !important;
+    }
+
+    .po-field-label {
+        width: 170px !important;
+        min-width: 170px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        color: #374151 !important;
+    }
+
+    .po-field-control {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+    }
+
+    /* Teal Select Styling */
+    .po-select-teal-custom {
+        background-color: #006978 !important;
+        color: #ffffff !important;
+        border: 1px solid #005662 !important;
+        border-radius: 3px !important;
+        height: 34px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        padding: 4px 10px !important;
+        width: 100% !important;
+    }
+
+    .po-select-teal-custom option {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    /* Readonly Gray Box Styling */
+    .po-input-readonly-custom {
+        background-color: #f3f4f6 !important;
+        border: 1px solid #e5e7eb !important;
+        color: #1f2937 !important;
+        font-weight: 600 !important;
+        font-size: 12px !important;
+        height: 34px !important;
+        border-radius: 3px !important;
+        padding: 4px 10px !important;
+        width: 100% !important;
+    }
+
+    /* Input White */
+    .po-input-white-custom {
+        background-color: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        font-size: 12px !important;
+        height: 34px !important;
+        border-radius: 3px !important;
+        padding: 4px 10px !important;
+        width: 100% !important;
+    }
+
+    /* Buttons */
+    .po-btn-blue-custom {
+        background-color: #3197d6 !important;
+        color: white !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        border-radius: 3px !important;
+        padding: 7px 16px !important;
+        border: none !important;
+    }
+
+    .po-btn-teal-custom {
+        background-color: #006978 !important;
+        color: white !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        border-radius: 3px !important;
+        padding: 6px 14px !important;
+        border: none !important;
+    }
+
+    .po-btn-green-custom {
+        background-color: #44b77c !important;
+        color: white !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        border-radius: 3px !important;
+        padding: 8px 24px !important;
+        border: none !important;
+    }
+
+    /* Table */
+    .po-table-custom {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #e5e7eb;
+    }
+
+    .po-table-custom th {
+        font-size: 10px;
+        font-weight: 700;
+        color: #374151;
+        text-align: center;
+        vertical-align: middle;
+        background-color: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 8px 4px;
+    }
+
+    .po-table-custom td {
+        font-size: 11px;
+        vertical-align: middle;
+        border: 1px solid #e5e7eb;
+        padding: 6px;
+    }
+</style>
+
+<div class="po-container-custom">
+    <!-- Header -->
+    <div class="po-header-custom">
+        <h4>Alım Siparişi Oluştur</h4>
+        <span>Bu ekrandan, Alım Siparişi Oluşturabilirsiniz</span>
+    </div>
+
+    <!-- Genel Bilgiler Box -->
+    <div class="po-card-custom">
+        <div class="po-card-title-custom">ALIM SİPARİŞİ GENEL BİLGİLERİ</div>
+
+        <!-- Strict Flex 2-Column Layout -->
+        <div class="po-two-col-flex">
+            <!-- Left Column: Form Inputs -->
+            <div class="po-col-left">
+                <div class="po-field-row">
+                    <div class="po-field-label">Satıcı</div>
+                    <div class="po-field-control">
+                        <select class="form-select po-select-teal-custom" id="SaticiKoduId" onchange="SaticiSecimi()">
+                            <option value="-1">120.06.06.B00001 - 5S ÜRETİM - ANKARA</option>
+                            @if (vendors != null)
+                            {
+                                foreach (var v in vendors)
+                                {
+                                    <option value="@v.CustomerId">@v.CustomerNo - @v.CompanyName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Depo</div>
+                    <div class="po-field-control">
+                        <select class="form-select po-select-teal-custom" id="HedefDepoId">
+                            <option value="-1">Depo Seçiniz...</option>
+                            @if (warehouses != null)
+                            {
+                                foreach (var w in warehouses)
+                                {
+                                    <option value="@w.WarehouseId">@w.WarehouseName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Depo Rafı</div>
+                    <div class="po-field-control">
+                        <select class="form-select po-select-teal-custom" id="HedefRafId" disabled>
+                            <option value="-1">Önce Depo Seçiniz...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Merkez Sevk Adresleri</div>
+                    <div class="po-field-control">
+                        <select class="form-select po-select-teal-custom" id="SevkAdresiIdsi">
+                            <option value="-1">1111 (swss)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Kur Türü</div>
+                    <div class="po-field-control">
+                        <select class="form-select po-select-teal-custom" id="KurTuruId">
+                            <option value="1" selected>TL</option>
+                            <option value="2">USD</option>
+                            <option value="3">EUR</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Alım Türü</div>
+                    <div class="po-field-control">
+                        <select class="form-select po-select-teal-custom" id="AlımTuruId">
+                            <option value="1" selected>Yurt İçi Alım</option>
+                            <option value="2">Yurt Dışı Alım</option>
+                            <option value="3">Üretim</option>
+                            <option value="4">Planlama</option>
+                            <option value="5">Diğer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Alım Maliyet Kazancı(%)</div>
+                    <div class="po-field-control">
+                        <input type="number" class="form-control po-input-white-custom" id="alimmaliyetkazanc" value="0" step="0.01" onkeyup="AlimKazancDegis();" onchange="AlimKazancDegis();">
+                    </div>
+                </div>
+
+                <div class="po-field-row" style="align-items: flex-start !important;">
+                    <div class="po-field-label" style="padding-top: 6px;">Açıklama</div>
+                    <div class="po-field-control">
+                        <textarea class="form-control po-input-white-custom" id="Notlar" rows="2" style="height: auto !important;"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Summary Readonly Inputs & Start Button -->
+            <div class="po-col-right">
+                <div class="po-field-row">
+                    <div class="po-field-label">Mal Bedeli</div>
+                    <div class="po-field-control">
+                        <input type="text" class="form-control po-input-readonly-custom" id="malbedeli" readonly disabled value="0.00 TL">
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">İskonto Tutarı</div>
+                    <div class="po-field-control">
+                        <input type="text" class="form-control po-input-readonly-custom" id="iskontotutar" readonly disabled value="0.00 TL">
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Net Toplam</div>
+                    <div class="po-field-control">
+                        <input type="text" class="form-control po-input-readonly-custom" id="nettoplam" readonly disabled value="0.00 TL">
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">KDV Tutarı</div>
+                    <div class="po-field-control">
+                        <input type="text" class="form-control po-input-readonly-custom" id="kdvtutar" readonly disabled value="0.00 TL">
+                    </div>
+                </div>
+
+                <div class="po-field-row">
+                    <div class="po-field-label">Genel Toplam</div>
+                    <div class="po-field-control">
+                        <input type="text" class="form-control po-input-readonly-custom" id="geneltoplam" readonly disabled value="0.00 TL">
+                    </div>
+                </div>
+
+                <!-- Ürün Eklemeye Başla Button on Right Side under Genel Toplam -->
+                <div class="po-field-row mt-3">
+                    <div class="po-field-label"></div>
+                    <div class="po-field-control">
+                        <button type="button" class="btn po-btn-blue-custom" onclick="TedarikSiparisiOlustur()">
+                            Ürün Eklemeye Başla
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ürün Bilgileri Box -->
+    <div class="po-card-custom" id="UrunListesi" style="display: block;">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-bottom-color: #006978 !important; border-bottom-width: 2px !important;">
+            <div class="po-card-title-custom mb-0 border-0 pb-0">ÜRÜN BİLGİLERİ</div>
+            <div class="text-danger fw-bold" style="font-size: 11px;">100 KALEMDEN FAZLA GİRİŞ YAPMAYINIZ!!!</div>
+            <div>
+                <button type="button" class="btn po-btn-teal-custom" data-bs-toggle="modal" data-bs-target="#dosyaYukleModal">
+                    Excel Yükle
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="po-table-custom" id="example-yst">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;">#</th>
+                        <th>Ürün Kodu</th>
+                        <th>Ürün Adı</th>
+                        <th style="width: 70px;">Miktar</th>
+                        <th style="width: 90px;">Birim Fiyat</th>
+                        <th>Alım İskonto<br>Oranı</th>
+                        <th>İskonto Oran</th>
+                        <th>Toplam<br>Iskonto</th>
+                        <th>İskonto Tutar</th>
+                        <th>Net Birim<br>Fiyat</th>
+                        <th>Ara Toplam</th>
+                        <th>KDV Oran</th>
+                        <th>KDV Tutar</th>
+                        <th>Genel Toplam</th>
+                        <th style="width: 50px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="hidden d-none">
+                        <td colspan="15">Dummy</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-2">
+            <button type="button" class="btn po-btn-blue-custom" data-bs-toggle="modal" data-bs-target="#stokAramaModal">
+                Ekle
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Right Save Button -->
+    <div class="d-flex justify-content-end mb-4" id="TabloKaydetmeButonu" style="display: block;">
+        <button type="button" class="btn po-btn-green-custom" onclick="TabloyuKaydet();">
+            Kaydet
+        </button>
+    </div>
+</div>
+
+<!-- Hidden inputs for state -->
+<input type="hidden" name="KurCarpani" value="1" id="KurCarpaniId">
+<input type="hidden" name="GlobKurTuru" value="TL" id="GlobKurTuruId">
+
+<!-- Stok Arama Modal -->
+<div class="modal fade" id="stokAramaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header text-white" style="background-color: #006978;">
+                <h5 class="modal-title fs-6"><i class="fas fa-search me-2"></i>Ürün Seçimi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-sm-10">
+                        <input type="text" class="form-control" id="txtarama" placeholder="Ürün kodu veya adı yazınız...">
+                    </div>
+                    <div class="col-sm-2">
+                        <button class="btn po-btn-teal-custom w-100" id="btnAra"><i class="fas fa-search"></i> Ara</button>
+                    </div>
+                </div>
+                <div class="card" id="parcaarama" style="display:none;">
+                    <div class="card-header bg-light fw-bold py-2 small">
+                        Arama Sonuçları
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" id="aramasonuclari" style="max-height: 350px; overflow-y: auto;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Excel Yükle Modal -->
+<div class="modal fade" id="dosyaYukleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-sm">
+            <div class="modal-header text-white" style="background-color: #006978;">
+                <h5 class="modal-title fs-6"><i class="fas fa-file-excel me-2"></i>Dosya Yükle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2">Mal kabulü veya toplu alım için Excel ya da CSV/Text belgesi yükleyebilirsiniz.</p>
+                <div class="mb-3">
+                    <a href="/AlimSiparisi_Sablon.xlsx" class="btn btn-link btn-sm p-0 text-success fw-bold" download>
+                        <i class="fas fa-download me-1"></i> Örnek Excel Şablonunu İndir (.xlsx)
+                    </a>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Dosya Seçiniz:</label>
+                    <input type="file" class="form-control" name="alimFatura" id="alimFatura" accept=".xlsx, .xls, .csv, .txt">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn po-btn-teal-custom" data-bs-dismiss="modal" onclick="TabloyaAktar()"><i class="fas fa-upload me-1"></i> Tabloya Aktar</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Vazgeç</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function TedarikSiparisiOlustur() {
+        var saticiKodId = $('#SaticiKoduId').val();
+        var sevkAdresiId = $('#SevkAdresiIdsi').val();
+        var hedefDepoId = $('#HedefDepoId').val();
+        var aciklama = $('#Notlar').val();
+        var kurTuru = $('#KurTuruId').val();
+        var alimSiparisTuru = $('#AlımTuruId').val();
+        var alimmaliyet = $('#alimmaliyetkazanc').val() || "0";
+
+        alimmaliyet = alimmaliyet.replace(',', '.');
+        var alimmaliyetNum = parseFloat(alimmaliyet);
+
+        if (isNaN(alimmaliyetNum) || alimmaliyetNum < 0 || alimmaliyetNum > 99) {
+            alert("Alım Maliyet Kazanç Oranı 0-99 Arasında Olmalıdır.");
+            return;
+        }
+
+        if (saticiKodId != "-1" && saticiKodId != null) {
+            var requestData = {
+                SaticiKoduId: saticiKodId,
+                hedefDepoId: hedefDepoId,
+                SevkAdresiId: sevkAdresiId,
+                Notlar: aciklama,
+                KurTuru: kurTuru,
+                AlimTuru: alimSiparisTuru,
+                alimmaliyet: alimmaliyetNum
+            };
+
+            $.ajax({
+                url: '/SiparisTedarik/CreateSiparisTedarikforManual',
+                type: "POST",
+                data: JSON.stringify(requestData),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (result) {
+                    if (result.StatusCode == 0) {
+                        $('#UrunListesi').slideDown();
+                        $('#TabloKaydetmeButonu').slideDown();
+                        $('#KurCarpaniId').val(parseFloat(result.Items.KurCarpani));
+                        $('#GlobKurTuruId').val(result.Items.KurTuru);
+                        hesapla();
+                    } else {
+                        alert(result.Message);
+                    }
+                },
+                error: function (err) {
+                    alert("Hata oluştu: " + err.statusText);
+                }
+            });
+        } else {
+            alert("Satıcı kodu seçimi yapılmalı !");
+        }
+    }
+
+    $('#btnAra').click(function () {
+        Ara();
+    });
+
+    $('#txtarama').keyup(function (event) {
+        if (event.keyCode == 13) {
+            Ara();
+        }
+    });
+
+    function Ara() {
+        var arananKelime = $('#txtarama').val();
+        if (arananKelime.length > 0) {
+            $('#parcaarama').show();
+            $("#aramasonuclari").html("<div class='p-3 text-center'><i class='fas fa-spinner fa-spin me-2'></i>Aranıyor...</div>");
+
+            $.ajax({
+                url: '/SiparisTedarik/ParcaAra',
+                type: "POST",
+                data: JSON.stringify({ arananKelime: arananKelime }),
+                contentType: "application/json; charset=utf-8",
+                success: function (result) {
+                    $("#aramasonuclari").html(result);
+                },
+                error: function (err) {
+                    alert("Arama sırasında hata oluştu: " + err.statusText);
+                }
+            });
+        } else {
+            $('#parcaarama').hide();
+            alert("Kelime girilmeli !");
+        }
+    }
+
+    var satirBilgileri = [];
+
+    function SatirBilgileriGetir(parcaKartId) {
+        $.ajax({
+            url: '/SiparisTedarik/SatirBilgileriGetir',
+            type: "POST",
+            data: JSON.stringify({ parcaKartiId: parcaKartId }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (result) {
+                if (result.StatusCode == 0) {
+                    if (satirBilgileri.indexOf(result.Items.ParcaNo) == -1) {
+                        result.Items.DepoId = $('#HedefDepoId').val();
+                        add_row(result.Items);
+                        satirBilgileri.push(result.Items.ParcaNo);
+                    } else {
+                        alert("Parça listede mevcut olup tekrar eklenememektedir.");
+                    }
+                } else {
+                    alert(result.Message);
+                }
+            },
+            error: function (er) {
+                alert("Hata Oluştu! " + er.statusText);
+            }
+        });
+    }
+
+    var i = 0;
+
+    function add_row(itemos) {
+        i++;
+        var modalEl = document.getElementById('stokAramaModal');
+        var modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        var table = document.getElementById("example-yst");
+        var kurCarpani = parseFloat($('#KurCarpaniId').val()) || 1;
+        var kurTuru = $('#GlobKurTuruId').val() || "TL";
+        var iskontoOran = parseFloat(($('#alimmaliyetkazanc').val() || "0").replace(",", ".")) || 0;
+        var alimIskontoOran = itemos.AlimIskontoOran || 0;
+        var ToplamIskonto = iskontoOran + alimIskontoOran;
+        var birimF = (parseFloat(itemos.BirimFiyat) / kurCarpani).toFixed(2);
+        var iskontotutar = ((birimF * ToplamIskonto) / 100).toFixed(2);
+        var netBirimF = (birimF * (1 - ToplamIskonto / 100)).toFixed(2);
+        var aratoplam = netBirimF;
+        var kdv = ((netBirimF * parseFloat(itemos.KDVOrani)) / 100).toFixed(2);
+        var geneltoplam = (parseFloat(aratoplam) + parseFloat(kdv)).toFixed(2);
+
+        var tbody = table.getElementsByTagName('tbody')[0];
+        var row = tbody.insertRow();
+
+        row.insertCell(0).innerHTML = '<span>' + i + '</span>';
+        row.insertCell(1).innerHTML = '<span id="pKartiId" style="display:none;">' + itemos.ParcaKartiId + '</span><span class="parcaNo fw-bold">' + itemos.ParcaNo + '</span>';
+        row.insertCell(2).innerHTML = '<span>' + itemos.ParcaAdi + '</span>';
+        row.insertCell(3).innerHTML = '<input class="form-control form-control-sm adet text-center" type="number" value="' + (itemos.PaketlemeAdedi || 1) + '" min="1" onkeyup="DegistirAdet(this,event);" onchange="DegistirAdet(this,event);">';
+        row.insertCell(4).innerHTML = '<input class="form-control form-control-sm birimFiyati text-end" type="text" value="' + birimF + '" onkeyup="DegistirBirimFiyat(this);" onchange="DegistirBirimFiyat(this);">';
+        row.insertCell(5).innerHTML = '<span class="alimIskonto">%' + alimIskontoOran.toFixed(2) + '</span>';
+        row.insertCell(6).innerHTML = '<span class="iskontoSpan">%' + iskontoOran.toFixed(2) + '</span>';
+        row.insertCell(7).innerHTML = '<span class="toplamIskonto">%' + ToplamIskonto.toFixed(2) + '</span>';
+        row.insertCell(8).innerHTML = '<span class="iskontotutar">' + iskontotutar + '</span>';
+        row.insertCell(9).innerHTML = '<span class="netBirimFiyat fw-bold">' + netBirimF + '</span>';
+        row.insertCell(10).innerHTML = '<span class="aratoplam">' + aratoplam + '</span>';
+        row.insertCell(11).innerHTML = '<span class="kdvOrani">%' + itemos.KDVOrani + '</span>';
+        row.insertCell(12).innerHTML = '<span class="kdv">' + kdv + '</span>';
+        row.insertCell(13).innerHTML = '<span class="tutarSpan fw-bold text-success">' + geneltoplam + '</span>';
+        row.insertCell(14).innerHTML = '<button class="btn btn-sm btn-outline-danger deleteRow py-0 px-2" title="Sil"><i class="fas fa-trash"></i></button>';
+
+        hesapla();
+    }
+
+    function add_row_table(itemos) {
+        var table = document.getElementById("example-yst");
+        var kurTuru = $('#GlobKurTuruId').val() || "TL";
+        var iskontoOran = parseFloat(($('#alimmaliyetkazanc').val() || "0").replace(",", ".")) || 0;
+        var alimIskontoOran = itemos.AlimIskontoOran || 0;
+        var ToplamIskonto = iskontoOran + alimIskontoOran;
+        var birimF = parseFloat(itemos.BirimFiyat || 0).toFixed(2);
+        var netBirimF = (birimF * (1 - ToplamIskonto / 100)).toFixed(2);
+        var iskontotutar = ((birimF * ToplamIskonto) / 100).toFixed(2);
+        i++;
+
+        var miktar = itemos.Miktar || 1;
+        var kalTutar = (parseFloat(netBirimF) * miktar);
+        var kdv = ((kalTutar * parseFloat(itemos.KDVOrani || 20)) / 100).toFixed(2);
+        var geneltoplam = (kalTutar + parseFloat(kdv)).toFixed(2);
+
+        var tbody = table.getElementsByTagName('tbody')[0];
+        var row = tbody.insertRow();
+
+        row.insertCell(0).innerHTML = '<span>' + i + '</span>';
+        row.insertCell(1).innerHTML = '<span id="pKartiId" style="display:none;">' + itemos.ParcaKartiId + '</span><span class="parcaNo fw-bold">' + itemos.ParcaNo + '</span>';
+        row.insertCell(2).innerHTML = '<span>' + itemos.ParcaAdi + '</span>';
+        row.insertCell(3).innerHTML = '<input class="form-control form-control-sm adet text-center" type="number" value="' + miktar + '" min="1" onkeyup="DegistirAdet(this,event);" onchange="DegistirAdet(this,event);">';
+        row.insertCell(4).innerHTML = '<input class="form-control form-control-sm birimFiyati text-end" type="text" value="' + birimF + '" onkeyup="DegistirBirimFiyat(this);" onchange="DegistirBirimFiyat(this);">';
+        row.insertCell(5).innerHTML = '<span class="alimIskonto">%' + alimIskontoOran.toFixed(2) + '</span>';
+        row.insertCell(6).innerHTML = '<span class="iskontoSpan">%' + iskontoOran.toFixed(2) + '</span>';
+        row.insertCell(7).innerHTML = '<span class="toplamIskonto">%' + ToplamIskonto.toFixed(2) + '</span>';
+        row.insertCell(8).innerHTML = '<span class="iskontotutar">' + iskontotutar + '</span>';
+        row.insertCell(9).innerHTML = '<span class="netBirimFiyat fw-bold">' + netBirimF + '</span>';
+        row.insertCell(10).innerHTML = '<span class="aratoplam">' + kalTutar.toFixed(2) + '</span>';
+        row.insertCell(11).innerHTML = '<span class="kdvOrani">%' + (itemos.KDVOrani || 20) + '</span>';
+        row.insertCell(12).innerHTML = '<span class="kdv">' + kdv + '</span>';
+        row.insertCell(13).innerHTML = '<span class="tutarSpan fw-bold text-success">' + geneltoplam + '</span>';
+        row.insertCell(14).innerHTML = '<button class="btn btn-sm btn-outline-danger deleteRow py-0 px-2" title="Sil"><i class="fas fa-trash"></i></button>';
+
+        if (satirBilgileri.indexOf(itemos.ParcaNo) == -1) {
+            satirBilgileri.push(itemos.ParcaNo);
+        }
+
+        hesapla();
+    }
+
+    function DegistirAdet(e, event) {
+        var yeniAdet = parseFloat(e.value) || 0;
+        var tr = $(e).closest('tr');
+
+        var birimFiyat = parseFloat(tr.find('.birimFiyati').val()) || 0;
+        var toplamIskontoStr = tr.find('.toplamIskonto').html() || "0";
+        var toplamIskonto = parseFloat(toplamIskontoStr.replace("%", "")) || 0;
+
+        var netBirimFiyat = birimFiyat * (1 - toplamIskonto / 100);
+        var kdvOraniStr = tr.find('.kdvOrani').html() || "0";
+        var kdvOrani = parseFloat(kdvOraniStr.replace("%", "")) || 0;
+
+        var aratoplam = netBirimFiyat * yeniAdet;
+        var kdv = (aratoplam * kdvOrani) / 100;
+        var genel = aratoplam + kdv;
+
+        tr.find('.netBirimFiyat').html(netBirimFiyat.toFixed(2));
+        tr.find('.aratoplam').html(aratoplam.toFixed(2));
+        tr.find('.kdv').html(kdv.toFixed(2));
+        tr.find('.tutarSpan').html(genel.toFixed(2));
+
+        hesapla();
+    }
+
+    function DegistirBirimFiyat(e) {
+        var yeniBirimFiyat = parseFloat((e.value || "0").replace(',', '.')) || 0;
+        var tr = $(e).closest('tr');
+
+        var adet = parseFloat(tr.find('.adet').val()) || 0;
+        var toplamIskontoStr = tr.find('.toplamIskonto').html() || "0";
+        var toplamIskonto = parseFloat(toplamIskontoStr.replace("%", "")) || 0;
+
+        var netBirimFiyat = yeniBirimFiyat * (1 - toplamIskonto / 100);
+        var iskontotutar = (yeniBirimFiyat * toplamIskonto) / 100;
+        var kdvOraniStr = tr.find('.kdvOrani').html() || "0";
+        var kdvOrani = parseFloat(kdvOraniStr.replace("%", "")) || 0;
+
+        var aratoplam = netBirimFiyat * adet;
+        var kdv = (aratoplam * kdvOrani) / 100;
+        var genel = aratoplam + kdv;
+
+        tr.find('.iskontotutar').html(iskontotutar.toFixed(2));
+        tr.find('.netBirimFiyat').html(netBirimFiyat.toFixed(2));
+        tr.find('.aratoplam').html(aratoplam.toFixed(2));
+        tr.find('.kdv').html(kdv.toFixed(2));
+        tr.find('.tutarSpan').html(genel.toFixed(2));
+
+        hesapla();
+    }
+
+    function AlimKazancDegis() {
+        var iskontoOran = parseFloat(($('#alimmaliyetkazanc').val() || "0").replace(",", ".")) || 0;
+
+        $('#example-yst > tbody > tr:not(:first)').each(function () {
+            var tr = $(this);
+            var alimIskontoStr = tr.find('.alimIskonto').html() || "0";
+            var alimIskonto = parseFloat(alimIskontoStr.replace("%", "")) || 0;
+
+            var toplamIskonto = alimIskonto + iskontoOran;
+            tr.find('.iskontoSpan').html('%' + iskontoOran.toFixed(2));
+            tr.find('.toplamIskonto').html('%' + toplamIskonto.toFixed(2));
+
+            var birimFiyat = parseFloat(tr.find('.birimFiyati').val()) || 0;
+            var adet = parseFloat(tr.find('.adet').val()) || 0;
+
+            var netBirimFiyat = birimFiyat * (1 - toplamIskonto / 100);
+            var iskontotutar = (birimFiyat * toplamIskonto) / 100;
+            var kdvOraniStr = tr.find('.kdvOrani').html() || "0";
+            var kdvOrani = parseFloat(kdvOraniStr.replace("%", "")) || 0;
+
+            var aratoplam = netBirimFiyat * adet;
+            var kdv = (aratoplam * kdvOrani) / 100;
+            var genel = aratoplam + kdv;
+
+            tr.find('.iskontotutar').html(iskontotutar.toFixed(2));
+            tr.find('.netBirimFiyat').html(netBirimFiyat.toFixed(2));
+            tr.find('.aratoplam').html(aratoplam.toFixed(2));
+            tr.find('.kdv').html(kdv.toFixed(2));
+            tr.find('.tutarSpan').html(genel.toFixed(2));
+        });
+
+        hesapla();
+    }
+
+    function hesapla() {
+        var kurTuru = $('#GlobKurTuruId').val() || "TL";
+        var toplammalbedeli = 0;
+        var toplamiskonto = 0;
+        var toplamnet = 0;
+        var toplamkdv = 0;
+        var toplamgenel = 0;
+
+        $('#example-yst > tbody > tr:not(:first)').each(function () {
+            var tr = $(this);
+            var birimFiyat = parseFloat(tr.find('.birimFiyati').val()) || 0;
+            var adet = parseFloat(tr.find('.adet').val()) || 0;
+            var iskontotutar = parseFloat(tr.find('.iskontotutar').html()) || 0;
+            var aratoplam = parseFloat((tr.find('.aratoplam').html() || "0").replace(",", "")) || 0;
+            var kdv = parseFloat((tr.find('.kdv').html() || "0").replace(",", "")) || 0;
+            var genel = parseFloat((tr.find('.tutarSpan').html() || "0").replace(",", "")) || 0;
+
+            toplammalbedeli += birimFiyat * adet;
+            toplamiskonto += iskontotutar * adet;
+            toplamnet += aratoplam;
+            toplamkdv += kdv;
+            toplamgenel += genel;
+        });
+
+        $('#malbedeli').val(addCommas(toplammalbedeli.toFixed(2)) + " " + kurTuru);
+        $('#iskontotutar').val(addCommas(toplamiskonto.toFixed(2)) + " " + kurTuru);
+        $('#nettoplam').val(addCommas(toplamnet.toFixed(2)) + " " + kurTuru);
+        $('#kdvtutar').val(addCommas(toplamkdv.toFixed(2)) + " " + kurTuru);
+        $('#geneltoplam').val(addCommas(toplamgenel.toFixed(2)) + " " + kurTuru);
+    }
+
+    function addCommas(nStr) {
+        nStr += '';
+        var x = nStr.split('.');
+        var x1 = x[0];
+        var x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while (rgx.test(x1)) {
+            x1 = x1.replace(rgx, '$1' + ',' + '$2');
+        }
+        return x1 + x2;
+    }
+
+    $('#example-yst').on('click', '.deleteRow', function () {
+        var tr = $(this).closest("tr");
+        var parcaNo = tr.find(".parcaNo").text();
+        var index = satirBilgileri.indexOf(parcaNo);
+        if (index > -1) {
+            satirBilgileri.splice(index, 1);
+        }
+        tr.remove();
+        hesapla();
+    });
+
+    function TabloyuKaydet() {
+        var liste = [];
+        $('#example-yst > tbody > tr:not(:first)').each(function () {
+            var tr = $(this);
+            var parcaKartiId = tr.find('#pKartiId').html();
+            var adet = tr.find('.adet').val();
+            var birimFiyat = tr.find('.birimFiyati').val();
+
+            if (parcaKartiId && adet) {
+                liste.push({
+                    ParcaKartiId: parcaKartiId,
+                    Adet: adet,
+                    BirimFiyat: birimFiyat
+                });
+            }
+        });
+
+        if (liste.length === 0) {
+            alert("Lütfen en az bir ürün ekleyiniz.");
+            return;
+        }
+
+        var iskontoOran = $('#alimmaliyetkazanc').val() || "0";
+
+        $.ajax({
+            url: '/SiparisTedarik/YeniSiparisTedarikDetaylari',
+            type: "POST",
+            data: JSON.stringify({ detayListesi: liste, maliyetKazanci: iskontoOran }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (result) {
+                if (result.StatusCode == 0) {
+                    alert("Alım siparişi başarıyla oluşturuldu.");
+                    window.location.href = "/SiparisTedarik";
+                } else {
+                    alert("Hata: " + result.Message);
+                }
+            },
+            error: function (err) {
+                alert("İşlem sırasında hata oluştu: " + err.statusText);
+            }
+        });
+    }
+
+    function SaticiSecimi() {
+        var saticiId = $('#SaticiKoduId').val();
+        if (saticiId == "-1" || !saticiId) {
+            $('#SevkAdresiIdsi').html('<option value="-1">Önce Satıcı Seçiniz...</option>');
+            return;
+        }
+
+        $.getJSON('/SiparisTedarik/SaticininSevkAdresleriniGetir', { saticiKartId: saticiId }, function (data) {
+            var options = '';
+            if (data && data.length > 0) {
+                for (var x = 0; x < data.length; x++) {
+                    options += '<option value="' + data[x].SevkAdresiId + '">' + data[x].SevkAdresiAdi + '</option>';
+                }
+                $('#SevkAdresiIdsi').html(options);
+            } else {
+                $('#SevkAdresiIdsi').html('<option value="-1">Tanımlı Sevk Adresi Yok</option>');
+            }
+        });
+
+        $.getJSON('/SiparisTedarik/SaticininDeposunuGetir', { saticiKartId: saticiId }, function (data) {
+            if (data != null && data > 0) {
+                $('#HedefDepoId').val(data).change();
+            }
+        });
+    }
+
+    function TabloyaAktar() {
+        var formData = new FormData();
+        var totalFiles = document.getElementById("alimFatura").files.length;
+        if (totalFiles === 0) {
+            alert("Lütfen aktarılacak dosyayı seçiniz!");
+            return;
+        }
+
+        for (var i = 0; i < totalFiles; i++) {
+            var file = document.getElementById("alimFatura").files[i];
+            formData.append("alimFatura", file);
+        }
+
+        var sKoduId = $('#SaticiKoduId').val();
+        formData.append("SaticiKoduId", sKoduId);
+
+        $('#alimFatura').val('');
+
+        $.ajax({
+            type: "POST",
+            url: "/SiparisTedarik/TabloyuAktar",
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                if (data.IsSuccess == false) {
+                    alert(data.Items);
+                } else {
+                    $.each(data.Items, function (i, item) {
+                        add_row_table(item);
+                    });
+                }
+            },
+            error: function () {
+                alert("Beklenmedik bir hata oluştu. Lütfen tekrar deneyin.");
+            }
+        });
+    }
+
+    $('#HedefDepoId').on('change', function () {
+        var warehouseId = $(this).val();
+        var $rafSelect = $('#HedefRafId');
+
+        if (warehouseId == "-1" || !warehouseId) {
+            $rafSelect.html('<option value="-1">Önce Depo Seçiniz...</option>').prop('disabled', true);
+            return;
+        }
+
+        $rafSelect.html('<option value="-1">Yükleniyor...</option>').prop('disabled', true);
+
+        $.getJSON('/Stock/GetRaflarByDepo', { warehouseId: warehouseId }, function (data) {
+            var options = '<option value="-1">Raf Seçiniz...</option>';
+            if (data && data.length > 0) {
+                $.each(data, function (i, item) {
+                    options += '<option value="' + item.shelfId + '">' + item.shelfName + '</option>';
+                });
+                $rafSelect.html(options).prop('disabled', false);
+            } else {
+                $rafSelect.html('<option value="-1">Tanımlı Raf Yok</option>').prop('disabled', true);
+            }
+        }).fail(function () {
+            $rafSelect.html('<option value="-1">Hata Oluştu</option>').prop('disabled', true);
+        });
+    });
+</script>
+}

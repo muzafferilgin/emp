@@ -1,0 +1,136 @@
+@model EMP.Models.PurchaseOrder
+@{
+    ViewData["Title"] = $"Alım Siparişi Detayı #PO-{Model.PurchaseOrderId:D5}";
+    Layout = "_AdminLayout";
+}
+
+<div class="pcoded-inner-content p-3">
+    <div class="main-body">
+        <div class="page-wrapper">
+            <!-- Header start -->
+            <div class="page-header mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="fw-bold mb-1">Alım Siparişi Detayı #PO-@Model.PurchaseOrderId.ToString("D5")</h3>
+                        <span class="text-muted small">Sipariş ayrıntıları ve ürün listesi</span>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-2">
+                            <i class="fas fa-arrow-left me-1"></i> Listeye Dön
+                        </a>
+                        <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print();">
+                            <i class="fas fa-print me-1"></i> Yazdır
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Header end -->
+
+            <div class="page-body">
+                <!-- Info Summary Card -->
+                <div class="card mb-4 shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-dark text-white py-3">
+                        <h5 class="mb-0 fs-6 fw-bold"><i class="fas fa-file-invoice me-2"></i>Sipariş Bilgileri</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="text-muted small d-block">Satıcı / Tedarikçi</label>
+                                <span class="fw-bold fs-6">@(Model.Supplier?.SupplierName ?? "Tedarikçi #" + Model.SupplierId)</span>
+                            </div>
+                             <div class="col-md-2">
+                                <label class="text-muted small d-block">Sipariş Tarihi</label>
+                                <span class="fw-bold">@(Model.OrderDate.HasValue ? Model.OrderDate.Value.ToString("dd.MM.yyyy") : "-")</span>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="text-muted small d-block">Beklenen Teslimat</label>
+                                <span class="fw-bold">@(Model.ExpectedDeliveryDate.HasValue ? Model.ExpectedDeliveryDate.Value.ToString("dd.MM.yyyy") : "-")</span>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="text-muted small d-block">Para Birimi / Kur</label>
+                                <span class="fw-bold">@Model.CurrencyCode (@((Model.ExchangeRateToTry ?? 1.0m).ToString("N4")))</span>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="text-muted small d-block">Durum</label>
+                                @switch (Model.Status)
+                                {
+                                    case "Completed":
+                                        <span class="badge bg-success">Tamamlandı</span>
+                                        break;
+                                    case "Draft":
+                                        <span class="badge bg-warning text-dark">Taslak</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Status</span>
+                                        break;
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Notes))
+                            {
+                                <div class="col-12 mt-3 pt-3 border-top">
+                                    <label class="text-muted small d-block">Açıklama / Notlar</label>
+                                    <p class="mb-0 text-secondary">@Model.Notes</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Card -->
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-header bg-secondary text-white py-3">
+                        <h5 class="mb-0 fs-6 fw-bold"><i class="fas fa-boxes me-2"></i>Sipariş Kalemleri</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">#</th>
+                                        <th>Ürün Kodu</th>
+                                        <th>Ürün Adı</th>
+                                        <th class="text-center">Miktar</th>
+                                        <th class="text-end">Birim Maliyet</th>
+                                        <th class="text-end pe-3">Toplam Tutar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.PurchaseOrderItems != null && Model.PurchaseOrderItems.Any())
+                                    {
+                                        int count = 1;
+                                        foreach (var item in Model.PurchaseOrderItems)
+                                        {
+                                            var lineTotal = (item.Quantity ?? 0) * (item.UnitCost ?? 0m);
+                                            <tr>
+                                                <td class="ps-3">@(count++)</td>
+                                                <td class="fw-bold">@(item.Product?.ProductNumber ?? item.ProductKey)</td>
+                                                <td>@(item.Product?.ProductName ?? "Ürün Kalemi")</td>
+                                                <td class="text-center fw-bold">@(item.Quantity ?? 0)</td>
+                                                <td class="text-end">@((item.UnitCost ?? 0m).ToString("N2")) @Model.CurrencyCode</td>
+                                                <td class="text-end pe-3 fw-bold text-success">@lineTotal.ToString("N2") @Model.CurrencyCode</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4 text-muted">Bu siparişte henüz ürün kalemi bulunmuyor.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light border-top">
+                                    <tr>
+                                        <td colspan="5" class="text-end fw-bold fs-6">Genel Toplam:</td>
+                                        <td class="text-end pe-3 fw-bold fs-5 text-success">
+                                            @((Model.TotalAmount ?? 0m).ToString("N2")) @Model.CurrencyCode
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

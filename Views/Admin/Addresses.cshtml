@@ -1,0 +1,105 @@
+@model IEnumerable<EMP.Models.Address>
+@{
+    ViewData["Title"] = "Müşteri Adresleri";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="adminAddressSearch" placeholder="Firma veya adres ara...">
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Merkezi Adres Yönetimi</h1>
+        <p>Sistemdeki tüm müşterilere ait teslimat ve fatura adreslerini buradan takip edebilirsiniz.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success" style="background: rgba(18, 183, 106, 0.1); color: #12b76a; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(18, 183, 106, 0.2);">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    <div class="card-container" style="background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); overflow: hidden;">
+        <table class="address-table">
+            <thead>
+                <tr>
+                    <th style="padding-left: 24px;">Firma / Müşteri</th>
+                    <th>Adres Başlığı</th>
+                    <th>Tip</th>
+                    <th>Detaylar</th>
+                    <th>Durum</th>
+                    <th style="padding-right: 24px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td style="padding-left: 24px;">
+                            <div style="font-weight: 600; color: var(--primary);">@item.Customer?.CompanyName</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">ID: @item.CustomerId</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 500;">@item.AddressName</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">@item.FullName</div>
+                        </td>
+                        <td>
+                            <span class="type-badge @item.AddressType">
+                                @(item.AddressType == "both" ? "Fatura & Teslimat" : (item.AddressType == "billing" ? "Fatura" : "Teslimat"))
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-size: 13px;">@item.AddressLine1</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">@item.District / @item.City</div>
+                        </td>
+                        <td>
+                            @if (item.IsDefault == true)
+                            {
+                                <span class="status-pill status-active">VARSAYILAN</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill status-pending">Normal</span>
+                            }
+                        </td>
+                        <td style="padding-right: 24px;">
+                            <div style="display: flex; gap: 8px;">
+                                <form asp-action="DeleteAddress" asp-route-id="@item.AddressId" method="post" onsubmit="return confirm('Bu adresi silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-btn text-danger" title="Sil" style="background:none; border:none; cursor:pointer; padding:0;">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .address-table { width: 100%; border-collapse: collapse; }
+        .address-table th { padding: 16px; background: rgba(255, 255, 255, 0.02); text-align: left; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+        .address-table td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        
+        .type-badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .type-badge.both { background: rgba(127, 86, 217, 0.1); color: var(--primary); }
+        .type-badge.billing { background: rgba(0, 112, 240, 0.1); color: #0070f0; }
+        .type-badge.shipping { background: rgba(247, 144, 9, 0.1); color: var(--warning); }
+        
+        .status-pill { padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+        .status-pill.status-active { background: rgba(18, 183, 106, 0.1); color: #12b76a; }
+        .status-pill.status-pending { background: rgba(255, 255, 255, 0.05); color: #667085; }
+        
+        .action-btn { color: var(--text-secondary); transition: 0.3s; font-size: 16px; }
+        .action-btn:hover { color: var(--primary); transform: scale(1.1); }
+    </style>
+}

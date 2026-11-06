@@ -1,0 +1,152 @@
+@model IEnumerable<EMP.Models.StockMovement>
+@{
+    ViewData["Title"] = "Stok Hareketleri";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="stockSearch" placeholder="Ürün veya hareket ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="Create" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus-circle"></i> Yeni Stok Giriş/Çıkış
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Stok Hareketleri</h1>
+        <p>Tüm stok giriş, çıkış ve iade işlemlerinin detaylı dökümü.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card purple">
+            <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+            <div class="stat-details">
+                <h3>Toplam Hareket</h3>
+                <div class="value">@Model.Count()</div>
+            </div>
+        </div>
+        <div class="stat-card gold">
+            <div class="stat-icon"><i class="fas fa-arrow-down"></i></div>
+            <div class="stat-details">
+                <h3>Bu Ay Giriş</h3>
+                <div class="value">@Model.Where(m => m.MovementType == "Giriş" && m.MovementDate > DateTime.Now.AddDays(-30)).Sum(m => m.Quantity)</div>
+            </div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-details">
+                <h3>Bu Ay Çıkış</h3>
+                <div class="value">@Model.Where(m => m.MovementType == "Çıkış" && m.MovementDate > DateTime.Now.AddDays(-30)).Sum(m => m.Quantity)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-container" style="background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); overflow: hidden;">
+        <table class="stock-table">
+            <thead>
+                <tr>
+                    <th style="padding-left: 24px;">Tarih</th>
+                    <th>Ürün</th>
+                    <th>Hareket</th>
+                    <th>Miktar</th>
+                    <th>Depo / Raf</th>
+                    <th>Birim Maliyet</th>
+                    <th>İlgili Cari / Kasa</th>
+                    <th style="padding-right: 24px;">Stok Değişimi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td style="padding-left: 24px; color: var(--text-secondary); font-size: 13px;">
+                            @item.MovementDate?.ToString("dd.MM.yyyy HH:mm")
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">
+                                @if (!string.IsNullOrEmpty(item.ProductKey))
+                                {
+                                    <a href="/StokDetay/@item.ProductKey" style="color: var(--primary); text-decoration: none;" title="Stok Detayına Git">
+                                        @(item.Product?.ProductName ?? item.ProductKey)
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span style="color: var(--primary);">@(item.Product?.ProductName ?? "-")</span>
+                                }
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">
+                                Kod: <strong style="color: #f9fafb;">@(item.Product?.ProductNumber ?? item.ProductKey ?? "-")</strong>
+                                @if (!string.IsNullOrEmpty(item.Product?.BrandName))
+                                {
+                                    <span class="text-muted ms-1">(@item.Product.BrandName)</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge @(item.MovementType == "Giriş" ? "in" : (item.MovementType == "Çıkış" ? "out" : "return"))">
+                                <i class="fas @(item.MovementType == "Giriş" ? "fa-arrow-down" : (item.MovementType == "Çıkış" ? "fa-arrow-up" : "fa-undo"))"></i>
+                                @item.MovementType
+                            </span>
+                        </td>
+                        <td style="font-weight: 700; font-size: 15px;">@item.Quantity Adet</td>
+                        <td>
+                            <div style="font-weight: 600; font-size: 13px;"><i class="fas fa-warehouse" style="color: var(--info);"></i> @(item.Warehouse?.WarehouseName ?? "-")</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);"><i class="fas fa-cubes"></i> @(item.Shelf?.ShelfName ?? "-")</div>
+                        </td>
+                        <td style="font-weight: 500;">@item.UnitCost?.ToString("N2") @item.Currency</td>
+                        <td>
+                            @if (item.SupplierId.HasValue)
+                            {
+                                <div style="font-size: 13px;"><i class="fas fa-truck" style="color: var(--info);"></i> @item.Supplier?.SupplierName</div>
+                            }
+                            else if (item.CustomerId.HasValue)
+                            {
+                                <div style="font-size: 13px;"><i class="fas fa-user-tie" style="color: var(--primary);"></i> Müşteri ID: @item.CustomerId</div>
+                            }
+                            
+                            @if (item.PaymentMethod == "Nakit")
+                            {
+                                <div style="font-size: 11px; color: var(--warning); margin-top: 4px;"><i class="fas fa-money-bill-wave"></i> Nakit Ödeme</div>
+                            }
+                            else
+                            {
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;"><i class="fas fa-file-invoice-dollar"></i> Cari Hesap</div>
+                            }
+                        </td>
+                        <td style="padding-right: 24px;">
+                            <div style="font-size: 11px; color: var(--text-secondary);">@item.PreviousStock <i class="fas fa-long-arrow-alt-right"></i></div>
+                            <div style="font-weight: 700; color: var(--success);">@item.NewStock</div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .stock-table { width: 100%; border-collapse: collapse; }
+        .stock-table th { padding: 16px; background: rgba(255, 255, 255, 0.02); }
+        .stock-table td { padding: 16px; border-bottom: 1px solid var(--border-color); }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-badge.in { background: rgba(18, 183, 106, 0.1); color: var(--success); }
+        .status-badge.out { background: rgba(240, 68, 56, 0.1); color: var(--danger); }
+        .status-badge.return { background: rgba(247, 144, 9, 0.1); color: var(--warning); }
+    </style>
+}

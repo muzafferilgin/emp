@@ -1,0 +1,126 @@
+@model IEnumerable<EMP.Models.CustomerGroupPricing>
+@{
+    ViewData["Title"] = "Fiyat Kuralları (Kampanyalar)";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Ürün veya grup ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreatePricingRule" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Fiyat Kuralı Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Fiyat Kuralları</h1>
+        <p>Müşteri gruplarına özel ürün fiyatları ve kampanya tanımlarını buradan yönetebilirsiniz.</p>
+    </div>
+
+    <table class="customer-table">
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th>Müşteri Grubu</th>
+                <th>Özel Fiyat</th>
+                <th>Durum</th>
+                <th>Geçerlilik</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var rule in Model)
+            {
+                <tr>
+                    <td>
+                        <div style="font-weight: 600;">@(rule.Product?.ProductName ?? "Belirsiz Ürün")</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">SKU: @rule.Product?.ProductNumber</div>
+                    </td>
+                    <td>
+                        <span class="badge-group">@rule.Group?.GroupName</span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 700; color: var(--primary);">
+                            @rule.Price?.ToString("N2") @rule.Currency
+                        </div>
+                        @if (rule.MinQuantity > 1)
+                        {
+                            <div style="font-size: 11px; color: #12b76a;">Min: @rule.MinQuantity adet</div>
+                        }
+                    </td>
+                    <td>
+                        @if (rule.IsActive == true && (rule.ValidTo == null || rule.ValidTo >= DateTime.Now))
+                        {
+                            <span class="status-pill status-active">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="status-pill status-inactive">Pasif</span>
+                        }
+                    </td>
+                    <td style="font-size: 12px; color: var(--text-secondary);">
+                        <div>@rule.ValidFrom.ToString("dd.MM.yyyy")</div>
+                        @if (rule.ValidTo != null)
+                        {
+                            <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2px;">
+                                @rule.ValidTo?.ToString("dd.MM.yyyy")
+                            </div>
+                        }
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a asp-action="EditPricingRule" asp-route-id="@rule.GroupPricingId" class="action-icon" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="DeletePricingRule" asp-route-id="@rule.GroupPricingId" method="post" onsubmit="return confirm('Bu fiyat kuralını silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-icon text-danger" style="background:none; border:none; cursor:pointer;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .badge-group {
+            background: rgba(105, 65, 198, 0.1);
+            color: #9b8afb;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+        .status-active { background: rgba(18, 183, 106, 0.1); color: #12b76a; }
+        .status-inactive { background: rgba(255, 255, 255, 0.05); color: #667085; }
+        .action-icon { color: var(--text-secondary); transition: color 0.3s; font-size: 16px; }
+        .action-icon:hover { color: var(--primary); }
+    </style>
+}

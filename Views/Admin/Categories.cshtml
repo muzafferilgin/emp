@@ -1,0 +1,169 @@
+@model IEnumerable<EMP.Models.Category>
+@{
+    ViewData["Title"] = "Kategori Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Kategori ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateCategory" class="primary-btn" style="text-decoration: none; border: none; cursor: pointer; padding: 10px 20px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; height: 42px;">
+            <i class="fas fa-plus"></i> Yeni Kategori
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Kategori Yönetimi</h1>
+        <p>Sistemdeki e-ticaret ve parça kategorilerini yönetin. Hiyerarşik yapıyı düzenleyebilir ve vergi oranlarını atayabilirsiniz.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.2); color: #12b76a; padding: 12px 20px; border-radius: 12px; margin-bottom: 20px; font-size: 14px;">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 10%;">ID</th>
+                <th>Kategori Görseli</th>
+                <th>Kategori Adı (TR)</th>
+                <th>Kategori Adı (EN)</th>
+                <th>Seviye</th>
+                <th>KDV Oranı</th>
+                <th style="width: 12%;">Durum</th>
+                <th style="width: 20%;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cat in Model)
+            {
+                <tr class="searchable-row">
+                    <td><strong style="color: var(--primary);">#@cat.CategoryId</strong></td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(cat.CategoryImageUrl))
+                        {
+                            <img src="@cat.CategoryImageUrl" alt="@cat.CategoryNameTr" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);" />
+                        }
+                        else
+                        {
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color);">
+                                <i class="fas fa-folder" style="color: var(--primary); font-size: 18px;"></i>
+                            </div>
+                        }
+                    </td>
+                    <td class="search-target-name" style="font-weight: 600; font-size: 15px;">@cat.CategoryNameTr</td>
+                    <td style="color: var(--text-secondary);">@cat.CategoryNameEng</td>
+                    <td>
+                        <span class="badge badge-info">Level @cat.Level</span>
+                    </td>
+                    <td>
+                        @(cat.DefaultTaxRate != null ? $"{cat.DefaultTaxRate.TaxRate1}%" : "-")
+                    </td>
+                    <td>
+                        @if (cat.IsActive)
+                        {
+                            <span class="badge badge-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-danger">Pasif</span>
+                        }
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a asp-action="EditCategory" asp-route-id="@cat.CategoryId" class="action-btn text-warning" style="background: rgba(247, 144, 9, 0.05); border: 1px solid rgba(247, 144, 9, 0.2); color: #f79009; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fas fa-edit"></i> Düzenle
+                            </a>
+                            <form asp-action="DeleteCategory" asp-route-id="@cat.CategoryId" method="post"
+                                  onsubmit="return confirm('@cat.CategoryNameTr kategorisini silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn text-danger" style="background: rgba(240, 68, 56, 0.05); border: 1px solid rgba(240, 68, 56, 0.2); color: #f04438; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-trash-alt"></i> Sil
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .data-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-success { 
+            background: rgba(18, 183, 106, 0.1); 
+            color: #12b76a; 
+            border: 1px solid rgba(18, 183, 106, 0.2);
+        }
+        .badge-danger { 
+            background: rgba(240, 68, 56, 0.1); 
+            color: #f04438; 
+            border: 1px solid rgba(240, 68, 56, 0.2);
+        }
+        .badge-info { 
+            background: rgba(56, 189, 248, 0.1); 
+            color: #38bdf8; 
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+        .action-btn:hover { 
+            filter: brightness(1.2);
+            transform: translateY(-1px); 
+            box-shadow: 0 4px 12px rgba(255,255,255,0.05);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-row').filter(function() {
+                    var name = $(this).find('.search-target-name').text().toLowerCase();
+                    $(this).toggle(name.indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+}

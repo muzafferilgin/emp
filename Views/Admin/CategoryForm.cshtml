@@ -1,0 +1,95 @@
+@model EMP.Models.Category
+@{
+    var isEdit = Model.CategoryId > 0;
+    ViewData["Title"] = isEdit ? "Kategori Düzenle" : "Yeni Kategori Ekle";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <a asp-action="Categories" class="action-btn" style="text-decoration: none; border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); padding: 8px 16px; border-radius: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Geri Dön
+        </a>
+        <h1 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0;">@(isEdit ? "Kategori Düzenle" : "Yeni Kategori")</h1>
+    </div>
+</header>
+
+<div class="scroll-area" style="padding-top: 20px;">
+    <div class="card" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 30px; max-width: 800px; margin: 0 auto;">
+        
+        <form asp-action="SaveCategory" method="post" style="display: flex; flex-direction: column; gap: 20px;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CategoryId" value="@Model.CategoryId" />
+            <input type="hidden" name="isEdit" value="@(isEdit ? "true" : "false")" />
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Kategori Adı (Türkçe) *</label>
+                    <input type="text" asp-for="CategoryNameTr" required placeholder="Örn: Fren Diskleri" 
+                           style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;" />
+                    <span asp-validation-for="CategoryNameTr" class="text-danger" style="font-size: 12px; margin-top: 5px; display: block;"></span>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Kategori Adı (İngilizce) *</label>
+                    <input type="text" asp-for="CategoryNameEng" required placeholder="Örn: Brake Discs" 
+                           style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;" />
+                    <span asp-validation-for="CategoryNameEng" class="text-danger" style="font-size: 12px; margin-top: 5px; display: block;"></span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Üst Kategori</label>
+                    <select asp-for="ParentCategoryId" asp-items="@(new SelectList(ViewBag.ParentCategories, "CategoryId", "CategoryNameTr"))"
+                            style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;">
+                        <option value="">-- Yok (Ana Kategori) --</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Seviye (Hiyerarşi Derinliği)</label>
+                    <input type="number" asp-for="Level" required min="1" max="5" 
+                           style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;" />
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">URL Slug</label>
+                    <input type="text" asp-for="Slug" placeholder="fren-diskleri" 
+                           style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;" />
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Varsayılan KDV Oranı</label>
+                    <select asp-for="DefaultTaxRateId" asp-items="@(new SelectList(ViewBag.TaxRates, "TaxRateId", "TaxRate1"))"
+                            style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;">
+                        <option value="">-- Varsayılan KDV --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Kategori Görsel URL</label>
+                <input type="text" asp-for="CategoryImageUrl" placeholder="https://example.com/image.jpg" 
+                       style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px;" />
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;">Açıklama</label>
+                <textarea asp-for="Description" rows="4" placeholder="Kategori açıklaması girin..." 
+                          style="width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 14px; font-family: inherit; resize: vertical;"></textarea>
+            </div>
+
+            <div style="margin-top: 10px;">
+                <label style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text-primary); cursor: pointer; font-weight: 500;">
+                    <input type="checkbox" asp-for="IsActive" style="width: 20px; height: 20px; accent-color: var(--primary);" />
+                    Kategori Aktif ve Satışta Gösterilsin
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                <a asp-action="Categories" class="action-btn" style="text-decoration: none; border: 1px solid var(--border-color); background: none; color: var(--text-secondary); padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600;">Vazgeç</a>
+                <button type="submit" class="primary-btn" style="border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600;">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>

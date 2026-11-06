@@ -1,0 +1,145 @@
+@model IEnumerable<EMP.Models.AuthUser>
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Kullanıcı veya e-posta ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateUser" class="primary-btn text-decoration-none">
+            <i class="fas fa-user-plus"></i> Yeni Kullanıcı Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Kullanıcılar ve Yetkiler</h1>
+        <p>Sistemdeki tüm giriş hesaplarını, profil bilgilerini ve yetkilerini buradan yönetebilirsiniz.</p>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" style="background: rgba(240, 68, 56, 0.1); color: #f04438; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(240, 68, 56, 0.2);">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <table class="customer-table">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Roller</th>
+                <th>Durum</th>
+                <th>Kayıt Tarihi</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var authUser in Model)
+            {
+                var profile = authUser.Users.FirstOrDefault();
+                <tr>
+                    <td>
+                        <div style="font-weight: 600; color: var(--primary);">
+                            @(profile != null ? $"{profile.FirstName} {profile.LastName}" : "Profil Yok")
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">ID: @authUser.Id</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">@authUser.Email</div>
+                        @if (!string.IsNullOrEmpty(authUser.PhoneNumber))
+                        {
+                            <div style="font-size: 11px; color: var(--text-secondary);"><i class="fas fa-phone"></i> @authUser.PhoneNumber</div>
+                        }
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                            @foreach (var role in authUser.Roles)
+                            {
+                                <span class="badge-role">@role.RoleName</span>
+                            }
+                            @if (!authUser.Roles.Any())
+                            {
+                                <span style="font-size: 11px; color: var(--text-secondary);">Rol Atanmamış</span>
+                            }
+                        </div>
+                    </td>
+                    <td>
+                        @if (authUser.LockoutEnd > DateTimeOffset.Now)
+                        {
+                            <span class="status-pill status-locked"><i class="fas fa-lock"></i> Kilitli</span>
+                        }
+                        else if (authUser.EmailConfirmed)
+                        {
+                            <span class="status-pill status-active"><i class="fas fa-check"></i> Onaylı</span>
+                        }
+                        else
+                        {
+                            <span class="status-pill status-pending">Beklemede</span>
+                        }
+                    </td>
+                    <td style="font-size: 12px; color: var(--text-secondary);">
+                        @(profile?.CreatedAt?.ToString("dd.MM.yyyy") ?? "-")
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a asp-action="LoginHistory" asp-route-id="@authUser.Id" class="action-btn" title="Giriş Geçmişi">
+                                <i class="fas fa-history"></i>
+                            </a>
+                            <a asp-action="EditUser" asp-route-id="@authUser.Id" class="action-btn" title="Düzenle">
+                                <i class="fas fa-user-edit"></i>
+                            </a>
+                            <form asp-action="DeleteUser" asp-route-id="@authUser.Id" method="post" onsubmit="return confirm('Bu kullanıcıyı ve profilini silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn text-danger" title="Sil" style="background:none; border:none; cursor:pointer;">
+                                    <i class="fas fa-user-minus"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .badge-role {
+            background: rgba(0, 112, 240, 0.1);
+            color: #0070f0;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .status-active { background: rgba(18, 183, 106, 0.1); color: #12b76a; }
+        .status-locked { background: rgba(240, 68, 56, 0.1); color: #f04438; }
+        .status-pending { background: rgba(255, 255, 255, 0.05); color: #667085; }
+        .action-btn { color: var(--text-secondary); transition: color 0.3s; font-size: 16px; text-decoration: none; }
+        .action-btn:hover { color: var(--primary); }
+    </style>
+}

@@ -1,0 +1,818 @@
+@model IEnumerable<EMP.Models.Customer>
+@{
+    ViewData["Title"] = "Müşteri Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <!-- Load local Bootstrap CSS to comply with production CSP policies -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        /* Light Theme Overrides matching the mockup */
+        .oem-scroll-area {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            padding: 30px !important;
+            font-family: 'Inter', 'Outfit', sans-serif;
+        }
+
+        .oem-title {
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        /* Buttons */
+        .btn-orange {
+            background-color: #f59e0b !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            height: 38px !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-orange:hover {
+            background-color: #d97706 !important;
+            color: #ffffff !important;
+        }
+
+        /* Table Card Container */
+        .oem-table-card {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 16px;
+            background-color: #f8fafc;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .data-table th.sortable:hover {
+            color: #334155;
+            cursor: pointer;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            vertical-align: middle;
+            color: #334155;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fafc;
+            transition: background-color 0.2s;
+        }
+
+        /* Search input inside toolbar */
+        .oem-filters-card {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            padding: 20px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+            margin-bottom: 20px;
+        }
+
+        .oem-input {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            height: 38px !important;
+        }
+
+        .oem-input::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        .oem-input:focus {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+        }
+
+        /* Custom badge styling */
+        .oem-badge {
+            font-weight: 700;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .oem-badge-group-a {
+            background-color: #ecfdf5 !important;
+            color: #047857 !important;
+            border: 1px solid #a7f3d0 !important;
+        }
+
+        .oem-badge-group-b {
+            background-color: #eff6ff !important;
+            color: #1d4ed8 !important;
+            border: 1px solid #bfdbfe !important;
+        }
+
+        .oem-badge-active {
+            background-color: #ecfdf5 !important;
+            color: #047857 !important;
+            border: 1px solid #a7f3d0 !important;
+        }
+
+        .oem-badge-passive {
+            background-color: #fff1f2 !important;
+            color: #be123c !important;
+            border: 1px solid #fecdd3 !important;
+        }
+
+        /* Action Buttons */
+        .btn-details {
+            background-color: #1a2e4a !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 8px;
+            padding: 6px 12px !important;
+            border: none !important;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-details:hover {
+            background-color: #243d60 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-action-icon {
+            background: none !important;
+            border: none !important;
+            padding: 6px !important;
+            color: #94a3b8 !important;
+            border-radius: 8px !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .btn-action-icon:hover {
+            background-color: #f1f5f9 !important;
+        }
+
+        .btn-action-icon.edit-icon:hover {
+            color: #0284c7 !important;
+        }
+
+        .btn-action-icon.delete-icon:hover {
+            color: #dc2626 !important;
+        }
+    </style>
+}
+
+<!-- Top Header inside layout bar -->
+<header class="top-bar px-4 d-flex align-items-center justify-content-between">
+    <div style="flex: 1;">
+        <h1 class="oem-title fs-5 mb-0 fw-bold">
+            Cari Kartlar
+        </h1>
+    </div>
+</header>
+
+<!-- Scrollable content area -->
+<div class="scroll-area oem-scroll-area">
+    <!-- Header Summary Block -->
+    <div class="d-flex flex-col sm:flex-row sm:items-center justify-content-between gap-4 mb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2 mb-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-slate-700"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                Cari Kart Yönetimi
+            </h1>
+            <p class="text-sm text-secondary mt-1 mb-0 font-medium">@Model.Count() kayıtlı cari kart</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @if (User.IsInRole("SuperAdmin"))
+            {
+                <button type="button" onclick="openImportModal()" class="btn btn-outline-success px-4 py-2 rounded-xl shadow-sm d-inline-flex align-items-center gap-2 fw-semibold" style="height: 42px;">
+                    <i class="fas fa-file-excel"></i> Excel'den İçe Aktar
+                </button>
+            }
+            <a asp-action="CreateCustomer" class="btn btn-orange px-4 py-2 rounded-xl text-decoration-none shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                Yeni Cari Kart Ekle
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+            <i class="fas fa-check-circle fs-5"></i>
+            <div>@TempData["Success"]</div>
+        </div>
+    }
+
+    <!-- Search Input -->
+    <div class="oem-filters-card">
+        <div class="position-relative" style="max-width: 380px;">
+            <span class="position-absolute start-0 top-50 translate-middle-y ps-3 text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-400"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+            </span>
+            <input type="text" id="tableSearch" class="form-control oem-input ps-5" placeholder="İsim, müşteri no, vergi no, danışman..." />
+        </div>
+    </div>
+
+    <!-- Data Table Container -->
+    <div class="oem-table-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Id <i class="fas fa-chevron-down text-warning small ms-1"></i>
+                            </span>
+                        </th>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Cari No <i class="fas fa-sort text-muted small ms-1"></i>
+                            </span>
+                        </th>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Cari Ünvanı / Adı <i class="fas fa-sort text-muted small ms-1"></i>
+                            </span>
+                        </th>
+                        <th>Vergi No</th>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Şehir <i class="fas fa-sort text-muted small ms-1"></i>
+                            </span>
+                        </th>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Cari Tipi <i class="fas fa-sort text-muted small ms-1"></i>
+                            </span>
+                        </th>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Cari Grubu <i class="fas fa-sort text-muted small ms-1"></i>
+                            </span>
+                        </th>
+                        <th>Muhasebe No</th>
+                        <th class="sortable">
+                            <span class="d-inline-flex align-items-center gap-1">
+                                Danışman <i class="fas fa-sort text-muted small ms-1"></i>
+                            </span>
+                        </th>
+                        <th>Aktif</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        var contactPerson = customer.Users.FirstOrDefault();
+                        
+                        <tr class="searchable-row">
+                            <td class="font-mono text-slate-500 search-id">@customer.CustomerId</td>
+                            <td class="font-mono text-slate-700 fw-medium search-no">@(customer.CustomerNo ?? $"-")</td>
+                            <td style="min-width: 220px;">
+                                <div class="fw-bold text-slate-900 leading-tight search-company">@customer.CompanyName</div>
+                                @if (contactPerson != null)
+                                {
+                                    <div class="text-xs text-warning font-semibold mt-0.5 search-contact">@contactPerson.FirstName @contactPerson.LastName</div>
+                                }
+                                else
+                                {
+                                    <div class="text-xs text-muted mt-0.5">-</div>
+                                }
+                            </td>
+                            <td class="font-mono text-slate-600 search-tax">@(customer.TaxNumber ?? "-")</td>
+                            <td class="text-slate-700">@(customer.City ?? "-")</td>
+                            <td>
+                                @if (customer.CariType == "Customer")
+                                {
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1 rounded">Müşteri</span>
+                                }
+                                else if (customer.CariType == "Vendor")
+                                {
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 rounded">Satıcı</span>
+                                }
+                                else if (customer.CariType == "Both")
+                                {
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded">Müşteri+Satıcı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1 rounded">Müşteri</span>
+                                }
+                            </td>
+                            <td>
+                                @if (customer.Group?.GroupName == "A Tipi" || customer.Group?.GroupName == "Bayi")
+                                {
+                                    <span class="oem-badge oem-badge-group-a">@customer.Group.GroupName</span>
+                                }
+                                else if (customer.Group != null)
+                                {
+                                    <span class="oem-badge oem-badge-group-b">@customer.Group.GroupName</span>
+                                }
+                                else
+                                {
+                                    <span class="oem-badge bg-slate-100 text-slate-600 border border-slate-200">Tanımsız</span>
+                                }
+                            </td>
+                            <td class="font-mono text-slate-600">@(customer.AccountingNo ?? "-")</td>
+                            <td class="text-slate-700 search-advisor">@(customer.AdvisorName ?? "-")</td>
+                            <td>
+                                @if (customer.IsActive == true)
+                                {
+                                    <span class="oem-badge oem-badge-active">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-weight: 600; padding: 4px 8px; border-radius: 6px;" title="Yönetici onayı bekliyor">
+                                        <i class="fas fa-clock me-1"></i> Onay Bekliyor
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center justify-content-end gap-2">
+                                    @if (customer.IsActive != true)
+                                    {
+                                        <form asp-action="ApproveCustomer" asp-route-id="@customer.CustomerId" method="post"
+                                              onsubmit="return confirm('@customer.CompanyName adlı müşteriyi onaylamak ve aktifleştirmek istiyor musunuz?');" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-success text-white d-inline-flex align-items-center gap-1 shadow-sm" style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px;" title="Hesabı Onayla ve Aktif Et">
+                                                <i class="fas fa-check"></i> Onayla
+                                            </button>
+                                        </form>
+                                    }
+                                    <a asp-action="CustomerDetails" asp-route-id="@customer.CustomerId" class="btn btn-details">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                                        Detaylar
+                                    </a>
+                                    <a asp-action="EditCustomer" asp-route-id="@customer.CustomerId" class="btn btn-action-icon edit-icon" title="Düzenle">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg>
+                                    </a>
+                                    <form asp-action="DeleteCustomer" asp-route-id="@customer.CustomerId" method="post"
+                                          onsubmit="return confirm('@customer.CompanyName şirketini ve bağlı tüm kullanıcıları silmek istediğinize emin misiniz?');" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-action-icon delete-icon" title="Sil">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 text-xs text-muted fw-semibold">
+            @Model.Count() müşteri gösteriliyor
+        </div>
+    </div>
+<!-- Excel Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 rounded-3 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="importModalLabel">
+                    <i class="fas fa-file-excel me-2"></i> Excel'den Müşteri İçe Aktar
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- STEP 1: Upload File -->
+                <div id="importStep1">
+                    <div class="border-2 border-dashed border-success rounded-3 p-5 text-center bg-light cursor-pointer" style="border-style: dashed !important; border-width: 2px !important;" onclick="document.getElementById('excelFile').click()">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                        <h6 class="fw-bold">Excel Dosyası Seçin veya Sürükleyin</h6>
+                        <p class="text-muted small mb-0">Desteklenen formatlar: .xlsx, .xls, .csv</p>
+                        <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" class="d-none" onchange="handleExcelUpload(event)" />
+                    </div>
+                </div>
+
+                <!-- STEP 2: Mapping & Preview -->
+                <div id="importStep2" class="d-none">
+                    @if (User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="row g-3 mb-3 border-bottom pb-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-slate-800"><i class="fas fa-building text-success me-1"></i> Aktarılacak Hedef Firma (Müşteri Veritabanı)</label>
+                                <select id="importTargetTenantId" class="form-select border-success" style="font-size:14px; height: 38px;">
+                                    <option value="">-- Mevcut Giriş Yapılan Firma --</option>
+                                    @if (ViewBag.Tenants != null)
+                                    {
+                                        foreach (var t in ViewBag.Tenants)
+                                        {
+                                            <option value="@t.TenantId">@t.Name (@t.TenantId)</option>
+                                        }
+                                    }
+                                </select>
+                                <div class="form-text text-muted small mt-1" style="font-size:11px;">Verilerin yanlış firmaya aktarılmaması için hedef firmayı buradan seçebilirsiniz. Seçmezseniz şu an oturum açtığınız aktif firmaya aktarılır.</div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="alert alert-info border-0 rounded-3 shadow-sm py-2 px-3 mb-3 d-flex align-items-center gap-2">
+                        <i class="fas fa-info-circle text-info"></i>
+                        <span class="small">Lütfen Excel sütunlarınızı veritabanı alanları ile eşleştirin. Giriş maili eşlendiğinde, şifresi <b>123456</b> olan varsayılan B2B giriş hesabı da otomatik oluşturulacaktır.</span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Müşteri/Şirket Adı (Zorunlu) *</label>
+                            <select id="mapCompanyName" class="form-select form-select-sm map-select" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Müşteri Numarası</label>
+                            <select id="mapCustomerNo" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Vergi Numarası</label>
+                            <select id="mapTaxNumber" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Vergi Dairesi</label>
+                            <select id="mapTaxOffice" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Telefon</label>
+                            <select id="mapPhone" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">E-posta (B2B Giriş Adı)</label>
+                            <select id="mapEmail" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Adres</label>
+                            <select id="mapAddress" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Şehir / İl</label>
+                            <select id="mapCity" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Muhasebe Numarası (Kodu)</label>
+                            <select id="mapAccountingNo" class="form-select form-select-sm map-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-slate-700">Açık Hesap Limiti</label>
+                            <select id="mapCreditLimit" class="form-select form-select-sm map-select"></select>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2 text-slate-800"><i class="fas fa-eye me-1"></i> İçe Aktarma Önizlemesi (İlk 3 Satır)</h6>
+                    <div class="table-responsive border rounded-3 mb-3" style="max-height: 200px;">
+                        <table class="table table-sm table-striped mb-0 small" id="previewTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Müşteri No</th>
+                                    <th>Müşteri Adı</th>
+                                    <th>E-posta</th>
+                                    <th>Vergi No</th>
+                                    <th>Muhasebe Kodu</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LOADING & STATUS STEP -->
+                <div id="importStepStatus" class="d-none text-center py-4">
+                    <div class="spinner-border text-success mb-3" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <h5 class="fw-bold" id="importStatusText">Veriler İşleniyor...</h5>
+                    <p class="text-muted small" id="importStatusSubtext">Lütfen tarayıcınızı kapatmayın.</p>
+                </div>
+            </div>
+            <div class="modal-footer pt-2">
+                <button type="button" class="btn btn-modal-close" data-bs-dismiss="modal">Kapat</button>
+                <button type="button" id="btnRunImport" class="btn btn-success px-4 fw-bold rounded-3 d-none" onclick="runImport()">
+                    <i class="fas fa-file-import me-1"></i> Verileri Aktar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.mini.min.js"></script>
+    <script>
+        var importModal;
+        var excelHeaders = [];
+        var excelDataRows = [];
+
+        $(document).ready(function() {
+            importModal = new bootstrap.Modal(document.getElementById('importModal'));
+
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-row').filter(function() {
+                    var companyName = $(this).find('.search-company').text().toLowerCase();
+                    var contactName = $(this).find('.search-contact').text().toLowerCase();
+                    var customerNo = $(this).find('.search-no').text().toLowerCase();
+                    var taxNo = $(this).find('.search-tax').text().toLowerCase();
+                    var advisor = $(this).find('.search-advisor').text().toLowerCase();
+                    
+                    var match = companyName.indexOf(value) > -1 || 
+                                contactName.indexOf(value) > -1 || 
+                                customerNo.indexOf(value) > -1 || 
+                                taxNo.indexOf(value) > -1 || 
+                                advisor.indexOf(value) > -1;
+                                
+                    $(this).toggle(match);
+                });
+            });
+        });
+
+        function openImportModal() {
+            // Reset modal steps
+            document.getElementById('importStep1').classList.remove('d-none');
+            document.getElementById('importStep2').classList.add('d-none');
+            document.getElementById('importStepStatus').classList.add('d-none');
+            document.getElementById('btnRunImport').classList.add('d-none');
+            document.getElementById('excelFile').value = '';
+            
+            excelHeaders = [];
+            excelDataRows = [];
+            
+            importModal.show();
+        }
+
+        function handleExcelUpload(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var data = new Uint8Array(e.target.result);
+                    var workbook = XLSX.read(data, { type: 'array' });
+                    
+                    var firstSheetName = workbook.SheetNames[0];
+                    var worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convert sheet to json array of arrays to preserve all headers
+                    var rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+                    if (rawRows.length < 2) {
+                        alert("Excel dosyası çok az satır içeriyor veya boş.");
+                        return;
+                    }
+                    
+                    // Filter empty rows
+                    rawRows = rawRows.filter(r => r.some(cell => cell !== ""));
+                    
+                    excelHeaders = rawRows[0].map(h => String(h).trim());
+                    excelDataRows = rawRows.slice(1);
+                    
+                    // Fill dropdowns
+                    populateMappingSelects();
+                    
+                    // Apply fuzzy matching
+                    autoMapFields();
+                    
+                    // Show Step 2
+                    document.getElementById('importStep1').classList.add('d-none');
+                    document.getElementById('importStep2').classList.remove('d-none');
+                    document.getElementById('btnRunImport').classList.remove('d-none');
+                    
+                    updatePreview();
+                    
+                    // Bind change listener on mapping dropdowns to update preview dynamically
+                    document.querySelectorAll('.map-select').forEach(select => {
+                        select.removeEventListener('change', updatePreview);
+                        select.addEventListener('change', updatePreview);
+                    });
+                    
+                } catch (err) {
+                    alert("Excel okuma hatası: " + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function populateMappingSelects() {
+            var selects = document.querySelectorAll('.map-select');
+            selects.forEach(select => {
+                var html = '<option value="">-- Eşleme Yok --</option>';
+                excelHeaders.forEach((h, index) => {
+                    html += `<option value="${index}">${h}</option>`;
+                });
+                select.innerHTML = html;
+            });
+        }
+
+        function autoMapFields() {
+            // Target elements and their associated keywords for matching
+            var rules = {
+                'mapCompanyName': ['unvan', 'ünvan', 'ad', 'name', 'firma', 'company', 'musteri_adi', 'müşteri adı'],
+                'mapCustomerNo': ['kod', 'code', 'no', 'musteri_no', 'müşteri no'],
+                'mapTaxNumber': ['vergi no', 'vergi_no', 'vkn', 'tckn', 'tax_number'],
+                'mapTaxOffice': ['daire', 'vergi dairesi', 'vergi_dairesi', 'tax_office'],
+                'mapPhone': ['tel', 'phone', 'telefon'],
+                'mapEmail': ['eposta', 'e-posta', 'email', 'mail'],
+                'mapAddress': ['adres', 'address'],
+                'mapCity': ['sehir', 'şehir', 'il'],
+                'mapAccountingNo': ['muhasebe', 'hesap', 'accounting'],
+                'mapCreditLimit': ['limit', 'kredi', 'credit']
+            };
+
+            for (var selectId in rules) {
+                var select = document.getElementById(selectId);
+                if (!select) continue;
+                
+                var keywords = rules[selectId];
+                var matchedIndex = -1;
+                
+                // Try exact or fuzzy match
+                for (var i = 0; i < excelHeaders.length; i++) {
+                    var header = excelHeaders[i].toLowerCase();
+                    if (keywords.some(k => header === k || header.includes(k))) {
+                        matchedIndex = i;
+                        break;
+                    }
+                }
+                
+                if (matchedIndex !== -1) {
+                    select.value = matchedIndex;
+                }
+            }
+        }
+
+        function updatePreview() {
+            var tbody = document.getElementById('previewTable').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            var map = getMappings();
+            
+            // Show preview of first 3 data rows
+            var previewRows = excelDataRows.slice(0, 3);
+            previewRows.forEach(row => {
+                var name = map.companyNameIndex !== -1 ? (row[map.companyNameIndex] || '') : '';
+                var code = map.customerNoIndex !== -1 ? (row[map.customerNoIndex] || '') : '';
+                var email = map.emailIndex !== -1 ? (row[map.emailIndex] || '') : '';
+                var taxNo = map.taxNumberIndex !== -1 ? (row[map.taxNumberIndex] || '') : '';
+                var accountingNo = map.accountingNoIndex !== -1 ? (row[map.accountingNoIndex] || '') : '';
+                
+                var tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="fw-bold">${code}</td>
+                    <td>${name}</td>
+                    <td>${email}</td>
+                    <td>${taxNo}</td>
+                    <td>${accountingNo}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getMappings() {
+            var getVal = (id) => {
+                var val = document.getElementById(id).value;
+                return val === "" ? -1 : parseInt(val);
+            };
+            
+            return {
+                companyNameIndex: getVal('mapCompanyName'),
+                customerNoIndex: getVal('mapCustomerNo'),
+                taxNumberIndex: getVal('mapTaxNumber'),
+                taxOfficeIndex: getVal('mapTaxOffice'),
+                phoneIndex: getVal('mapPhone'),
+                emailIndex: getVal('mapEmail'),
+                addressIndex: getVal('mapAddress'),
+                cityIndex: getVal('mapCity'),
+                accountingNoIndex: getVal('mapAccountingNo'),
+                creditLimitIndex: getVal('mapCreditLimit')
+            };
+        }
+
+        function runImport() {
+            var map = getMappings();
+            if (map.companyNameIndex === -1) {
+                alert("Müşteri/Şirket Adı eşleşmesi zorunludur.");
+                return;
+            }
+            
+            var customers = [];
+            
+            excelDataRows.forEach(row => {
+                var name = String(row[map.companyNameIndex] || '').trim().replace(/\s+/g, ' ');
+                if (!name) return; // Skip invalid
+                name = name.substring(0, 200);
+                
+                var code = map.customerNoIndex !== -1 ? String(row[map.customerNoIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 50) : '';
+                var taxNumber = map.taxNumberIndex !== -1 ? String(row[map.taxNumberIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 50) : '';
+                var taxOffice = map.taxOfficeIndex !== -1 ? String(row[map.taxOfficeIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 100) : '';
+                var phone = map.phoneIndex !== -1 ? String(row[map.phoneIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 50) : '';
+                var email = map.emailIndex !== -1 ? String(row[map.emailIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 100) : '';
+                var address = map.addressIndex !== -1 ? String(row[map.addressIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 500) : '';
+                var city = map.cityIndex !== -1 ? String(row[map.cityIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 100) : '';
+                var accountingNo = map.accountingNoIndex !== -1 ? String(row[map.accountingNoIndex] || '').trim().replace(/\s+/g, ' ').substring(0, 100) : '';
+                
+                var limitVal = map.creditLimitIndex !== -1 ? parseFloat(row[map.creditLimitIndex]) : 0;
+                var creditLimit = isNaN(limitVal) ? 0 : limitVal;
+                
+                customers.push({
+                    CompanyName: name,
+                    CustomerNo: code,
+                    TaxNumber: taxNumber,
+                    TaxOffice: taxOffice,
+                    Phone: phone,
+                    Email: email,
+                    Address: address,
+                    City: city,
+                    AccountingNo: accountingNo,
+                    CreditLimit: creditLimit
+                });
+            });
+            
+            if (customers.length === 0) {
+                alert("İçe aktarılacak geçerli müşteri verisi bulunamadı.");
+                return;
+            }
+            
+            // Switch to status step
+            document.getElementById('importStep2').classList.add('d-none');
+            document.getElementById('btnRunImport').classList.add('d-none');
+            document.getElementById('importStepStatus').classList.remove('d-none');
+            
+            document.getElementById('importStatusText').innerText = "Veriler Sunucuya Gönderiliyor...";
+            document.getElementById('importStatusSubtext').innerText = `${customers.length} müşteri yükleniyor...`;
+            
+            var targetTenantId = document.getElementById('importTargetTenantId')?.value || '';
+            var payload = {
+                TargetTenantId: targetTenantId,
+                Data: customers
+            };
+
+            fetch('/yoneticim/MusterileriIceriAktar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('importStepStatus').innerHTML = `
+                        <div class="text-success mb-3"><i class="fas fa-check-circle fa-3x"></i></div>
+                        <h5 class="fw-bold text-success">İçe Aktarım Başarılı!</h5>
+                        <p class="mb-0 text-slate-700">${data.added} yeni müşteri eklendi, ${data.updated} müşteri güncellendi.</p>
+                        <p class="text-muted small mt-1">Sayfa yenileniyor...</p>
+                    `;
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2500);
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(err => {
+                showError("Sunucu hatası: " + err.message);
+            });
+        }
+
+        function showError(msg) {
+            document.getElementById('importStepStatus').innerHTML = `
+                <div class="text-danger mb-3"><i class="fas fa-exclamation-triangle fa-3x"></i></div>
+                <h5 class="fw-bold text-danger">İçe Aktarım Başarısız!</h5>
+                <p class="text-slate-800">${msg}</p>
+                <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="openImportModal()">Yeniden Dene</button>
+            `;
+        }
+    </script>
+}

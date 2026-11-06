@@ -1,0 +1,88 @@
+@model IEnumerable<EMP.Models.AuthUserLogin>
+@{
+    ViewData["Title"] = "Giriş Geçmişi";
+}
+
+<header class="top-bar">
+    <a asp-action="Users" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Kullanıcılara Dön
+    </a>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Giriş Geçmişi: @ViewBag.UserEmail</h1>
+        <p>Hesabın hangi yöntemlerle (Password, Google, vs.) sisteme bağlandığını ve aktif oturum anahtarlarını görüntüleyin.</p>
+    </div>
+
+    <div class="card-grid">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-history" style="font-size: 48px; color: var(--border-color); margin-bottom: 20px;"></i>
+                <p>Henüz bir giriş kaydı bulunamadı.</p>
+            </div>
+        }
+        else
+        {
+            <table class="customer-table">
+                <thead>
+                    <tr>
+                        <th>Giriş Yöntemi (Provider)</th>
+                        <th>Sağlayıcı Anahtarı</th>
+                        <th>Görünen Ad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var login in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span class="provider-badge">@login.LoginProvider</span>
+                                </div>
+                            </td>
+                            <td>
+                                <code style="font-size: 11px; color: var(--text-secondary);">@login.ProviderKey</code>
+                            </td>
+                            <td>
+                                <span>@(login.ProviderDisplayName ?? "Sistem")</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .provider-badge {
+            background: rgba(0, 112, 240, 0.1);
+            color: #0070f0;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .empty-state { text-align: center; padding: 60px; background: var(--card-bg); border-radius: 24px; border: 1px dashed var(--border-color); }
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td { padding: 16px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+    </style>
+}

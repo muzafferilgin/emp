@@ -1,0 +1,584 @@
+@model EMP.Models.AdminProductSearchViewModel
+@{
+    ViewData["Title"] = "Global Katalog Arama";
+    Layout = "_AdminLayout";
+    var localKeys = (List<string>)ViewBag.LocalKeys ?? new List<string>();
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <div style="width: 100%; font-weight: 600; font-size: 15px; color: #fff;">
+            Global Parça Kataloğu & Araç Arama
+        </div>
+    </div>
+</header>
+
+<div class="scroll-area container-fluid py-3">
+    <!-- Welcome Header -->
+    <div class="welcome-box mb-3 py-2 px-3" style="border-radius: 12px; background: rgba(127, 86, 217, 0.05); border: 1px solid rgba(127, 86, 217, 0.15);">
+        <h1 style="font-size: 1.5rem; font-weight: 700;" class="mb-1 text-white">Gelişmiş Arama Paneli</h1>
+        <p style="font-size: 12px; color: var(--text-secondary);" class="m-0">Marka, model, motor veya Şase No (VIN) sorgulayarak yedek parçalara hızlıca ulaşabilir ve anında stok girişi yapabilirsiniz.</p>
+    </div>
+
+    <div class="row">
+        <!-- Sol Kolon: Gelişmiş Arama ve Filtre Paneli -->
+        <div class="col-lg-3 col-md-4 col-12 mb-3">
+            <div class="card shadow-sm border-0" style="background: var(--card-bg); border: 1px solid var(--border-color) !important; border-radius: 16px;">
+                <div class="card-header py-2" style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border-color);">
+                    <h6 class="m-0 font-weight-bold text-white" style="font-size: 13px;"><i class="fas fa-filter me-2 text-primary"></i>Arama Filtreleri</h6>
+                </div>
+                <div class="card-body p-3">
+                    <!-- Nav pills tabs -->
+                    <ul class="nav nav-pills nav-justified mb-3 search-tabs" id="searchTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" id="catalog-tab" data-bs-toggle="tab" data-bs-target="#catalogPanel" type="button" role="tab" aria-controls="catalogPanel" aria-selected="true" style="font-size: 10px; font-weight: 600; padding: 6px 4px; border-radius: 8px;">
+                                <i class="fas fa-search d-block mb-1" style="font-size: 13px;"></i> Katalog
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="vehicle-tab" data-bs-toggle="tab" data-bs-target="#vehiclePanel" type="button" role="tab" aria-controls="vehiclePanel" aria-selected="false" style="font-size: 10px; font-weight: 600; padding: 6px 4px; border-radius: 8px;">
+                                <i class="fas fa-car d-block mb-1" style="font-size: 13px;"></i> Araç Seç
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="vin-tab" data-bs-toggle="tab" data-bs-target="#vinPanel" type="button" role="tab" aria-controls="vinPanel" aria-selected="false" style="font-size: 10px; font-weight: 600; padding: 6px 4px; border-radius: 8px;">
+                                <i class="fas fa-barcode d-block mb-1" style="font-size: 13px;"></i> Şase (VIN)
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab content -->
+                    <div class="tab-content" id="searchTabContent">
+                        <!-- Sekme 1: Katalog Arama -->
+                        <div class="tab-pane fade show active" id="catalogPanel" role="tabpanel" aria-labelledby="catalog-tab">
+                            <form asp-action="CatalogSearch" method="get" id="searchForm">
+                                <input type="hidden" name="Page" value="1" id="pageNumberInput" />
+                                <input type="hidden" name="EngineId" id="hiddenEngineId" value="@Model.EngineId" />
+                                <input type="hidden" name="Vin" id="hiddenVin" value="@Model.Vin" />
+
+                                <div class="mb-2">
+                                    <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Parça No veya Ürün Adı</label>
+                                    <input type="text" name="SearchTerm" class="form-control form-control-sm" value="@Model.SearchTerm" placeholder="Ürün adı, kod veya EAN ara..." autocomplete="off" style="height: 35px; font-size: 13px;">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Üretici / Marka</label>
+                                    <select name="ManufacturerId" class="form-select form-select-sm" style="height: 35px; font-size: 13px;" onchange="this.form.submit()">
+                                        <option value="">-- Tüm Üreticiler --</option>
+                                        @if (Model.Manufacturers != null)
+                                        {
+                                            foreach (var m in Model.Manufacturers)
+                                            {
+                                                <!option value="@m.ManufacturerId" @(Model.ManufacturerId == m.ManufacturerId ? "selected" : "")>@m.CompanyName</!option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Kategori</label>
+                                    <select name="CategoryId" class="form-select form-select-sm" style="height: 35px; font-size: 13px;" onchange="this.form.submit()">
+                                        <option value="">-- Tüm Kategoriler --</option>
+                                        @if (Model.Categories != null)
+                                        {
+                                            foreach (var c in Model.Categories)
+                                            {
+                                                <!option value="@c.CategoryId" @(Model.CategoryId == c.CategoryId ? "selected" : "")>@c.CategoryNameTr</!option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Sayfa Başına</label>
+                                    <select name="PageSize" class="form-select form-select-sm" style="height: 35px; font-size: 13px;" onchange="this.form.submit()">
+                                        <!option value="20" @(Model.PageSize == 20 ? "selected" : "")>20 Kayıt</!option>
+                                        <!option value="50" @(Model.PageSize == 50 ? "selected" : "")>50 Kayıt</!option>
+                                        <!option value="100" @(Model.PageSize == 100 ? "selected" : "")>100 Kayıt</!option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 btn-sm font-weight-bold py-2" style="font-size: 12px;"><i class="fas fa-search me-1"></i>Ara</button>
+                            </form>
+                        </div>
+
+                        <!-- Sekme 2: Araç Seçimi -->
+                        <div class="tab-pane fade" id="vehiclePanel" role="tabpanel" aria-labelledby="vehicle-tab">
+                            <!-- Araç Tipi Seçimi -->
+                            <div class="btn-group w-100 mb-2" role="group" id="vehicleTypesGroup" style="height: 33px;">
+                                @if (ViewBag.VehicleTypes != null)
+                                {
+                                    var first = true;
+                                    foreach (var type in ViewBag.VehicleTypes)
+                                    {
+                                        <button type="button" class="btn btn-xs btn-outline-primary @(first ? "active btn-primary text-white" : "")" onclick="selectVehicleType(@type.Id, this)" title="@type.VehicleTypeTr" style="font-size: 11px; padding: 2px 4px;">
+                                            <i class="@(type.Id == 1 ? "fas fa-car" : type.Id == 2 ? "fas fa-truck" : type.Id == 4 ? "fas fa-truck-pickup" : type.Id == 3 ? "fas fa-motorcycle" : "fas fa-cogs")"></i>
+                                        </button>
+                                        first = false;
+                                    }
+                                }
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Üretici / Marka</label>
+                                <select id="brandSelect" class="form-select select2 w-100">
+                                    <option value="">Üretici Seçin</option>
+                                    @if (ViewBag.Brands != null)
+                                    {
+                                        foreach (var brand in ViewBag.Brands)
+                                        {
+                                            <option value="@brand.Id">@brand.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-2 position-relative">
+                                <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Araç Modeli</label>
+                                <select id="modelSelect" class="form-select select2 w-100" disabled>
+                                    <option value="">Modeller</option>
+                                </select>
+                                <span id="modelLoader" class="spinner-border spinner-border-sm text-primary position-absolute d-none" style="right: 35px; top: 38px;"></span>
+                            </div>
+
+                            <div class="mb-3 position-relative">
+                                <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Motor Tipi</label>
+                                <select id="engineSelect" class="form-select select2 w-100" disabled>
+                                    <option value="">Motor Tipi</option>
+                                </select>
+                                <span id="engineLoader" class="spinner-border spinner-border-sm text-primary position-absolute d-none" style="right: 35px; top: 38px;"></span>
+                            </div>
+
+                            <button type="button" id="btnVehicleSearch" class="btn btn-success w-100 btn-sm font-weight-bold py-2" style="font-size: 12px;" disabled><i class="fas fa-search me-1"></i>Araç Uyumlu Parçaları Getir</button>
+                        </div>
+
+                        <!-- Sekme 3: Şase VIN -->
+                        <div class="tab-pane fade" id="vinPanel" role="tabpanel" aria-labelledby="vin-tab">
+                            <div class="mb-3">
+                                <label class="form-label text-slate-400" style="font-size: 11px; font-weight: 600;">Şase Numarası (VIN)</label>
+                                <input type="text" id="txtVin" class="form-control form-control-sm" placeholder="17 haneli şase no girin..." maxlength="17" value="@Model.Vin" style="text-transform: uppercase; height: 35px; font-size: 13px;">
+                            </div>
+
+                            <button type="button" id="btnVinSearch" class="btn btn-warning w-100 btn-sm font-weight-bold py-2 text-dark" style="font-size: 12px;"><i class="fas fa-cogs me-1"></i>Şaseyi Çözümle & Ara</button>
+
+                            <div id="vinLoader" class="text-center mt-3 d-none">
+                                <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+                                <span class="ms-2 text-warning" style="font-size: 11px;">Şase analiz ediliyor...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Kolon: Arama Sonuçları Listesi -->
+        <div class="col-lg-9 col-md-8 col-12">
+            <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                <span class="text-slate-400" style="font-size: 13px;">
+                    Toplam <strong class="text-primary">@Model.TotalItems.ToString("N0")</strong> katalog ürünü listelendi.
+                </span>
+                @if (Model.EngineId.HasValue)
+                {
+                    <button type="button" class="btn btn-outline-danger btn-xs py-1 px-2 font-weight-bold" onclick="clearVehicleFilter()" style="font-size: 11px;">
+                        <i class="fas fa-times-circle me-1"></i>Araç Filtresini Kaldır
+                    </button>
+                }
+            </div>
+
+            @if (!Model.Results.Any())
+            {
+                <div class="empty-state-card" style="background: var(--card-bg); border: 1px dashed var(--border-color); border-radius: 16px; padding: 50px; text-align: center;">
+                    <i class="fas fa-search fa-3x mb-3 text-muted" style="opacity: 0.3;"></i>
+                    <p class="text-slate-400 m-0" style="font-size: 14px;">Aradığınız kriterlere uygun ürün bulunamadı.<br>Sol taraftaki filtreleri veya araç seçimini değiştirerek tekrar aramayı deneyebilirsiniz.</p>
+                </div>
+            }
+            else
+            {
+                <div class="card-container" style="background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border-color); overflow: hidden;">
+                    <div class="table-responsive">
+                        <table class="product-table">
+                            <thead>
+                                <tr>
+                                    <th style="padding-left: 20px; font-size: 12px; font-weight: 600;">No / Referans</th>
+                                    <th style="font-size: 12px; font-weight: 600;">Ürün Adı / Marka</th>
+                                    <th style="font-size: 12px; font-weight: 600;">Katalog Durumu</th>
+                                    <th style="font-size: 12px; font-weight: 600;">Liste Fiyatı</th>
+                                    <th style="font-size: 12px; font-weight: 600;">KDV</th>
+                                    <th style="padding-right: 20px; font-size: 12px; font-weight: 600; text-align: right;">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Results)
+                                {
+                                    var isLocal = localKeys.Contains(item.ProductKey ?? "");
+                                    <tr>
+                                        <td style="padding-left: 20px; vertical-align: middle;">
+                                            <div class="d-flex flex-column">
+                                                <span style="font-weight: 700; color: var(--primary); font-size: 14px;">@item.ProductNumber</span>
+                                                <span style="font-size: 10px; color: #888; letter-spacing: 0.5px;">KEY: @item.ProductKey</span>
+                                            </div>
+                                        </td>
+                                        <td style="vertical-align: middle;">
+                                            <div style="font-weight: 600; color: #fff; font-size: 13px;">@item.ProductName</div>
+                                            <div class="d-flex align-items-center gap-2 mt-1">
+                                                <span class="badge-brand">@item.BrandName</span>
+                                                @if(isLocal) {
+                                                    @if(item.QuantityInStock > 0) {
+                                                        <span class="badge bg-success-soft text-success border-success-subtle" style="font-size: 9px;">Stokta: @item.QuantityInStock</span>
+                                                    } else {
+                                                        <span class="badge bg-danger-soft text-danger border-danger-subtle" style="font-size: 9px;">Stok Yok</span>
+                                                    }
+                                                } else {
+                                                    <span class="badge bg-secondary-soft text-secondary border-secondary-subtle" style="font-size: 9px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #aaa;">Katalog Kaydı</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td style="vertical-align: middle;">
+                                            @if (isLocal)
+                                            {
+                                                <span class="badge bg-success-soft text-success" style="padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 10px; border: 1px solid rgba(18, 183, 106, 0.2);"><i class="fas fa-check-circle me-1"></i> Yerel Kayıt</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-soft text-warning" style="padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 10px; border: 1px solid rgba(247, 144, 9, 0.2); background: rgba(247, 144, 9, 0.05);"><i class="fas fa-globe me-1"></i> Global Katalog</span>
+                                            }
+                                        </td>
+                                        <td style="vertical-align: middle;">
+                                            <div style="font-weight: 700; color: #12b76a; font-size: 13px;">@item.BasePrice?.ToString("N2") @item.BaseCurrency</div>
+                                        </td>
+                                        <td style="vertical-align: middle;">
+                                            <div style="font-size: 11px; color: var(--text-secondary);">%@(item.TaxRate?.TaxRate1 ?? 0)</div>
+                                        </td>
+                                        <td style="padding-right: 20px; vertical-align: middle; text-align: right;">
+                                            <div style="display: inline-flex; gap: 8px;">
+                                                @if (isLocal)
+                                                {
+                                                    <a asp-action="EditAdvancedProduct" asp-route-id="@item.ProductKey" class="action-btn text-warning border border-warning-subtle rounded px-2 py-1" style="font-size: 11px; background: rgba(247, 144, 9, 0.05);" title="Düzenle">
+                                                        <i class="fas fa-edit me-1"></i> Düzenle
+                                                    </a>
+                                                    <a asp-controller="Stock" asp-action="Create" asp-route-productKey="@item.ProductKey" class="action-btn text-success border border-success-subtle rounded px-2 py-1" style="font-size: 11px; background: rgba(18, 183, 106, 0.05);" title="Stok Hareketi Gir">
+                                                        <i class="fas fa-plus-circle me-1"></i> Stok Hareketi Gir
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-action="EditAdvancedProduct" asp-route-id="@item.ProductKey" class="action-btn text-success border border-success-subtle rounded px-2 py-1" style="font-size: 11px; background: rgba(18, 183, 106, 0.05);" title="Ürünü Kullan (Cari Listene Ekle)">
+                                                        <i class="fas fa-check-circle me-1"></i> Ürünü Kullan
+                                                    </a>
+                                                    <a asp-action="CreateAdvancedProduct" asp-route-cloneFrom="@item.ProductKey" class="action-btn text-primary border border-primary-subtle rounded px-2 py-1" style="font-size: 11px; background: rgba(127, 86, 217, 0.05);" title="Klonlayarak Lokal Ürün Girişi Yap">
+                                                        <i class="fas fa-clone me-1"></i> Klon Olarak Ekle
+                                                    </a>
+                                                }
+                                                <a asp-action="VehicleCompatibility" asp-route-productKey="@item.ProductKey" class="btn btn-outline-secondary btn-xs py-1" style="font-size: 11px; border-radius: 4px; padding: 2px 6px;" title="Araç Uyumluluğu">
+                                                    <i class="fas fa-car"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                @if (Model.TotalPages > 1)
+                {
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            Sayfa <strong>@Model.Page</strong> / @Model.TotalPages
+                        </div>
+                        <div class="pagination-links">
+                            @if (Model.Page > 1)
+                            {
+                                <a href="@Url.Action("CatalogSearch", new { SearchTerm = Model.SearchTerm, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, EngineId = Model.EngineId, Vin = Model.Vin, Page = Model.Page - 1, PageSize = Model.PageSize })" class="page-link py-1 px-2" style="font-size: 12px;">
+                                    <i class="fas fa-chevron-left"></i> Geri
+                                </a>
+                            }
+                            
+                            @{
+                                int startPage = Math.Max(1, Model.Page - 2);
+                                int endPage = Math.Min(Model.TotalPages, startPage + 4);
+                                if (endPage - startPage < 4) startPage = Math.Max(1, endPage - 4);
+                            }
+
+                            @for (int i = startPage; i <= endPage; i++)
+                            {
+                                <a href="@Url.Action("CatalogSearch", new { SearchTerm = Model.SearchTerm, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, EngineId = Model.EngineId, Vin = Model.Vin, Page = i, PageSize = Model.PageSize })" class="page-link py-1 px-2 @(i == Model.Page ? "active" : "")" style="font-size: 12px;">@i</a>
+                            }
+
+                            @if (Model.Page < Model.TotalPages)
+                            {
+                                <a href="@Url.Action("CatalogSearch", new { SearchTerm = Model.SearchTerm, ManufacturerId = Model.ManufacturerId, CategoryId = Model.CategoryId, EngineId = Model.EngineId, Vin = Model.Vin, Page = Model.Page + 1, PageSize = Model.PageSize })" class="page-link py-1 px-2" style="font-size: 12px;">
+                                    İleri <i class="fas fa-chevron-right"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        /* Select2 Dark Theme Overrides */
+        .select2-container--default .select2-selection--single {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            height: 35px !important;
+            color: #fff !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #fff !important;
+            line-height: 33px !important;
+            padding-left: 10px !important;
+            font-size: 12px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 33px !important;
+        }
+        .select2-dropdown {
+            background-color: #101828 !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            color: #fff !important;
+            font-size: 12px !important;
+        }
+        .select2-search__field {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-color) !important;
+            color: #fff !important;
+            border-radius: 6px !important;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: var(--primary) !important;
+        }
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+        }
+        .select2-container--default .select2-results__group {
+            color: var(--primary) !important;
+            font-weight: 700 !important;
+            font-size: 10px !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 8px !important;
+        }
+        .select2-container--default.select2-container--disabled .select2-selection--single {
+            background-color: rgba(255, 255, 255, 0.02) !important;
+            opacity: 0.5 !important;
+        }
+
+        /* Pills tab styling */
+        .search-tabs .nav-link {
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            margin: 0 2px;
+            transition: 0.3s;
+        }
+        .search-tabs .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .search-tabs .nav-link.active {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: #fff !important;
+        }
+
+        .filter-stats { display: flex; align-items: center; height: 42px; padding-left: 20px; border-left: 1px solid var(--border-color); }
+        .total-count { font-size: 13px; color: var(--text-secondary); }
+        .total-count strong { color: var(--primary); }
+
+        .product-table { width: 100%; border-collapse: collapse; }
+        .product-table th { padding: 12px 16px; background: rgba(255, 255, 255, 0.02); text-align: left; font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+        .product-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+        
+        .badge-brand { background: rgba(127, 86, 217, 0.1); color: var(--primary); padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; margin-top: 4px; display: inline-block; }
+        
+        .action-btn { color: var(--text-secondary); transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+        .action-btn:hover { color: var(--primary); transform: scale(1.03); }
+        
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 0 10px; }
+        .pagination-info { font-size: 12px; color: var(--text-secondary); }
+        .pagination-links { display: flex; gap: 6px; }
+        .page-link { padding: 6px 12px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; color: white; text-decoration: none; font-size: 13px; transition: 0.3s; }
+        .page-link:hover { border-color: var(--primary); background: rgba(127, 86, 217, 0.05); }
+        .page-link.active { background: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+        .bg-success-soft { background: rgba(18, 183, 106, 0.08); }
+        .bg-danger-soft { background: rgba(240, 68, 56, 0.08); }
+        .bg-warning-soft { background: rgba(247, 144, 9, 0.08); }
+        .border-success-subtle { border: 1px solid rgba(18, 183, 106, 0.15); }
+        .border-danger-subtle { border: 1px solid rgba(240, 68, 56, 0.15); }
+        .border-warning-subtle { border: 1px solid rgba(247, 144, 9, 0.15); }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        let currentVehicleTypeId = 1; // Binek Araç varsayılan
+
+        $(document).ready(function() {
+            // Select2 Aktivasyonu
+            $('.select2').select2({
+                placeholder: "Seçiniz...",
+                allowClear: true
+            });
+
+            // Eğer EngineId varsa Araç Seç sekmesini aktif yapalım
+            if ($('#hiddenEngineId').val() && $('#hiddenEngineId').val() !== '0' && $('#hiddenEngineId').val() !== '') {
+                $('#vehicle-tab').click();
+            } else if ($('#hiddenVin').val()) {
+                $('#vin-tab').click();
+            }
+
+            // Araç Tipi Buton Klikleri
+            window.selectVehicleType = function(typeId, element) {
+                $('#vehicleTypesGroup button').removeClass('active btn-primary text-white').addClass('btn-outline-primary');
+                $(element).addClass('active btn-primary text-white').removeClass('btn-outline-primary');
+                currentVehicleTypeId = typeId;
+                
+                loadBrands(typeId);
+                resetVehicleSelects();
+            };
+
+            function loadBrands(typeId) {
+                $('#brandSelect').empty().append('<option value="">Yükleniyor...</option>').prop('disabled', true).trigger('change.select2');
+                $.getJSON('/Home/GetBrands?typeId=' + typeId, function(data) {
+                    $('#brandSelect').empty().append('<option value="">Üretici Seçin</option>');
+                    const popular = data.filter(b => b.isPopular);
+                    const other = data.filter(b => !b.isPopular);
+
+                    if (popular.length > 0) {
+                        const $group = $('<optgroup label="Popüler Markalar"></optgroup>');
+                        $.each(popular, function(i, b) { $group.append($('<option>', { value: b.id, text: b.name, 'data-logo': b.logo })); });
+                        $('#brandSelect').append($group);
+                    }
+                    if (other.length > 0) {
+                        const $group = $('<optgroup label="Tüm Markalar"></optgroup>');
+                        $.each(other, function(i, b) { $group.append($('<option>', { value: b.id, text: b.name, 'data-logo': b.logo })); });
+                        $('#brandSelect').append($group);
+                    }
+                    $('#brandSelect').prop('disabled', false).trigger('change.select2');
+                }).fail(function() {
+                    $('#brandSelect').empty().append('<option value="">HATA: Yüklenemedi</option>').trigger('change.select2');
+                });
+            }
+
+            function resetVehicleSelects() {
+                $('#modelSelect').empty().append('<option value="">Modeller</option>').prop('disabled', true).trigger('change.select2');
+                $('#engineSelect').empty().append('<option value="">Motor Tipi</option>').prop('disabled', true).trigger('change.select2');
+                $('#btnVehicleSearch').prop('disabled', true);
+            }
+
+            // cascading dropdowns
+            $('#brandSelect').on('change', function () {
+                var brandId = $(this).val();
+                resetVehicleSelects();
+                if (brandId) {
+                    $('#modelLoader').removeClass('d-none');
+                    $.getJSON('/Home/GetModels?manufacturerId=' + brandId + '&typeId=' + currentVehicleTypeId, function (data) {
+                        $('#modelSelect').empty().append('<option value="">Modeller</option>');
+                        $.each(data, function (i, item) { $('#modelSelect').append($('<option>', { value: item.model_id, text: item.model_name })); });
+                        $('#modelSelect').prop('disabled', false).trigger('change.select2');
+                        $('#modelLoader').addClass('d-none');
+                    }).fail(function() {
+                        $('#modelLoader').addClass('d-none');
+                    });
+                }
+            });
+
+            $('#modelSelect').on('change', function () {
+                var modelId = $(this).val();
+                var brandId = $('#brandSelect').val();
+                $('#engineSelect').empty().append('<option value="">Motor Tipi</option>').prop('disabled', true).trigger('change.select2');
+                $('#btnVehicleSearch').prop('disabled', true);
+                if (modelId) {
+                    $('#engineLoader').removeClass('d-none');
+                    $.getJSON('/Home/GetEngines?modelId=' + modelId + '&manufacturerId=' + brandId + '&typeId=' + currentVehicleTypeId, function (data) {
+                        $('#engineSelect').empty().append('<option value="">Motor Tipi</option>');
+                        $.each(data, function (i, item) { $('#engineSelect').append($('<option>', { value: item.engine_id, text: item.engine_name })); });
+                        $('#engineSelect').prop('disabled', false).trigger('change.select2');
+                        $('#engineLoader').addClass('d-none');
+                    }).fail(function() {
+                        $('#engineLoader').addClass('d-none');
+                    });
+                }
+            });
+
+            $('#engineSelect').on('change', function () {
+                $('#btnVehicleSearch').prop('disabled', !$(this).val());
+            });
+
+            // Araç Arama Buton Klik
+            $('#btnVehicleSearch').click(function() {
+                const engineId = $('#engineSelect').val();
+                $('#hiddenEngineId').val(engineId);
+                $('#hiddenVin').val(''); // şaseyi sıfırla
+                
+                // Katalog sekmelerindeki diğer form inputlarını temizle
+                $('input[name="SearchTerm"]').val('');
+                $('select[name="ManufacturerId"]').val('');
+                $('select[name="CategoryId"]').val('');
+                $('#pageNumberInput').val('1');
+
+                $('#catalogPanel form').submit();
+            });
+
+            // VIN (Şase) Sorgulama
+            $('#btnVinSearch').click(function () {
+                var vin = $('#txtVin').val().trim().toUpperCase();
+                if (!vin || vin.length < 17) {
+                    alert("Lütfen 17 haneli geçerli bir şase numarası girin.");
+                    return;
+                }
+
+                $('#vinLoader').removeClass('d-none');
+                $('#btnVinSearch').prop('disabled', true);
+
+                $.getJSON('/Home/SearchByVin?vin=' + encodeURIComponent(vin), function (res) {
+                    $('#vinLoader').addClass('d-none');
+                    $('#btnVinSearch').prop('disabled', false);
+                    if (res.success) {
+                        // Res has brandId, modelId, vehicleId
+                        $('#hiddenVin').val(vin);
+                        $('#hiddenEngineId').val(res.vehicleId);
+
+                        // Diğer formları temizle
+                        $('input[name="SearchTerm"]').val('');
+                        $('select[name="ManufacturerId"]').val('');
+                        $('select[name="CategoryId"]').val('');
+                        $('#pageNumberInput').val('1');
+
+                        $('#catalogPanel form').submit();
+                    } else {
+                        alert(res.message);
+                    }
+                }).fail(function() {
+                    $('#vinLoader').addClass('d-none');
+                    $('#btnVinSearch').prop('disabled', false);
+                    alert("Şase sorgulanırken teknik bir sorun oluştu.");
+                });
+            });
+        });
+
+        // Araç Filtresini Kaldır
+        window.clearVehicleFilter = function() {
+            $('#hiddenEngineId').val('');
+            $('#hiddenVin').val('');
+            $('#txtVin').val('');
+            $('#pageNumberInput').val('1');
+            $('#catalogPanel form').submit();
+        }
+    </script>
+}

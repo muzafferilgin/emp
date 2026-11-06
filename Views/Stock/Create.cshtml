@@ -1,0 +1,295 @@
+@model EMP.Models.CreateStockMovementViewModel
+@{
+    ViewData["Title"] = "Yeni Stok Hareketi";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <a asp-action="Index" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>Yeni Stok Hareketi</h2>
+        <p class="subtitle" style="margin-bottom: 30px;">
+            Stok giriş/çıkış işlemlerini yapın ve finansal kayıtları otomatik oluşturun.
+        </p>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            
+            <div class="section-title">Ürün ve Hareket Bilgisi</div>
+            
+            <div class="form-group">
+                <label asp-for="ProductKey">Ürün Ara / Seç</label>
+                <select asp-for="ProductKey" class="form-select select2-ajax" style="width: 100%;">
+                    @if (ViewBag.PreselectedProductKey != null)
+                    {
+                        <option value="@ViewBag.PreselectedProductKey" selected>@ViewBag.PreselectedProductText</option>
+                    }
+                    else
+                    {
+                        <option value="">-- Ürün Adı veya Numarası ile Arayın --</option>
+                    }
+                </select>
+                <span asp-validation-for="ProductKey" class="text-danger"></span>
+            </div>
+
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="MovementType">Hareket Tipi</label>
+                    <select asp-for="MovementType" id="movementType">
+                        <option value="Giriş">Stok Girişi (Alım)</option>
+                        <option value="Devir">Depo Devir Girişi</option>
+                        <option value="Çıkış">Stok Çıkışı (Satış/Fire)</option>
+                        <option value="İade">İade</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div style="display: flex; gap: 15px;">
+                        <div style="flex: 1;">
+                            <label asp-for="Quantity">Miktar</label>
+                            <input asp-for="Quantity" type="number" min="1" required />
+                        </div>
+                        <div style="flex: 1;">
+                            <label asp-for="UnitCost">Birim Maliyet/Fiyat</label>
+                            <input asp-for="UnitCost" type="number" step="0.01" required />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title" id="financialTitle">Finansal Detaylar</div>
+            
+            <div class="grid-row" id="financialGrid">
+                <div class="form-group">
+                    <label asp-for="PaymentMethod">Ödeme / Cari Yöntemi</label>
+                    <select asp-for="PaymentMethod" id="paymentMethod">
+                        <option value="Cari">Cari Hesaba İşle (Borç/Alacak)</option>
+                        <option value="Nakit">Peşin / Nakit Ödeme</option>
+                    </select>
+                </div>
+                <div class="form-group" id="cashDeskSection" style="display:none;">
+                    <label asp-for="CashDeskId">Kasa Seçin</label>
+                    <select asp-for="CashDeskId">
+                        <option value="">-- Kasa Seçiniz --</option>
+                        @if (Model.CashDesks != null)
+                        {
+                            foreach (var d in Model.CashDesks)
+                            {
+                                <option value="@d.CashDeskId">@d.CashDeskName (@d.Currency)</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" id="supplierSection">
+                <label asp-for="SupplierId">Tedarikçi</label>
+                <select asp-for="SupplierId">
+                    <option value="">-- Tedarikçi Seçiniz --</option>
+                    @if (Model.Suppliers != null)
+                    {
+                        foreach (var s in Model.Suppliers)
+                        {
+                            <option value="@s.SupplierId">@s.SupplierName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group" id="customerSection" style="display:none;">
+                <label asp-for="CustomerId">Müşteri</label>
+                <select asp-for="CustomerId">
+                    <option value="">-- Müşteri Seçiniz --</option>
+                    @if (Model.Customers != null)
+                    {
+                        foreach (var c in Model.Customers)
+                        {
+                            <option value="@c.CustomerId">@c.CompanyName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="section-title">Depo ve Raf Lokasyonu</div>
+            <div class="grid-row">
+                <div class="form-group">
+                    <label asp-for="WarehouseId">Depo Seçin</label>
+                    <select asp-for="WarehouseId" id="warehouseSelect">
+                        <option value="">-- Depo Seçiniz --</option>
+                        @if (Model.Warehouses != null)
+                        {
+                            foreach (var w in Model.Warehouses)
+                            {
+                                <option value="@w.WarehouseId">@w.WarehouseName</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ShelfId">Raf Seçin</label>
+                    <select asp-for="ShelfId" id="shelfSelect" disabled>
+                        <option value="">-- Önce Depo Seçiniz --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notes">Açıklama / Notlar</label>
+                <textarea asp-for="Notes" rows="2"></textarea>
+            </div>
+
+            <div style="background: rgba(127, 86, 217, 0.05); padding: 20px; border-radius: 12px; border: 1px dashed var(--primary); margin-bottom: 24px; font-size: 13px; color: var(--text-secondary);">
+                <i class="fas fa-info-circle" style="color: var(--primary);"></i> 
+                Kaydet butonuna bastığınızda ürün stoğu güncellenecek ve seçilen yönteme göre cari veya kasa kaydı otomatik oluşturulacaktır.
+            </div>
+
+            <button type="submit" class="primary-btn submit-btn" style="width: 100%;">
+                <i class="fas fa-check-circle"></i> Stok Hareketini Onayla ve Kaydet
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .form-card {
+            max-width: 700px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 20px auto;
+        }
+        .section-title { font-size: 16px; font-weight: 600; margin: 30px 0 16px 0; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+        }
+        textarea { resize: vertical; }
+        
+        /* Select2 Dark Theme Adjustments */
+        .select2-container--default .select2-selection--single {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 12px !important;
+            height: 45px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: white !important;
+            line-height: 45px !important;
+            padding-left: 16px !important;
+        }
+        .select2-dropdown {
+            background-color: var(--sidebar-bg) !important;
+            border-color: var(--border-color) !important;
+            color: white !important;
+        }
+        .select2-search__field {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            color: white !important;
+            border-radius: 8px !important;
+        }
+        .select2-results__option--highlighted[aria-selected] {
+            background-color: var(--primary) !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Select2 AJAX setup
+            $('.select2-ajax').select2({
+                placeholder: 'Ürün ara...',
+                minimumInputLength: 2,
+                ajax: {
+                    url: '/yoneticim/UrunAra',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { term: params.term };
+                    },
+                    processResults: function (data) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            function updateVisibility() {
+                let mType = $('#movementType').val();
+                let pMethod = $('#paymentMethod').val();
+
+                if (mType === 'Devir') {
+                    $('#supplierSection').hide();
+                    $('#customerSection').hide();
+                    $('#financialTitle').hide();
+                    $('#financialGrid').hide();
+                    $('#cashDeskSection').hide();
+                } else {
+                    $('#financialTitle').show();
+                    $('#financialGrid').show();
+
+                    if (mType === 'Giriş') {
+                        $('#supplierSection').show();
+                        $('#customerSection').hide();
+                    } else {
+                        $('#supplierSection').hide();
+                        $('#customerSection').show();
+                    }
+
+                    if (pMethod === 'Nakit') {
+                        $('#cashDeskSection').show();
+                    } else {
+                        $('#cashDeskSection').hide();
+                    }
+                }
+            }
+
+            $('#movementType, #paymentMethod').change(updateVisibility);
+            updateVisibility();
+
+            // Hierarchical Depo - Raf Selection
+            $('#warehouseSelect').on('change', function () {
+                var warehouseId = $(this).val();
+                var $shelfSelect = $('#shelfSelect');
+
+                if (!warehouseId) {
+                    $shelfSelect.html('<option value="">-- Önce Depo Seçiniz --</option>').prop('disabled', true);
+                    return;
+                }
+
+                $shelfSelect.html('<option value="">Yükleniyor...</option>').prop('disabled', true);
+
+                $.getJSON('/Stok/GetRaflarByDepo', { warehouseId: warehouseId }, function (data) {
+                    var options = '<option value="">-- Raf Seçiniz --</option>';
+                    if (data && data.length > 0) {
+                        $.each(data, function (i, item) {
+                            options += '<option value="' + item.shelfId + '">' + item.shelfName + '</option>';
+                        });
+                        $shelfSelect.html(options).prop('disabled', false);
+                    } else {
+                        $shelfSelect.html('<option value="">-- Bu Depoda Tanımlı Raf Yok --</option>').prop('disabled', true);
+                    }
+                }).fail(function () {
+                    $shelfSelect.html('<option value="">-- Raf Yüklenirken Hata Oluştu --</option>').prop('disabled', true);
+                });
+            });
+        });
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

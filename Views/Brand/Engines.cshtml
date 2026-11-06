@@ -1,0 +1,94 @@
+@model IEnumerable<EMP.Models.Engine>
+@{
+    ViewData["Title"] = "Motor Kodları";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Motor Kodu ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateEngine" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Motor Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Motor Kodları (Engines)</h1>
+        <p>Sistemdeki motor tiplerini, güç ve teknik kapasite parametrelerini yönetin.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background: rgba(18, 183, 106, 0.1); border: 1px solid rgba(18, 183, 106, 0.2); color: #12b76a; padding: 12px 20px; border-radius: 12px; margin-bottom: 20px; font-size: 14px;">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Motor ID / Global ID</th>
+                    <th>Marka</th>
+                    <th>Motor Kodu</th>
+                    <th>Güç (kW / PS)</th>
+                    <th>Hacim (cc)</th>
+                    <th>Silindir / Valf</th>
+                    <th>Yakıt Tipi</th>
+                    <th>Üretim Dönemi</th>
+                    <th width="100">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr class="searchable-row">
+                        <td><strong style="color: var(--primary);">#@(e.EngineOldId ?? e.EngineId)</strong></td>
+                        <td style="font-weight: 500;">@(e.Manufacturer?.CompanyName ?? "-")</td>
+                        <td class="search-target" style="font-weight: 600;">@e.EngineCode</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(e.EngPowerKwStart)) {
+                                @($"{e.EngPowerKwStart} kW")
+                                if (!string.IsNullOrEmpty(e.EngPowerPsStart)) {
+                                    @($" / {e.EngPowerPsStart} ps")
+                                }
+                            } else {
+                                @("-")
+                            }
+                        </td>
+                        <td>@(e.EngCapacityCcmStart ?? "-") cc</td>
+                        <td>@(e.EngNumberOfCylinders ?? 4) Silindir / @(e.EngNumberOfValves ?? 16)V</td>
+                        <td>@(e.FuelType ?? "-")</td>
+                        <td>@(e.ProductionPeriod ?? "-")</td>
+                        <td>
+                            <div style="display: flex; gap: 8px;">
+                                <a asp-action="EditEngine" asp-route-id="@e.EngineId" class="action-btn" title="Düzenle">
+                                    <i class="fas fa-edit"></i> Düzenle
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-row').filter(function() {
+                    $(this).toggle($(this).find('.search-target').text().toLowerCase().indexOf(value) > -1 || 
+                                 $(this).find('td:nth-child(2)').text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+        });
+    </script>
+}

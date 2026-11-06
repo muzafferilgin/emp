@@ -1,0 +1,16 @@
+{
+  "countArticles": 1,
+  "articles": [
+    {
+      "articleSearchNo": "0 242 236 561",
+      "articleId": 18068,
+      "articleNo": "0 242 236 561",
+      "articleProductName": "Buji",
+      "supplierName": "BOSCH",
+      "supplierId": 30,
+      "articleMediaType": "JPEG",
+      "articleMediaFileName": "5a3c2f64ca542c51697df1749eea8e751ffcc2b3.webp",
+      "s3image": "https://fsn1.your-objectstorage.com/tecdoc2025/media_files/images/30/5a3c2f64ca542c51697df1749eea8e751ffcc2b3.webp"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+@model IEnumerable<EMP.Models.CustomerAccount>
+@{
+    ViewData["Title"] = "Müşteri Hesap Yönetimi";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Hesap veya şirket ara...">
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Müşteri Hesapları</h1>
+        <p>Tüm müşterilerinizin finansal durumlarını, mevcut bakiyelerini ve kredi limitlerini buradan takip edebilirsiniz.</p>
+    </div>
+
+    <table class="customer-table">
+        <thead>
+            <tr>
+                <th>Şirket</th>
+                <th>Mevcut Bakiye</th>
+                <th>Kredi Limiti</th>
+                <th>Para Birimi</th>
+                <th>Son Güncelleme</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var account in Model)
+            {
+                <tr>
+                    <td>
+                        <div style="font-weight: 600; color: var(--primary);">@(account.Customer?.CompanyName ?? "Bağımsız Kullanıcı")</div>
+                    </td>
+                    <td>
+                        <span class="balance-text @(account.CurrentBalance < 0 ? "negative" : "positive")">
+                            @account.CurrentBalance?.ToString("N2")
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">@account.CreditLimit?.ToString("N2")</div>
+                    </td>
+                    <td>
+                        <span class="badge">@account.Currency</span>
+                    </td>
+                    <td style="font-size: 13px; color: var(--text-secondary);">
+                        @(account.LastUpdated?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                    </td>
+                    <td>
+                        <a asp-action="EditAccount" asp-route-id="@account.AccountId" class="action-btn" title="Bakiyeyi Düzenle">
+                            <i class="fas fa-wallet"></i> Düzenle
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        .balance-text { font-weight: 600; }
+        .positive { color: #12b76a; }
+        .negative { color: #f04438; }
+        .badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .action-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+        .action-btn:hover { background: var(--primary); }
+    </style>
+}

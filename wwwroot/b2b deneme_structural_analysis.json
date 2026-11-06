@@ -1,0 +1,891 @@
+{
+  "file": "wwwroot\\b2b deneme.xlsx",
+  "analyzed_at": "2026-02-04T09:34:25.461798",
+  "sheet_count": 6,
+  "sheets": {
+    "Urunler": {
+      "dimensions": {
+        "rows": 10565,
+        "columns": 24
+      },
+      "columns": {
+        "ÜRÜN SİSTEMDEKİ KODU": {
+          "index": 1,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "0000001",
+            "0000002",
+            "0000003",
+            "0000004",
+            "0000005"
+          ],
+          "min": null,
+          "max": null
+        },
+        "ÜRÜN GRUP ID": {
+          "index": 2,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "00001",
+            "00001",
+            "00002",
+            "00002",
+            "00003"
+          ],
+          "min": null,
+          "max": null
+        },
+        "görsel": {
+          "index": 3,
+          "data_types": {
+            "NULL": 1000
+          },
+          "null_count": 1000,
+          "null_percentage": 100.0,
+          "unique_count": 0,
+          "sample_values": [],
+          "min": null,
+          "max": null
+        },
+        "PARÇA  KOD": {
+          "index": 4,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "FAG 713660150",
+            "SNR R165.02",
+            "SNR R153.19",
+            "FAG 713644540",
+            "SNR R172.03"
+          ],
+          "min": null,
+          "max": null
+        },
+        "tecdoc parça kodu": {
+          "index": 5,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "VKBA 007",
+            "VKBA 007",
+            "VKBA 1301",
+            "VKBA 1301",
+            "VKBA 1306"
+          ],
+          "min": null,
+          "max": null
+        },
+        "MARKA": {
+          "index": 6,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            "FAG",
+            "SNR",
+            "SNR",
+            "FAG",
+            "SNR"
+          ],
+          "min": null,
+          "max": null
+        },
+        "başlık": {
+          "index": 7,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            "ÖN TEKER RULMANI",
+            "ÖN TEKER RULMANI",
+            "ÖN TEKER RULMANI",
+            "ÖN TEKER RULMANI",
+            "ÖN TEKER RULMANI"
+          ],
+          "min": null,
+          "max": null
+        },
+        "YENİ AÇIKLAMA": {
+          "index": 8,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "VOLVO 140 (142, 144) 1.8",
+            "VOLVO 140 (142, 144) 1.8",
+            "OPEL OMEGA A (16_, 17_, 19_) 1.8 N",
+            "OPEL OMEGA A (16_, 17_, 19_) 1.8 N",
+            "LADA SAMARA (2108, 2109, 2115, 2113, 2114) 1100"
+          ],
+          "min": null,
+          "max": null
+        },
+        "fiyat1": {
+          "index": 9,
+          "data_types": {
+            "int": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 49,
+          "sample_values": [
+            33,
+            29,
+            34,
+            47,
+            47
+          ],
+          "min": 2,
+          "max": 50
+        },
+        "kur": {
+          "index": 14,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            "EUR",
+            "EUR",
+            "EUR",
+            "EUR",
+            "EUR"
+          ],
+          "min": null,
+          "max": null
+        },
+        "fiyat2": {
+          "index": 11,
+          "data_types": {
+            "float": 953,
+            "int": 47
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 49,
+          "sample_values": [
+            54.05,
+            43.699999999999996,
+            12.649999999999999,
+            55.199999999999996,
+            11.5
+          ],
+          "min": 2.3,
+          "max": 57.49999999999999
+        },
+        "fiyat3": {
+          "index": 13,
+          "data_types": {
+            "float": 918,
+            "int": 82
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 49,
+          "sample_values": [
+            6.6000000000000005,
+            37.400000000000006,
+            26.400000000000002,
+            31.900000000000002,
+            53.900000000000006
+          ],
+          "min": 2.2,
+          "max": 55.00000000000001
+        },
+        "stok1": {
+          "index": 15,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            "VAR",
+            "VAR",
+            "VAR",
+            "VAR",
+            "VAR"
+          ],
+          "min": null,
+          "max": null
+        },
+        "stok2": {
+          "index": 16,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            "VAR",
+            "VAR",
+            "VAR",
+            "VAR",
+            "VAR"
+          ],
+          "min": null,
+          "max": null
+        },
+        "stok3": {
+          "index": 17,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            "VAR",
+            "VAR",
+            "VAR",
+            "VAR",
+            "VAR"
+          ],
+          "min": null,
+          "max": null
+        },
+        "ANA GRUP ": {
+          "index": 18,
+          "data_types": {
+            "int": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 1,
+          "sample_values": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "min": 5,
+          "max": 5
+        },
+        "ALT GRUP": {
+          "index": 19,
+          "data_types": {
+            "int": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 2,
+          "sample_values": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "min": 8,
+          "max": 9
+        },
+        "ARAÇ GRUBU": {
+          "index": 20,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 1,
+          "sample_values": [
+            "BİNEK",
+            "BİNEK",
+            "BİNEK",
+            "BİNEK",
+            "BİNEK"
+          ],
+          "min": null,
+          "max": null
+        },
+        "İÇ": {
+          "index": 21,
+          "data_types": {
+            "int": 978,
+            "float": 20,
+            "str": 2
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 36,
+          "sample_values": [
+            0,
+            0,
+            35,
+            35,
+            34
+          ],
+          "min": 0,
+          "max": 136
+        },
+        "DIŞ": {
+          "index": 22,
+          "data_types": {
+            "int": 952,
+            "float": 39,
+            "str": 9
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 64,
+          "sample_values": [
+            0,
+            0,
+            137,
+            137,
+            64
+          ],
+          "min": 0,
+          "max": 148
+        },
+        "GENİŞLİK": {
+          "index": 23,
+          "data_types": {
+            "int": 906,
+            "str": 63,
+            "float": 31
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 81,
+          "sample_values": [
+            0,
+            0,
+            74,
+            74,
+            37
+          ],
+          "min": 0,
+          "max": 141
+        },
+        "MOTOR KODU": {
+          "index": 24,
+          "data_types": {
+            "NULL": 1000
+          },
+          "null_count": 1000,
+          "null_percentage": 100.0,
+          "unique_count": 0,
+          "sample_values": [],
+          "min": null,
+          "max": null
+        }
+      },
+      "issues": [
+        {
+          "severity": "WARNING",
+          "column": "ÜRÜN SİSTEMDEKİ KODU",
+          "issue": "ID kolonu yeterince unique değil (100/10564)"
+        },
+        {
+          "severity": "WARNING",
+          "column": "ÜRÜN GRUP ID",
+          "issue": "ID kolonu yeterince unique değil (100/10564)"
+        },
+        {
+          "severity": "WARNING",
+          "column": "görsel",
+          "issue": "Yüksek NULL oranı: %100.0"
+        },
+        {
+          "severity": "WARNING",
+          "column": "PARÇA  KOD",
+          "issue": "ID kolonu yeterince unique değil (100/10564)"
+        },
+        {
+          "severity": "WARNING",
+          "column": "tecdoc parça kodu",
+          "issue": "ID kolonu yeterince unique değil (100/10564)"
+        },
+        {
+          "severity": "ERROR",
+          "column": "İÇ",
+          "issue": "Karışık veri tipleri: ['int', 'float', 'str']"
+        },
+        {
+          "severity": "ERROR",
+          "column": "DIŞ",
+          "issue": "Karışık veri tipleri: ['int', 'float', 'str']"
+        },
+        {
+          "severity": "ERROR",
+          "column": "GENİŞLİK",
+          "issue": "Karışık veri tipleri: ['int', 'str', 'float']"
+        },
+        {
+          "severity": "WARNING",
+          "column": "MOTOR KODU",
+          "issue": "Yüksek NULL oranı: %100.0"
+        },
+        {
+          "severity": "WARNING",
+          "column": "MOTOR KODU",
+          "issue": "ID kolonu yeterince unique değil (0/10564)"
+        }
+      ]
+    },
+    "kırılım": {
+      "dimensions": {
+        "rows": 337,
+        "columns": 4
+      },
+      "columns": {
+        "ANA GRUP ": {
+          "index": 3,
+          "data_types": {
+            "int": 336
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 25,
+          "sample_values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "max": 25
+        },
+        "ALT GRUP": {
+          "index": 4,
+          "data_types": {
+            "int": 336
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 43,
+          "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "min": 1,
+          "max": 43
+        }
+      },
+      "issues": []
+    },
+    "TÜM ARAÇ ": {
+      "dimensions": {
+        "rows": 25423,
+        "columns": 7
+      },
+      "columns": {
+        "Column_1": {
+          "index": 1,
+          "data_types": {
+            "NULL": 1000
+          },
+          "null_count": 1000,
+          "null_percentage": 100.0,
+          "unique_count": 0,
+          "sample_values": [],
+          "min": null,
+          "max": null
+        },
+        "ARAÇ": {
+          "index": 6,
+          "data_types": {
+            "int": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 12,
+          "sample_values": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "min": 1,
+          "max": 12
+        },
+        "MODEL": {
+          "index": 7,
+          "data_types": {
+            "int": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "min": 1,
+          "max": 454
+        },
+        "AAAA": {
+          "index": 4,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 12,
+          "sample_values": [
+            "ABARTH",
+            "ABARTH",
+            "ABARTH",
+            "ABARTH",
+            "ABARTH"
+          ],
+          "min": null,
+          "max": null
+        },
+        "AAAAA": {
+          "index": 5,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "ABARTHABARTH RITMO (138A_) 130 TC 2.004.83 - 12.87961301995",
+            "ABARTHABARTH RITMO (138A_) 125 TC 2.011.81 - 12.87921251995",
+            "ABARTHABARTH GRANDE PUNTO (199_) 1.4 (199.AXN1B)12.07 - 06.101141551368",
+            "ABARTHABARTH GRANDE PUNTO (199_) 1.4 (199.AXX1B)12.07 - 12.121321801368",
+            "ABARTHABARTH PUNTO (199_) 1.4 (199.AXX1B)1201631368"
+          ],
+          "min": null,
+          "max": null
+        }
+      },
+      "issues": [
+        {
+          "severity": "WARNING",
+          "column": "Column_1",
+          "issue": "Yüksek NULL oranı: %100.0"
+        }
+      ]
+    },
+    "ÜRÜN ARAÇ": {
+      "dimensions": {
+        "rows": 231933,
+        "columns": 9
+      },
+      "columns": {
+        "GRUP ID": {
+          "index": 1,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 25,
+          "sample_values": [
+            "00001",
+            "00001",
+            "00001",
+            "00001",
+            "00001"
+          ],
+          "min": null,
+          "max": null
+        },
+        "Üretici Numarası": {
+          "index": 2,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 25,
+          "sample_values": [
+            "VKBA 007              ",
+            "VKBA 007              ",
+            "VKBA 007              ",
+            "VKBA 007              ",
+            "VKBA 007              "
+          ],
+          "min": null,
+          "max": null
+        },
+        "ÜreticiNumarası": {
+          "index": 3,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 25,
+          "sample_values": [
+            "VKBA007",
+            "VKBA007",
+            "VKBA007",
+            "VKBA007",
+            "VKBA007"
+          ],
+          "min": null,
+          "max": null
+        },
+        "Araç Marka": {
+          "index": 4,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 12,
+          "sample_values": [
+            "VOLVO",
+            "VOLVO",
+            "VOLVO",
+            "VOLVO",
+            "VOLVO"
+          ],
+          "min": null,
+          "max": null
+        },
+        "Tip": {
+          "index": 5,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "VOLVO 140 (142, 144) 1.8",
+            "VOLVO 164 2.9 E",
+            "VOLVO 240 (P242, P244) 2.0",
+            "VOLVO 240 Kombi (P245) 2.0",
+            "VOLVO 260 Coupe (P262) 2.7"
+          ],
+          "min": null,
+          "max": null
+        },
+        "Model Yili": {
+          "index": 6,
+          "data_types": {
+            "str": 986,
+            "NULL": 14
+          },
+          "null_count": 14,
+          "null_percentage": 1.4,
+          "unique_count": 100,
+          "sample_values": [
+            "08.66 - 07.68",
+            "08.68 - 07.73",
+            "08.74 - 07.76",
+            "08.74 - 07.75",
+            "08.77 - 07.78"
+          ],
+          "min": null,
+          "max": null
+        },
+        "KW": {
+          "index": 7,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "55",
+            "96",
+            "60",
+            "60",
+            "103"
+          ],
+          "min": null,
+          "max": null
+        },
+        "PS": {
+          "index": 8,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "75",
+            "131",
+            "82",
+            "82",
+            "140"
+          ],
+          "min": null,
+          "max": null
+        },
+        "ccm Tech": {
+          "index": 9,
+          "data_types": {
+            "str": 999,
+            "NULL": 1
+          },
+          "null_count": 1,
+          "null_percentage": 0.1,
+          "unique_count": 100,
+          "sample_values": [
+            "1780",
+            "2978",
+            "1986",
+            "1986",
+            "2664"
+          ],
+          "min": null,
+          "max": null
+        }
+      },
+      "issues": [
+        {
+          "severity": "WARNING",
+          "column": "GRUP ID",
+          "issue": "ID kolonu yeterince unique değil (25/231932)"
+        }
+      ]
+    },
+    "oem-araç": {
+      "dimensions": {
+        "rows": 82236,
+        "columns": 4
+      },
+      "columns": {
+        "Üretici": {
+          "index": 1,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 1,
+          "sample_values": [
+            "SKF",
+            "SKF",
+            "SKF",
+            "SKF",
+            "SKF"
+          ],
+          "min": null,
+          "max": null
+        },
+        "Üretici Numarası": {
+          "index": 2,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 39,
+          "sample_values": [
+            "VKBA 007",
+            "VKBA 007",
+            "VKBA 007",
+            "VKBA 007",
+            "VKBA 007"
+          ],
+          "min": null,
+          "max": null
+        },
+        "OE Marka": {
+          "index": 3,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 51,
+          "sample_values": [
+            "RUVILLE",
+            "UNIPART",
+            "ROVER",
+            "ALFA ROMEO",
+            "SEAT"
+          ],
+          "min": null,
+          "max": null
+        },
+        "OE Numarası": {
+          "index": 4,
+          "data_types": {
+            "str": 1000
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            "6502",
+            "GHK 1149",
+            "GHB 102",
+            "11900.21408.01",
+            "FA158244.00"
+          ],
+          "min": null,
+          "max": null
+        }
+      },
+      "issues": []
+    },
+    "Markalar": {
+      "dimensions": {
+        "rows": 855,
+        "columns": 2
+      },
+      "columns": {
+        "TecDoc Markaları": {
+          "index": 2,
+          "data_types": {
+            "int": 854
+          },
+          "null_count": 0,
+          "null_percentage": 0.0,
+          "unique_count": 100,
+          "sample_values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "min": 1,
+          "max": 854
+        }
+      },
+      "issues": []
+    }
+  },
+  "relationships": []
+}

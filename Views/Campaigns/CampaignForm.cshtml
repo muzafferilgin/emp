@@ -1,0 +1,2942 @@
+@model EMP.Models.DiscountViewModel
+@using System.Text.Json
+@{
+    bool isEdit = Model.DiscountId > 0;
+    ViewData["Title"] = isEdit ? "Kampanya Düzenle" : "Yeni Kampanya Stüdyosu";
+    Layout = "_AdminLayout";
+
+    var preloadedProductsJson = JsonSerializer.Serialize(Model.SelectedProductsDetails ?? new List<EMP.Models.CampaignProductItemDto>());
+}
+
+<header class="top-bar">
+    <div style="display: flex; align-items: center; gap: 14px;">
+        <a asp-action="Index" class="back-pill">
+            <i class="fas fa-arrow-left"></i> Kampanyalara Dön
+        </a>
+        <div class="divider"></div>
+        <div>
+            <h2 style="font-size: 17px; font-weight: 700; margin: 0;">@ViewData["Title"]</h2>
+            <span style="font-size: 12px; color: var(--text-secondary);">
+                @(isEdit ? $"Kampanya ID: #{Model.DiscountId} • Kod: {Model.DiscountCode}" : "Ürün, parça grubu ve müşteri türü bazlı dinamik kampanya kurgulayın")
+            </span>
+        </div>
+    </div>
+
+    <div class="top-actions">
+        <a asp-action="Index" class="secondary-action-btn">Vazgeç</a>
+        <button type="submit" form="campaignStudioForm" class="primary-btn" style="padding: 10px 24px; border-radius: 12px; background: linear-gradient(135deg, #12b76a 0%, #059669 100%); box-shadow: 0 6px 20px rgba(18, 183, 106, 0.3);">
+            <i class="fas fa-check-circle"></i> @(isEdit ? "Değişiklikleri Kaydet" : "Kampanyayı Yayınla")
+        </button>
+    </div>
+</header>
+
+<div class="scroll-area" style="padding: 28px 36px;">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="error-summary-box">
+            <div style="font-weight: 700; margin-bottom: 6px;"><i class="fas fa-exclamation-triangle"></i> Lütfen aşağıdaki alanları kontrol edin:</div>
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <!-- Quick Market Preset Bar -->
+    <div class="preset-bar">
+        <div class="preset-label">
+            <i class="fas fa-wand-magic-sparkles" style="color: #a78bfa;"></i>
+            <span>Hazır Piyasa Kurgusu Yükle:</span>
+        </div>
+        <div class="preset-buttons">
+            <button type="button" class="preset-chip" onclick="applyQuickPreset('group_15')">
+                <i class="fas fa-layer-group" style="color:#38bdf8;"></i> Parça Grubu %15
+            </button>
+            <button type="button" class="preset-chip" onclick="applyQuickPreset('buy10_pay9')">
+                <i class="fas fa-gift" style="color:#fb7185;"></i> 10 Al 9 Öde (Koli)
+            </button>
+            <button type="button" class="preset-chip" onclick="applyQuickPreset('dealer_cascade')">
+                <i class="fas fa-handshake" style="color:#fbbf24;"></i> Bayi %15 + %5 Kaskad
+            </button>
+            <button type="button" class="preset-chip" onclick="applyQuickPreset('product_20')">
+                <i class="fas fa-cube" style="color:#34d399;"></i> Seçili Ürünlerde %20
+            </button>
+            <button type="button" class="preset-chip" onclick="applyQuickPreset('volume_6')">
+                <i class="fas fa-boxes-stacked" style="color:#a78bfa;"></i> 6+ Adet Alımda %12
+            </button>
+            <button type="button" class="preset-chip" onclick="applyQuickPreset('cart_500')">
+                <i class="fas fa-shopping-basket" style="color:#38bdf8;"></i> 5.000 TL'ye 500 TL İndirim
+            </button>
+        </div>
+    </div>
+
+    <form asp-action="SaveCampaign" method="post" id="campaignStudioForm" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="DiscountId" />
+        <input type="hidden" asp-for="DiscountType" id="DiscountTypeInput" />
+        <input type="hidden" asp-for="DiscountScope" id="DiscountScopeInput" />
+        <input type="hidden" asp-for="BadgeColor" id="BadgeColorInput" />
+        <input type="hidden" asp-for="BannerImageUrl" id="BannerImageUrlInput" />
+        <input type="hidden" asp-for="GeneratedBannerBase64" id="GeneratedBannerBase64Input" />
+        <input type="hidden" asp-for="ProductQuotasJson" id="ProductQuotasJsonInput" />
+
+        <div class="studio-grid">
+            <!-- LEFT COLUMN: FORM SECTIONS -->
+            <div class="studio-main">
+
+                <!-- SECTION 1: KAMPANYA KİMLİĞİ & VİTRİN -->
+                <section class="studio-card">
+                    <div class="studio-card-header">
+                        <div class="step-badge">1</div>
+                        <div>
+                            <h3>Kampanya Kimliği ve Vitrin Görünümü</h3>
+                            <p>Müşterilerin B2B portalda ve sepet ekranında göreceği kampanya başlığı, kupon kodu ve etiket ayarları.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-box">
+                            <label asp-for="CampaignName">Kampanya Başlığı / Adı <span class="req">*</span></label>
+                            <input asp-for="CampaignName" id="CampaignNameInput" class="studio-input" placeholder="Örn: Kış Sezonu Fren & Filtre Kampanyası" required />
+                        </div>
+
+                        <div class="field-box">
+                            <label asp-for="DiscountCode">Kampanya / Kupon Kodu <span class="req">*</span></label>
+                            <div class="input-with-action">
+                                <input asp-for="DiscountCode" id="DiscountCodeInput" class="studio-input mono-input" placeholder="Örn: KISFREN20" required />
+                                <button type="button" class="inline-btn" onclick="generateRandomCode()" title="Otomatik Kod Üret">
+                                    <i class="fas fa-dice"></i> Kod Üret
+                                </button>
+                            </div>
+                            <span asp-validation-for="DiscountCode" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-3" style="margin-top: 16px;">
+                        <div class="field-box">
+                            <label asp-for="BadgeText">Vitrin Rozet Metni</label>
+                            <input asp-for="BadgeText" id="BadgeTextInput" class="studio-input" placeholder="Örn: 10 AL 9 ÖDE veya %15+%5 FIRSAT" maxlength="35" />
+                        </div>
+
+                        <div class="field-box">
+                            <label>Rozet & Kart Renk Teması</label>
+                            <div class="color-picker-row" id="badgeColorPicker">
+                                <button type="button" class="color-dot purple" data-color="purple" title="Mor (Standart)"></button>
+                                <button type="button" class="color-dot emerald" data-color="emerald" title="Zümrüt Yeşili (Fırsat)"></button>
+                                <button type="button" class="color-dot amber" data-color="amber" title="Kehribar (Bayi / VIP)"></button>
+                                <button type="button" class="color-dot rose" data-color="rose" title="Mercan (Sıcak Kampanya)"></button>
+                                <button type="button" class="color-dot sky" data-color="sky" title="Mavi (Kargo / Sepet)"></button>
+                            </div>
+                        </div>
+
+                        <div class="field-box">
+                            <label>Uygulama Yöntemi</label>
+                            <div class="segmented-control">
+                                <label class="seg-item @(Model.IsAutoApply ? "active" : "")" onclick="setAutoApply(true, this)">
+                                    <input type="radio" name="IsAutoApply" value="true" checked="@(Model.IsAutoApply)" style="display:none;" />
+                                    <i class="fas fa-bolt"></i> Otomatik Uygulansın
+                                </label>
+                                <label class="seg-item @(!Model.IsAutoApply ? "active" : "")" onclick="setAutoApply(false, this)">
+                                    <input type="radio" name="IsAutoApply" value="false" checked="@(!Model.IsAutoApply)" style="display:none;" />
+                                    <i class="fas fa-key"></i> Kupon Koduyla
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-box" style="margin-top: 16px;">
+                        <label asp-for="Description">Kampanya Açıklaması ve Koşulları</label>
+                        <textarea asp-for="Description" id="DescriptionInput" rows="2" class="studio-input" placeholder="Kampanya detaylarını, dahil olan grup veya ödeme koşullarını kısaca açıklayın..."></textarea>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: KAMPANYA KURGUSU & İNDİRİM MEKANİĞİ -->
+                <section class="studio-card">
+                    <div class="studio-card-header">
+                        <div class="step-badge">2</div>
+                        <div>
+                            <h3>Kampanya Kurgusu ve İndirim Mekaniği</h3>
+                            <p>Piyasada en çok kullanılan B2B yedek parça ve e-ticaret kampanya tiplerinden birini seçin.</p>
+                        </div>
+                    </div>
+
+                    <div class="mechanic-cards-grid" id="mechanicSelector">
+                        <div class="mech-card" data-type="yüzde" onclick="selectMechanic('yüzde')">
+                            <div class="mech-icon purple"><i class="fas fa-percent"></i></div>
+                            <div class="mech-title">Yüzde (%) & Kaskad İskonto</div>
+                            <div class="mech-desc">Tek oranlı (%15) veya B2B kademeli (%15 + %5) yüzdesel indirim.</div>
+                        </div>
+
+                        <div class="mech-card" data-type="x_al_y_ode" onclick="selectMechanic('x_al_y_ode')">
+                            <div class="mech-icon rose"><i class="fas fa-gift"></i></div>
+                            <div class="mech-title">X Al Y Öde (Bedelsiz Ürün)</div>
+                            <div class="mech-desc">10 Al 9 Öde, 5 Al 4 Öde gibi koli ve sarf malzeme kampanyaları.</div>
+                        </div>
+
+                        <div class="mech-card" data-type="cok_al_az_ode" onclick="selectMechanic('cok_al_az_ode')">
+                            <div class="mech-icon amber"><i class="fas fa-boxes-stacked"></i></div>
+                            <div class="mech-title">Çok Al Az Öde (Adet Baremli)</div>
+                            <div class="mech-desc">Belirli bir adet (Örn: Min. 6 adet) ve üzeri alımlarda ekstra % iskonto.</div>
+                        </div>
+
+                        <div class="mech-card" data-type="sabit" onclick="selectMechanic('sabit')">
+                            <div class="mech-icon emerald"><i class="fas fa-lira-sign"></i></div>
+                            <div class="mech-title">Sabit Tutar (TL) İndirimi</div>
+                            <div class="mech-desc">Sepette veya ürün başına net TL tutarında (Örn: 500 TL) indirim.</div>
+                        </div>
+
+                        <div class="mech-card" data-type="ozel_fiyat" onclick="selectMechanic('ozel_fiyat')">
+                            <div class="mech-icon sky"><i class="fas fa-tag"></i></div>
+                            <div class="mech-title">Kampanyalı Net Fiyat</div>
+                            <div class="mech-desc">Seçili ürünlerde kampanya süresince geçerli sabit net birim fiyat.</div>
+                        </div>
+
+                        <div class="mech-card" data-type="kargo_bedava" onclick="selectMechanic('kargo_bedava')">
+                            <div class="mech-icon sky"><i class="fas fa-truck-fast"></i></div>
+                            <div class="mech-title">Ücretsiz Kargo / Sevkiyat</div>
+                            <div class="mech-desc">Belirli tutar, ürün grubu veya müşteri grubuna özel bedava kargo.</div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Parameters Panel based on selected Mechanic -->
+                    <div class="mechanic-params-box">
+                        <!-- Standard Value / Percentage / Fixed / Net Price -->
+                        <div class="form-grid-3" id="valueParamsRow">
+                            <div class="field-box" id="primaryValueBox">
+                                <label id="primaryValueLabel">İndirim Oranı (%)</label>
+                                <div class="input-suffix-wrap">
+                                    <input asp-for="DiscountValue" id="DiscountValueInput" type="number" step="0.01" min="0" class="studio-input highlight-input" />
+                                    <span class="suffix-badge" id="primaryValueSuffix">%</span>
+                                </div>
+                            </div>
+
+                            <div class="field-box" id="cascadeValueBox">
+                                <label asp-for="SecondaryDiscountValue">2. Kademe Kaskad İskonto (%) <small style="color:#a78bfa;">(Opsiyonel)</small></label>
+                                <div class="input-suffix-wrap">
+                                    <input asp-for="SecondaryDiscountValue" id="SecondaryDiscountInput" type="number" step="0.01" min="0" max="100" class="studio-input" placeholder="Örn: 5 (%15 + %5 için)" />
+                                    <span class="suffix-badge">%</span>
+                                </div>
+                                <small class="field-hint" id="cascadeEffectiveHint">Liste fiyatından önce 1. iskonto, kalan tutardan 2. iskonto düşülür.</small>
+                            </div>
+
+                            <div class="field-box" id="minQtyBox">
+                                <label asp-for="MinQuantity">Minimum Alım Adedi</label>
+                                <div class="input-suffix-wrap">
+                                    <input asp-for="MinQuantity" id="MinQuantityInput" type="number" min="1" class="studio-input" />
+                                    <span class="suffix-badge">Adet</span>
+                                </div>
+                                <small class="field-hint">Kampanyanın devreye girmesi için gereken en az ürün adedi.</small>
+                            </div>
+                        </div>
+
+                        <!-- Buy X Pay Y Parameters -->
+                        <div class="form-grid-3" id="buyXPayYRow" style="display:none; margin-top: 12px;">
+                            <div class="field-box">
+                                <label asp-for="BuyQuantity">Alınacak Toplam Miktar (X)</label>
+                                <div class="input-suffix-wrap">
+                                    <input asp-for="BuyQuantity" id="BuyQuantityInput" type="number" min="2" class="studio-input highlight-input" placeholder="Örn: 10" />
+                                    <span class="suffix-badge">Adet Al</span>
+                                </div>
+                            </div>
+                            <div class="field-box">
+                                <label asp-for="PayQuantity">Ödenecek Miktar (Y)</label>
+                                <div class="input-suffix-wrap">
+                                    <input asp-for="PayQuantity" id="PayQuantityInput" type="number" min="1" class="studio-input highlight-input" placeholder="Örn: 9" />
+                                    <span class="suffix-badge">Adet Öde</span>
+                                </div>
+                            </div>
+                            <div class="field-box">
+                                <label>Müşteri Avantajı (Otomatik)</label>
+                                <div class="xy-summary-pill" id="xySummaryBox">
+                                    1 Adet Bedelsiz (%10.0 İndirim)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: KAPSAM SEÇİMİ (ÜRÜN, ÜRÜN GRUBU, KATEGORİ, MARKA, GENEL) -->
+                <section class="studio-card">
+                    <div class="studio-card-header">
+                        <div class="step-badge">3</div>
+                        <div>
+                            <h3>Kampanya Kapsamı (Ürün, Ürün Grubu, Kategori veya Marka)</h3>
+                            <p>Kampanyanın hangi ürünlerde veya ürün gruplarında geçerli olacağını belirleyin.</p>
+                        </div>
+                    </div>
+
+                    <div class="scope-tabs-grid" id="scopeSelector">
+                        <div class="scope-card" data-scope="global" onclick="selectScope('global')">
+                            <i class="fas fa-globe"></i>
+                            <strong>Tüm Ürünler (Global)</strong>
+                            <small>Katalogdaki tüm ürünlerde geçerli</small>
+                        </div>
+
+                        <div class="scope-card" data-scope="product" onclick="selectScope('product')">
+                            <i class="fas fa-cube"></i>
+                            <strong>Ürün Bazlı</strong>
+                            <small>Seçili stok / OEM kartlarında geçerli</small>
+                        </div>
+
+                        <div class="scope-card" data-scope="product_group" onclick="selectScope('product_group')">
+                            <i class="fas fa-layer-group"></i>
+                            <strong>Ürün Grubu Bazlı</strong>
+                            <small>Fren, Filtre vb. parça gruplarında</small>
+                        </div>
+
+                        <div class="scope-card" data-scope="category" onclick="selectScope('category')">
+                            <i class="fas fa-folder-tree"></i>
+                            <strong>Kategori Bazlı</strong>
+                            <small>Seçili TecDoc / sistem kategorilerinde</small>
+                        </div>
+
+                        <div class="scope-card" data-scope="brand" onclick="selectScope('brand')">
+                            <i class="fas fa-copyright"></i>
+                            <strong>Marka / Üretici Bazlı</strong>
+                            <small>Belirli üretici ve markalarda</small>
+                        </div>
+
+                        <div class="scope-card" data-scope="customer_group" onclick="selectScope('customer_group')">
+                            <i class="fas fa-user-shield"></i>
+                            <strong>Müşteri Türü Özel</strong>
+                            <small>Seçili müşteri grubuna tüm ürünlerde</small>
+                        </div>
+                    </div>
+
+                    <!-- SCOPE PANEL A: ÜRÜN BAZLI (LIVE PRODUCT SEARCH & PICKER) -->
+                    <div id="scopePanel_product" class="scope-panel" style="display:none;">
+                        <div class="panel-toolbar">
+                            <div style="flex:1; position:relative;">
+                                <i class="fas fa-search" style="position:absolute; left:14px; top:13px; color:var(--text-secondary);"></i>
+                                <input type="text" id="productAjaxSearch" class="studio-input" style="padding-left: 38px;" placeholder="Stok kodu, OEM numarası, ürün adı veya marka yazın (Örn: Fren balata, GDB, WK...)" />
+                            </div>
+                            <select id="productAjaxGroupFilter" class="studio-input" style="width: 240px;">
+                                <option value="">-- Tüm Parça Grupları --</option>
+                                @foreach (var pg in Model.AvailableProductGroups ?? new())
+                                {
+                                    <option value="@pg.GroupName">@pg.GroupName (@pg.ProductCount)</option>
+                                }
+                            </select>
+                            <button type="button" class="inline-btn" onclick="searchCatalogProducts()">
+                                <i class="fas fa-filter"></i> Ürünleri Getir
+                            </button>
+                        </div>
+
+                        <!-- Search Results Grid -->
+                        <div id="productSearchResults" class="product-search-results"></div>
+
+                        <!-- Selected Products Table -->
+                        <div style="margin-top: 18px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                                <div>
+                                    <h4 style="font-size: 14px; font-weight: 600; color: #34d399; margin:0;">
+                                        <i class="fas fa-check-double"></i> Kampanyaya Dahil Edilen Ürünler (<span id="selectedProductCount">0</span> Ürün)
+                                    </h4>
+                                    <small style="color:var(--text-secondary); font-size:11.5px;">
+                                        Her ürün için <strong>Kampanya Stok Kotası</strong> belirleyebilirsiniz (Örn: 250 stoktan 100 adedini kampanyaya sokun; 100 adet satılınca ürün kampanyadan otomatik çıkar).
+                                    </small>
+                                </div>
+
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <div style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); padding:4px 10px; border-radius:10px;">
+                                        <span style="font-size:12px; color:#cbd5e1;">Toplu Kampanya Kotası:</span>
+                                        <input type="number" id="bulkProductQuotaInput" min="1" placeholder="Örn: 100" style="width:82px; background:rgba(12,17,29,0.8); border:1px solid var(--border-color); color:#fff; border-radius:7px; padding:4px 8px; font-size:12.5px;" />
+                                        <button type="button" class="inline-btn" style="padding:4px 10px; font-size:11.5px;" onclick="applyBulkProductQuota()">
+                                            Tümüne Uygula
+                                        </button>
+                                    </div>
+                                    <button type="button" class="text-btn-danger" onclick="clearSelectedProducts()">Tümünü Kaldır</button>
+                                </div>
+                            </div>
+                            <div id="selectedProductsContainer" class="selected-products-list"></div>
+                            <div id="selectedProductHiddenInputs"></div>
+                        </div>
+                    </div>
+
+                    <!-- SCOPE PANEL B: ÜRÜN GRUBU (PARÇA GRUBU) BAZLI -->
+                    <div id="scopePanel_product_group" class="scope-panel" style="display:none;">
+                        <div class="panel-toolbar">
+                            <div style="flex:1; position:relative;">
+                                <i class="fas fa-search" style="position:absolute; left:14px; top:13px; color:var(--text-secondary);"></i>
+                                <input type="text" id="productGroupSearch" class="studio-input" style="padding-left: 38px;" placeholder="Parça grubu ara (Örn: Hava filtresi, Fren balata, Yağ filtresi)..." />
+                            </div>
+                            <button type="button" class="inline-btn" onclick="toggleAllCheckboxes('.pg-checkbox', true)">Tümünü Seç</button>
+                            <button type="button" class="inline-btn" onclick="toggleAllCheckboxes('.pg-checkbox', false)">Temizle</button>
+                        </div>
+
+                        <div class="selectable-cards-grid" id="productGroupsGrid">
+                            @foreach (var pg in Model.AvailableProductGroups ?? new())
+                            {
+                                bool isChecked = Model.SelectedProductGroups?.Any(s => string.Equals(s, pg.GroupName, StringComparison.OrdinalIgnoreCase)) == true;
+                                <label class="check-card pg-card-item @(isChecked ? "selected" : "")" data-name="@pg.GroupName.ToLowerInvariant()">
+                                    <input type="checkbox" class="pg-checkbox" name="SelectedProductGroups" value="@pg.GroupName" checked="@isChecked" onchange="syncCardCheck(this)" />
+                                    <div class="check-card-body">
+                                        <div class="check-card-title">@pg.GroupName</div>
+                                        <div class="check-card-meta">
+                                            <span class="meta-code">@(pg.GroupCode ?? "GRUP")</span>
+                                            <span class="meta-cnt"><i class="fas fa-cubes"></i> @pg.ProductCount ürün</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- SCOPE PANEL C: KATEGORİ BAZLI -->
+                    <div id="scopePanel_category" class="scope-panel" style="display:none;">
+                        <div class="panel-toolbar">
+                            <div style="flex:1; position:relative;">
+                                <i class="fas fa-search" style="position:absolute; left:14px; top:13px; color:var(--text-secondary);"></i>
+                                <input type="text" id="categorySearchInput" class="studio-input" style="padding-left: 38px;" placeholder="Kategori adı ile hızlı filtrele (Örn: Motor, Fren, Aks, Egzoz)..." />
+                            </div>
+                            <button type="button" class="inline-btn" onclick="toggleAllCheckboxes('.cat-checkbox:visible', true)">Görünenleri Seç</button>
+                            <button type="button" class="inline-btn" onclick="toggleAllCheckboxes('.cat-checkbox', false)">Temizle</button>
+                        </div>
+
+                        <div class="selectable-cards-grid compact-grid" id="categoriesGrid">
+                            @foreach (var cat in Model.AvailableCategories ?? new())
+                            {
+                                bool isChecked = Model.SelectedCategoryIds?.Contains(cat.CategoryId) == true;
+                                <label class="check-card cat-card-item @(isChecked ? "selected" : "")" data-name="@($"{cat.CategoryNameTr} {cat.CategoryNameEng}".ToLowerInvariant())">
+                                    <input type="checkbox" class="cat-checkbox" name="SelectedCategoryIds" value="@cat.CategoryId" checked="@isChecked" onchange="syncCardCheck(this)" />
+                                    <div class="check-card-body">
+                                        <div class="check-card-title">@cat.CategoryNameTr</div>
+                                        <div class="check-card-meta">
+                                            <span>Seviye @cat.Level</span>
+                                            <span>#@cat.CategoryId</span>
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- SCOPE PANEL D: MARKA / ÜRETİCİ BAZLI -->
+                    <div id="scopePanel_brand" class="scope-panel" style="display:none;">
+                        <div class="panel-toolbar">
+                            <div style="flex:1; position:relative;">
+                                <i class="fas fa-search" style="position:absolute; left:14px; top:13px; color:var(--text-secondary);"></i>
+                                <input type="text" id="brandSearchInput" class="studio-input" style="padding-left: 38px;" placeholder="Marka veya üretici ara..." />
+                            </div>
+                            <button type="button" class="inline-btn" onclick="toggleAllCheckboxes('.brand-checkbox:visible', true)">Görünenleri Seç</button>
+                            <button type="button" class="inline-btn" onclick="toggleAllCheckboxes('.brand-checkbox', false)">Temizle</button>
+                        </div>
+
+                        <div class="selectable-cards-grid compact-grid" id="brandsGrid">
+                            @foreach (var b in Model.AvailableManufacturers ?? new())
+                            {
+                                bool isChecked = Model.SelectedManufacturerIds?.Contains(b.ManufacturerId) == true;
+                                <label class="check-card brand-card-item @(isChecked ? "selected" : "")" data-name="@b.CompanyName.ToLowerInvariant()">
+                                    <input type="checkbox" class="brand-checkbox" name="SelectedManufacturerIds" value="@b.ManufacturerId" checked="@isChecked" onchange="syncCardCheck(this)" />
+                                    <div class="check-card-body">
+                                        <div class="check-card-title">@b.CompanyName</div>
+                                        <div class="check-card-meta">
+                                            <span>@(b.Country ?? "Global")</span>
+                                            @if (b.IsPopular == true)
+                                            {
+                                                <span style="color:#fbbf24;"><i class="fas fa-star"></i> Popüler</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: MÜŞTERİ TÜRÜ & CARİ GRUBU HEDEFLEME (HER KAMPANYADA KULLANILABİLİR) -->
+                <section class="studio-card">
+                    <div class="studio-card-header">
+                        <div class="step-badge">4</div>
+                        <div>
+                            <h3>Müşteri Türü ve Cari Grubu Hedefleme</h3>
+                            <p>Bu kampanyayı tüm müşterilere açabilir veya sadece belirli bir <strong>Cari Türüne (Bayi / Müşteri)</strong> ya da <strong>Müşteri Grubuna (Altın, Platin, VIP)</strong> özel kılabilirsiniz.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field-box">
+                            <label asp-for="CustomerTypeRestriction">Cari Türü Kısıtlaması</label>
+                            <select asp-for="CustomerTypeRestriction" id="CustomerTypeSelect" class="studio-input">
+                                <option value="">Tüm Cari Türleri (Kısıtlama Yok)</option>
+                                <option value="Bayi">Sadece Bayi / Toptancı Cariler</option>
+                                <option value="Customer">Sadece Standart Müşteri Carileri</option>
+                                <option value="VIP">Sadece VIP / Kurumsal Filo Carileri</option>
+                                <option value="Both">Müşteri + Tedarikçi (Çift Yönlü Cariler)</option>
+                            </select>
+                            <small class="field-hint">Seçilirse yalnızca ilgili cari tipine sahip hesaplar kampanyadan yararlanır.</small>
+                        </div>
+
+                        <div class="field-box">
+                            <label>Geçerli Müşteri Grupları <small style="color:var(--text-secondary);">(Seçilmezse tüm gruplarda geçerlidir)</small></label>
+                            <div class="customer-group-chips">
+                                @foreach (var g in Model.AvailableGroups ?? new())
+                                {
+                                    bool isChecked = Model.SelectedCustomerGroupIds?.Contains(g.GroupId) == true;
+                                    <label class="cg-pill @(isChecked ? "selected" : "")" data-gname="@g.GroupName">
+                                        <input type="checkbox" class="cg-checkbox" name="SelectedCustomerGroupIds" value="@g.GroupId" checked="@isChecked" onchange="syncCgPill(this)" />
+                                        <i class="fas fa-user-check"></i>
+                                        <span>@g.GroupName</span>
+                                        @if ((g.DiscountRate ?? 0) > 0)
+                                        {
+                                            <small>(%@g.DiscountRate?.ToString("0.#"))</small>
+                                        }
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: TARİH, LİMİTLER VE BİRLEŞTİRME AYARLARI -->
+                <section class="studio-card">
+                    <div class="studio-card-header">
+                        <div class="step-badge">5</div>
+                        <div>
+                            <h3>Geçerlilik Takvimi, Kota ve Sepet Limitleri</h3>
+                            <p>Kampanyanın başlangıç-bitiş tarihlerini, minimum sepet tutarını ve kullanım limitlerini yapılandırın.</p>
+                        </div>
+                    </div>
+
+                    <div class="date-quick-bar">
+                        <span>Hızlı Süre Belirle:</span>
+                        <button type="button" class="mini-date-btn" onclick="setQuickDuration(7)">7 Gün</button>
+                        <button type="button" class="mini-date-btn" onclick="setQuickDuration(15)">15 Gün</button>
+                        <button type="button" class="mini-date-btn" onclick="setQuickDuration(30)">1 Ay</button>
+                        <button type="button" class="mini-date-btn" onclick="setQuickDuration(90)">3 Ay</button>
+                        <button type="button" class="mini-date-btn" onclick="setQuickDuration(365)">1 Yıl</button>
+                    </div>
+
+                    <div class="form-grid-4">
+                        <div class="field-box">
+                            <label asp-for="ValidFrom">Başlangıç Tarihi</label>
+                            <input asp-for="ValidFrom" id="ValidFromInput" type="date" class="studio-input" />
+                        </div>
+
+                        <div class="field-box">
+                            <label asp-for="ValidTo">Bitiş Tarihi</label>
+                            <input asp-for="ValidTo" id="ValidToInput" type="date" class="studio-input" />
+                        </div>
+
+                        <div class="field-box">
+                            <label asp-for="MinOrderAmount">Minimum Sepet Tutarı</label>
+                            <div class="input-suffix-wrap">
+                                <input asp-for="MinOrderAmount" id="MinOrderAmountInput" type="number" step="0.01" min="0" class="studio-input" placeholder="0.00" />
+                                <span class="suffix-badge">TL</span>
+                            </div>
+                        </div>
+
+                        <div class="field-box">
+                            <label asp-for="MaxDiscountAmount">Maksimum İndirim Tavanı</label>
+                            <div class="input-suffix-wrap">
+                                <input asp-for="MaxDiscountAmount" id="MaxDiscountAmountInput" type="number" step="0.01" min="0" class="studio-input" placeholder="Sınırsız" />
+                                <span class="suffix-badge">TL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-3" style="margin-top: 16px;">
+                        <div class="field-box">
+                            <label asp-for="UsageLimit">Toplam Kampanyalı Ürün Satış Kotası (Adet)</label>
+                            <input asp-for="UsageLimit" id="UsageLimitInput" type="number" min="1" class="studio-input" placeholder="Örn: 100 (100 adet satılınca biter)" />
+                            <small class="field-hint">Belirtilen toplam adet satıldığında kampanya otomatik olarak sona erer.</small>
+                        </div>
+
+                        <div class="field-box">
+                            <label asp-for="MaxUsagePerCustomer">Müşteri Başına Kullanım Limiti</label>
+                            <input asp-for="MaxUsagePerCustomer" type="number" min="1" class="studio-input" placeholder="Örn: 1 (Müşteri başı 1 kez)" />
+                        </div>
+
+                        <div class="field-box">
+                            <label asp-for="DiscountPriority">Öncelik Sırası (1 - 100)</label>
+                            <input asp-for="DiscountPriority" type="number" min="1" max="100" class="studio-input" />
+                            <small class="field-hint">Yüksek puanlı kampanya önce değerlendirilir.</small>
+                        </div>
+                    </div>
+
+                    <div class="switches-row" style="grid-template-columns: repeat(3, 1fr);">
+                        <label class="studio-switch-card">
+                            <input asp-for="IsActive" type="checkbox" />
+                            <div>
+                                <strong>Kampanya Şu An Aktif Olsun</strong>
+                                <small>İşaretlendiğinde geçerlilik tarihleri içinde sepette ve ürün fiyatlarında hemen devreye girer.</small>
+                            </div>
+                        </label>
+
+                        <label class="studio-switch-card" style="border-color: rgba(247, 144, 9, 0.35); background: rgba(247, 144, 9, 0.05);">
+                            <input asp-for="AutoEndOnStockOut" type="checkbox" />
+                            <div>
+                                <strong style="color: #fde68a;">Kampanya Kotası veya Stok Bitince Otomatik Sonlandır</strong>
+                                <small>Ürüne ayrılan kampanya adedi (örn: 250 stoktan 100 adet) satıldığında ürün kampanyadan çıkar; stok bittiğinde kampanya sona erer.</small>
+                            </div>
+                        </label>
+
+                        <label class="studio-switch-card">
+                            <input asp-for="CanCombine" type="checkbox" />
+                            <div>
+                                <strong>Müşteri Grup İskontosuyla Birleştirilebilir</strong>
+                                <small>Açık olduğunda müşterinin mevcut cari grup indirimi üzerine ek olarak bu kampanya uygulanır.</small>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- SECTION 6: KAMPANYA BANNER GÖRSEL ÜRETİM STÜDYOSU & ANA SAYFA VİTRİNİ -->
+                <section class="studio-card banner-studio-section">
+                    <div class="studio-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: flex-start; gap: 14px;">
+                            <div class="step-badge" style="background: linear-gradient(135deg, #f43f5e, #f79009);">6</div>
+                            <div>
+                                <h3>Kampanya Görsel Üretim Stüdyosu &amp; Açılış Sayfası Banner'ı</h3>
+                                <p>Kampanyanız için <strong>1790×540 px</strong> ana sayfa slider ölçüsünde profesyonel görsel üretin veya hazır tasarım yükleyerek açılış sayfasında yayınlayın.</p>
+                            </div>
+                        </div>
+
+                        <label class="banner-publish-toggle">
+                            <input asp-for="ShowOnBanner" id="ShowOnBannerCheckbox" type="checkbox" onchange="updateLivePreview()" />
+                            <span class="publish-toggle-pill">
+                                <i class="fas fa-tv"></i> Açılış Sayfası Banner'ında Göster
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Mode Tabs: Visual Generator vs Custom File Upload -->
+                    <div class="banner-mode-tabs">
+                        <button type="button" class="banner-tab-btn active" id="tabBtnGenerator" onclick="switchBannerTab('generator')">
+                            <i class="fas fa-wand-magic-sparkles"></i> Otomatik Banner Tasarla &amp; Görsel Üret
+                        </button>
+                        <button type="button" class="banner-tab-btn" id="tabBtnUpload" onclick="switchBannerTab('upload')">
+                            <i class="fas fa-cloud-arrow-up"></i> Bilgisayardan Hazır Görsel Yükle
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: INTERACTIVE HTML5 CANVAS BANNER GENERATOR -->
+                    <div id="bannerTab_generator" class="banner-tab-content">
+                        <!-- Live 1790x540 Canvas Preview -->
+                        <div class="canvas-preview-frame">
+                            <div class="canvas-frame-bar">
+                                <span><i class="fas fa-paintbrush" style="color:#f43f5e;"></i> CANLI BANNER TASARIM TUVALİ (1790 × 540 px — 179:54 Ana Sayfa Slider Oranı)</span>
+                                <span id="canvasStatusBadge" class="canvas-status-pill">Anlık Önizleme Aktif</span>
+                            </div>
+                            <canvas id="campaignBannerCanvas" width="1790" height="540"></canvas>
+                        </div>
+
+                        <!-- Theme & Layout Selector -->
+                        <div class="form-grid-3" style="margin-top: 16px;">
+                            <div class="field-box">
+                                <label>1. Görsel Arka Plan &amp; Renk Teması</label>
+                                <div class="banner-theme-grid" id="bannerThemeSelector">
+                                    <button type="button" class="btheme-btn active" data-theme="cyber_purple" onclick="selectBannerTheme('cyber_purple', this)">
+                                        <span class="btheme-swatch" style="background:linear-gradient(135deg,#1e1b4b,#7f56d9);"></span>
+                                        Karbon &amp; Mor
+                                    </button>
+                                    <button type="button" class="btheme-btn" data-theme="brembo_red" onclick="selectBannerTheme('brembo_red', this)">
+                                        <span class="btheme-swatch" style="background:linear-gradient(135deg,#1f090d,#e11d48);"></span>
+                                        Fren Kırmızı
+                                    </button>
+                                    <button type="button" class="btheme-btn" data-theme="industrial_blue" onclick="selectBannerTheme('industrial_blue', this)">
+                                        <span class="btheme-swatch" style="background:linear-gradient(135deg,#082f49,#0284c7);"></span>
+                                        Motor Mavi
+                                    </button>
+                                    <button type="button" class="btheme-btn" data-theme="vip_gold" onclick="selectBannerTheme('vip_gold', this)">
+                                        <span class="btheme-swatch" style="background:linear-gradient(135deg,#1c1917,#d97706);"></span>
+                                        VIP Altın
+                                    </button>
+                                    <button type="button" class="btheme-btn" data-theme="emerald_stock" onclick="selectBannerTheme('emerald_stock', this)">
+                                        <span class="btheme-swatch" style="background:linear-gradient(135deg,#062e22,#10b981);"></span>
+                                        Zümrüt Fırsat
+                                    </button>
+                                    <button type="button" class="btheme-btn" data-theme="sunset_cargo" onclick="selectBannerTheme('sunset_cargo', this)">
+                                        <span class="btheme-swatch" style="background:linear-gradient(135deg,#271206,#ea580c);"></span>
+                                        Turuncu Koli
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="field-box">
+                                <label>2. Şablon Kompozisyon Düzeni</label>
+                                <select id="bannerLayoutSelect" class="studio-input" onchange="renderBannerCanvas()">
+                                    <option value="modern_split">Modern Sol Metin + Sağ Dev İndirim Madalyonu</option>
+                                    <option value="racing_stripe">Diyagonal Yarış Şeridi + Sağ Fiyat Rozet Kartı</option>
+                                    <option value="center_stage">Sinematik Merkez Vitrin + Alt Kupon &amp; Çağrı Barı</option>
+                                </select>
+                                <label style="margin-top: 10px;">3. Otomotiv Vektör İllüstrasyonu</label>
+                                <select id="bannerVectorSelect" class="studio-input" onchange="renderBannerCanvas()">
+                                    <option value="brake_disc">Fren Diski &amp; Performans Kaliper Çizimi</option>
+                                    <option value="gear_piston">Motor Dişlisi &amp; Teknik Çemberler</option>
+                                    <option value="filter_grid">Filtre &amp; Hava Akış Petek Dokusu</option>
+                                    <option value="box_bundle">Toptan Koli &amp; Lojistik Paket İkonu</option>
+                                    <option value="minimal">Minimalist Işık &amp; Karbon Doku</option>
+                                </select>
+                            </div>
+
+                            <div class="field-box">
+                                <label>4. Opsiyonel Ürün / Marka Görseli Ekle</label>
+                                <div class="overlay-upload-box">
+                                    <input type="file" id="bannerOverlayImgInput" accept="image/*" style="display:none;" onchange="handleOverlayProductImage(this)" />
+                                    <button type="button" class="inline-btn" style="width:100%; justify-content:center; padding:10px;" onclick="$('#bannerOverlayImgInput').click()">
+                                        <i class="fas fa-image"></i> Banner İçine Ürün / Parça Fotoğrafı Seç
+                                    </button>
+                                    <button type="button" id="clearOverlayImgBtn" class="text-btn-danger" style="display:none; margin-top:6px; width:100%; text-align:center;" onclick="clearOverlayProductImage()">
+                                        <i class="fas fa-trash-can"></i> Eklenen Ürün Fotoğrafını Kaldır
+                                    </button>
+                                    <small class="field-hint">Bilgisayarınızdan bir yedek parça veya marka görseli seçerek banner'ın sağ vitrin alanına yerleştirebilirsiniz.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom Text Overrides for the Banner -->
+                        <div class="form-grid-4" style="margin-top: 14px;">
+                            <div class="field-box">
+                                <label>Üst Slogan / Etiket</label>
+                                <input type="text" id="bannerTopTagInput" class="studio-input" value="B2B ÖZEL KAMPANYA FIRSATI" oninput="renderBannerCanvas()" />
+                            </div>
+                            <div class="field-box">
+                                <label>Banner Özel Başlık <small style="color:var(--text-secondary);">(Boşsa Kampanya Adı)</small></label>
+                                <input type="text" id="bannerCustomTitleInput" class="studio-input" placeholder="Kampanya başlığı otomatik kullanılır" oninput="renderBannerCanvas()" />
+                            </div>
+                            <div class="field-box">
+                                <label>Banner Alt Metni <small style="color:var(--text-secondary);">(Boşsa Açıklama)</small></label>
+                                <input type="text" id="bannerCustomSubInput" class="studio-input" placeholder="Açıklama otomatik kullanılır" oninput="renderBannerCanvas()" />
+                            </div>
+                            <div class="field-box">
+                                <label>Çağrı Butonu (CTA) Metni</label>
+                                <input type="text" id="bannerCtaTextInput" class="studio-input" value="KAMPANYAYI İNCELE →" oninput="renderBannerCanvas()" />
+                            </div>
+                        </div>
+
+                        <!-- Generator Action Buttons -->
+                        <div class="banner-generator-actions">
+                            <button type="button" class="gen-upload-btn" id="btnGenerateAndUploadBanner" onclick="uploadGeneratedCanvasBanner()">
+                                <i class="fas fa-wand-magic-sparkles"></i> Görseli Üret, Sisteme Yükle ve Ana Sayfa Banner'ına Bağla
+                            </button>
+                            <button type="button" class="gen-download-btn" onclick="downloadCanvasBanner()">
+                                <i class="fas fa-download"></i> PNG Olarak Bilgisayara İndir (1790×540)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: DIRECT FILE UPLOAD FROM COMPUTER -->
+                    <div id="bannerTab_upload" class="banner-tab-content" style="display:none;">
+                        <div class="custom-file-dropzone" onclick="$('#BannerFileInput').click()">
+                            <input asp-for="BannerFile" id="BannerFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" style="display:none;" onchange="previewUploadedBannerFile(this)" />
+                            <i class="fas fa-cloud-arrow-up" style="font-size: 34px; color: #38bdf8; margin-bottom: 10px;"></i>
+                            <div style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px;">
+                                Bilgisayarınızdan Banner Görseli Seçmek İçin Tıklayın
+                            </div>
+                            <div style="font-size: 12.5px; color: var(--text-secondary);">
+                                Önerilen Ölçü: <strong>1790 × 540 piksel (179:54 oran)</strong> • Desteklenen Formatlar: PNG, JPG, WEBP
+                            </div>
+                            <div id="uploadedFileNameBox" style="margin-top: 10px; font-size: 13px; color: #34d399; font-weight: 600; display:none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Banner Target Link & Current Active Image Info -->
+                    <div class="banner-footer-bar">
+                        <div class="field-box" style="flex: 1;">
+                            <label asp-for="BannerTargetUrl">Ana Sayfa Banner Tıklama Hedef Linki (Müşteri Tıkladığında Gideceği Sayfa)</label>
+                            <div class="input-with-action">
+                                <input asp-for="BannerTargetUrl" id="BannerTargetUrlInput" class="studio-input" placeholder="Örn: /Home/Search?query=Fren veya boş bırakın (otomatik oluşturulur)" />
+                                <button type="button" class="inline-btn" onclick="generateSmartBannerLink()">
+                                    <i class="fas fa-link"></i> Kapsama Göre Otomatik Link Oluştur
+                                </button>
+                            </div>
+                            <small class="field-hint">Ana sayfadaki kampanya banner'ına tıklandığında müşteriyi ilgili ürün grubuna, markaya veya ürüne yönlendirir.</small>
+                        </div>
+
+                        <div class="current-banner-status" id="currentBannerStatusBox">
+                            <div style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px;">Sistemdeki Aktif Banner Görseli:</div>
+                            @if (!string.IsNullOrWhiteSpace(Model.BannerImageUrl))
+                            {
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img id="savedBannerThumb" src="@Model.BannerImageUrl" alt="Banner" style="height:44px; width:145px; object-fit:cover; border-radius:8px; border:1px solid rgba(52,211,153,0.4);" />
+                                    <div>
+                                        <span style="font-size:12px; color:#34d399; font-weight:700; display:block;"><i class="fas fa-check-circle"></i> Yüklü Görsel Hazır</span>
+                                        <a id="savedBannerLink" href="@Model.BannerImageUrl" target="_blank" style="font-size:11px; color:#38bdf8;">Tam Boyut Gör ↗</a>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div id="noSavedBannerYet" style="display:flex; align-items:center; gap:10px;">
+                                    <img id="savedBannerThumb" src="" alt="Banner" style="height:44px; width:145px; object-fit:cover; border-radius:8px; border:1px solid rgba(52,211,153,0.4); display:none;" />
+                                    <span id="savedBannerText" style="font-size:12px; color:#fbbf24;">
+                                        <i class="fas fa-info-circle"></i> Yukarıdan "Görseli Üret ve Sisteme Yükle" butonuna basın veya kampanyayı kaydedin.
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN: STICKY LIVE PREVIEW & PRICE SIMULATOR -->
+            <aside class="studio-sidebar">
+                <div class="sticky-preview-wrap">
+                    <!-- Live Storefront Card Preview -->
+                    <div class="preview-card-shell" id="livePreviewShell">
+                        <div class="preview-top-bar">
+                            <span><i class="fas fa-eye"></i> CANLI KAMPANYA ÖNİZLEME</span>
+                            <span class="preview-badge" id="prevBadge">FIRSAT</span>
+                        </div>
+
+                        <h4 id="prevTitle">Kampanya Başlığı</h4>
+                        <p id="prevDesc">Kampanya açıklaması ve uygulama koşulları burada görüntülenecektir.</p>
+
+                        <div class="prev-value-banner" id="prevValueBanner">
+                            %15 İNDİRİM
+                        </div>
+
+                        <div class="prev-meta-list">
+                            <div class="prev-meta-row">
+                                <span>Kupon / Kod:</span>
+                                <strong id="prevCode" style="font-family:monospace; color:#c4b5fd;">KOD_YOK</strong>
+                            </div>
+                            <div class="prev-meta-row">
+                                <span>Kapsam:</span>
+                                <strong id="prevScope">Tüm Ürünler (Global)</strong>
+                            </div>
+                            <div class="prev-meta-row">
+                                <span>Hedef Müşteri:</span>
+                                <strong id="prevCustomer">Tüm Müşteriler</strong>
+                            </div>
+                            <div class="prev-meta-row">
+                                <span>Alt Limit:</span>
+                                <strong id="prevMinOrder">Alt Limitsiz</strong>
+                            </div>
+                            <div class="prev-meta-row">
+                                <span>Geçerlilik:</span>
+                                <strong id="prevDates">-</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Price & Profit Simulator -->
+                    <div class="simulator-card">
+                        <div class="sim-header">
+                            <i class="fas fa-calculator" style="color: #38bdf8;"></i>
+                            <div>
+                                <h4>Canlı Fiyat & Kazanç Simülatörü</h4>
+                                <small>Bu kampanya örnek bir siparişi nasıl etkiler?</small>
+                            </div>
+                        </div>
+
+                        <div class="sim-inputs">
+                            <div>
+                                <label>Örnek Birim Fiyat (TL)</label>
+                                <input type="number" id="simUnitPrice" value="1000" min="1" step="50" class="studio-input" oninput="updateLivePreview()" />
+                            </div>
+                            <div>
+                                <label>Sipariş Adedi</label>
+                                <input type="number" id="simQty" value="10" min="1" class="studio-input" oninput="updateLivePreview()" />
+                            </div>
+                        </div>
+
+                        <div class="sim-results">
+                            <div class="sim-row">
+                                <span>Liste Toplamı:</span>
+                                <span id="simNormalTotal" style="text-decoration: line-through; color: var(--text-secondary);">10.000,00 TL</span>
+                            </div>
+                            <div class="sim-row discount">
+                                <span>Kampanya Kazancı:</span>
+                                <strong id="simDiscountTotal">-1.500,00 TL</strong>
+                            </div>
+                            <div class="sim-row net">
+                                <span>Kampanyalı Net Tutar:</span>
+                                <strong id="simNetTotal">8.500,00 TL</strong>
+                            </div>
+                            <div class="sim-row unit">
+                                <span>Birim Başına Net Maliyet:</span>
+                                <strong id="simNetUnit">850,00 TL / adet</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-btn" style="width: 100%; justify-content: center; padding: 14px; border-radius: 14px; font-size: 15px; background: linear-gradient(135deg, #7f56d9 0%, #0086c9 100%); box-shadow: 0 8px 24px rgba(127, 86, 217, 0.35);">
+                        <i class="fas fa-save"></i> @(isEdit ? "Kampanyayı Güncelle" : "Kampanyayı Oluştur ve Kaydet")
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>
+
+@section Styles {
+    <style>
+        .back-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .back-pill:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+        .secondary-action-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .secondary-action-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+
+        .error-summary-box {
+            background: rgba(240, 68, 56, 0.12);
+            border: 1px solid rgba(240, 68, 56, 0.35);
+            color: #fda4af;
+            padding: 16px 20px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+        }
+
+        /* Preset Bar */
+        .preset-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: rgba(127, 86, 217, 0.07);
+            border: 1px solid rgba(127, 86, 217, 0.22);
+            padding: 12px 18px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        .preset-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        .preset-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .preset-chip {
+            background: rgba(12, 17, 29, 0.7);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .preset-chip:hover {
+            border-color: #a78bfa;
+            background: rgba(127, 86, 217, 0.18);
+            transform: translateY(-1px);
+        }
+
+        /* Studio Grid Layout */
+        .studio-grid {
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 24px;
+            align-items: start;
+        }
+        @@media (max-width: 1200px) {
+            .studio-grid { grid-template-columns: 1fr; }
+        }
+
+        .studio-main {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .studio-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 26px;
+        }
+        .studio-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .step-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #7f56d9, #0086c9);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .studio-card-header h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .studio-card-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Form Grids & Inputs */
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        @@media (max-width: 900px) {
+            .form-grid-2, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
+        }
+
+        .field-box label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #cbd5e1;
+            margin-bottom: 7px;
+        }
+        .req { color: #f04438; }
+
+        .studio-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .studio-input:focus {
+            border-color: #7f56d9;
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 0 3px rgba(127, 86, 217, 0.2);
+        }
+        .mono-input {
+            font-family: monospace;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .highlight-input {
+            border-color: rgba(127, 86, 217, 0.45);
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .field-hint {
+            display: block;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        .field-error {
+            font-size: 12px;
+            color: #f04438;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .input-with-action {
+            display: flex;
+            gap: 8px;
+        }
+        .inline-btn {
+            background: rgba(127, 86, 217, 0.14);
+            border: 1px solid rgba(127, 86, 217, 0.35);
+            color: #c4b5fd;
+            padding: 0 14px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .inline-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Color Dots */
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 42px;
+        }
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .color-dot.purple { background: #7f56d9; }
+        .color-dot.emerald { background: #12b76a; }
+        .color-dot.amber { background: #f79009; }
+        .color-dot.rose { background: #f43f5e; }
+        .color-dot.sky { background: #0ea5e9; }
+        .color-dot.active {
+            transform: scale(1.2);
+            border-color: #fff;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.2);
+        }
+
+        /* Segmented Control */
+        .segmented-control {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 3px;
+        }
+        .seg-item {
+            margin: 0 !important;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            border-radius: 9px;
+            cursor: pointer;
+            color: var(--text-secondary) !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .seg-item.active {
+            background: rgba(127, 86, 217, 0.25);
+            color: #fff !important;
+        }
+
+        /* Mechanic Cards */
+        .mechanic-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        @@media (max-width: 900px) {
+            .mechanic-cards-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .mech-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mech-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+        .mech-card.active {
+            background: rgba(127, 86, 217, 0.14);
+            border-color: #7f56d9;
+            box-shadow: 0 6px 20px rgba(127, 86, 217, 0.2);
+        }
+        .mech-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .mech-icon.purple { background: rgba(127, 86, 217, 0.18); color: #a78bfa; }
+        .mech-icon.rose { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+        .mech-icon.amber { background: rgba(247, 144, 9, 0.18); color: #fbbf24; }
+        .mech-icon.emerald { background: rgba(18, 183, 106, 0.18); color: #34d399; }
+        .mech-icon.sky { background: rgba(14, 165, 233, 0.18); color: #38bdf8; }
+        .mech-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .mech-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+
+        .mechanic-params-box {
+            background: rgba(12, 17, 29, 0.55);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .input-suffix-wrap { position: relative; }
+        .suffix-badge {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            font-weight: 700;
+            color: #a78bfa;
+            background: rgba(127, 86, 217, 0.15);
+            padding: 3px 8px;
+            border-radius: 6px;
+            pointer-events: none;
+        }
+        .xy-summary-pill {
+            height: 43px;
+            border-radius: 12px;
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13.5px;
+        }
+
+        /* Scope Cards */
+        .scope-tabs-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        @@media (max-width: 1100px) {
+            .scope-tabs-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        .scope-card {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .scope-card i { font-size: 20px; color: #98a2b3; margin-bottom: 3px; }
+        .scope-card strong { font-size: 13px; color: var(--text-primary); }
+        .scope-card small { font-size: 11px; color: var(--text-secondary); line-height: 1.25; }
+        .scope-card.active {
+            background: rgba(0, 134, 201, 0.15);
+            border-color: #38bdf8;
+            box-shadow: 0 6px 18px rgba(0, 134, 201, 0.2);
+        }
+        .scope-card.active i { color: #38bdf8; }
+
+        .scope-panel {
+            background: rgba(12, 17, 29, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .panel-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* Product Search & Picker */
+        .product-search-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 10px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .prod-result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 11px 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+        .prod-result-card:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            background: rgba(56, 189, 248, 0.06);
+        }
+        .prod-add-btn {
+            background: rgba(18, 183, 106, 0.15);
+            border: 1px solid rgba(18, 183, 106, 0.35);
+            color: #34d399;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .prod-add-btn:hover { background: #12b76a; color: #fff; }
+
+        .selected-products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .sel-prod-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(18, 183, 106, 0.06);
+            border: 1px solid rgba(18, 183, 106, 0.22);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 13px;
+        }
+        .text-btn-danger {
+            background: none;
+            border: none;
+            color: #f04438;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Selectable Cards Grid for ProductGroups, Categories, Brands */
+        .selectable-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 10px;
+            max-height: 310px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .selectable-cards-grid.compact-grid {
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+        }
+        .check-card {
+            display: flex !important;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 11px 13px;
+            cursor: pointer;
+            margin: 0 !important;
+            transition: all 0.18s;
+        }
+        .check-card:hover { background: rgba(255, 255, 255, 0.05); }
+        .check-card.selected {
+            background: rgba(127, 86, 217, 0.16);
+            border-color: #7f56d9;
+        }
+        .check-card input[type="checkbox"] {
+            margin-top: 3px;
+            accent-color: #7f56d9;
+            width: 16px;
+            height: 16px;
+        }
+        .check-card-body { flex: 1; min-width: 0; }
+        .check-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .check-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .meta-cnt { color: #38bdf8; font-weight: 600; }
+
+        /* Customer Group Pills */
+        .customer-group-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cg-pill {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary) !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            cursor: pointer;
+            margin: 0 !important;
+            transition: all 0.2s;
+        }
+        .cg-pill input { display: none; }
+        .cg-pill.selected {
+            background: rgba(247, 144, 9, 0.16);
+            border-color: #f79009;
+            color: #fde68a !important;
+        }
+
+        /* Quick Date Bar & Switches */
+        .date-quick-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+        .mini-date-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 4px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .mini-date-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+
+        .switches-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .studio-switch-card {
+            display: flex !important;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            cursor: pointer;
+            margin: 0 !important;
+        }
+        .studio-switch-card input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: #12b76a;
+        }
+        .studio-switch-card strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+        .studio-switch-card small {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
+        /* Sticky Right Sidebar */
+        .sticky-preview-wrap {
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .preview-card-shell {
+            background: linear-gradient(160deg, rgba(127, 86, 217, 0.18) 0%, rgba(12, 17, 29, 0.92) 100%);
+            border: 1px solid rgba(127, 86, 217, 0.35);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+        }
+        .preview-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #98a2b3;
+            margin-bottom: 12px;
+        }
+        .preview-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: #7f56d9;
+            color: #fff;
+        }
+        .preview-card-shell h4 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        .preview-card-shell p {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        .prev-value-banner {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .prev-meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12.5px;
+        }
+        .prev-meta-row {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .prev-meta-row span { color: var(--text-secondary); }
+
+        /* Simulator Card */
+        .simulator-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+        }
+        .sim-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .sim-header h4 { font-size: 14.5px; font-weight: 700; margin: 0; }
+        .sim-header small { font-size: 11.5px; color: var(--text-secondary); }
+        .sim-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .sim-inputs label {
+            display: block;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .sim-results {
+            background: rgba(12, 17, 29, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .sim-row { display: flex; justify-content: space-between; align-items: center; }
+        .sim-row.discount strong { color: #f04438; }
+        .sim-row.net {
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+        .sim-row.net strong { color: #34d399; font-size: 16px; }
+        .sim-row.unit strong { color: #38bdf8; font-size: 12.5px; }
+
+        /* Banner Studio Styles */
+        .banner-studio-section {
+            border-color: rgba(244, 63, 94, 0.3);
+            background: linear-gradient(180deg, rgba(244, 63, 94, 0.04) 0%, var(--card-bg) 100%);
+        }
+        .banner-publish-toggle {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 10px;
+            background: rgba(18, 183, 106, 0.12);
+            border: 1px solid rgba(18, 183, 106, 0.35);
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 0 !important;
+            transition: all 0.2s;
+        }
+        .banner-publish-toggle input {
+            width: 18px;
+            height: 18px;
+            accent-color: #12b76a;
+        }
+        .publish-toggle-pill {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #34d399;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .banner-mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .banner-tab-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .banner-tab-btn.active {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: #f43f5e;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(244, 63, 94, 0.2);
+        }
+
+        .canvas-preview-frame {
+            background: #070a12;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        }
+        .canvas-frame-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #98a2b3;
+        }
+        .canvas-status-pill {
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(18, 183, 106, 0.15);
+            color: #34d399;
+            font-size: 11px;
+        }
+        #campaignBannerCanvas {
+            width: 100%;
+            aspect-ratio: 1790 / 540;
+            border-radius: 12px;
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .banner-theme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btheme-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 10px;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btheme-btn:hover { background: rgba(255, 255, 255, 0.07); }
+        .btheme-btn.active {
+            border-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.14);
+        }
+        .btheme-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .overlay-upload-box {
+            background: rgba(12, 17, 29, 0.55);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .banner-generator-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .gen-upload-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #f43f5e 0%, #7f56d9 100%);
+            color: #fff;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.3);
+            transition: all 0.2s;
+        }
+        .gen-upload-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(244, 63, 94, 0.45); }
+        .gen-download-btn {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .gen-download-btn:hover { background: #0284c7; color: #fff; }
+
+        .custom-file-dropzone {
+            border: 2px dashed rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.04);
+            border-radius: 16px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .custom-file-dropzone:hover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.09);
+        }
+
+        .banner-footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+        .current-banner-status {
+            background: rgba(12, 17, 29, 0.65);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            min-width: 280px;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        let selectedProducts = @Html.Raw(preloadedProductsJson);
+
+        function generateRandomCode() {
+            const prefixes = ['OTO', 'PARCA', 'FIRSAT', 'BAYI', 'KIS', 'BAKIM'];
+            const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const num = Math.floor(100 + Math.random() * 900);
+            $('#DiscountCodeInput').val(`${p}${num}`);
+            updateLivePreview();
+        }
+
+        function setAutoApply(isAuto, el) {
+            $('.seg-item').removeClass('active');
+            $(el).addClass('active');
+            $(el).find('input').prop('checked', true);
+            updateLivePreview();
+        }
+
+        function selectMechanic(type) {
+            $('#DiscountTypeInput').val(type);
+            $('.mech-card').removeClass('active');
+            $(`.mech-card[data-type="${type}"]`).addClass('active');
+
+            $('#valueParamsRow').show();
+            $('#buyXPayYRow').hide();
+            $('#cascadeValueBox').hide();
+            $('#minQtyBox').show();
+
+            if (type === 'yüzde') {
+                $('#primaryValueLabel').text('1. Kademe İndirim Oranı (%)');
+                $('#primaryValueSuffix').text('%');
+                $('#cascadeValueBox').show();
+            } else if (type === 'cok_al_az_ode') {
+                $('#primaryValueLabel').text('Adet Baremli İndirim Oranı (%)');
+                $('#primaryValueSuffix').text('%');
+                $('#cascadeValueBox').show();
+                if ((parseInt($('#MinQuantityInput').val()) || 1) < 2) {
+                    $('#MinQuantityInput').val(5);
+                }
+            } else if (type === 'sabit') {
+                $('#primaryValueLabel').text('Sabit İndirim Tutarı (TL)');
+                $('#primaryValueSuffix').text('TL');
+            } else if (type === 'ozel_fiyat') {
+                $('#primaryValueLabel').text('Kampanyalı Net Birim Fiyat (TL)');
+                $('#primaryValueSuffix').text('TL');
+            } else if (type === 'x_al_y_ode') {
+                $('#valueParamsRow').hide();
+                $('#buyXPayYRow').show();
+                if (!$('#BuyQuantityInput').val()) $('#BuyQuantityInput').val(10);
+                if (!$('#PayQuantityInput').val()) $('#PayQuantityInput').val(9);
+                updateXYSummary();
+            } else if (type === 'kargo_bedava') {
+                $('#valueParamsRow').hide();
+                $('#DiscountValueInput').val(0);
+            }
+
+            renderSelectedProducts();
+            updateLivePreview();
+        }
+
+        function updateXYSummary() {
+            const buy = Math.max(2, parseInt($('#BuyQuantityInput').val()) || 10);
+            const pay = Math.max(1, Math.min(buy - 1, parseInt($('#PayQuantityInput').val()) || 9));
+            const free = buy - pay;
+            const effPct = ((free / buy) * 100).toFixed(1);
+            $('#DiscountValueInput').val(effPct);
+            $('#MinQuantityInput').val(buy);
+            $('#xySummaryBox').text(`${free} Adet Bedelsiz (%${effPct} Efektif Avantaj)`);
+        }
+
+        function selectScope(scope) {
+            $('#DiscountScopeInput').val(scope);
+            $('.scope-card').removeClass('active');
+            $(`.scope-card[data-scope="${scope}"]`).addClass('active');
+
+            $('.scope-panel').hide();
+            if (scope === 'product') {
+                $('#scopePanel_product').show();
+                if ($('#productSearchResults').children().length === 0) {
+                    searchCatalogProducts();
+                }
+            } else if (scope === 'product_group') {
+                $('#scopePanel_product_group').show();
+            } else if (scope === 'category') {
+                $('#scopePanel_category').show();
+            } else if (scope === 'brand') {
+                $('#scopePanel_brand').show();
+            }
+
+            updateLivePreview();
+        }
+
+        function syncCardCheck(checkbox) {
+            const $card = $(checkbox).closest('.check-card');
+            $card.toggleClass('selected', checkbox.checked);
+            updateLivePreview();
+        }
+
+        function syncCgPill(checkbox) {
+            const $pill = $(checkbox).closest('.cg-pill');
+            $pill.toggleClass('selected', checkbox.checked);
+            updateLivePreview();
+        }
+
+        function toggleAllCheckboxes(selector, state) {
+            $(selector).each(function () {
+                this.checked = state;
+                $(this).closest('.check-card').toggleClass('selected', state);
+            });
+            updateLivePreview();
+        }
+
+        function searchCatalogProducts() {
+            const q = $('#productAjaxSearch').val() || '';
+            const grp = $('#productAjaxGroupFilter').val() || '';
+            const $box = $('#productSearchResults');
+            $box.html('<div style="padding:20px; color:var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Ürünler aranıyor...</div>');
+
+            $.getJSON('/Campaigns/SearchProducts', { q: q, group: grp }, function (res) {
+                if (!res.success || !res.items || res.items.length === 0) {
+                    $box.html('<div style="padding:20px; color:var(--text-secondary);">Eşleşen ürün bulunamadı.</div>');
+                    return;
+                }
+                let html = '';
+                res.items.forEach(item => {
+                    const already = selectedProducts.some(p => p.ProductKey === item.productKey);
+                    const safeItem = encodeURIComponent(JSON.stringify({
+                        ProductKey: item.productKey,
+                        ProductName: item.productName,
+                        ProductNumber: item.productNumber,
+                        BrandName: item.brandName,
+                        ProductGroup: item.productGroup,
+                        BasePrice: item.basePrice,
+                        Currency: item.currency,
+                        Stock: item.stock
+                    }));
+                    html += `
+                        <div class="prod-result-card">
+                            <div style="min-width:0;">
+                                <div style="font-size:12.5px; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.productName}">${item.productName}</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">${item.brandName} • Kod: <strong>${item.productNumber}</strong></div>
+                                <div style="font-size:11.5px; color:#38bdf8; font-weight:600; margin-top:2px;">${Number(item.basePrice).toFixed(2)} ${item.currency} <span style="color:#98a2b3;">(Stok: ${item.stock})</span></div>
+                            </div>
+                            <button type="button" class="prod-add-btn" onclick="addProductToCampaign('${safeItem}')">
+                                <i class="fas ${already ? 'fa-check' : 'fa-plus'}"></i> ${already ? 'Eklendi' : 'Seç'}
+                            </button>
+                        </div>
+                    `;
+                });
+                $box.html(html);
+            });
+        }
+
+        function addProductToCampaign(encodedJson) {
+            const item = JSON.parse(decodeURIComponent(encodedJson));
+            if (!selectedProducts.some(p => p.ProductKey === item.ProductKey)) {
+                const defaultBulk = parseInt($('#bulkProductQuotaInput').val()) || 0;
+                item.CampaignQuota = defaultBulk > 0 ? defaultBulk : null;
+                item.SoldQuantity = 0;
+                selectedProducts.push(item);
+                renderSelectedProducts();
+                updateLivePreview();
+            }
+        }
+
+        function setProductQuota(productKey, rawVal) {
+            const prod = selectedProducts.find(p => p.ProductKey === productKey);
+            if (!prod) return;
+            const parsed = parseInt(rawVal);
+            prod.CampaignQuota = (!isNaN(parsed) && parsed > 0) ? parsed : null;
+            syncProductQuotasJson();
+            updateLivePreview();
+        }
+
+        function applyBulkProductQuota() {
+            const bulkVal = parseInt($('#bulkProductQuotaInput').val());
+            if (isNaN(bulkVal) || bulkVal <= 0) {
+                alert('Lütfen geçerli bir kampanya adet kotası girin (Örn: 100).');
+                return;
+            }
+            selectedProducts.forEach(p => {
+                p.CampaignQuota = bulkVal;
+            });
+            renderSelectedProducts();
+            updateLivePreview();
+        }
+
+        function syncProductQuotasJson() {
+            const map = {};
+            selectedProducts.forEach(p => {
+                if (p.CampaignQuota && p.CampaignQuota > 0) {
+                    map[p.ProductKey] = {
+                        Quota: parseInt(p.CampaignQuota) || 0,
+                        Sold: parseInt(p.SoldQuantity) || 0
+                    };
+                }
+            });
+            $('#ProductQuotasJsonInput').val(Object.keys(map).length > 0 ? JSON.stringify(map) : '');
+        }
+
+        function removeProductFromCampaign(key) {
+            selectedProducts = selectedProducts.filter(p => p.ProductKey !== key);
+            renderSelectedProducts();
+            updateLivePreview();
+        }
+
+        function clearSelectedProducts() {
+            selectedProducts = [];
+            renderSelectedProducts();
+            updateLivePreview();
+        }
+
+        function calculateSingleProductPromoPrice(basePrice) {
+            const type = $('#DiscountTypeInput').val();
+            const val = parseFloat($('#DiscountValueInput').val()) || 0;
+            const sec = parseFloat($('#SecondaryDiscountInput').val()) || 0;
+
+            if (type === 'yüzde' || type === 'cok_al_az_ode') {
+                let p = basePrice * (1 - val / 100);
+                if (sec > 0) p = p * (1 - sec / 100);
+                return Math.max(0, p);
+            } else if (type === 'sabit') {
+                return Math.max(0, basePrice - val);
+            } else if (type === 'ozel_fiyat' && val > 0) {
+                return val;
+            } else if (type === 'x_al_y_ode') {
+                const buy = Math.max(2, parseInt($('#BuyQuantityInput').val()) || 10);
+                const pay = Math.max(1, Math.min(buy - 1, parseInt($('#PayQuantityInput').val()) || 9));
+                return (basePrice * pay) / buy;
+            }
+            return basePrice;
+        }
+
+        function renderSelectedProducts() {
+            $('#selectedProductCount').text(selectedProducts.length);
+            const $list = $('#selectedProductsContainer');
+            const $hidden = $('#selectedProductHiddenInputs');
+            $list.empty();
+            $hidden.empty();
+
+            if (selectedProducts.length === 0) {
+                syncProductQuotasJson();
+                $list.html('<div style="padding:14px; border:1px dashed var(--border-color); border-radius:10px; color:var(--text-secondary); font-size:12.5px; text-align:center;">Henüz ürün seçilmedi. Yukarıdaki arama kutusundan ürünleri arayıp "Seç" butonuna tıklayın.</div>');
+                return;
+            }
+
+            selectedProducts.forEach(p => {
+                const promoPrice = calculateSingleProductPromoPrice(Number(p.BasePrice) || 0);
+                const stockCnt = parseInt(p.Stock) || 0;
+                const quotaVal = p.CampaignQuota && p.CampaignQuota > 0 ? p.CampaignQuota : '';
+                const soldCnt = parseInt(p.SoldQuantity) || 0;
+                const isDepleted = stockCnt <= 0 || (quotaVal !== '' && soldCnt >= quotaVal);
+
+                let statusBadge = `<span style="font-size:11px; color:#38bdf8; background:rgba(56,189,248,0.12); padding:2px 8px; border-radius:6px;">Depo Stok: <strong>${stockCnt} Adet</strong></span>`;
+                if (isDepleted) {
+                    statusBadge += ` <span style="font-size:11px; color:#fda4af; background:rgba(244,63,94,0.18); padding:2px 8px; border-radius:6px; font-weight:700;"><i class="fas fa-ban"></i> Kota/Stok Bitti (Kampanya Dışı)</span>`;
+                } else if (quotaVal !== '') {
+                    statusBadge += ` <span style="font-size:11px; color:#fde68a; background:rgba(247,144,9,0.15); padding:2px 8px; border-radius:6px;">Satılan: <strong>${soldCnt} / ${quotaVal} Adet</strong></span>`;
+                }
+
+                $hidden.append(`<input type="hidden" name="SelectedProductKeys" value="${p.ProductKey}" />`);
+                $list.append(`
+                    <div class="sel-prod-row" style="flex-wrap:wrap; gap:10px; ${isDepleted ? 'border-color:rgba(244,63,94,0.4); background:rgba(244,63,94,0.06);' : ''}">
+                        <div style="flex:1; min-width:220px;">
+                            <div>
+                                <strong>${p.ProductName}</strong>
+                                <span style="color:var(--text-secondary); font-size:12px; margin-left:6px;">(${p.BrandName} • ${p.ProductNumber})</span>
+                            </div>
+                            <div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                ${statusBadge}
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:6px; background:rgba(12,17,29,0.75); border:1px solid rgba(255,255,255,0.14); padding:4px 9px; border-radius:8px;" title="Örn: 250 adet stoktan 100 adedini kampanyaya sokun. 100 adet satıldığında ürün otomatik olarak kampanyadan çıkar.">
+                                <span style="font-size:11.5px; color:#cbd5e1; white-space:nowrap;"><i class="fas fa-bullseye" style="color:#fbbf24;"></i> Kampanya Adedi:</span>
+                                <input type="number" min="1" value="${quotaVal}" placeholder="Tümü (${stockCnt})"
+                                       onchange="setProductQuota('${p.ProductKey}', this.value)"
+                                       oninput="setProductQuota('${p.ProductKey}', this.value)"
+                                       style="width:90px; background:transparent; border:none; border-bottom:1px solid #7f56d9; color:#fff; font-weight:700; font-size:12.5px; text-align:center; outline:none;" />
+                                <span style="font-size:11px; color:var(--text-secondary);">Adet</span>
+                            </div>
+                            <div style="font-size:12.5px; min-width:130px; text-align:right;">
+                                <span style="text-decoration:line-through; color:var(--text-secondary); margin-right:6px;">${Number(p.BasePrice).toFixed(2)} ${p.Currency}</span>
+                                <strong style="color:#34d399;">${promoPrice.toFixed(2)} ${p.Currency}</strong>
+                            </div>
+                            <button type="button" class="text-btn-danger" onclick="removeProductFromCampaign('${p.ProductKey}')">
+                                <i class="fas fa-times-circle"></i> Kaldır
+                            </button>
+                        </div>
+                    </div>
+                `);
+            });
+
+            syncProductQuotasJson();
+        }
+
+        function setQuickDuration(days) {
+            const today = new Date();
+            const end = new Date();
+            end.setDate(today.getDate() + days);
+            $('#ValidFromInput').val(today.toISOString().split('T')[0]);
+            $('#ValidToInput').val(end.toISOString().split('T')[0]);
+            updateLivePreview();
+        }
+
+        function applyQuickPreset(preset) {
+            if (preset === 'group_15') {
+                $('#CampaignNameInput').val('Fren & Filtre Parça Gruplarında %15 Sezon İndirimi');
+                $('#DiscountCodeInput').val('GRUPFIRSAT15');
+                $('#BadgeTextInput').val('%15 GRUP İNDİRİMİ');
+                $('#DescriptionInput').val('Seçili filtre ve fren balata ürün gruplarında tüm müşterilerimize özel %15 net indirim.');
+                $('#DiscountValueInput').val(15);
+                $('#SecondaryDiscountInput').val('');
+                selectColor('purple');
+                selectMechanic('yüzde');
+                selectScope('product_group');
+            } else if (preset === 'buy10_pay9') {
+                $('#CampaignNameInput').val('Sarf & Bakım Parçalarında 10 Al 9 Öde Koli Kampanyası');
+                $('#DiscountCodeInput').val('KOLI10AL9');
+                $('#BadgeTextInput').val('10 AL 9 ÖDE');
+                $('#DescriptionInput').val('Seçili ürün veya ürün gruplarında her 10 adet alımda 1 adet bedelsiz ürün avantajı.');
+                $('#BuyQuantityInput').val(10);
+                $('#PayQuantityInput').val(9);
+                selectColor('rose');
+                selectMechanic('x_al_y_ode');
+                selectScope('product_group');
+            } else if (preset === 'dealer_cascade') {
+                $('#CampaignNameInput').val('Bayi & Altın Müşterilere Özel %15 + %5 Kaskad İskonto');
+                $('#DiscountCodeInput').val('BAYIOZEL15_5');
+                $('#BadgeTextInput').val('BAYİ %15+%5');
+                $('#DescriptionInput').val('Sadece Bayi ve kurumsal müşteri gruplarımıza özel liste fiyatı üzerinden %15 + %5 kademeli iskonto.');
+                $('#DiscountValueInput').val(15);
+                $('#SecondaryDiscountInput').val(5);
+                $('#CustomerTypeSelect').val('Bayi');
+                selectColor('amber');
+                selectMechanic('yüzde');
+                selectScope('customer_group');
+            } else if (preset === 'product_20') {
+                $('#CampaignNameInput').val('Seçili Stok Ürünlerinde %20 Stok Eritme Kampanyası');
+                $('#DiscountCodeInput').val('STOKERITME20');
+                $('#BadgeTextInput').val('%20 STOK FIRSATI');
+                $('#DescriptionInput').val('Seçili OEM ve yedek parça stok kartlarında sınırlı süreyle geçerli %20 ekstra indirim.');
+                $('#DiscountValueInput').val(20);
+                $('#SecondaryDiscountInput').val('');
+                selectColor('emerald');
+                selectMechanic('yüzde');
+                selectScope('product');
+            } else if (preset === 'volume_6') {
+                $('#CampaignNameInput').val('Çok Al Az Öde: 6+ Adet Alımda %12 Ekstra İskonto');
+                $('#DiscountCodeInput').val('COKAL6_12');
+                $('#BadgeTextInput').val('6+ ADETTE %12');
+                $('#DescriptionInput').val('Aynı üründen en az 6 adet ve üzeri toplu alımlarda geçerli %12 miktar iskontosu.');
+                $('#DiscountValueInput').val(12);
+                $('#MinQuantityInput').val(6);
+                selectColor('purple');
+                selectMechanic('cok_al_az_ode');
+                selectScope('global');
+            } else if (preset === 'cart_500') {
+                $('#CampaignNameInput').val('5.000 TL Üzeri Siparişlerde Anında 500 TL Sepet İndirimi');
+                $('#DiscountCodeInput').val('SEPET500');
+                $('#BadgeTextInput').val('500 TL İNDİRİM');
+                $('#DescriptionInput').val('5.000 TL ve üzeri tüm yedek parça siparişlerinizde sepette anında 500 TL indirim.');
+                $('#DiscountValueInput').val(500);
+                $('#MinOrderAmountInput').val(5000);
+                selectColor('sky');
+                selectMechanic('sabit');
+                selectScope('global');
+            }
+            updateLivePreview();
+        }
+
+        function selectColor(color) {
+            $('#BadgeColorInput').val(color);
+            $('.color-dot').removeClass('active');
+            $(`.color-dot[data-color="${color}"]`).addClass('active');
+            updateLivePreview();
+        }
+
+        function updateLivePreview() {
+            const title = $('#CampaignNameInput').val() || 'Yeni Kampanya Başlığı';
+            const code = ($('#DiscountCodeInput').val() || 'KAMPANYA_KODU').toUpperCase();
+            const desc = $('#DescriptionInput').val() || 'Kampanya açıklaması ve uygulama koşulları burada yer alır.';
+            const badge = $('#BadgeTextInput').val() || 'FIRSAT';
+            const type = $('#DiscountTypeInput').val() || 'yüzde';
+            const scope = $('#DiscountScopeInput').val() || 'global';
+            const val = parseFloat($('#DiscountValueInput').val()) || 0;
+            const sec = parseFloat($('#SecondaryDiscountInput').val()) || 0;
+            const minOrder = parseFloat($('#MinOrderAmountInput').val()) || 0;
+            const minQty = parseInt($('#MinQuantityInput').val()) || 1;
+
+            $('#prevTitle').text(title);
+            $('#prevCode').text(code);
+            $('#prevDesc').text(desc);
+            $('#prevBadge').text(badge);
+
+            // Banner text
+            let banner = `%${val} İNDİRİM`;
+            if (type === 'yüzde' || type === 'cok_al_az_ode') {
+                banner = sec > 0 ? `%${val} + %${sec} KASKAD İSKONTO` : `%${val} İSKONTO`;
+                if (type === 'cok_al_az_ode') banner = `${minQty}+ ADETTE ` + banner;
+            } else if (type === 'x_al_y_ode') {
+                const buy = parseInt($('#BuyQuantityInput').val()) || 10;
+                const pay = parseInt($('#PayQuantityInput').val()) || 9;
+                banner = `${buy} AL ${pay} ÖDE`;
+            } else if (type === 'sabit') {
+                banner = `${val.toLocaleString('tr-TR')} TL NET İNDİRİM`;
+            } else if (type === 'ozel_fiyat') {
+                banner = `NET ${val.toLocaleString('tr-TR')} TL SABİT FİYAT`;
+            } else if (type === 'kargo_bedava') {
+                banner = `ÜCRETSİZ KARGO`;
+            }
+            $('#prevValueBanner').text(banner);
+
+            // Scope summary
+            let scopeLabel = 'Tüm Ürünler (Global)';
+            if (scope === 'product') scopeLabel = `Ürün Bazlı (${selectedProducts.length} Seçili Ürün)`;
+            else if (scope === 'product_group') scopeLabel = `Ürün Grubu (${$('.pg-checkbox:checked').length} Grup)`;
+            else if (scope === 'category') scopeLabel = `Kategori Bazlı (${$('.cat-checkbox:checked').length} Kategori)`;
+            else if (scope === 'brand') scopeLabel = `Marka Bazlı (${$('.brand-checkbox:checked').length} Marka)`;
+            else if (scope === 'customer_group') scopeLabel = 'Müşteri Türü / Grubu Özel';
+            $('#prevScope').text(scopeLabel);
+
+            // Customer target summary
+            const cType = $('#CustomerTypeSelect').val();
+            const cgNames = [];
+            $('.cg-checkbox:checked').each(function () {
+                cgNames.push($(this).closest('.cg-pill').attr('data-gname'));
+            });
+            let custLabel = 'Tüm Müşteriler';
+            if (cType && cgNames.length > 0) custLabel = `${cType} (${cgNames.join(', ')})`;
+            else if (cType) custLabel = `Sadece ${cType}`;
+            else if (cgNames.length > 0) custLabel = cgNames.join(', ');
+            $('#prevCustomer').text(custLabel);
+
+            $('#prevMinOrder').text(minOrder > 0 ? `${minOrder.toLocaleString('tr-TR')} TL ve üzeri` : 'Alt Limitsiz');
+            $('#prevDates').text(`${$('#ValidFromInput').val() || '-'} → ${$('#ValidToInput').val() || 'Süresiz'}`);
+
+            // Simulator Calculation
+            const simUnit = Math.max(1, parseFloat($('#simUnitPrice').val()) || 1000);
+            const simQty = Math.max(1, parseInt($('#simQty').val()) || 10);
+            const normalTotal = simUnit * simQty;
+            let netTotal = normalTotal;
+
+            if (type === 'yüzde' || type === 'cok_al_az_ode') {
+                let after1 = normalTotal * (1 - val / 100);
+                if (sec > 0) after1 = after1 * (1 - sec / 100);
+                netTotal = Math.max(0, after1);
+            } else if (type === 'x_al_y_ode') {
+                const buy = Math.max(2, parseInt($('#BuyQuantityInput').val()) || 10);
+                const pay = Math.max(1, Math.min(buy - 1, parseInt($('#PayQuantityInput').val()) || 9));
+                const bundles = Math.floor(simQty / buy);
+                const remainder = simQty % buy;
+                const payableUnits = bundles * pay + remainder;
+                netTotal = payableUnits * simUnit;
+            } else if (type === 'sabit') {
+                netTotal = Math.max(0, normalTotal - val);
+            } else if (type === 'ozel_fiyat' && val > 0) {
+                netTotal = val * simQty;
+            }
+
+            const maxCap = parseFloat($('#MaxDiscountAmountInput').val()) || 0;
+            if (maxCap > 0 && (normalTotal - netTotal) > maxCap) {
+                netTotal = normalTotal - maxCap;
+            }
+
+            const discTotal = Math.max(0, normalTotal - netTotal);
+            const netUnit = netTotal / simQty;
+
+            $('#simNormalTotal').text(normalTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL');
+            $('#simDiscountTotal').text('-' + discTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL');
+            $('#simNetTotal').text(netTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL');
+            $('#simNetUnit').text(netUnit.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL / adet');
+
+            renderBannerCanvas();
+        }
+
+        // =========================================================================
+        // CAMPAIGN BANNER DESIGN & VISUAL GENERATION ENGINE (1790x540 Canvas)
+        // =========================================================================
+        let currentBannerTheme = 'cyber_purple';
+        let overlayProductImageObj = null;
+
+        const bannerThemes = {
+            cyber_purple: {
+                bgStart: '#0b0f19',
+                bgMid: '#1e1b4b',
+                bgEnd: '#3b0764',
+                accent: '#a855f7',
+                accentBright: '#c084fc',
+                badgeBg: '#7f56d9',
+                glow: 'rgba(168, 85, 247, 0.42)'
+            },
+            brembo_red: {
+                bgStart: '#0f070a',
+                bgMid: '#2a0a12',
+                bgEnd: '#7f1d1d',
+                accent: '#f43f5e',
+                accentBright: '#fda4af',
+                badgeBg: '#e11d48',
+                glow: 'rgba(244, 63, 94, 0.45)'
+            },
+            industrial_blue: {
+                bgStart: '#061320',
+                bgMid: '#0c2d48',
+                bgEnd: '#0369a1',
+                accent: '#38bdf8',
+                accentBright: '#7dd3fc',
+                badgeBg: '#0284c7',
+                glow: 'rgba(56, 189, 248, 0.42)'
+            },
+            vip_gold: {
+                bgStart: '#0c0a09',
+                bgMid: '#1c1917',
+                bgEnd: '#451a03',
+                accent: '#f59e0b',
+                accentBright: '#fde68a',
+                badgeBg: '#d97706',
+                glow: 'rgba(245, 158, 11, 0.42)'
+            },
+            emerald_stock: {
+                bgStart: '#04130e',
+                bgMid: '#063729',
+                bgEnd: '#065f46',
+                accent: '#10b981',
+                accentBright: '#6ee7b7',
+                badgeBg: '#059669',
+                glow: 'rgba(16, 185, 129, 0.42)'
+            },
+            sunset_cargo: {
+                bgStart: '#140a05',
+                bgMid: '#361507',
+                bgEnd: '#7c2d12',
+                accent: '#f97316',
+                accentBright: '#fdba74',
+                badgeBg: '#ea580c',
+                glow: 'rgba(249, 115, 22, 0.45)'
+            }
+        };
+
+        function switchBannerTab(tab) {
+            $('.banner-tab-btn').removeClass('active');
+            $('.banner-tab-content').hide();
+            if (tab === 'generator') {
+                $('#tabBtnGenerator').addClass('active');
+                $('#bannerTab_generator').show();
+                renderBannerCanvas();
+            } else {
+                $('#tabBtnUpload').addClass('active');
+                $('#bannerTab_upload').show();
+            }
+        }
+
+        function selectBannerTheme(themeKey, btnEl) {
+            currentBannerTheme = themeKey;
+            $('.btheme-btn').removeClass('active');
+            if (btnEl) $(btnEl).addClass('active');
+            renderBannerCanvas();
+        }
+
+        function handleOverlayProductImage(input) {
+            if (!input.files || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    overlayProductImageObj = img;
+                    $('#clearOverlayImgBtn').show();
+                    renderBannerCanvas();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function clearOverlayProductImage() {
+            overlayProductImageObj = null;
+            $('#bannerOverlayImgInput').val('');
+            $('#clearOverlayImgBtn').hide();
+            renderBannerCanvas();
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+            const words = (text || '').split(' ');
+            let line = '';
+            let linesDrawn = 0;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, y);
+                    line = words[n] + ' ';
+                    y += lineHeight;
+                    linesDrawn++;
+                    if (maxLines && linesDrawn >= maxLines - 1) {
+                        // Last allowed line
+                        let rem = words.slice(n).join(' ');
+                        while (ctx.measureText(rem + '...').width > maxWidth && rem.length > 3) {
+                            rem = rem.slice(0, -1);
+                        }
+                        ctx.fillText(rem, x, y);
+                        return y + lineHeight;
+                    }
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), x, y);
+            return y + lineHeight;
+        }
+
+        function drawAutomotiveVector(ctx, style, cx, cy, accentColor) {
+            ctx.save();
+            ctx.strokeStyle = accentColor;
+            ctx.fillStyle = accentColor;
+
+            if (style === 'brake_disc') {
+                // High-performance ventilated brake rotor & caliper illustration
+                ctx.globalAlpha = 0.16;
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 210, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.lineWidth = 28;
+                ctx.setLineDash([22, 16]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 165, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 95, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Drilled rotor holes
+                for (let i = 0; i < 12; i++) {
+                    const ang = (i * Math.PI * 2) / 12;
+                    for (let r = 120; r <= 190; r += 32) {
+                        const hx = cx + Math.cos(ang + r * 0.004) * r;
+                        const hy = cy + Math.sin(ang + r * 0.004) * r;
+                        ctx.beginPath();
+                        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            } else if (style === 'gear_piston') {
+                ctx.globalAlpha = 0.15;
+                ctx.lineWidth = 6;
+                for (let r = 80; r <= 230; r += 50) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.lineWidth = 18;
+                ctx.setLineDash([18, 22]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 205, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (style === 'filter_grid') {
+                ctx.globalAlpha = 0.12;
+                ctx.lineWidth = 3;
+                const step = 34;
+                for (let x = cx - 260; x <= cx + 260; x += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 40);
+                    ctx.lineTo(x - 90, 500);
+                    ctx.stroke();
+                }
+                for (let y = 60; y <= 480; y += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 280, y);
+                    ctx.lineTo(cx + 260, y);
+                    ctx.stroke();
+                }
+            } else if (style === 'box_bundle') {
+                ctx.globalAlpha = 0.14;
+                ctx.lineWidth = 5;
+                for (let i = 0; i < 3; i++) {
+                    const bx = cx - 120 + i * 55;
+                    const by = cy - 90 + (i % 2) * 45;
+                    drawRoundedRect(ctx, bx, by, 130, 130, 18);
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+
+        function renderBannerCanvas() {
+            const canvas = document.getElementById('campaignBannerCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;  // 1790
+            const H = canvas.height; // 540
+
+            const t = bannerThemes[currentBannerTheme] || bannerThemes.cyber_purple;
+            const layout = $('#bannerLayoutSelect').val() || 'modern_split';
+            const vecStyle = $('#bannerVectorSelect').val() || 'brake_disc';
+
+            // Campaign data
+            const topTag = ($('#bannerTopTagInput').val() || 'B2B ÖZEL KAMPANYA FIRSATI').toUpperCase();
+            const title = $('#bannerCustomTitleInput').val() || $('#CampaignNameInput').val() || 'Yedek Parça & Bakım Grubu Kampanyası';
+            const subDesc = $('#bannerCustomSubInput').val() || $('#DescriptionInput').val() || 'Seçili ürün ve parça gruplarında geçerli avantajlı B2B kampanya fiyatlarını kaçırmayın.';
+            const ctaText = ($('#bannerCtaTextInput').val() || 'KAMPANYAYI İNCELE →').toUpperCase();
+            const code = ($('#DiscountCodeInput').val() || 'FIRSAT20').toUpperCase();
+            const isAuto = $('input[name="IsAutoApply"]:checked').val() === 'true';
+            const badgeText = ($('#BadgeTextInput').val() || $('#prevValueBanner').text() || '%15 İNDİRİM').toUpperCase();
+            const bigValueText = ($('#prevValueBanner').text() || '%15 İSKONTO').toUpperCase();
+            const validTo = $('#ValidToInput').val();
+
+            // 1. Background Gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, t.bgStart);
+            bgGrad.addColorStop(0.55, t.bgMid);
+            bgGrad.addColorStop(1, t.bgEnd);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Subtle Carbon / Tech Grid Pattern
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 48) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+            }
+            for (let gy = 0; gy < H; gy += 48) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+            ctx.restore();
+
+            // 3. Ambient Glow Orbs
+            const radGlow = ctx.createRadialGradient(W * 0.78, H * 0.5, 20, W * 0.78, H * 0.5, 420);
+            radGlow.addColorStop(0, t.glow);
+            radGlow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = radGlow;
+            ctx.fillRect(0, 0, W, H);
+
+            if (layout === 'racing_stripe') {
+                ctx.save();
+                ctx.fillStyle = t.accent;
+                ctx.globalAlpha = 0.16;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.54, 0);
+                ctx.lineTo(W * 0.64, 0);
+                ctx.lineTo(W * 0.50, H);
+                ctx.lineTo(W * 0.40, H);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.globalAlpha = 0.08;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.66, 0);
+                ctx.lineTo(W * 0.71, 0);
+                ctx.lineTo(W * 0.57, H);
+                ctx.lineTo(W * 0.52, H);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 4. Decorative Automotive Vector Illustration
+            drawAutomotiveVector(ctx, vecStyle, W * 0.77, H * 0.5, t.accentBright);
+
+            // 5. Layout Rendering
+            if (layout === 'center_stage') {
+                // Centered layout
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                // Top Pill
+                ctx.font = '700 20px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                const tagW = Math.max(320, ctx.measureText(topTag).width + 60);
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                drawRoundedRect(ctx, (W - tagW) / 2, 48, tagW, 44, 22);
+                ctx.fill();
+                ctx.strokeStyle = t.accentBright;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.fillStyle = t.accentBright;
+                ctx.fillText(topTag, W / 2, 77);
+
+                // Big Value Banner
+                ctx.font = '900 72px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(bigValueText, W / 2, 185);
+
+                // Campaign Title
+                ctx.font = '800 44px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = t.accentBright;
+                ctx.fillText(title.length > 52 ? title.slice(0, 52) + '...' : title, W / 2, 255);
+
+                // Subtitle
+                ctx.font = '500 24px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(subDesc.length > 95 ? subDesc.slice(0, 95) + '...' : subDesc, W / 2, 310);
+
+                // Bottom CTA & Coupon Bar
+                drawRoundedRect(ctx, W / 2 - 220, 370, 440, 74, 37);
+                ctx.fillStyle = t.badgeBg;
+                ctx.fill();
+                ctx.font = '800 25px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(ctaText, W / 2, 416);
+
+                ctx.font = '600 18px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#94a3b8';
+                const footerInfo = isAuto ? `Sepette Otomatik İndirim • Kod: ${code}` : `Kupon Kodu: ${code}`;
+                ctx.fillText(footerInfo + (validTo ? ` • Son Tarih: ${validTo}` : ''), W / 2, 495);
+
+                ctx.restore();
+            } else {
+                // Left Content + Right Showcase (modern_split or racing_stripe)
+                const leftX = 95;
+                const maxTextW = 940;
+
+                // Top Tag Pill
+                ctx.save();
+                ctx.font = '800 19px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                const tagW = Math.max(280, ctx.measureText(topTag).width + 48);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                drawRoundedRect(ctx, leftX, 58, tagW, 42, 21);
+                ctx.fill();
+                ctx.strokeStyle = t.accent;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = t.accentBright;
+                ctx.fillText(topTag, leftX + 24, 86);
+
+                // Main Title (up to 2 lines)
+                ctx.font = '800 54px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#ffffff';
+                let nextY = wrapCanvasText(ctx, title, leftX, 168, maxTextW, 64, 2);
+
+                // Subtitle (up to 2 lines)
+                ctx.font = '500 24px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                nextY = wrapCanvasText(ctx, subDesc, leftX, nextY + 10, maxTextW, 34, 2);
+
+                // Bottom Action Row: CTA Button + Coupon/Scope Box
+                const btnY = Math.max(385, Math.min(410, nextY + 26));
+                ctx.font = '800 23px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                const ctaW = Math.max(290, ctx.measureText(ctaText).width + 64);
+
+                drawRoundedRect(ctx, leftX, btnY, ctaW, 68, 16);
+                ctx.fillStyle = t.badgeBg;
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(ctaText, leftX + 32, btnY + 42);
+
+                // Coupon / Auto-apply badge next to CTA
+                const codeBoxX = leftX + ctaW + 24;
+                drawRoundedRect(ctx, codeBoxX, btnY, 320, 68, 16);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.setLineDash([6, 4]);
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '600 14px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(isAuto ? 'OTOMATİK KAMPANYA KODU' : 'KAMPANYA KUPON KODU', codeBoxX + 22, btnY + 26);
+
+                ctx.font = '800 24px monospace';
+                ctx.fillStyle = t.accentBright;
+                ctx.fillText(code, codeBoxX + 22, btnY + 54);
+                ctx.restore();
+
+                // RIGHT SHOWCASE: Product Image Overlay OR Giant Discount Medallion Card
+                const rightCenterX = 1405;
+                const rightCenterY = 270;
+
+                if (overlayProductImageObj) {
+                    // Draw glowing product showcase card + discount ribbon
+                    ctx.save();
+                    drawRoundedRect(ctx, 1120, 55, 580, 430, 28);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+                    ctx.fill();
+                    ctx.strokeStyle = t.accent;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    // Fit image inside 520x310
+                    const maxImgW = 500;
+                    const maxImgH = 290;
+                    const scale = Math.min(maxImgW / overlayProductImageObj.width, maxImgH / overlayProductImageObj.height);
+                    const iw = overlayProductImageObj.width * scale;
+                    const ih = overlayProductImageObj.height * scale;
+                    ctx.drawImage(overlayProductImageObj, 1410 - iw / 2, 230 - ih / 2, iw, ih);
+
+                    // Discount Ribbon at bottom of product card
+                    drawRoundedRect(ctx, 1160, 392, 500, 68, 16);
+                    ctx.fillStyle = t.badgeBg;
+                    ctx.fill();
+                    ctx.textAlign = 'center';
+                    ctx.font = '900 32px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(bigValueText, 1410, 437);
+                    ctx.restore();
+                } else {
+                    // Giant High-Impact Discount Card
+                    ctx.save();
+                    drawRoundedRect(ctx, 1115, 68, 580, 404, 32);
+                    const cardGrad = ctx.createLinearGradient(1115, 68, 1695, 472);
+                    cardGrad.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+                    cardGrad.addColorStop(1, 'rgba(15, 23, 42, 0.82)');
+                    ctx.fillStyle = cardGrad;
+                    ctx.fill();
+                    ctx.strokeStyle = t.accentBright;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+
+                    // Top badge inside card
+                    ctx.font = '800 20px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                    ctx.fillStyle = t.accentBright;
+                    ctx.fillText(badgeText, rightCenterX, 138);
+
+                    // Divider line
+                    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(1200, 162);
+                    ctx.lineTo(1610, 162);
+                    ctx.stroke();
+
+                    // Huge Discount Value
+                    let valFontSize = 68;
+                    if (bigValueText.length > 14) valFontSize = 46;
+                    else if (bigValueText.length > 10) valFontSize = 56;
+                    ctx.font = `900 ${valFontSize}px "Plus Jakarta Sans", "Segoe UI", sans-serif`;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(bigValueText, rightCenterX, 272);
+
+                    // Scope & Customer info inside card
+                    const scopeTxt = $('#prevScope').text() || 'Seçili Ürünlerde Geçerli';
+                    ctx.font = '600 22px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(scopeTxt, rightCenterX, 345);
+
+                    const custTxt = $('#prevCustomer').text() || 'Tüm Müşteriler';
+                    ctx.font = '500 18px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                    ctx.fillStyle = t.accentBright;
+                    ctx.fillText(`Hedef Kitle: ${custTxt}`, rightCenterX, 385);
+
+                    if (validTo) {
+                        ctx.font = '600 16px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.fillText(`Son Geçerlilik: ${validTo}`, rightCenterX, 432);
+                    }
+                    ctx.restore();
+                }
+            }
+        }
+
+        function uploadGeneratedCanvasBanner() {
+            const canvas = document.getElementById('campaignBannerCanvas');
+            if (!canvas) return;
+
+            renderBannerCanvas();
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+            $('#GeneratedBannerBase64Input').val(dataUrl);
+
+            const code = $('#DiscountCodeInput').val() || 'BANNER';
+            const token = $('input[name="__RequestVerificationToken"]').val();
+            const $btn = $('#btnGenerateAndUploadBanner');
+            const origHtml = $btn.html();
+
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Görsel Üretiliyor ve Sisteme Yükleniyor...');
+
+            $.ajax({
+                url: '/Campaigns/UploadGeneratedBanner',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'RequestVerificationToken': token,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: JSON.stringify({
+                    imageBase64: dataUrl,
+                    campaignCode: code
+                }),
+                success: function (res) {
+                    $btn.prop('disabled', false).html(origHtml);
+                    if (res && res.success) {
+                        $('#BannerImageUrlInput').val(res.bannerUrl);
+                        $('#GeneratedBannerBase64Input').val(''); // Already saved on server
+                        $('#ShowOnBannerCheckbox').prop('checked', true);
+                        $('#canvasStatusBadge').text('Sisteme Yüklendi ✓').css({ background: 'rgba(18,183,106,0.25)', color: '#34d399' });
+
+                        $('#savedBannerThumb').attr('src', res.bannerUrl).show();
+                        $('#savedBannerText').html(`<strong style="color:#34d399;"><i class="fas fa-check-circle"></i> Banner Sisteme Yüklendi!</strong> <a href="${res.bannerUrl}" target="_blank" style="color:#38bdf8; margin-left:6px;">Görseli Aç ↗</a>`);
+
+                        if (!$('#BannerTargetUrlInput').val()) {
+                            generateSmartBannerLink();
+                        }
+                    } else {
+                        alert(res.message || 'Görsel yüklenirken bir sorun oluştu.');
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false).html(origHtml);
+                    // Fallback: keep Base64 in hidden input so form submit saves it
+                    $('#ShowOnBannerCheckbox').prop('checked', true);
+                    $('#canvasStatusBadge').text('Kayda Hazır ✓');
+                    alert('Görsel hazırlandı! "Kampanyayı Kaydet" butonuna bastığınızda sisteme kaydedilecektir.');
+                }
+            });
+        }
+
+        function downloadCanvasBanner() {
+            const canvas = document.getElementById('campaignBannerCanvas');
+            if (!canvas) return;
+            renderBannerCanvas();
+            const link = document.createElement('a');
+            const code = ($('#DiscountCodeInput').val() || 'kampanya').toLowerCase();
+            link.download = `kampanya_banner_${code}_1790x540.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function previewUploadedBannerFile(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            $('#uploadedFileNameBox').text(`Seçilen Dosya: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`).show();
+            $('#ShowOnBannerCheckbox').prop('checked', true);
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                $('#savedBannerThumb').attr('src', e.target.result).show();
+                $('#savedBannerText').html('<strong style="color:#38bdf8;"><i class="fas fa-file-image"></i> Dosya seçildi, kampanyayı kaydettiğinizde yüklenecek.</strong>');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function generateSmartBannerLink() {
+            const scope = $('#DiscountScopeInput').val() || 'global';
+            let targetUrl = '/Home/Search?query=Filtre';
+
+            if (scope === 'product_group') {
+                const firstPg = $('.pg-checkbox:checked').first().val();
+                if (firstPg) {
+                    targetUrl = '/Home/Search?query=' + encodeURIComponent(firstPg);
+                }
+            } else if (scope === 'brand') {
+                const $firstBrandCard = $('.brand-checkbox:checked').first().closest('.check-card');
+                const brandName = $firstBrandCard.find('.check-card-title').text().trim();
+                if (brandName) {
+                    targetUrl = '/Home/Search?query=&brands=' + encodeURIComponent(brandName);
+                }
+            } else if (scope === 'category') {
+                const $firstCatCard = $('.cat-checkbox:checked').first().closest('.check-card');
+                const catName = $firstCatCard.find('.check-card-title').text().trim();
+                if (catName) {
+                    targetUrl = '/Home/Search?query=' + encodeURIComponent(catName);
+                }
+            } else if (scope === 'product' && selectedProducts.length > 0) {
+                if (selectedProducts.length === 1) {
+                    targetUrl = '/Home/Details/' + encodeURIComponent(selectedProducts[0].ProductKey);
+                } else {
+                    targetUrl = '/Home/Search?query=' + encodeURIComponent(selectedProducts[0].ProductGroup || selectedProducts[0].ProductNumber || '');
+                }
+            }
+
+            $('#BannerTargetUrlInput').val(targetUrl);
+        }
+
+        $(document).ready(function () {
+            // Initialize selections from Model
+            const initColor = $('#BadgeColorInput').val() || 'purple';
+            selectColor(initColor);
+
+            const initType = $('#DiscountTypeInput').val() || 'yüzde';
+            selectMechanic(initType);
+
+            const initScope = $('#DiscountScopeInput').val() || 'global';
+            selectScope(initScope);
+
+            renderSelectedProducts();
+
+            $('.color-dot').on('click', function () {
+                selectColor($(this).data('color'));
+            });
+
+            $('#BuyQuantityInput, #PayQuantityInput').on('input', function () {
+                updateXYSummary();
+                renderSelectedProducts();
+                updateLivePreview();
+            });
+
+            $('#CampaignNameInput, #DiscountCodeInput, #BadgeTextInput, #DescriptionInput, #DiscountValueInput, #SecondaryDiscountInput, #MinQuantityInput, #MinOrderAmountInput, #MaxDiscountAmountInput, #ValidFromInput, #ValidToInput, #CustomerTypeSelect').on('input change', function () {
+                renderSelectedProducts();
+                updateLivePreview();
+            });
+
+            // Live search filters for ProductGroups, Categories, Brands
+            $('#productGroupSearch').on('input', function () {
+                const v = ($(this).val() || '').toLowerCase();
+                $('.pg-card-item').each(function () {
+                    $(this).toggle($(this).attr('data-name').indexOf(v) > -1);
+                });
+            });
+
+            $('#categorySearchInput').on('input', function () {
+                const v = ($(this).val() || '').toLowerCase();
+                $('.cat-card-item').each(function () {
+                    $(this).toggle($(this).attr('data-name').indexOf(v) > -1);
+                });
+            });
+
+            $('#brandSearchInput').on('input', function () {
+                const v = ($(this).val() || '').toLowerCase();
+                $('.brand-card-item').each(function () {
+                    $(this).toggle($(this).attr('data-name').indexOf(v) > -1);
+                });
+            });
+
+            // Debounced product AJAX search
+            let prodTimer = null;
+            $('#productAjaxSearch').on('input', function () {
+                clearTimeout(prodTimer);
+                prodTimer = setTimeout(searchCatalogProducts, 350);
+            });
+            $('#productAjaxGroupFilter').on('change', searchCatalogProducts);
+
+            $('#campaignStudioForm').on('submit', function () {
+                const showBanner = $('#ShowOnBannerCheckbox').is(':checked');
+                const hasUploadedFile = $('#BannerFileInput')[0] && $('#BannerFileInput')[0].files && $('#BannerFileInput')[0].files.length > 0;
+                const existingUrl = $('#BannerImageUrlInput').val();
+                if (showBanner && !hasUploadedFile && !existingUrl) {
+                    const canvas = document.getElementById('campaignBannerCanvas');
+                    if (canvas) {
+                        renderBannerCanvas();
+                        $('#GeneratedBannerBase64Input').val(canvas.toDataURL('image/jpeg', 0.90));
+                    }
+                }
+            });
+
+            updateLivePreview();
+        });
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

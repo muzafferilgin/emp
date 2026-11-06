@@ -1,0 +1,214 @@
+@model EMP.Models.Order
+@{
+    Layout = null;
+    var shipment = Model.Shipments.FirstOrDefault();
+    var payment = Model.Payments.FirstOrDefault();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sipariş Fişi #@Model.OrderId - EMP Otomotiv</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #1e293b;
+            background-color: #f8fafc;
+            font-size: 13px;
+        }
+        .print-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .barcode-box {
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 4px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px dashed #94a3b8;
+            padding: 4px 12px;
+            display: inline-block;
+        }
+        .table-items th {
+            background-color: #f1f5f9 !important;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        @@media print {
+            body {
+                background: #ffffff;
+            }
+            .print-container {
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Yazdırma / Kapatma Barı -->
+    <div class="no-print bg-dark text-white py-2 px-4 mb-3 d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-print me-2"></i>Sipariş Yazdırma Önizlemesi</span>
+        <div>
+            <button onclick="window.print()" class="btn btn-sm btn-light fw-bold me-2">
+                <i class="fas fa-print me-1"></i> Yazdır / PDF Kaydet
+            </button>
+            <button onclick="window.close()" class="btn btn-sm btn-outline-light">
+                Kapat
+            </button>
+        </div>
+    </div>
+
+    <div class="print-container">
+        <!-- ÜST BAŞLIK & ŞİRKET BİLGİSİ -->
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+            <div>
+                <h3 class="fw-bold text-primary mb-1">EMP OTOMOTİV</h3>
+                <div class="text-muted small">B2B Otomotiv Yedek Parça Dağıtım Platformu</div>
+                <div class="text-muted small">Tel: +90 (212) 000 00 00 | E-posta: siparis@empparts.com</div>
+                <div class="text-muted small">İstanbul / TÜRKİYE</div>
+            </div>
+            <div class="text-end">
+                <h4 class="fw-bold text-dark mb-1">SİPARİŞ MAKBUZU</h4>
+                <div class="barcode-box mb-1">*EMP-@Model.OrderId*</div>
+                <div class="small text-muted">Tarih: @Model.OrderDate?.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+        </div>
+
+        <!-- MÜŞTERİ & TESLİMAT BİLGİLERİ -->
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="p-3 border rounded bg-light h-100">
+                    <h6 class="fw-bold text-dark border-bottom pb-1 mb-2">TESLİMAT BİLGİLERİ</h6>
+                    <div class="fw-semibold">@Model.ShippingAddress?.FullName</div>
+                    <div>@Model.ShippingAddress?.AddressLine1</div>
+                    <div>@Model.ShippingAddress?.District / @Model.ShippingAddress?.City</div>
+                    @if (!string.IsNullOrEmpty(Model.ShippingAddress?.CellPhone))
+                    {
+                        <div>Tel: @Model.ShippingAddress?.CellPhone</div>
+                    }
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-3 border rounded bg-light h-100">
+                    <h6 class="fw-bold text-dark border-bottom pb-1 mb-2">FATURA & CARİ BİLGİLERİ</h6>
+                    <div class="fw-semibold">@(Model.User?.Customer?.CompanyName ?? Model.BillingAddress?.FullName ?? Model.User?.FirstName + " " + Model.User?.LastName)</div>
+                    @if (!string.IsNullOrEmpty(Model.User?.Customer?.TaxNumber))
+                    {
+                        <div>Vergi No: @Model.User?.Customer?.TaxNumber / @Model.User?.Customer?.TaxOffice VD</div>
+                    }
+                    <div>@Model.BillingAddress?.AddressLine1</div>
+                    <div>@Model.BillingAddress?.District / @Model.BillingAddress?.City</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SİPARİŞ KALEMLERİ -->
+        <table class="table table-bordered table-items mb-4">
+            <thead>
+                <tr>
+                    <th style="width: 40px;" class="text-center">#</th>
+                    <th>Ürün Adı & Marka</th>
+                    <th>Parça / OE No</th>
+                    <th class="text-center" style="width: 80px;">Miktar</th>
+                    <th class="text-end" style="width: 110px;">Birim Fiyat</th>
+                    <th class="text-end" style="width: 70px;">KDV</th>
+                    <th class="text-end" style="width: 120px;">Toplam</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int rowIdx = 1;
+                }
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td class="text-center text-muted">@rowIdx</td>
+                        <td>
+                            <div class="fw-bold text-dark">@(item.Product?.ProductName ?? item.ProductKey)</div>
+                            <small class="text-muted">@(item.Product?.BrandName ?? "Genel")</small>
+                        </td>
+                        <td class="font-monospace">@(item.Product?.ProductNumber ?? item.ProductKey)</td>
+                        <td class="text-center fw-bold">@item.Quantity</td>
+                        <td class="text-end">@item.UnitPrice?.ToString("N2") TL</td>
+                        <td class="text-end">%@item.TaxRate?.ToString("N0")</td>
+                        <td class="text-end fw-bold">@item.TotalPrice?.ToString("N2") TL</td>
+                    </tr>
+                    rowIdx++;
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="border-0"></td>
+                    <td class="text-end fw-semibold">Ara Toplam:</td>
+                    <td class="text-end fw-semibold">@Model.SubtotalAmount.ToString("N2") TL</td>
+                </tr>
+                <tr>
+                    <td colspan="5" class="border-0"></td>
+                    <td class="text-end fw-semibold">KDV Toplamı:</td>
+                    <td class="text-end fw-semibold">@Model.TaxAmount.ToString("N2") TL</td>
+                </tr>
+                <tr class="table-light">
+                    <td colspan="5" class="border-0"></td>
+                    <td class="text-end fw-bold fs-6">Genel Toplam:</td>
+                    <td class="text-end fw-bold fs-6 text-primary">@Model.TotalAmount.ToString("N2") TL</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- ÖDEME VE KARGO DURUMU -->
+        <div class="row g-3 border-top pt-3 mb-4">
+            <div class="col-6 small">
+                <strong>Ödeme Yöntemi:</strong> @(payment?.PaymentMethod == "cari" ? "Cari Hesap (Açık Hesap)" : payment?.PaymentMethod == "kredi_karti" ? "Kredi Kartı" : "Banka Havalesi / EFT")<br />
+                <strong>Ödeme Durumu:</strong> @(payment?.Status == "tamamlandı" ? "ÖDENDİ" : payment?.Status == "iptal" ? "İPTAL" : "ONAY BEKLİYOR")<br />
+                <strong>Sipariş Durumu:</strong> @Model.Status
+            </div>
+            <div class="col-6 small text-end">
+                @if (shipment != null)
+                {
+                    <strong>Sevkiyat Firması:</strong> @shipment.ShippingCompany<br />
+                    <strong>Takip No:</strong> @shipment.TrackingNumber<br />
+                }
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <div><strong>Not:</strong> @Model.Notes</div>
+                }
+            </div>
+        </div>
+
+        <!-- DİPNOT VE İMZA ALANI -->
+        <div class="border-top pt-4 mt-5">
+            <div class="row text-center text-muted small">
+                <div class="col-4">
+                    <div>Teslim Eden (Depo / Sevk)</div>
+                    <div class="mt-5 border-top pt-1">İmza / Kaşe</div>
+                </div>
+                <div class="col-4">
+                    <div>Taşıyıcı Kargo Yetkilisi</div>
+                    <div class="mt-5 border-top pt-1">İmza / Tarih</div>
+                </div>
+                <div class="col-4">
+                    <div>Teslim Alan (Alıcı)</div>
+                    <div class="mt-5 border-top pt-1">İmza / Kaşe</div>
+                </div>
+            </div>
+            <div class="text-center text-muted mt-4" style="font-size: 11px;">
+                Bu belge EMP Otomotiv elektronik sipariş yönetim sistemi üzerinden oluşturulmuştur.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

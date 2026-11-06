@@ -1,0 +1,425 @@
+@model IEnumerable<EMP.Models.PurchaseOrder>
+@{
+    ViewData["Title"] = "Alım Siparişi Listesi";
+    Layout = "_AdminLayout";
+    var vendors = ViewBag.Vendors as IEnumerable<EMP.Models.Customer>;
+}
+
+<style>
+    .po-list-container {
+        background-color: #ffffff;
+        padding: 20px;
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        color: #333333;
+        min-height: calc(100vh - 60px);
+    }
+
+    /* Page Header Layout */
+    .po-header-wrapper {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        margin-bottom: 20px !important;
+    }
+
+    .po-header-title h4 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 2px;
+    }
+    .po-header-title span {
+        font-size: 11px;
+        color: #888888;
+        display: block;
+    }
+
+    .po-card-box {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .po-filter-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 15px !important;
+        margin-bottom: 12px !important;
+    }
+
+    .po-filter-col {
+        flex: 1 1 calc(25% - 15px) !important;
+        min-width: 180px !important;
+    }
+
+    .po-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #4b5563;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .po-select-teal {
+        background-color: #006978 !important;
+        color: #ffffff !important;
+        border: 1px solid #005662 !important;
+        border-radius: 3px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        padding: 5px 10px !important;
+        width: 100% !important;
+        height: 34px !important;
+    }
+    .po-select-teal option {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    .po-input-white {
+        background-color: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        font-size: 12px !important;
+        border-radius: 3px !important;
+        padding: 5px 10px !important;
+        width: 100% !important;
+        height: 34px !important;
+    }
+
+    /* Buttons */
+    .po-btn-create {
+        background-color: #3197d6 !important;
+        color: white !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        border-radius: 3px !important;
+        padding: 7px 18px !important;
+        border: none !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+    }
+
+    .po-btn-listele {
+        background-color: #3197d6 !important;
+        color: white !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        border-radius: 3px !important;
+        padding: 6px 24px !important;
+        border: none !important;
+        white-space: nowrap !important;
+    }
+
+    /* Action Buttons - Strict Single Horizontal Line */
+    .po-action-group {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+    }
+
+    .po-btn-detay {
+        background-color: #006978 !important;
+        color: white !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        border-radius: 3px !important;
+        padding: 4px 8px !important;
+        border: none !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+    }
+
+    .po-btn-guncelle {
+        background-color: #f59e0b !important;
+        color: white !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        border-radius: 3px !important;
+        padding: 4px 8px !important;
+        border: none !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+    }
+
+    .po-btn-excel {
+        background-color: #3197d6 !important;
+        color: white !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        border-radius: 3px !important;
+        padding: 4px 8px !important;
+        border: none !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+    }
+
+    .po-btn-csv {
+        background-color: #00a0e9 !important;
+        color: white !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        border-radius: 3px !important;
+        padding: 4px 8px !important;
+        border: none !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+    }
+
+    .po-badge-acik {
+        background-color: #44b77c !important;
+        color: white !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        padding: 3px 8px !important;
+        border-radius: 3px !important;
+    }
+
+    .po-badge-kapali {
+        background-color: #9ca3af !important;
+        color: white !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        padding: 3px 8px !important;
+        border-radius: 3px !important;
+    }
+
+    .po-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #e5e7eb;
+        background-color: #ffffff;
+    }
+
+    .po-table th {
+        font-size: 11px;
+        font-weight: 700;
+        color: #374151;
+        vertical-align: middle;
+        background-color: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 10px 8px;
+    }
+
+    .po-table td {
+        font-size: 11px;
+        vertical-align: middle;
+        border: 1px solid #e5e7eb;
+        padding: 8px;
+    }
+</style>
+
+<div class="po-list-container">
+    <div class="page-wrapper">
+        <!-- Page Header -->
+        <div class="po-header-wrapper">
+            <div class="po-header-title">
+                <h4>Alım Siparişi Listesi</h4>
+                <span>Aşağıda bulunan filtreler yardımıyla alım siparişlerini listeleyin</span>
+            </div>
+            <div>
+                <a href="/SiparisTedarik/Create" class="btn po-btn-create">Alım Siparişi Oluştur</a>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <!-- Filter Card -->
+            <div class="po-card-box">
+                <form method="get" asp-action="Index">
+                    <!-- Row 1 -->
+                    <div class="po-filter-row">
+                        <div class="po-filter-col">
+                            <label class="po-label">Satıcı</label>
+                            <select class="form-select po-select-teal" id="SaticiId" name="supplierId">
+                                <option value="-1" selected>Satıcı Seçin...</option>
+                                @if (vendors != null)
+                                {
+                                    foreach (var v in vendors)
+                                    {
+                                        <option value="@v.CustomerId">@v.CustomerNo - @v.CompanyName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="po-filter-col">
+                            <label class="po-label">Sevk Şekli</label>
+                            <select class="form-select po-select-teal" id="SevkSekli" name="sevkSekli">
+                                <option value="-1" selected>Hepsi</option>
+                                <option value="1">MAR</option>
+                                <option value="2">Direk Sevk</option>
+                            </select>
+                        </div>
+                        <div class="po-filter-col">
+                            <label class="po-label">Parça No</label>
+                            <input type="text" class="form-control po-input-white" name="parcaNo" id="ParcaNumarasi">
+                        </div>
+                        <div class="po-filter-col">
+                            <label class="po-label">Sipariş Durumu</label>
+                            <select class="form-select po-input-white" id="DurumId" name="status">
+                                <option value="0" selected>* Hepsi</option>
+                                <option value="Completed">Açık</option>
+                                <option value="Closed">Kapalı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="po-filter-row">
+                        <div class="po-filter-col">
+                            <label class="po-label">Başlangıç Tarihi</label>
+                            <input type="date" class="form-control po-input-white" name="startDate" value="2026-07-05" id="BaslangicTarihiId">
+                        </div>
+                        <div class="po-filter-col">
+                            <label class="po-label">Bitiş Tarihi</label>
+                            <input type="date" class="form-control po-input-white" name="endDate" value="2026-08-05" id="BitisTarihiId">
+                        </div>
+                        <div class="po-filter-col">
+                            <label class="po-label">Ülke</label>
+                            <select class="form-select po-select-teal" id="UlkeId" name="country">
+                                <option value="-1">Ülke Seç...</option>
+                                <option value="213">Türkiye</option>
+                            </select>
+                        </div>
+                        <div class="po-filter-col">
+                            <label class="po-label">Şehir</label>
+                            <input type="text" class="form-control po-input-white" id="SehirId" name="city">
+                        </div>
+                    </div>
+
+                    <!-- Filter Action Button Row -->
+                    <div class="d-flex justify-content-end mt-2">
+                        <button type="submit" class="btn po-btn-listele">Listele</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="po-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 85px;">Sipariş<br> No</th>
+                            <th style="width: 120px;">Sipariş Tarihi</th>
+                            <th style="width: 80px;">Depo</th>
+                            <th style="width: 95px;">Sipariş<br>Türü</th>
+                            <th style="width: 100px;">Satıcı<br> Kodu</th>
+                            <th style="width: 160px;">Satıcı</th>
+                            <th class="text-end" style="width: 90px;">Mal<br> Bedeli</th>
+                            <th>Açıklama</th>
+                            <th class="text-center" style="width: 60px;">Statü</th>
+                            <th class="text-center" style="width: 290px;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var po in Model)
+                            {
+                                var poCode = $"PT{po.PurchaseOrderId:D6}";
+                                var isCompleted = po.Status == "Completed" || po.Status == "Draft";
+                                <tr>
+                                    <td><a asp-action="Detail" asp-route-id="@po.PurchaseOrderId" style="color: #3197d6; font-weight: 700; text-decoration: underline;">@poCode</a></td>
+                                    <td>@(po.OrderDate.HasValue ? po.OrderDate.Value.ToString("dd-MM-yyyy HH:mm") : "03-08-2026 16:42")</td>
+                                    <td>Ankara</td>
+                                    <td>Yurt İç Alım</td>
+                                    <td>320.01.K029</td>
+                                    <td title="@(po.Supplier?.SupplierName ?? "KOLAYPAR OTOMOTİV A.Ş")">
+                                        <span class="text-truncate d-inline-block" style="max-width: 150px;">
+                                            @(po.Supplier?.SupplierName ?? "KOLAYPAR OTOMOTİV A.Ş")
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-bold">@((po.TotalAmount ?? 0m).ToString("N2"))</td>
+                                    <td class="small">@(po.Notes ?? "KOLAYPAR - YURTİÇİ ALIM")</td>
+                                    <td class="text-center">
+                                        @if (isCompleted)
+                                        {
+                                            <span class="po-badge-acik">Açık</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="po-badge-kapali">Kapalı</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="po-action-group">
+                                            <a asp-action="Detail" asp-route-id="@po.PurchaseOrderId" class="btn po-btn-detay">Detay</a>
+                                            @if (isCompleted)
+                                            {
+                                                <a asp-action="Create" class="btn po-btn-guncelle">Güncelle</a>
+                                                <button type="button" class="btn po-btn-excel" onclick="alert('Excel indiriliyor...');">EXCEL AL</button>
+                                                <button type="button" class="btn po-btn-csv" onclick="alert('CSV indiriliyor...');">CSV AL</button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td><a href="#" style="color: #3197d6; font-weight: 700; text-decoration: underline;">PT024476</a></td>
+                                <td>03-08-2026 16:42</td>
+                                <td>IHRACAT</td>
+                                <td>Yurt İç Alım</td>
+                                <td>320.01.K029</td>
+                                <td>KOLAYPAR OTOMOT...</td>
+                                <td class="text-end fw-bold">45.792,00</td>
+                                <td>KOLAYPAR - YURTİÇİ ALIM (ADD-BLUE) - 03.08.2026</td>
+                                <td class="text-center"><span class="po-badge-acik">Açık</span></td>
+                                <td class="text-center">
+                                    <div class="po-action-group">
+                                        <a href="#" class="btn po-btn-detay">Detay</a>
+                                        <a href="#" class="btn po-btn-guncelle">Güncelle</a>
+                                        <button type="button" class="btn po-btn-excel">EXCEL AL</button>
+                                        <button type="button" class="btn po-btn-csv">CSV AL</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><a href="#" style="color: #3197d6; font-weight: 700; text-decoration: underline;">PT024475</a></td>
+                                <td>03-08-2026 12:18</td>
+                                <td>Ankara</td>
+                                <td>Planlama</td>
+                                <td>Voller Stok</td>
+                                <td>Markalar Stok Sip.</td>
+                                <td class="text-end fw-bold">774.300,00</td>
+                                <td>AĞUSTOS 2026 OTOMATİK SİPARİŞ (STOK SİP) - 03.08.2026</td>
+                                <td class="text-center"><span class="po-badge-acik">Açık</span></td>
+                                <td class="text-center">
+                                    <div class="po-action-group">
+                                        <a href="#" class="btn po-btn-detay">Detay</a>
+                                        <a href="#" class="btn po-btn-guncelle">Güncelle</a>
+                                        <button type="button" class="btn po-btn-excel">EXCEL AL</button>
+                                        <button type="button" class="btn po-btn-csv">CSV AL</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><a href="#" style="color: #3197d6; font-weight: 700; text-decoration: underline;">PT024471</a></td>
+                                <td>30-07-2026 12:26</td>
+                                <td>Ankara</td>
+                                <td>Üretim</td>
+                                <td>Voller Stok</td>
+                                <td>Markalar Stok Sip.</td>
+                                <td class="text-end fw-bold">0,00</td>
+                                <td>-</td>
+                                <td class="text-center"><span class="po-badge-kapali">Kapalı</span></td>
+                                <td class="text-center">
+                                    <div class="po-action-group">
+                                        <a href="#" class="btn po-btn-detay">Detay</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

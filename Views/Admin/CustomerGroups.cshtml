@@ -1,0 +1,119 @@
+@model IEnumerable<EMP.Models.CustomerGroup>
+@{
+    ViewData["Title"] = "Müşteri Grupları";
+}
+
+<header class="top-bar">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Grup ara...">
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateCustomerGroup" class="primary-btn text-decoration-none">
+            <i class="fas fa-plus"></i> Yeni Grup Ekle
+        </a>
+    </div>
+</header>
+
+<div class="scroll-area">
+    <div class="welcome-box">
+        <h1>Müşteri Grupları</h1>
+        <p>Müşteri kategorilerini ve bunlara özel indirim oranlarını buradan yönetebilirsiniz.</p>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger" style="background: rgba(240, 68, 56, 0.1); color: #f04438; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(240, 68, 56, 0.2);">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <table class="customer-table">
+        <thead>
+            <tr>
+                <th>Grup Adı</th>
+                <th>İndirim Oranı</th>
+                <th>Müşteri Sayısı</th>
+                <th>Açıklama</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var group in Model)
+            {
+                <tr>
+                    <td>
+                        <div style="font-weight: 600; color: var(--primary);">@group.GroupName</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-success">
+                            %@(group.DiscountRate?.ToString("N2") ?? "0.00")
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">@group.Customers.Count Üye</div>
+                    </td>
+                    <td style="max-width: 300px; font-size: 13px; color: var(--text-secondary);">
+                        @(group.Description ?? "-")
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a asp-action="EditCustomerGroup" asp-route-id="@group.GroupId" class="action-btn" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form asp-action="DeleteCustomerGroup" asp-route-id="@group.GroupId" method="post" onsubmit="return confirm('Bu grubu silmek istediğinize emin misiniz?');" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="action-btn text-danger" title="Sil">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Styles {
+    <style>
+        .customer-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .customer-table th {
+            text-align: left;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .customer-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-success { background: rgba(18, 183, 106, 0.1); color: #12b76a; }
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .action-btn:hover { color: var(--primary); }
+    </style>
+}

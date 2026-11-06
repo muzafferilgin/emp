@@ -1,0 +1,197 @@
+@model EMP.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    Layout = "_AdminLayout";
+    var recentOrders = ViewBag.RecentOrders as IEnumerable<EMP.Models.Order>;
+    var salesLabels = ViewBag.SalesLabels as List<string>;
+    var salesData = ViewBag.SalesData as List<decimal>;
+}
+
+<div class="dashboard-wrapper p-4">
+    <div class="welcome-header mb-4 d-flex justify-content-between align-items-end">
+        <div>
+            <h1 class="fw-bold mb-1">Genel Bakış</h1>
+            <p class="text-muted mb-0">İşletmenizin bugünkü performansı ve kritik stok bilgileri.</p>
+        </div>
+        <div class="date-badge p-2 px-3 rounded-pill bg-white shadow-sm border small fw-bold">
+            <i class="far fa-calendar-alt me-2 text-primary"></i> @DateTime.Now.ToString("dd MMMM yyyy, dddd")
+        </div>
+    </div>
+
+    <!-- METRIC CARDS -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm h-100 border-0 overflow-hidden position-relative" style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); color: white;">
+                <div class="position-relative z-1">
+                    <div class="small text-white-50 text-uppercase fw-bold mb-2">Toplam Ciro</div>
+                    <div class="h2 fw-bold mb-0">@Model.TotalSales.ToString("N0") <small class="fs-6">TL</small></div>
+                    <div class="mt-3 small">
+                        <span class="badge bg-white bg-opacity-25"><i class="fas fa-chart-line me-1"></i> %12 Artış</span>
+                    </div>
+                </div>
+                <i class="fas fa-lira-sign position-absolute end-0 bottom-0 mb-n3 me-n2 display-1 opacity-25"></i>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm h-100 border-0 overflow-hidden position-relative" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                <div class="position-relative z-1">
+                    <div class="small text-white-50 text-uppercase fw-bold mb-2">Kasa Bakiyesi</div>
+                    <div class="h2 fw-bold mb-0">@Model.TotalCashBalance.ToString("N2") <small class="fs-6">TL</small></div>
+                    <div class="mt-3 small">
+                        <span class="badge bg-white bg-opacity-25">@Model.TotalManufacturers Marka Aktif</span>
+                    </div>
+                </div>
+                <i class="fas fa-wallet position-absolute end-0 bottom-0 mb-n3 me-n2 display-1 opacity-25"></i>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm h-100 border-0 overflow-hidden position-relative bg-white border">
+                <div class="position-relative z-1">
+                    <div class="small text-muted text-uppercase fw-bold mb-2">Bekleyen Sipariş</div>
+                    <div class="h2 fw-bold mb-0 text-dark">@Model.PendingOrders</div>
+                    <div class="mt-3 small">
+                        <a asp-action="Orders" class="text-primary text-decoration-none fw-bold">Yönetime Git <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                <i class="fas fa-clock position-absolute end-0 bottom-0 mb-n3 me-n2 display-1 text-light"></i>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm h-100 border-0 overflow-hidden position-relative bg-white border">
+                <div class="position-relative z-1">
+                    <div class="small text-muted text-uppercase fw-bold mb-2">Kritik Stok</div>
+                    <div class="h2 fw-bold mb-0 text-danger">@Model.LowStockAlerts</div>
+                    <div class="mt-3 small">
+                        <span class="text-muted">Düşük seviyeli ürünler</span>
+                    </div>
+                </div>
+                <i class="fas fa-exclamation-circle position-absolute end-0 bottom-0 mb-n3 me-n2 display-1 text-light opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- SALES CHART -->
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 p-4 pb-0 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Satış Analizi (Son 7 Gün)</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-light rounded-pill px-3" data-bs-toggle="dropdown">Haftalık <i class="fas fa-chevron-down ms-1"></i></button>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <canvas id="salesChart" height="280"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 p-4 pb-0">
+                    <h5 class="fw-bold mb-0">Son İşlemler</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="timeline">
+                        @if (recentOrders != null)
+                        {
+                            foreach (var order in recentOrders)
+                            {
+                                <div class="timeline-item d-flex gap-3 mb-4">
+                                    <div class="timeline-icon bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; min-width: 40px;">
+                                        <i class="fas fa-shopping-bag small"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <h6 class="mb-0 fw-bold small">Sipariş #@order.OrderId</h6>
+                                            <span class="text-muted smaller" style="font-size: 11px;">@order.OrderDate?.ToString("HH:mm")</span>
+                                        </div>
+                                        <p class="text-muted small mb-1">@order.User?.FirstName @order.User?.LastName tarafından verildi.</p>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold text-dark small">@order.TotalAmount.ToString("N2") TL</span>
+                                            <span class="badge @(order.Status == "Pending" ? "bg-warning-soft text-warning" : "bg-info-soft text-info") rounded-pill smaller" style="font-size: 10px;">@order.Status</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <a asp-action="Orders" class="btn btn-outline-primary btn-sm w-100 rounded-pill mt-2">Tümünü Gör</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .stat-card { transition: transform 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .smaller { font-size: 0.75rem; }
+        .bg-warning-soft { background: rgba(255, 193, 7, 0.1); }
+        .bg-info-soft { background: rgba(13, 202, 240, 0.1); }
+        
+        .timeline-item { position: relative; }
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            bottom: -25px;
+            width: 1px;
+            background: #f1f1f1;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            const labels = @Html.Raw(Json.Serialize(salesLabels));
+            const data = @Html.Raw(Json.Serialize(salesData));
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Günlük Ciro (TL)',
+                        data: data,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#6366f1',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [5, 5], color: '#f1f1f1', drawBorder: false },
+                            ticks: { font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

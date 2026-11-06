@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Sipariş Başarılı";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 text-center">
+            <div class="card shadow-sm border-0 p-4 p-md-5 rounded-4">
+                <div class="mb-4">
+                    <span class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle" style="width: 80px; height: 80px;">
+                        <i class="fas fa-check-circle fa-3x"></i>
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-2">Siparişiniz Alındı!</h2>
+                <p class="text-muted mb-4">Siparişiniz başarıyla sisteme kaydedildi ve hazırlık aşamasına iletildi.</p>
+                
+                <div class="card bg-light border-0 rounded-3 py-3 px-4 mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-6 text-start">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Sipariş No</small>
+                            <span class="fs-4 fw-bold text-primary">#@ViewBag.OrderId</span>
+                        </div>
+                        <div class="col-6 text-end">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Durum</small>
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-clock me-1"></i> Onay Bekliyor</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border rounded-3 p-3 text-start mb-4 bg-white">
+                    <h6 class="fw-bold mb-2 text-dark"><i class="fas fa-info-circle text-primary me-2"></i>Bilgilendirme</h6>
+                    <ul class="text-muted small mb-0 ps-3">
+                        <li class="mb-1">Sipariş detaylarınız ve faturanız kayıtlı e-posta adresinize iletilmiştir.</li>
+                        <li class="mb-1">Havale / EFT ile ödeme yaptıysanız, dekont açıklamasına <strong>#@ViewBag.OrderId</strong> yazmayı unutmayınız.</li>
+                        <li>Siparişinizin kargo takip kodunu <strong>Sipariş Detayı</strong> sayfasından anlık takip edebilirsiniz.</li>
+                    </ul>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    @if (ViewBag.OrderId != null)
+                    {
+                        <a href="/Account/OrderDetail/@ViewBag.OrderId" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                            <i class="fas fa-box-open me-2"></i>Sipariş Detayını Görüntüle
+                        </a>
+                    }
+                    <div class="row g-2 mt-1">
+                        <div class="col-6">
+                            <a href="/Account/Orders" class="btn btn-outline-secondary w-100 rounded-pill">
+                                <i class="fas fa-list me-1"></i> Tüm Siparişlerim
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/" class="btn btn-outline-primary w-100 rounded-pill">
+                                <i class="fas fa-shopping-cart me-1"></i> Alışverişe Devam Et
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,2922 @@
+@model EMP.Models.AdvancedProductViewModel
+@{
+    ViewData["Title"] = Model.ProductName + " - Stok Detayı";
+    Layout = "_AdminLayout";
+    var stockMovements = ViewBag.StockMovements as IEnumerable<EMP.Models.StockMovement> ?? new List<EMP.Models.StockMovement>();
+    var groupPricings = ViewBag.GroupPricings as IEnumerable<EMP.Models.CustomerGroupPricing> ?? new List<EMP.Models.CustomerGroupPricing>();
+    var customerOrders = ViewBag.CustomerOrders as IEnumerable<EMP.Models.OrderItem> ?? new List<EMP.Models.OrderItem>();
+    var purchaseOrders = ViewBag.PurchaseOrders as IEnumerable<EMP.Models.PurchaseOrderItem> ?? new List<EMP.Models.PurchaseOrderItem>();
+}
+
+@section Styles {
+    <!-- Load local Bootstrap CSS to comply with CSP policies and match design guidelines -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .oem-detail-container {
+            background-color: #101828 !important;
+            color: #f9fafb !important;
+            font-family: 'Inter', 'Outfit', sans-serif;
+            height: 100%;
+            min-height: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header layout styling */
+        .detail-header-card {
+            background-color: #1d2939;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 24px !important;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-circle-teal {
+            background-color: rgba(0, 95, 115, 0.2);
+            color: #0a9396;
+            border: 1px solid rgba(10, 147, 150, 0.3);
+        }
+
+        .oem-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .oem-badge-amber {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .oem-badge-teal {
+            background-color: rgba(10, 147, 150, 0.1);
+            color: #0a9396;
+            border: 1px solid rgba(10, 147, 150, 0.2);
+        }
+
+        .oem-badge-blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        /* Client-side tabs styling */
+        .tabs-nav {
+            background-color: #1d2939;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            flex-shrink: 0;
+            z-index: 15;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .tabs-nav::-webkit-scrollbar {
+            height: 4px;
+        }
+        .tabs-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .tabs-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .tab-nav-btn {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 14px 20px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #98a2b3;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .tab-nav-btn:hover {
+            color: #f9fafb;
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-nav-btn.active {
+            color: #7f56d9;
+            border-bottom-color: #7f56d9;
+            background-color: rgba(127, 86, 217, 0.05);
+        }
+
+        /* Scrollable Tab Content Container */
+        #productForm {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Dedicated Visible Scrollbar on the Right of Tabs */
+        #productForm::-webkit-scrollbar {
+            width: 9px;
+        }
+        #productForm::-webkit-scrollbar-track {
+            background: rgba(16, 24, 40, 0.7);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        #productForm::-webkit-scrollbar-thumb {
+            background: rgba(127, 86, 217, 0.5);
+            border-radius: 4px;
+            border: 1px solid rgba(127, 86, 217, 0.2);
+            transition: background 0.2s;
+        }
+        #productForm::-webkit-scrollbar-thumb:hover {
+            background: rgba(127, 86, 217, 0.85);
+        }
+        #productForm {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(127, 86, 217, 0.5) rgba(16, 24, 40, 0.7);
+        }
+
+        .tab-panel-content {
+            display: none;
+            padding: 24px 24px 80px 24px;
+        }
+
+        .tab-panel-content.active {
+            display: block;
+        }
+
+        /* Cards structure */
+        .oem-card {
+            background-color: #101828;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .oem-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f9fafb;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+        }
+
+        /* Form overrides */
+        .form-control, .form-select, .input-group-text {
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #f9fafb !important;
+            height: 38px !important;
+            font-size: 13px !important;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #7f56d9 !important;
+            box-shadow: 0 0 0 3px rgba(127, 86, 217, 0.25) !important;
+        }
+
+        label {
+            color: #f9fafb !important;
+            font-weight: 500;
+            font-size: 12.5px;
+            margin-bottom: 6px;
+        }
+
+        /* Table custom styling */
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .detail-table th {
+            background-color: #1d2939;
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #98a2b3;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .detail-table td {
+            padding: 14px 16px;
+            font-size: 13.5px;
+            color: #f9fafb;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: #98a2b3;
+        }
+
+        .btn-action-icon {
+            background: none !important;
+            border: none !important;
+            color: #98a2b3 !important;
+            padding: 6px !important;
+            border-radius: 8px !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-action-icon:hover {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            color: #f9fafb !important;
+        }
+
+        /* Select2 Dark Mode Adjustments */
+        .select2-container--default .select2-selection--single {
+            height: 38px !important;
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 36px !important;
+            color: #f9fafb !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px !important;
+        }
+        .select2-dropdown {
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #f9fafb !important;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #7f56d9 !important;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        /* Extra styles for Compatibility & Charts */
+        .compat-search-box {
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 8px;
+            color: #fff !important;
+            padding: 8px 14px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .compat-search-box:focus {
+            border-color: #7f56d9 !important;
+            box-shadow: 0 0 0 3px rgba(127, 86, 217, 0.25) !important;
+        }
+        .compat-brand-card {
+            background-color: #161f30;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .compat-brand-card:hover {
+            border-color: rgba(127, 86, 217, 0.4);
+        }
+        .compat-brand-header {
+            padding: 14px 18px;
+            background: linear-gradient(90deg, rgba(29, 41, 57, 0.95) 0%, rgba(22, 31, 48, 0.95) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 1px solid transparent;
+        }
+        .compat-brand-header:hover {
+            background: linear-gradient(90deg, rgba(35, 50, 70, 0.95) 0%, rgba(26, 38, 58, 0.95) 100%);
+        }
+        .compat-brand-header.expanded {
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+        .compat-brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(127, 86, 217, 0.15);
+            color: #c084fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            border: 1px solid rgba(127, 86, 217, 0.3);
+        }
+        .compat-model-card {
+            background-color: #1d2939;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        .compat-model-header {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+        .compat-model-header:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .compat-model-header.expanded {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background-color: rgba(127, 86, 217, 0.08);
+        }
+        .compat-engine-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        .compat-engine-table th {
+            background-color: rgba(0, 0, 0, 0.25);
+            padding: 8px 12px;
+            color: #98a2b3;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .compat-engine-table td {
+            padding: 9px 12px;
+            color: #f9fafb;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .compat-engine-table tr:last-child td {
+            border-bottom: none;
+        }
+        .compat-engine-table tr:hover td {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+        .kpi-metric-card {
+            background: linear-gradient(135deg, #1d2939 0%, #161f30 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .kpi-metric-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        .kpi-icon-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .chart-container-card {
+            background-color: #161f30;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .time-filter-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #98a2b3;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .time-filter-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        .time-filter-btn.active {
+            background: #7f56d9;
+            border-color: #7f56d9;
+            color: #fff;
+        }
+    </style>
+
+}
+
+<div class="oem-detail-container">
+    <!-- Header Block -->
+    <div class="detail-header-card d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="product-header-img-wrapper" style="width: 52px; height: 52px; background: #ffffff; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)" 
+                     alt="@Model.ProductName" 
+                     style="max-width: 100%; max-height: 100%; object-fit: contain;" 
+                     onerror="this.onerror=null; this.src='/images/no-image.png';" />
+            </div>
+            <div>
+                <h2 class="fs-5 fw-bold mb-0 text-white">@Model.ProductName</h2>
+                <div class="text-xs text-muted font-mono mt-0.5">Ref: @Model.ProductNumber | Marka: @Model.BrandName</div>
+            </div>
+            @if (Model.IsInTdc)
+            {
+                <span class="oem-badge ms-2" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+                    <i class="fas fa-database me-1"></i> Global Ürünü (Korumalı)
+                </span>
+            }
+            else
+            {
+                <span class="oem-badge ms-2" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);">
+                    <i class="fas fa-tag me-1"></i> Lokal / Özel Ürün
+                </span>
+            }
+            <span class="oem-badge oem-badge-teal">Stok: @(Model.StockLocations.Any() ? Model.StockLocations.Sum(l => l.StockQuantity) : (Model.QuantityInStock ?? 0)) Adet</span>
+            @if (Model.CostAnalysis.HasCostData)
+            {
+                <span class="oem-badge oem-badge-purple ms-1" style="background: rgba(147, 51, 234, 0.15); color: #c084fc; border: 1px solid rgba(147, 51, 234, 0.3);" title="Ağırlıklı Ortalama Alış Maliyeti">
+                    <i class="fas fa-coins me-1 text-warning"></i> Ort. Maliyet: ₺@Model.CostAnalysis.AverageCostTRY.ToString("N2")
+                </span>
+                <span class="oem-badge oem-badge-cyan ms-1" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3);" title="Toplam Stok Envanter Değeri">
+                    <i class="fas fa-boxes me-1"></i> Stok Değeri: ₺@Model.CostAnalysis.TotalInventoryValueTRY.ToString("N2")
+                </span>
+            }
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-action="Products" class="btn btn-action-icon" title="Listeye Geri Dön">
+                <i class="fas fa-times fa-lg"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="mx-4 mt-3 alert alert-success border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 bg-success text-white" role="alert" style="flex-shrink: 0;">
+            <i class="fas fa-check-circle"></i>
+            <div>@TempData["Success"]</div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="mx-4 mt-3 alert alert-danger border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 bg-danger text-white" role="alert" style="flex-shrink: 0;">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>@TempData["Error"]</div>
+        </div>
+    }
+
+    
+<script>
+    // Bulletproof Immediate Tab Switching Function
+    window.switchTab = function(tabId) {
+        var buttons = document.querySelectorAll('.tab-nav-btn');
+        for (var i = 0; i < buttons.length; i++) {
+            if (buttons[i].getAttribute('data-tab-target') === tabId) {
+                buttons[i].classList.add('active');
+            } else {
+                buttons[i].classList.remove('active');
+            }
+        }
+        var panels = document.querySelectorAll('.tab-panel-content');
+        for (var j = 0; j < panels.length; j++) {
+            if (panels[j].id === tabId) {
+                panels[j].classList.add('active');
+                panels[j].style.display = 'block';
+            } else {
+                panels[j].classList.remove('active');
+                panels[j].style.display = 'none';
+            }
+        }
+        var scrollContainer = document.getElementById('productForm');
+        if (scrollContainer) {
+            scrollContainer.scrollTop = 0;
+        }
+        if (tabId === 'tabVehicleCompat' && typeof window.loadVehicleCompatibility === 'function') {
+            window.loadVehicleCompatibility();
+        } else if (tabId === 'tabPurchaseChart' && typeof window.initPurchaseCharts === 'function') {
+            setTimeout(window.initPurchaseCharts, 30);
+        } else if (tabId === 'tabSalesChart' && typeof window.initSalesCharts === 'function') {
+            setTimeout(window.initSalesCharts, 30);
+        }
+    };
+</script>
+
+    <!-- Tabs Nav Bar -->
+    <div class="tabs-nav px-4">
+        <button type="button" class="tab-nav-btn active" data-tab-target="tabInfo" onclick="switchTab('tabInfo')">
+            <i class="fas fa-edit"></i> Parça Kartı
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabMovements" onclick="switchTab('tabMovements')">
+            <i class="fas fa-exchange-alt"></i> Parça Hareketleri
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabStock" onclick="switchTab('tabStock')">
+            <i class="fas fa-warehouse"></i> Stok Bilgisi
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabOEM" onclick="switchTab('tabOEM')">
+            <i class="fas fa-barcode"></i> OEM Referans
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabOrders" onclick="switchTab('tabOrders')">
+            <i class="fas fa-shopping-cart"></i> Müşteri Siparişleri
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabPurchase" onclick="switchTab('tabPurchase')">
+            <i class="fas fa-file-invoice"></i> Alım Siparişleri
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabVehicleCompat" onclick="switchTab('tabVehicleCompat')">
+            <i class="fas fa-car-side"></i> Araç Uyumluluk
+            <span id="navCompatCountBadge" class="badge bg-primary-soft text-primary ms-1" style="font-size: 10px; display: none;">0</span>
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabPurchaseChart" onclick="switchTab('tabPurchaseChart')">
+            <i class="fas fa-chart-line"></i> Alım Grafiği
+        </button>
+        <button type="button" class="tab-nav-btn" data-tab-target="tabSalesChart" onclick="switchTab('tabSalesChart')">
+            <i class="fas fa-chart-pie"></i> Satış Grafiği
+        </button>
+    </div>
+
+
+    <form asp-action="EditAdvancedProduct" method="post" id="productForm" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ProductKey" />
+
+        <!-- TAB 1: Parça Kartı (Form) -->
+        <div id="tabInfo" class="tab-panel-content active">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- section 1 -->
+                    <div class="oem-card">
+                        <div class="oem-card-title">1. Parça Tanımı ve Global Bilgileri</div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ProductNumber">Üretici Parça No</label>
+                                <div class="input-group">
+                                    <input asp-for="ProductNumber" class="form-control text-white bg-dark" required placeholder="Örn: 0 986 478 402" />
+                                    <button class="btn btn-outline-primary" type="button" id="btnSearchCatalog">
+                                        <i class="fas fa-search me-1"></i> Katalogda Ara
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ProductNumber" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="AllSupplierId">Parça Markası (Global Marka)</label>
+                                <select asp-for="AllSupplierId" class="form-select select2" id="AllSupplierId">
+                                    <option value="">-- Marka Seçin --</option>
+                                    @foreach (var sup in Model.AllSuppliers ?? new())
+                                    {
+                                        <option value="@sup.SupplierId" data-name="@sup.SupplierName" selected="@(sup.SupplierId == Model.AllSupplierId)">@sup.SupplierName @(sup.IsInTdc ? "" : " (Lokal)")</option>
+                                    }
+                                </select>
+                                <input type="hidden" asp-for="BrandName" id="BrandName" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ProductName">Ürün Adı (Ticari)</label>
+                                <input asp-for="ProductName" class="form-control" required placeholder="Örn: Fren Balatası Ön Takım" />
+                                <span asp-validation-for="ProductName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ProductSubTitle">Ürün Alt Başlığı / Teknik Özet</label>
+                                <input asp-for="ProductSubTitle" class="form-control" placeholder="Hava Kanallı, 5 Delikli" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 p-2 rounded mx-0 align-items-center" style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08) !important;">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch py-1">
+                                    <input class="form-check-input" type="checkbox" id="chkVirtualClone" @(!string.IsNullOrEmpty(Model.CloneProductKey) || !Model.IsInTdc ? "checked" : "") />
+                                    <label class="form-check-label font-weight-bold d-flex align-items-center" for="chkVirtualClone">
+                                        Global Ürününden Klonla (Lokal Ürün)
+                                        <i class="fas fa-info-circle text-muted ms-1" style="cursor: help;" title="Bu yerel ürünün araç uyumluluğu, teknik detaylar, görseller ve OE referansları gibi verilerini mevcut bir Global master ürününden otomatik olarak devralmak için işaretleyin. Lokal ürün adınız korunacaktır."></i>
+                                    </label>
+                                    <input type="hidden" asp-for="IsInTdc" id="IsInTdc" />
+                                </div>
+                            </div>
+                            <div class="col-md-6" id="divCloneProductKey" style="@(!string.IsNullOrEmpty(Model.CloneProductKey) || !Model.IsInTdc ? "" : "display:none;")">
+                                <label class="font-weight-bold text-primary mb-1">Klonlanacak Master Ürün (Global)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="txtCloneSearch" class="form-control border-primary" placeholder="Parça no veya adı ile arayın..." value="@Model.CloneProductKey" autocomplete="off" />
+                                    <input type="hidden" asp-for="CloneProductKey" id="CloneProductKey" />
+                                    @if (Model.CloneProductKey != null)
+                                    {
+                                        <button class="btn btn-outline-secondary" type="button" id="btnClearClone">Temizle</button>
+                                    }
+                                </div>
+                                <div id="cloneSearchResults" class="list-group position-absolute shadow" style="z-index: 1050; display: none; max-height: 200px; overflow-y: auto; width: 90%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="GenericArticleId">Global Ürün Grubu (G-ID)</label>
+                                <select asp-for="GenericArticleId" class="form-select">
+                                    <option value="">-- Seçiniz --</option>
+                                    @foreach (var ga in Model.GenericArticles ?? new())
+                                    {
+                                        <option value="@ga.Id" selected="@(ga.Id == Model.GenericArticleId)">@ga.Name (@ga.Id)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ProductTitle">Global Standart Başlık</label>
+                                <input asp-for="ProductTitle" class="form-control text-muted" placeholder="Fren Diski" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- section 2: Teknik Spesifikasyonlar / Kriterler -->
+                    <div class="oem-card">
+                        <div class="oem-card-title d-flex justify-content-between align-items-center mb-3">
+                            <span>2. Teknik Spesifikasyonlar / Kriterler</span>
+                            <button type="button" class="btn btn-primary btn-sm py-1 px-3" id="btnAddCriteria">
+                                <i class="fas fa-plus me-1"></i> Ekle
+                            </button>
+                        </div>
+                        
+                        <div id="criteriaContainer">
+                            <!-- Template Row -->
+                            <div class="row mb-2 criteria-row d-none" id="criteriaTemplate">
+                                <div class="col-md-5 mb-2 mb-md-0">
+                                    <select name="Criteria[INDEX].CriteriaTypeId" class="form-select form-select-sm">
+                                        <option value="">-- Kriter Seçin --</option>
+                                        @foreach (var type in Model.AvailableCriteriaTypes ?? new())
+                                        {
+                                            <option value="@type.CriteriaTypeId">@type.CriteriaName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-5 mb-2 mb-md-0">
+                                    <input name="Criteria[INDEX].Value" class="form-control form-control-sm" placeholder="Değer (Örn: 280 mm)" />
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm btnRemoveCriteria" title="Sil">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            @if (Model.Criteria != null && Model.Criteria.Any())
+                            {
+                                for (int i = 0; i < Model.Criteria.Count; i++)
+                                {
+                                    <div class="row mb-2 criteria-row">
+                                        <div class="col-md-5 mb-2 mb-md-0">
+                                            <select name="Criteria[@i].CriteriaTypeId" class="form-select form-select-sm">
+                                                <option value="">-- Kriter Seçin --</option>
+                                                @foreach (var type in Model.AvailableCriteriaTypes ?? new())
+                                                {
+                                                    <option value="@type.CriteriaTypeId" selected="@(type.CriteriaTypeId == Model.Criteria[i].CriteriaTypeId)">@type.CriteriaName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5 mb-2 mb-md-0">
+                                            <input name="Criteria[@i].Value" value="@Model.Criteria[i].Value" class="form-control form-control-sm" placeholder="Değer" />
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm btnRemoveCriteria" title="Sil">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- section 3: Depo ve Raf Stok Lokasyonları -->
+                    <div class="oem-card">
+                        <div class="oem-card-title d-flex justify-content-between align-items-center mb-3">
+                            <span>3. Depo ve Raf Stok Lokasyonları</span>
+                            <button type="button" class="btn btn-primary btn-sm py-1 px-3" id="btnAddLocation">
+                                <i class="fas fa-plus me-1"></i> Ekle
+                            </button>
+                        </div>
+                        
+                        <div id="locationContainer">
+                            <!-- Template Row -->
+                            <div class="row mb-2 location-row d-none" id="locationTemplate">
+                                <input type="hidden" name="StockLocations[INDEX].InventoryId" value="0" />
+                                <input type="hidden" name="StockLocations[INDEX].IsDeleted" value="false" class="is-deleted-input" />
+                                <div class="col-md-4 mb-2 mb-md-0">
+                                    <select name="StockLocations[INDEX].WarehouseId" class="form-select form-select-sm ddl-warehouse">
+                                        <option value="">-- Depo Seçin --</option>
+                                        @foreach (var wh in Model.AvailableWarehouses ?? new())
+                                        {
+                                            <option value="@wh.WarehouseId">@wh.WarehouseName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-2 mb-md-0">
+                                    <select name="StockLocations[INDEX].ShelfId" class="form-select form-select-sm ddl-shelf">
+                                        <option value="">-- Raf Seçin --</option>
+                                        @foreach (var sh in Model.AvailableShelves ?? new())
+                                        {
+                                            <option value="@sh.ShelfId" data-warehouse="@sh.WarehouseId">@sh.ShelfName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-2 mb-md-0">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" name="StockLocations[INDEX].StockQuantity" class="form-control form-control-sm text-end" placeholder="Miktar" value="0" />
+                                        <span class="input-group-text py-0" style="font-size: 11px;">Adet</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm btnRemoveLocation" title="Sil">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            @if (Model.StockLocations != null && Model.StockLocations.Any())
+                            {
+                                for (int i = 0; i < Model.StockLocations.Count; i++)
+                                {
+                                    <div class="row mb-2 location-row">
+                                        <input type="hidden" name="StockLocations[@i].InventoryId" value="@Model.StockLocations[i].InventoryId" />
+                                        <input type="hidden" name="StockLocations[@i].IsDeleted" value="false" class="is-deleted-input" />
+                                        <div class="col-md-4 mb-2 mb-md-0">
+                                            <select name="StockLocations[@i].WarehouseId" class="form-select form-select-sm ddl-warehouse">
+                                                <option value="">-- Depo Seçin --</option>
+                                                @foreach (var wh in Model.AvailableWarehouses ?? new())
+                                                {
+                                                    <option value="@wh.WarehouseId" selected="@(wh.WarehouseId == Model.StockLocations[i].WarehouseId)">@wh.WarehouseName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 mb-2 mb-md-0">
+                                            <select name="StockLocations[@i].ShelfId" class="form-select form-select-sm ddl-shelf">
+                                                <option value="">-- Raf Seçin --</option>
+                                                @foreach (var sh in Model.AvailableShelves ?? new())
+                                                {
+                                                    <option value="@sh.ShelfId" data-warehouse="@sh.WarehouseId" selected="@(sh.ShelfId == Model.StockLocations[i].ShelfId)">@sh.ShelfName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 mb-2 mb-md-0">
+                                            <div class="input-group input-group-sm">
+                                                <input type="number" name="StockLocations[@i].StockQuantity" value="@Model.StockLocations[i].StockQuantity" class="form-control form-control-sm text-end" placeholder="Miktar" />
+                                                <span class="input-group-text py-0" style="font-size: 11px;">Adet</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm btnRemoveLocation" title="Sil">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <!-- Ürün Görseli Kartı -->
+                    <div class="oem-card mb-4 text-center">
+                        <div class="oem-card-title d-flex justify-content-between align-items-center mb-2">
+                            <span><i class="fas fa-image text-primary me-1"></i> Ürün Görseli</span>
+                            @if (Model.IsInTdc)
+                            {
+                                <span class="badge bg-primary-soft text-primary" style="font-size: 11px;">Global Orijinal</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning-soft text-warning" style="font-size: 11px;">Lokal Görsel</span>
+                            }
+                        </div>
+                        <div class="p-3 mb-2 d-flex align-items-center justify-content-center position-relative" style="background: #ffffff; min-height: 220px; max-height: 260px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 0 10px rgba(0,0,0,0.04);">
+                            <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)" 
+                                 id="mainProductImage"
+                                 alt="@Model.ProductName" 
+                                 style="max-width: 100%; max-height: 220px; object-fit: contain; transition: transform 0.3s ease; cursor: pointer;"
+                                 onmouseover="this.style.transform='scale(1.05)'"
+                                 onmouseout="this.style.transform='scale(1)'"
+                                 onclick="window.open(this.src, '_blank')"
+                                 title="Büyük boyutta açmak için tıklayın"
+                                 onerror="this.onerror=null; this.src='/images/no-image.png';" />
+                        </div>
+                        
+                        <!-- Upload Input & Button -->
+                        <div class="mt-2">
+                            <input type="file" asp-for="UploadedImage" id="fileImageUpload" class="d-none" accept="image/*" />
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100 py-1.5" onclick="$('#fileImageUpload').click();">
+                                <i class="fas fa-upload me-1"></i> Bilgisayardan Resim Yükle
+                            </button>
+                            <div id="uploadFileStatus" class="text-xs text-info mt-1" style="display: none; font-size: 11px;"></div>
+                            <div class="text-xs text-muted mt-1" style="font-size: 10px;">
+                                Desteklenen formatlar: JPG, PNG, WEBP.
+                            </div>
+                        </div>
+
+                        @if (Model.Images != null && Model.Images.Count > 1)
+                        {
+                            <div class="d-flex gap-2 justify-content-center overflow-auto py-2 mt-2 border-top border-secondary border-opacity-25">
+                                @foreach (var thumb in Model.Images)
+                                {
+                                    <div class="rounded border p-1" style="width: 48px; height: 48px; background: #ffffff; cursor: pointer;" onclick="$('#mainProductImage').attr('src', '@thumb');">
+                                        <img src="@thumb" style="width: 100%; height: 100%; object-fit: contain;" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Maliyet ve Kârlılık Analizi Kartı -->
+                    <div class="oem-card mb-4" style="background: linear-gradient(145deg, rgba(20, 30, 45, 0.8) 0%, rgba(15, 23, 35, 0.95) 100%); border: 1px solid rgba(16, 185, 129, 0.25); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);">
+                        <div class="oem-card-title d-flex justify-content-between align-items-center mb-3">
+                            <span class="d-flex align-items-center gap-2 text-white">
+                                <i class="fas fa-chart-line text-success"></i> Maliyet & Kârlılık Analizi
+                            </span>
+                            @if (Model.CostAnalysis.HasCostData)
+                            {
+                                <span class="badge bg-success-soft text-success px-2 py-1" style="font-size: 11px;">
+                                    <i class="fas fa-check-circle me-1"></i> WAC Aktif
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-soft text-muted px-2 py-1" style="font-size: 11px;">
+                                    Maliyet Verisi Yok
+                                </span>
+                            }
+                        </div>
+
+                        @if (Model.CostAnalysis.HasCostData)
+                        {
+                            <!-- Ortalama Maliyet Hero Box -->
+                            <div class="p-3 rounded-3 mb-3" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2);">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-xs text-white-50 fw-bold">AĞIRLIKLI ORTALAMA MALİYET</span>
+                                    @if (Model.BasePrice > 1 && Model.CostAnalysis.ProfitMarginPercent.HasValue)
+                                    {
+                                        var isProfit = Model.CostAnalysis.ProfitMarginPercent >= 0;
+                                        <span class="badge @(isProfit ? "bg-success" : "bg-danger") text-white fw-bold px-2 py-1" style="font-size: 11px;">
+                                            <i class="fas @(isProfit ? "fa-arrow-up" : "fa-arrow-down") me-1"></i>
+                                            %@Model.CostAnalysis.ProfitMarginPercent.Value.ToString("F1") Kâr Marjı
+                                        </span>
+                                    }
+                                    else if ((Model.BasePrice ?? 0) <= 1)
+                                    {
+                                        <span class="badge bg-warning text-dark fw-bold px-2 py-1" style="font-size: 10px;" title="Liste satış fiyatı girildiğinde kâr marjı hesaplanacaktır">
+                                            <i class="fas fa-info-circle me-1"></i> Satış Fiyatı Girin
+                                        </span>
+                                    }
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h3 class="fs-4 fw-bold text-white mb-0">₺@Model.CostAnalysis.AverageCostTRY.ToString("N2")</h3>
+                                    @if (Model.CostAnalysis.BaseCurrency != "TRY" && Model.CostAnalysis.BaseCurrency != "TL" && Model.CostAnalysis.AverageCostCurrency > 0)
+                                    {
+                                        <span class="fs-6 text-teal font-mono fw-bold">(@Model.CostAnalysis.AverageCostCurrency.ToString("N2") @Model.CostAnalysis.BaseCurrency)</span>
+                                    }
+                                </div>
+                                @if (Model.BasePrice > 1 && Model.CostAnalysis.ProfitAmountTRY.HasValue && Model.CostAnalysis.ProfitAmountTRY > 0)
+                                {
+                                    <div class="text-xs text-success mt-1" style="font-size: 11px;">
+                                        <i class="fas fa-coins me-1"></i> Birim Tahmini Brüt Kâr: <strong>+₺@Model.CostAnalysis.ProfitAmountTRY.Value.ToString("N2")</strong> / Adet
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Detaylı Metrikler Grid -->
+                            <div class="row g-2 text-xs">
+                                <!-- Son Alış -->
+                                <div class="col-6">
+                                    <div class="p-2.5 rounded h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);">
+                                        <div class="text-white-50 fw-semibold mb-1" style="font-size: 11px;"><i class="fas fa-history text-info me-1"></i> Son Alış Maliyeti</div>
+                                        <div class="fw-bold text-white fs-6">
+                                            @if (Model.CostAnalysis.LastPurchaseCost.HasValue)
+                                            {
+                                                <span>@Model.CostAnalysis.LastPurchaseCost.Value.ToString("N2") @Model.CostAnalysis.LastPurchaseCurrency</span>
+                                                @if (Model.CostAnalysis.LastPurchaseCurrency != "TRY")
+                                                {
+                                                    <div class="text-xs text-white-50 font-mono" style="font-size: 10px;">₺@Model.CostAnalysis.LastPurchaseCostTRY.ToString("N2")</div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span>-</span>
+                                            }
+                                        </div>
+                                        <div class="text-white-50 mt-1 text-truncate" style="font-size: 10px;" title="@Model.CostAnalysis.LastSupplierName">
+                                            @(Model.CostAnalysis.LastPurchaseDate?.ToString("dd.MM.yyyy") ?? "-") | @(Model.CostAnalysis.LastSupplierName ?? "-")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Min / Max Alış Aralığı -->
+                                <div class="col-6">
+                                    <div class="p-2.5 rounded h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);">
+                                        <div class="text-white-50 fw-semibold mb-1" style="font-size: 11px;"><i class="fas fa-arrows-alt-v text-warning me-1"></i> Min - Max Alış (TL)</div>
+                                        <div class="fw-bold text-white fs-6">
+                                            <span>₺@(Model.CostAnalysis.MinCostTRY?.ToString("N2") ?? "-")</span>
+                                        </div>
+                                        <div class="text-white-50 mt-1" style="font-size: 10px;">
+                                            Maks: ₺@(Model.CostAnalysis.MaxCostTRY?.ToString("N2") ?? "-")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Toplam Bağlı Sermaye (Envanter Değeri) -->
+                                <div class="col-12">
+                                    <div class="p-2.5 rounded d-flex justify-content-between align-items-center" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);">
+                                        <div>
+                                            <div class="text-white-50 fw-semibold" style="font-size: 11px;"><i class="fas fa-boxes text-primary me-1"></i> Toplam Stok Envanter Değeri</div>
+                                            <div class="text-white-50" style="font-size: 10px;">@Model.CostAnalysis.TotalStockQuantity Adet Mevcut Stok x Ortalama Maliyet</div>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-6 fw-bold text-success">₺@Model.CostAnalysis.TotalInventoryValueTRY.ToString("N2")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="p-3 text-center rounded" style="background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1);">
+                                <i class="fas fa-calculator fa-2x mb-2 text-muted opacity-50"></i>
+                                <div class="text-xs text-white-50">Bu ürün için henüz maliyetli stok girişi veya satın alma kaydı bulunmuyor.</div>
+                                <div class="text-xs text-muted mt-1" style="font-size: 10px;">Yeni stok girişi yapıldığında ortalama maliyet ve kârlılık otomatik hesaplanacaktır.</div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Price and stock options -->
+                    <div class="oem-card">
+                        <div class="oem-card-title">Fiyat, Kategori ve KDV Tercihleri</div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label asp-for="BasePrice">Liste Fiyatı</label>
+                                <div class="input-group">
+                                    <input asp-for="BasePrice" type="number" step="0.01" class="form-control" />
+                                    <select asp-for="BaseCurrency" class="input-group-text py-0" style="font-size: 11px;">
+                                        <option value="TRY">TL</option>
+                                        <option value="EUR">€</option>
+                                        <option value="USD">$</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="TaxRateId">KDV Oranı</label>
+                                <select asp-for="TaxRateId" class="form-select">
+                                    @foreach (var tax in Model.TaxRates ?? new())
+                                    {
+                                        <option value="@tax.TaxRateId" selected="@(tax.TaxRateId == Model.TaxRateId)">@tax.TaxName (%@tax.TaxRate1)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label asp-for="CategoryId">Kategori</label>
+                                <select asp-for="CategoryId" class="form-select">
+                                    <option value="">-- Seçin --</option>
+                                    @foreach (var cat in Model.Categories ?? new())
+                                    {
+                                        <option value="@cat.CategoryId" selected="@(cat.CategoryId == Model.CategoryId)">@cat.CategoryNameTr</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="ManufacturerId">Üretici</label>
+                                <select asp-for="ManufacturerId" class="form-select">
+                                    <option value="">-- Seçin --</option>
+                                    @foreach (var man in Model.Manufacturers ?? new())
+                                    {
+                                        <option value="@man.ManufacturerId" selected="@(man.ManufacturerId == Model.ManufacturerId)">@man.CompanyName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <hr style="border-color: rgba(255,255,255,0.1) !important;" />
+
+                        <div class="oem-card-title text-success mt-2"><i class="fas fa-layer-group me-1"></i> Stok Giriş Tercihleri</div>
+                        <div class="mb-3">
+                            <label asp-for="StockEntryType">Stok Giriş Tipi</label>
+                            <select asp-for="StockEntryType" class="form-select border-success" id="ddlStockEntryType">
+                                <option value="Devir">Devir (Hazır Depo Mevcudu)</option>
+                                <option value="SatınAlma">Satın Alma (Tedarikçiden Alım)</option>
+                            </select>
+                            <div class="text-xs text-muted mt-1" style="font-size:10px;">Devir seçilirse cari veya kasa hareketi oluşmaz.</div>
+                        </div>
+
+                        <div id="divPurchaseOptions" style="display: none;">
+                            <div class="mb-3">
+                                <label asp-for="SelectedVendorId">Satıcı / Tedarikçi *</label>
+                                <select asp-for="SelectedVendorId" class="form-select border-success" id="ddlSelectedVendorId">
+                                    <option value="">-- Satıcı Seçin --</option>
+                                    @if (ViewBag.Vendors != null)
+                                    {
+                                        foreach (var vendor in ViewBag.Vendors)
+                                        {
+                                            <option value="@vendor.CustomerId">@vendor.CompanyName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label asp-for="PurchaseUnitCost">Birim Alış Fiyatı *</label>
+                                    <div class="input-group">
+                                        <input asp-for="PurchaseUnitCost" type="number" step="0.01" class="form-control border-success" id="txtPurchaseUnitCost" placeholder="0.00" />
+                                        <select asp-for="PurchaseCurrency" class="input-group-text border-success py-0" style="font-size: 11px;">
+                                            <option value="TRY">TL</option>
+                                            <option value="EUR">€</option>
+                                            <option value="USD">$</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="PaymentMethod">Ödeme Yöntemi</label>
+                                    <select asp-for="PaymentMethod" class="form-select border-success" id="ddlPaymentMethod">
+                                        <option value="Cari">Cari (Borçlanma)</option>
+                                        <option value="Nakit">Nakit (Kasa Ödemesi)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3" id="divCashDeskSelection" style="display: none;">
+                                <label asp-for="CashDeskId">Ödeme Yapılacak Kasa *</label>
+                                <select asp-for="CashDeskId" class="form-select border-success" id="ddlCashDeskId">
+                                    <option value="">-- Kasa Seçin --</option>
+                                    @if (ViewBag.CashDesks != null)
+                                    {
+                                        foreach (var desk in ViewBag.CashDesks)
+                                        {
+                                            <option value="@desk.CashDeskId">@desk.CashDeskName (@desk.Currency - Bakiye: @desk.CurrentBalance.ToString("N2"))</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success px-4 py-2"><i class="fas fa-save me-1"></i> Değişiklikleri Kaydet</button>
+                            <a asp-action="Products" class="btn btn-outline-secondary py-2">İptal</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- TAB 2: Parça Hareketleri -->
+    <div id="tabMovements" class="tab-panel-content">
+        <div class="oem-card">
+            <div class="oem-card-title d-flex justify-content-between align-items-center mb-3">
+                <span>Stok Giriş / Çıkış Geçmişi</span>
+                <span class="badge bg-primary-soft text-primary" id="movementCountBadge">Toplam @stockMovements.Count() Hareket</span>
+            </div>
+
+            <!-- Tarih Aralığı ve Tip Filtreleme Alanı -->
+            <div class="p-3 mb-3 rounded" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3 col-sm-6">
+                        <label class="form-label text-xs text-muted mb-1" for="movementStartDate">
+                            <i class="fas fa-calendar-alt me-1 text-primary"></i> Başlangıç Tarihi
+                        </label>
+                        <input type="date" id="movementStartDate" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <label class="form-label text-xs text-muted mb-1" for="movementEndDate">
+                            <i class="fas fa-calendar-check me-1 text-primary"></i> Bitiş Tarihi
+                        </label>
+                        <input type="date" id="movementEndDate" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label class="form-label text-xs text-muted mb-1" for="movementTypeFilter">
+                            <i class="fas fa-filter me-1 text-primary"></i> Hareket Tipi
+                        </label>
+                        <select id="movementTypeFilter" class="form-select form-select-sm">
+                            <option value="">Tümü</option>
+                            <option value="Giriş">Giriş</option>
+                            <option value="Çıkış">Çıkış</option>
+                            <option value="Devir">Devir</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 col-sm-6 d-flex gap-2">
+                        <button type="button" id="btnFilterMovements" class="btn btn-primary btn-sm flex-fill" style="height: 38px;">
+                            <i class="fas fa-search me-1"></i> Filtrele
+                        </button>
+                        <button type="button" id="btnResetMovementFilter" class="btn btn-outline-secondary btn-sm" style="height: 38px;" title="Filtreyi Temizle">
+                            <i class="fas fa-undo me-1"></i> Sıfırla
+                        </button>
+                    </div>
+                </div>
+                <!-- Hızlı Tarih Butonları -->
+                <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                    <span class="text-xs text-muted me-1" style="font-size: 11px;">Hızlı Seçim:</span>
+                    <button type="button" class="btn btn-sm btn-outline-dark text-white-50 py-0 px-2 quick-date-btn" data-range="today" style="font-size: 11px; border-color: rgba(255,255,255,0.15);">Bugün</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark text-white-50 py-0 px-2 quick-date-btn" data-range="week" style="font-size: 11px; border-color: rgba(255,255,255,0.15);">Son 7 Gün</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark text-white-50 py-0 px-2 quick-date-btn" data-range="month" style="font-size: 11px; border-color: rgba(255,255,255,0.15);">Bu Ay</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark text-white-50 py-0 px-2 quick-date-btn" data-range="year" style="font-size: 11px; border-color: rgba(255,255,255,0.15);">Bu Yıl</button>
+                    <button type="button" class="btn btn-sm btn-outline-dark text-white-50 py-0 px-2 quick-date-btn" data-range="all" style="font-size: 11px; border-color: rgba(255,255,255,0.15);">Tüm Zamanlar</button>
+                </div>
+            </div>
+
+            @if (stockMovements.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table" id="stockMovementsTable">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Tip</th>
+                                <th>Miktar</th>
+                                <th>Önceki Stok</th>
+                                <th>Yeni Stok</th>
+                                <th>Birim Maliyet</th>
+                                <th>Tedarikçi / Detay</th>
+                                <th>Açıklama / Notlar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in stockMovements)
+                            {
+                                var dateStr = m.MovementDate?.ToString("yyyy-MM-dd") ?? "";
+                                <tr class="movement-row" data-date="@dateStr" data-type="@(m.MovementType ?? "")">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="far fa-clock text-muted"></i>
+                                            <span>@m.MovementDate?.ToString("dd.MM.yyyy HH:mm")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (m.MovementType == "Giriş" || m.MovementType == "Devir")
+                                        {
+                                            <span class="badge bg-success-soft text-success px-2 py-1"><i class="fas fa-arrow-down me-1"></i>@m.MovementType</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-soft text-danger px-2 py-1"><i class="fas fa-arrow-up me-1"></i>@m.MovementType</span>
+                                        }
+                                    </td>
+                                    <td><strong>@m.Quantity Adet</strong></td>
+                                    <td>@m.PreviousStock</td>
+                                    <td><strong>@m.NewStock</strong></td>
+                                    <td>@(m.UnitCost > 0 ? $"{m.UnitCost?.ToString("N2")} {m.Currency}" : "-")</td>
+                                    <td>@(m.Supplier?.SupplierName ?? "-")</td>
+                                    <td>@m.Notes</td>
+                                </tr>
+                            }
+                            <tr id="noMovementsFoundRow" style="display: none;">
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    <i class="fas fa-search fa-2x mb-2 opacity-50"></i>
+                                    <div>Belirtilen tarih aralığında veya kriterlerde stok hareketi bulunamadı.</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-exchange-alt fa-3x mb-3 opacity-25"></i>
+                    <p>Bu ürüne ait henüz herhangi bir stok hareketi kaydı bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 3: Stok Bilgisi (Warehouses and Shelves) -->
+    <div id="tabStock" class="tab-panel-content">
+        @if (Model.CostAnalysis.HasCostData)
+        {
+            <!-- Stat Cards at Top of Tab 3 -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <div class="text-xs text-muted mb-1"><i class="fas fa-boxes text-info me-1"></i> Toplam Fiziksel Stok</div>
+                        <div class="fs-4 fw-bold text-white">@(Model.StockLocations != null && Model.StockLocations.Any() ? Model.StockLocations.Sum(l => l.StockQuantity) : (Model.QuantityInStock ?? 0)) <span class="fs-6 text-muted font-normal">Adet</span></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3" style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <div class="text-xs text-muted mb-1"><i class="fas fa-coins text-success me-1"></i> Ağırlıklı Ortalama Maliyet (WAC)</div>
+                        <div class="fs-4 fw-bold text-success">
+                            ₺@Model.CostAnalysis.AverageCostTRY.ToString("N2")
+                            @if (Model.CostAnalysis.BaseCurrency != "TRY" && Model.CostAnalysis.BaseCurrency != "TL" && Model.CostAnalysis.AverageCostCurrency > 0)
+                            {
+                                <span class="fs-6 text-teal font-mono">(@Model.CostAnalysis.AverageCostCurrency.ToString("N2") @Model.CostAnalysis.BaseCurrency)</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3" style="background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.2);">
+                        <div class="text-xs text-muted mb-1"><i class="fas fa-warehouse text-primary me-1"></i> Toplam Stok Envanter Değeri</div>
+                        <div class="fs-4 fw-bold text-white">₺@Model.CostAnalysis.TotalInventoryValueTRY.ToString("N2")</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="oem-card">
+            <div class="oem-card-title d-flex justify-content-between align-items-center">
+                <span>Depolara Göre Stok Dağılımı ve Envanter Değeri</span>
+                @if (Model.StockLocations != null && Model.StockLocations.Any())
+                {
+                    <span class="badge bg-teal-soft text-teal">@(Model.StockLocations.Count) Lokasyon</span>
+                }
+            </div>
+            @if (Model.StockLocations != null && Model.StockLocations.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Depo Adı</th>
+                                <th>Raf Adı</th>
+                                <th>Stok Miktarı</th>
+                                <th>Satılabilir Miktar</th>
+                                @if (Model.CostAnalysis.HasCostData)
+                                {
+                                    <th>Birim Maliyet</th>
+                                    <th>Toplam Değer (TL)</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var loc in Model.StockLocations)
+                            {
+                                var whName = loc.WarehouseName ?? Model.AvailableWarehouses?.FirstOrDefault(w => w.WarehouseId == loc.WarehouseId)?.WarehouseName ?? "Bilinmeyen Depo";
+                                var shelfName = loc.ShelfName ?? Model.AvailableShelves?.FirstOrDefault(s => s.ShelfId == loc.ShelfId)?.ShelfName ?? "Rafsız";
+                                var rowValue = loc.StockQuantity * Model.CostAnalysis.AverageCostTRY;
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fas fa-warehouse text-info"></i>
+                                            <strong>@whName</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fas fa-cubes text-muted"></i>
+                                            <span>@shelfName</span>
+                                        </div>
+                                    </td>
+                                    <td><strong class="text-white">@loc.StockQuantity Adet</strong></td>
+                                    <td><strong class="text-success">@loc.StockQuantity Adet</strong></td>
+                                    @if (Model.CostAnalysis.HasCostData)
+                                    {
+                                        <td><span class="font-mono text-white-50">₺@Model.CostAnalysis.AverageCostTRY.ToString("N2")</span></td>
+                                        <td><strong class="text-white">₺@rowValue.ToString("N2")</strong></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-warehouse fa-3x mb-3 opacity-25"></i>
+                    <p>Bu ürüne tanımlı herhangi bir depo/raf stok lokasyonu kaydı bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 4: OEM Referans (OE / OES Referans Numaraları) -->
+    <div id="tabOEM" class="tab-panel-content">
+        <div class="oem-card">
+            <div class="oem-card-title d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-barcode text-primary"></i>
+                    <span>OE / OES Referans Numaraları</span>
+                    <span class="badge bg-primary-soft text-primary ms-2" id="oeCountBadge">@(Model.OEReferences?.Count ?? 0) Referans</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm py-1 px-3" id="btnAddOE">
+                    <i class="fas fa-plus me-1"></i> Yeni Referans Ekle
+                </button>
+            </div>
+            
+            <p class="text-xs text-muted mb-3">
+                Bu ürüne ait orijinal üretici parça kodlarını (OEM) ve muadil OE numaralarını ekleyip yönetebilirsiniz.
+            </p>
+
+            <div id="oeContainer">
+                <div class="row mb-2 text-xs text-muted fw-bold px-1 d-none d-md-flex">
+                    <div class="col-md-5">Araç Üreticisi / Marka</div>
+                    <div class="col-md-5">OE / OES Referans Numarası</div>
+                    <div class="col-md-2 text-center">İşlem</div>
+                </div>
+                <div class="row mb-2 oe-row d-none" id="oeTemplate">
+                    <div class="col-md-5 mb-2 mb-md-0"><input name="OEReferences[INDEX].ManufacturerName" class="form-control form-control-sm" placeholder="Marka" /></div>
+                    <div class="col-md-5 mb-2 mb-md-0"><input name="OEReferences[INDEX].OENumber" class="form-control form-control-sm font-mono" placeholder="OE Parça No" /></div>
+                    <div class="col-md-2 text-center"><button type="button" class="btn btn-outline-danger btn-sm btnRemoveOE"><i class="fas fa-trash-alt"></i></button></div>
+                </div>
+                @if (Model.OEReferences != null && Model.OEReferences.Any())
+                {
+                    for (int i = 0; i < Model.OEReferences.Count; i++)
+                    {
+                        <div class="row mb-2 oe-row">
+                            <div class="col-md-5 mb-2 mb-md-0"><input name="OEReferences[@i].ManufacturerName" value="@Model.OEReferences[i].ManufacturerName" class="form-control form-control-sm" /></div>
+                            <div class="col-md-5 mb-2 mb-md-0"><input name="OEReferences[@i].OENumber" value="@Model.OEReferences[i].OENumber" class="form-control form-control-sm font-mono" /></div>
+                            <div class="col-md-2 text-center"><button type="button" class="btn btn-outline-danger btn-sm btnRemoveOE"><i class="fas fa-trash-alt"></i></button></div>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <button type="submit" class="btn btn-success px-4 py-2"><i class="fas fa-save me-1"></i> Değişiklikleri Kaydet</button>
+            </div>
+        </div>
+
+        <div class="oem-card mt-4">
+            <div class="oem-card-title">Müşteri Grubu Bazlı Fiyat ve Kurallar</div>
+            @if (groupPricings.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Müşteri Grubu</th>
+                                <th>Özel Fiyat</th>
+                                <th>Minimum Miktar</th>
+                                <th>Başlangıç Tarihi</th>
+                                <th>Bitiş Tarihi</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var gp in groupPricings)
+                            {
+                                <tr>
+                                    <td><strong>@(gp.Group?.GroupName ?? "Tanımsız")</strong></td>
+                                    <td><strong class="text-success">@gp.Price?.ToString("N2") @gp.Currency</strong></td>
+                                    <td>@gp.MinQuantity Adet</td>
+                                    <td>@gp.ValidFrom.ToShortDateString()</td>
+                                    <td>@(gp.ValidTo?.ToShortDateString() ?? "Süresiz")</td>
+                                    <td>
+                                        @if (gp.IsActive == true && (gp.ValidTo == null || gp.ValidTo >= DateTime.Now))
+                                        {
+                                            <span class="badge bg-success-soft text-success">Aktif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary-soft text-muted">Pasif</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-tags fa-3x mb-3 opacity-25"></i>
+                    <p>Bu ürüne ait özel tanımlanmış bir müşteri grubu fiyatlandırması bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 5: Müşteri Siparişleri -->
+    <div id="tabOrders" class="tab-panel-content">
+        <div class="oem-card">
+            <div class="oem-card-title">Bu Ürünü İçeren B2B Siparişler</div>
+            @if (customerOrders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Sipariş No</th>
+                                <th>Müşteri (Şirket)</th>
+                                <th>Tarih</th>
+                                <th>Miktar</th>
+                                <th>Birim Fiyat</th>
+                                <th>Toplam Tutar</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in customerOrders)
+                            {
+                                <tr>
+                                    <td><strong>#@(item.Order?.OrderId)</strong></td>
+                                    <td>@(item.Order?.User?.Customer?.CompanyName ?? item.Order?.User?.FirstName ?? "Misafir")</td>
+                                    <td>@item.Order?.OrderDate?.ToString("g")</td>
+                                    <td><strong>@item.Quantity Adet</strong></td>
+                                    <td>@item.UnitPrice?.ToString("N2") @item.Currency</td>
+                                    <td><strong>@item.TotalPrice?.ToString("N2") @item.Currency</strong></td>
+                                    <td><span class="badge bg-primary-soft text-primary">@item.Order?.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-shopping-cart fa-3x mb-3 opacity-25"></i>
+                    <p>Bu ürünün yer aldığı henüz hiçbir müşteri siparişi bulunmamaktadır.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 6: Alım Siparişleri (Purchase Orders) -->
+    <div id="tabPurchase" class="tab-panel-content">
+        <div class="oem-card">
+            <div class="oem-card-title">Tedarikçi Satın Alma Siparişleri</div>
+            @if (purchaseOrders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Alım No</th>
+                                <th>Tedarikçi (Satıcı)</th>
+                                <th>Sipariş Tarihi</th>
+                                <th>Beklenen Teslimat</th>
+                                <th>Miktar</th>
+                                <th>Birim Alış Maliyeti</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in purchaseOrders)
+                            {
+                                <tr>
+                                    <td><strong>#@(item.PurchaseOrder?.PurchaseOrderId)</strong></td>
+                                    <td>@(item.PurchaseOrder?.Supplier?.SupplierName ?? "Tedarikçi")</td>
+                                    <td>@(item.PurchaseOrder?.OrderDate?.ToString() ?? "-")</td>
+                                    <td>@(item.PurchaseOrder?.ExpectedDeliveryDate?.ToString() ?? "-")</td>
+                                    <td><strong>@item.Quantity Adet</strong></td>
+                                    <td>@item.UnitCost?.ToString("N2") @(item.PurchaseOrder?.CurrencyCode ?? "TRY")</td>
+                                    <td><span class="badge bg-warning-soft text-warning">@item.PurchaseOrder?.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-file-invoice fa-3x mb-3 opacity-25"></i>
+                    <p>Bu ürünün satın alınmasına ilişkin henüz hiçbir tedarikçi siparişi girilmemiştir.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- TAB 7: Araç Uyumluluk (Vehicle Compatibility) -->
+    <div id="tabVehicleCompat" class="tab-panel-content" style="display: none;">
+        <div class="oem-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                <div>
+                    <h3 class="fs-5 fw-bold text-white mb-1">
+                        <i class="fas fa-car-side text-primary me-2"></i> Araç Uyumluluk Hiyerarşisi
+                    </h3>
+                    <div class="text-muted text-xs">Bu parçanın uyumlu olduğu araç markaları, modelleri ve motor yapıları (Alfabetik Açılır Menü)</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-light" id="btnExpandAllCompat" style="font-size: 12px;">
+                        <i class="fas fa-expand-arrows-alt me-1"></i> Tümünü Genişlet
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCollapseAllCompat" style="font-size: 12px;">
+                        <i class="fas fa-compress-arrows-alt me-1"></i> Tümünü Daralt
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnRefreshCompat" style="font-size: 12px; background-color: #7f56d9; border-color: #7f56d9;">
+                        <i class="fas fa-sync-alt me-1"></i> Yenile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Compatibility Stats & Live Filter -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="p-3 rounded-3" style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2);">
+                        <div class="text-xs text-muted mb-1">Uyumlu Marka Sayısı</div>
+                        <div class="fs-4 fw-bold text-primary" id="statCompatBrands">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 rounded-3" style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.2);">
+                        <div class="text-xs text-muted mb-1">Uyumlu Model Sayısı</div>
+                        <div class="fs-4 fw-bold" style="color: #c084fc;" id="statCompatModels">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 rounded-3" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <div class="text-xs text-muted mb-1">Motor / Varyant Sayısı</div>
+                        <div class="fs-4 fw-bold text-success" id="statCompatEngines">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 rounded-3" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2);">
+                        <div class="text-xs text-muted mb-1">Entegrasyon Durumu</div>
+                        <div class="fs-6 fw-bold text-warning mt-1" id="statCompatSource">Global & Veritabanı</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Search Input -->
+            <div class="mb-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary text-muted" style="border-right: none;">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" id="compatFilterSearch" class="form-control compat-search-box" placeholder="Uyumlu marka (örn: VW, BMW, Mercedes), model (örn: Golf, Passat, C-Class) veya motor ara..." />
+                    <button class="btn btn-outline-secondary" type="button" id="btnClearCompatFilter" title="Filtreyi Temizle">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="compatLoadingState" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 2.5rem; height: 2.5rem; color: #7f56d9 !important;"></div>
+                <div class="text-white fw-semibold">Uyumlu Araçlar Listesi Yükleniyor...</div>
+                <div class="text-muted text-xs mt-1">Global ve veritabanı eşleşmeleri taranıyor</div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="compatEmptyState" class="empty-state d-none">
+                <i class="fas fa-car fa-3x mb-3 text-secondary opacity-50"></i>
+                <h5 class="text-white fw-semibold">Uyumlu Araç Kaydı Bulunamadı</h5>
+                <p class="text-muted text-sm mb-3">Bu parça numarasına ait uyumlu araç bağlantısı sistemde henüz kayıtlı değil.</p>
+                <a asp-action="VehicleCompatibility" asp-route-productKey="@Model.ProductKey" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus me-1"></i> Manuel Araç Uyumluluğu Ekle
+                </a>
+            </div>
+
+            <!-- Tree Accordion Container -->
+            <div id="compatTreeContainer" class="d-none">
+                <!-- Brands and Models dynamically populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 8: Alım Grafiği (Purchase Analytics & Charts) -->
+    <div id="tabPurchaseChart" class="tab-panel-content" style="display: none;">
+        <!-- Purchase KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Toplam Alınan Miktar</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiPurchaseQty">
+                            @(Model.CostAnalysis.TotalPurchasedQuantity > 0 ? Model.CostAnalysis.TotalPurchasedQuantity.ToString("N0") : (purchaseOrders.Any() ? purchaseOrders.Sum(p => p.Quantity ?? 0).ToString("N0") : "0")) <span class="fs-6 text-muted">Adet</span>
+                        </div>
+                        <div class="text-xs text-primary mt-1">
+                            <i class="fas fa-boxes me-1"></i> Toplam @(Model.CostAnalysis.TotalPurchaseCount > 0 ? Model.CostAnalysis.TotalPurchaseCount : purchaseOrders.Count()) Alım Hareketi
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">
+                        <i class="fas fa-dolly"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Ağırlıklı Ort. Maliyet</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiPurchaseAvgCost">
+                            ₺@Model.CostAnalysis.AverageCostTRY.ToString("N2")
+                        </div>
+                        <div class="text-xs text-success mt-1">
+                            <i class="fas fa-calculator me-1"></i> @Model.CostAnalysis.BaseCurrency Bazında
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Son Alım Fiyatı</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiPurchaseLastCost">
+                            ₺@Model.CostAnalysis.LastPurchaseCostTRY.ToString("N2")
+                        </div>
+                        <div class="text-xs text-info mt-1 text-truncate" style="max-width: 180px;" title="@Model.CostAnalysis.LastSupplierName">
+                            <i class="fas fa-truck me-1"></i> @(string.IsNullOrEmpty(Model.CostAnalysis.LastSupplierName) ? "Tedarikçi" : Model.CostAnalysis.LastSupplierName)
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3);">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Toplam Alım Tutarı</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiPurchaseTotalSpend">
+                            @{
+                                decimal totalSpend = Model.CostAnalysis.TotalPurchasedQuantity * Model.CostAnalysis.AverageCostTRY;
+                            }
+                            ₺@totalSpend.ToString("N2")
+                        </div>
+                        <div class="text-xs text-warning mt-1">
+                            <i class="fas fa-wallet me-1"></i> Min: ₺@(Model.CostAnalysis.MinCostTRY?.ToString("N2") ?? "0.00") | Max: ₺@(Model.CostAnalysis.MaxCostTRY?.ToString("N2") ?? "0.00")
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase Charts Row -->
+        <div class="row g-3 mb-4">
+            <!-- Main Trend Chart -->
+            <div class="col-lg-8">
+                <div class="chart-container-card h-100">
+                    <div class="chart-header-row">
+                        <div>
+                            <h4 class="fs-6 fw-bold text-white mb-1">
+                                <i class="fas fa-chart-area text-primary me-2"></i> Satın Alma Fiyat & Miktar Trendi
+                            </h4>
+                            <div class="text-muted text-xs">Zaman bazında birim alış maliyetleri (₺) ve sipariş hacimleri</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="time-filter-btn active" data-target="purchase" data-range="all">Tümü</button>
+                            <button type="button" class="time-filter-btn" data-target="purchase" data-range="1y">1 Yıl</button>
+                            <button type="button" class="time-filter-btn" data-target="purchase" data-range="6m">6 Ay</button>
+                            <button type="button" class="time-filter-btn" data-target="purchase" data-range="30d">30 Gün</button>
+                        </div>
+                    </div>
+                    <div style="height: 320px; position: relative;">
+                        <canvas id="purchaseTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supplier Shares Chart -->
+            <div class="col-lg-4">
+                <div class="chart-container-card h-100">
+                    <div class="chart-header-row">
+                        <div>
+                            <h4 class="fs-6 fw-bold text-white mb-1">
+                                <i class="fas fa-chart-pie text-purple me-2" style="color: #c084fc;"></i> Tedarikçi Dağılımı
+                            </h4>
+                            <div class="text-muted text-xs">Satın alma adetlerinin tedarikçilere göre oranı</div>
+                        </div>
+                    </div>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="purchaseSupplierChart"></canvas>
+                    </div>
+                    <div id="purchaseSupplierLegend" class="mt-3 text-xs" style="max-height: 80px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Purchase Volume Bar Chart -->
+        <div class="chart-container-card mb-4">
+            <div class="chart-header-row">
+                <div>
+                    <h4 class="fs-6 fw-bold text-white mb-1">
+                        <i class="fas fa-chart-bar text-warning me-2"></i> Aylık Satın Alma Hacmi ve Harcama
+                    </h4>
+                    <div class="text-muted text-xs">Ay bazında toplam tedarik edilen adet ve harcanan bütçe</div>
+                </div>
+            </div>
+            <div style="height: 280px; position: relative;">
+                <canvas id="purchaseMonthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 9: Satış Grafiği (Sales Analytics & Charts) -->
+    <div id="tabSalesChart" class="tab-panel-content" style="display: none;">
+        <!-- Sales KPI Cards -->
+        @{
+            int totalSoldQty = customerOrders.Sum(o => o.Quantity ?? 0);
+            decimal totalRevenueTRY = customerOrders.Sum(o => o.TotalPrice ?? 0);
+            decimal avgSalePriceTRY = totalSoldQty > 0 ? (totalRevenueTRY / totalSoldQty) : (Model.BasePrice ?? 0);
+            decimal totalCostForSales = totalSoldQty * Model.CostAnalysis.AverageCostTRY;
+            decimal estimatedProfit = totalRevenueTRY - totalCostForSales;
+            decimal estimatedMarginPercent = totalRevenueTRY > 0 ? (estimatedProfit / totalRevenueTRY) * 100m : 0;
+        }
+        <div class="row g-3 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Toplam Satılan Adet</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiSalesQty">
+                            @totalSoldQty.ToString("N0") <span class="fs-6 text-muted">Adet</span>
+                        </div>
+                        <div class="text-xs text-cyan mt-1" style="color: #22d3ee;">
+                            <i class="fas fa-shopping-bag me-1"></i> Toplam @customerOrders.Count() Satış Siparişi
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3);">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Toplam Satış Cirosu</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiSalesRevenue">
+                            ₺@totalRevenueTRY.ToString("N2")
+                        </div>
+                        <div class="text-xs text-success mt-1">
+                            <i class="fas fa-arrow-trend-up me-1"></i> Ort. Satış: ₺@avgSalePriceTRY.ToString("N2")
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Tahmini Brüt Kâr</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiSalesProfit">
+                            ₺@estimatedProfit.ToString("N2")
+                        </div>
+                        <div class="text-xs @(estimatedMarginPercent >= 0 ? "text-success" : "text-danger") mt-1">
+                            <i class="fas fa-percentage me-1"></i> Kâr Marjı: % @estimatedMarginPercent.ToString("N1")
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3);">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="kpi-metric-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-xs text-muted text-uppercase fw-semibold mb-1">Müşteri / Cari Sayısı</div>
+                        <div class="fs-4 fw-bold text-white mb-0" id="kpiSalesCustomers">
+                            @{
+                                var distinctCustCount = customerOrders.Select(o => o.Order?.User?.Customer?.CompanyName ?? o.Order?.User?.FirstName ?? "Misafir").Distinct().Count();
+                            }
+                            @distinctCustCount <span class="fs-6 text-muted">Farklı Cari</span>
+                        </div>
+                        <div class="text-xs text-primary mt-1">
+                            <i class="fas fa-users me-1"></i> B2B Portal Siparişleri
+                        </div>
+                    </div>
+                    <div class="kpi-icon-badge" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Charts Row -->
+        <div class="row g-3 mb-4">
+            <!-- Main Sales Trend Chart -->
+            <div class="col-lg-8">
+                <div class="chart-container-card h-100">
+                    <div class="chart-header-row">
+                        <div>
+                            <h4 class="fs-6 fw-bold text-white mb-1">
+                                <i class="fas fa-chart-line text-info me-2"></i> Satış Cirosu & Miktar Trendi
+                            </h4>
+                            <div class="text-muted text-xs">Tarih bazında gerçekleşen satış ciroları ve teslim edilen parça adetleri</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="time-filter-btn active" data-target="sales" data-range="all">Tümü</button>
+                            <button type="button" class="time-filter-btn" data-target="sales" data-range="1y">1 Yıl</button>
+                            <button type="button" class="time-filter-btn" data-target="sales" data-range="6m">6 Ay</button>
+                            <button type="button" class="time-filter-btn" data-target="sales" data-range="30d">30 Gün</button>
+                        </div>
+                    </div>
+                    <div style="height: 320px; position: relative;">
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Customers Chart -->
+            <div class="col-lg-4">
+                <div class="chart-container-card h-100">
+                    <div class="chart-header-row">
+                        <div>
+                            <h4 class="fs-6 fw-bold text-white mb-1">
+                                <i class="fas fa-trophy text-warning me-2"></i> En Çok Alan Cariler
+                            </h4>
+                            <div class="text-muted text-xs">Bu ürünü en yüksek hacimle satın alan müşteriler</div>
+                        </div>
+                    </div>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="salesCustomerChart"></canvas>
+                    </div>
+                    <div id="salesCustomerLegend" class="mt-3 text-xs" style="max-height: 80px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Sales Bar Chart -->
+        <div class="chart-container-card mb-4">
+            <div class="chart-header-row">
+                <div>
+                    <h4 class="fs-6 fw-bold text-white mb-1">
+                        <i class="fas fa-calendar-alt text-success me-2"></i> Aylık Satış Hacmi ve Ciro Performansı
+                    </h4>
+                    <div class="text-muted text-xs">Ay bazında satılan parça adetleri ve elde edilen toplam hasılat</div>
+                </div>
+            </div>
+            <div style="height: 280px; position: relative;">
+                <canvas id="salesMonthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</form>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        // -------------------------------------------------------------
+        // Raw Data from Backend for Chart.js Visualizations (Safe JSON)
+        // -------------------------------------------------------------
+        @{
+            var serializedPurchases = stockMovements
+                .Where(x => (x.MovementType == "Giriş" || x.MovementType == "SatınAlma" || x.MovementType == "Devir") && (x.Quantity ?? 0) > 0)
+                .Select(m => new {
+                    date = m.MovementDate.HasValue ? m.MovementDate.Value.ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"),
+                    qty = m.Quantity ?? 0,
+                    unitCost = m.UnitCost ?? 0,
+                    totalCost = (m.Quantity ?? 0) * (m.UnitCost ?? 0),
+                    currency = m.Currency ?? "TRY",
+                    supplier = m.Supplier != null ? m.Supplier.SupplierName : "Tedarikçi"
+                }).ToList();
+
+            if (!serializedPurchases.Any() && purchaseOrders.Any())
+            {
+                serializedPurchases = purchaseOrders.Select(po => new {
+                    date = po.PurchaseOrder != null && po.PurchaseOrder.OrderDate.HasValue ? po.PurchaseOrder.OrderDate.Value.ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"),
+                    qty = po.Quantity ?? 0,
+                    unitCost = po.UnitCost ?? 0,
+                    totalCost = (po.Quantity ?? 0) * (po.UnitCost ?? 0),
+                    currency = po.PurchaseOrder != null ? po.PurchaseOrder.CurrencyCode ?? "TRY" : "TRY",
+                    supplier = po.PurchaseOrder != null && po.PurchaseOrder.Supplier != null ? po.PurchaseOrder.Supplier.SupplierName : "Tedarikçi"
+                }).ToList();
+            }
+
+            var serializedSales = customerOrders.Select(o => new {
+                date = o.Order != null && o.Order.OrderDate.HasValue ? o.Order.OrderDate.Value.ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"),
+                qty = o.Quantity ?? 0,
+                unitPrice = o.UnitPrice ?? 0,
+                totalPrice = o.TotalPrice ?? 0,
+                currency = o.Currency ?? "TRY",
+                customer = o.Order != null && o.Order.User != null && o.Order.User.Customer != null ? o.Order.User.Customer.CompanyName : (o.Order != null && o.Order.User != null ? o.Order.User.FirstName ?? "Misafir" : "Misafir")
+            }).ToList();
+
+            if (!serializedSales.Any())
+            {
+                serializedSales = stockMovements
+                    .Where(x => (x.MovementType == "Çıkış" || x.MovementType == "Satış") && (x.Quantity ?? 0) > 0)
+                    .Select(m => new {
+                        date = m.MovementDate.HasValue ? m.MovementDate.Value.ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"),
+                        qty = m.Quantity ?? 0,
+                        unitPrice = m.UnitCost ?? Model.BasePrice ?? 0,
+                        totalPrice = (m.Quantity ?? 0) * (m.UnitCost ?? Model.BasePrice ?? 0),
+                        currency = m.Currency ?? "TRY",
+                        customer = "B2B Müşteri"
+                    }).ToList();
+            }
+        }
+
+        window.purchaseDataRaw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(serializedPurchases));
+        window.salesDataRaw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(serializedSales));
+        window.averageCostTRY = @((Model.CostAnalysis.AverageCostTRY).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        window.basePriceVal = @((Model.BasePrice ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+        // -------------------------------------------------------------
+        // TAB 7: Vehicle Compatibility Hierarchy Logic (Optimized)
+        // -------------------------------------------------------------
+        var compatDataLoaded = false;
+        var compatTreeData = [];
+        var compatIsLoading = false;
+
+        function formatYearRange(start, end) {
+            function parsePart(str) {
+                if (!str || str.length < 4) return '';
+                if (str.length >= 6) {
+                    return str.substring(4, 6) + '/' + str.substring(0, 4);
+                }
+                return str;
+            }
+            var s = parsePart(start);
+            var e = parsePart(end);
+            if (s && e) return s + ' - ' + e;
+            if (s) return s + ' - Günümüz';
+            if (e) return '... - ' + e;
+            return '-';
+        }
+
+        window.loadVehicleCompatibility = function(forceReload) {
+            if ((compatDataLoaded && !forceReload) || compatIsLoading) return;
+
+            compatIsLoading = true;
+            $('#compatLoadingState').removeClass('d-none');
+            $('#compatEmptyState').addClass('d-none');
+            $('#compatTreeContainer').addClass('d-none');
+
+            var productKey = '@Model.ProductKey';
+
+            $.ajax({
+                url: '/yoneticim/GetProductCompatibilityData/' + encodeURIComponent(productKey),
+                type: 'GET',
+                dataType: 'json',
+                timeout: 25000
+            }).done(function(res) {
+                compatIsLoading = false;
+                $('#compatLoadingState').addClass('d-none');
+                
+                var items = (res && res.data) ? res.data : [];
+                if (!items || items.length === 0) {
+                    // Fallback to /Home/GetCompatibleVehicles
+                    $.getJSON('/Home/GetCompatibleVehicles', { productKey: productKey }).done(function(homeCars) {
+                        if (homeCars && homeCars.length > 0) {
+                            renderCompatTree(homeCars);
+                        } else {
+                            $('#compatEmptyState').removeClass('d-none');
+                        }
+                    }).fail(function() {
+                        $('#compatEmptyState').removeClass('d-none');
+                    });
+                    return;
+                }
+
+                renderCompatTree(items);
+            }).fail(function() {
+                compatIsLoading = false;
+                // Fallback attempt
+                $.getJSON('/Home/GetCompatibleVehicles', { productKey: productKey }).done(function(homeCars) {
+                    $('#compatLoadingState').addClass('d-none');
+                    if (homeCars && homeCars.length > 0) {
+                        renderCompatTree(homeCars);
+                    } else {
+                        $('#compatEmptyState').removeClass('d-none');
+                    }
+                }).fail(function() {
+                    $('#compatLoadingState').addClass('d-none');
+                    $('#compatEmptyState').removeClass('d-none');
+                });
+            });
+        };
+
+        function renderCompatTree(items) {
+            compatDataLoaded = true;
+            compatTreeData = items;
+
+            // Group: Manufacturer -> Model -> Engines
+            var grouped = {};
+            var totalEngines = items.length;
+            var totalModelsSet = new Set();
+            var totalBrandsSet = new Set();
+
+            items.forEach(function(item) {
+                var mfg = (item.manufacturerName || 'DİĞER').trim().toUpperCase();
+                var model = (item.modelName || 'Diğer Model').trim();
+
+                totalBrandsSet.add(mfg);
+                totalModelsSet.add(mfg + ':::' + model);
+
+                if (!grouped[mfg]) grouped[mfg] = {};
+                if (!grouped[mfg][model]) grouped[mfg][model] = [];
+
+                grouped[mfg][model].push(item);
+            });
+
+            // Update stats
+            $('#statCompatBrands').text(totalBrandsSet.size);
+            $('#statCompatModels').text(totalModelsSet.size);
+            $('#statCompatEngines').text(totalEngines);
+            $('#navCompatCountBadge').text(totalBrandsSet.size).show();
+
+            var sortedBrands = Object.keys(grouped).sort();
+            var fullHtml = '';
+
+            sortedBrands.forEach(function(brandName, bIdx) {
+                var modelsObj = grouped[brandName];
+                var sortedModels = Object.keys(modelsObj).sort();
+                var brandEngineCount = 0;
+                sortedModels.forEach(function(m) { brandEngineCount += modelsObj[m].length; });
+
+                var brandCardId = 'compatBrand_' + bIdx;
+                var brandBodyId = 'compatBrandBody_' + bIdx;
+
+                fullHtml += '<div class="compat-brand-card" data-brand="' + brandName + '" id="' + brandCardId + '">';
+                fullHtml += '  <div class="compat-brand-header" onclick="toggleBrandCollapse(\'' + brandBodyId + '\', this)">';
+                fullHtml += '    <div class="d-flex align-items-center gap-3">';
+                fullHtml += '      <div class="compat-brand-icon"><i class="fas fa-car"></i></div>';
+                fullHtml += '      <div>';
+                fullHtml += '        <span class="fs-6 fw-bold text-white brand-title-text">' + brandName + '</span>';
+                fullHtml += '        <span class="badge bg-primary-soft text-primary ms-2" style="font-size: 11px;">' + sortedModels.length + ' Uyumlu Model</span>';
+                fullHtml += '        <span class="badge bg-purple-soft ms-1" style="color: #c084fc; background: rgba(168,85,247,0.15); font-size: 11px;">' + brandEngineCount + ' Motor / Varyant</span>';
+                fullHtml += '      </div>';
+                fullHtml += '    </div>';
+                fullHtml += '    <div class="d-flex align-items-center gap-2">';
+                fullHtml += '      <i class="fas fa-chevron-down text-muted transition-icon" style="transition: transform 0.2s;"></i>';
+                fullHtml += '    </div>';
+                fullHtml += '  </div>';
+                fullHtml += '  <div id="' + brandBodyId + '" class="p-3 d-none" style="background-color: #121927;">';
+
+                sortedModels.forEach(function(modelName, mIdx) {
+                    var enginesList = modelsObj[modelName];
+                    var modelCardId = 'compatModel_' + bIdx + '_' + mIdx;
+                    var modelBodyId = 'compatModelBody_' + bIdx + '_' + mIdx;
+
+                    var startYears = enginesList.map(function(e) { return e.constructionIntervalStart; }).filter(Boolean);
+                    var endYears = enginesList.map(function(e) { return e.constructionIntervalEnd; }).filter(Boolean);
+                    var minStart = startYears.length > 0 ? startYears.sort()[0] : null;
+                    var maxEnd = endYears.length > 0 ? endYears.sort()[endYears.length - 1] : null;
+                    var yearSpanText = formatYearRange(minStart, maxEnd);
+
+                    fullHtml += '    <div class="compat-model-card mb-2" data-model="' + modelName + '" id="' + modelCardId + '">';
+                    fullHtml += '      <div class="compat-model-header" onclick="toggleModelCollapse(\'' + modelBodyId + '\', this)">';
+                    fullHtml += '        <div class="d-flex align-items-center gap-2">';
+                    fullHtml += '          <i class="fas fa-shield-alt text-muted" style="font-size: 12px;"></i>';
+                    fullHtml += '          <span class="fw-semibold text-white model-title-text">' + modelName + '</span>';
+                    if (yearSpanText !== '-') {
+                        fullHtml += '      <span class="badge bg-secondary-soft text-muted font-mono" style="font-size: 10.5px;">' + yearSpanText + '</span>';
+                    }
+                    fullHtml += '        </div>';
+                    fullHtml += '        <div class="d-flex align-items-center gap-2">';
+                    fullHtml += '          <span class="badge bg-info-soft text-info" style="font-size: 11px;">' + enginesList.length + ' Varyant</span>';
+                    fullHtml += '          <i class="fas fa-chevron-down text-muted transition-icon" style="font-size: 11px; transition: transform 0.2s;"></i>';
+                    fullHtml += '        </div>';
+                    fullHtml += '      </div>';
+                    fullHtml += '      <div id="' + modelBodyId + '" class="d-none" style="background-color: #172033;">';
+                    fullHtml += '        <div class="table-responsive">';
+                    fullHtml += '          <table class="compat-engine-table">';
+                    fullHtml += '            <thead>';
+                    fullHtml += '              <tr>';
+                    fullHtml += '                <th style="width: 25%;">Motor / Model Tipi</th>';
+                    fullHtml += '                <th style="width: 20%;">Motor Kodu</th>';
+                    fullHtml += '                <th style="width: 20%;">Güç / Performans</th>';
+                    fullHtml += '                <th style="width: 20%;">Üretim Yılları</th>';
+                    fullHtml += '                <th class="text-end" style="width: 15%;">Kaynak</th>';
+                    fullHtml += '              </tr>';
+                    fullHtml += '            </thead>';
+                    fullHtml += '            <tbody>';
+
+                    enginesList.forEach(function(eng) {
+                        var engineName = eng.typeEngineName || 'Standart Motor';
+                        var engineCode = eng.engineCode || '-';
+                        var power = '';
+                        if (eng.powerKw || eng.powerHp) {
+                            power = (eng.powerKw ? eng.powerKw + ' kW' : '') + (eng.powerKw && eng.powerHp ? ' / ' : '') + (eng.powerHp ? eng.powerHp + ' HP' : '');
+                        } else {
+                            power = '-';
+                        }
+                        var engYears = formatYearRange(eng.constructionIntervalStart, eng.constructionIntervalEnd);
+                        var sourceBadge = (eng.source === 'TecDoc' || eng.source === 'Global' || (eng.source && eng.source.indexOf('Global') !== -1))
+                            ? '<span class="badge bg-amber-soft text-warning" style="background: rgba(245,158,11,0.15); font-size: 10px;"><i class="fas fa-bolt me-1"></i> Global</span>'
+                            : '<span class="badge bg-success-soft text-success" style="background: rgba(16,185,129,0.15); font-size: 10px;"><i class="fas fa-database me-1"></i> Lokal</span>';
+
+                        fullHtml += '          <tr class="compat-engine-row-tr" data-engine="' + engineName + '">';
+                        fullHtml += '            <td>';
+                        fullHtml += '              <div class="fw-semibold text-white engine-title-text"><i class="fas fa-cog text-muted me-1.5" style="font-size: 11px;"></i> ' + engineName + '</div>';
+                        if (eng.fuelType) {
+                            fullHtml += '          <span class="text-muted" style="font-size: 10.5px;">' + eng.fuelType + '</span>';
+                        }
+                        fullHtml += '            </td>';
+                        fullHtml += '            <td class="font-mono text-muted">' + engineCode + '</td>';
+                        fullHtml += '            <td class="text-white">' + power + '</td>';
+                        fullHtml += '            <td class="font-mono text-muted">' + engYears + '</td>';
+                        fullHtml += '            <td class="text-end">' + sourceBadge + '</td>';
+                        fullHtml += '          </tr>';
+                    });
+
+                    fullHtml += '            </tbody>';
+                    fullHtml += '          </table>';
+                    fullHtml += '        </div>';
+                    fullHtml += '      </div>';
+                    fullHtml += '    </div>';
+                });
+
+                fullHtml += '  </div>';
+                fullHtml += '</div>';
+            });
+
+            var $container = $('#compatTreeContainer');
+            $container.html(fullHtml).removeClass('d-none');
+        }
+
+        window.toggleBrandCollapse = function(bodyId, headerEl) {
+            var $body = $('#' + bodyId);
+            var $icon = $(headerEl).find('.transition-icon');
+            if ($body.hasClass('d-none')) {
+                $body.removeClass('d-none');
+                $(headerEl).addClass('expanded');
+                $icon.css('transform', 'rotate(180deg)');
+            } else {
+                $body.addClass('d-none');
+                $(headerEl).removeClass('expanded');
+                $icon.css('transform', 'rotate(0deg)');
+            }
+        };
+
+        window.toggleModelCollapse = function(bodyId, headerEl) {
+            var $body = $('#' + bodyId);
+            var $icon = $(headerEl).find('.transition-icon');
+            if ($body.hasClass('d-none')) {
+                $body.removeClass('d-none');
+                $(headerEl).addClass('expanded');
+                $icon.css('transform', 'rotate(180deg)');
+            } else {
+                $body.addClass('d-none');
+                $(headerEl).removeClass('expanded');
+                $icon.css('transform', 'rotate(0deg)');
+            }
+        };
+
+        // Debounced Live Filter
+        var filterTimer = null;
+        $(document).on('input', '#compatFilterSearch', function() {
+            clearTimeout(filterTimer);
+            var q = $(this).val().toLowerCase().trim();
+            filterTimer = setTimeout(function() {
+                if (!q) {
+                    $('.compat-brand-card, .compat-model-card, .compat-engine-row-tr').show();
+                    return;
+                }
+
+                $('.compat-brand-card').each(function() {
+                    var brandName = ($(this).data('brand') || '').toLowerCase();
+                    var brandMatch = brandName.indexOf(q) > -1;
+                    var anyModelMatch = false;
+
+                    $(this).find('.compat-model-card').each(function() {
+                        var modelName = ($(this).data('model') || '').toLowerCase();
+                        var modelMatch = modelName.indexOf(q) > -1;
+                        var anyEngineMatch = false;
+
+                        $(this).find('.compat-engine-row-tr').each(function() {
+                            var engineName = ($(this).data('engine') || '').toLowerCase();
+                            var text = $(this).text().toLowerCase();
+                            if (engineName.indexOf(q) > -1 || text.indexOf(q) > -1) {
+                                $(this).show();
+                                anyEngineMatch = true;
+                            } else if (brandMatch || modelMatch) {
+                                $(this).show();
+                            } else {
+                                $(this).hide();
+                            }
+                        });
+
+                        if (modelMatch || anyEngineMatch || brandMatch) {
+                            $(this).show();
+                            anyModelMatch = true;
+                            $(this).find('> div:last-child').removeClass('d-none');
+                            $(this).find('.compat-model-header').addClass('expanded');
+                        } else {
+                            $(this).hide();
+                        }
+                    });
+
+                    if (brandMatch || anyModelMatch) {
+                        $(this).show();
+                        $(this).find('> div:last-child').removeClass('d-none');
+                        $(this).find('.compat-brand-header').addClass('expanded');
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            }, 100);
+        });
+
+        $(document).on('click', '#btnClearCompatFilter', function() {
+            $('#compatFilterSearch').val('').trigger('input');
+        });
+
+        $(document).on('click', '#btnExpandAllCompat', function() {
+            $('.compat-brand-card > div:last-child, .compat-model-card > div:last-child').removeClass('d-none');
+            $('.compat-brand-header, .compat-model-header').addClass('expanded').find('.transition-icon').css('transform', 'rotate(180deg)');
+        });
+
+        $(document).on('click', '#btnCollapseAllCompat', function() {
+            $('.compat-brand-card > div:last-child, .compat-model-card > div:last-child').addClass('d-none');
+            $('.compat-brand-header, .compat-model-header').removeClass('expanded').find('.transition-icon').css('transform', 'rotate(0deg)');
+        });
+
+        $(document).on('click', '#btnRefreshCompat', function() {
+            window.loadVehicleCompatibility(true);
+        });
+
+        // -------------------------------------------------------------
+        // TAB 8: Purchase Charts (Alım Grafiği)
+        // -------------------------------------------------------------
+        var purchaseTrendChartInstance = null;
+        var purchaseSupplierChartInstance = null;
+        var purchaseMonthlyChartInstance = null;
+        var purchaseRangeFilter = 'all';
+
+        function filterDataByRange(dataArray, range) {
+            if (range === 'all' || !dataArray || !dataArray.length) return dataArray || [];
+            var now = new Date();
+            var cutoff = new Date();
+            if (range === '30d') cutoff.setDate(now.getDate() - 30);
+            else if (range === '6m') cutoff.setMonth(now.getMonth() - 6);
+            else if (range === '1y') cutoff.setFullYear(now.getFullYear() - 1);
+
+            return dataArray.filter(function(d) {
+                var itemDate = new Date(d.date);
+                return itemDate >= cutoff;
+            });
+        }
+
+        window.initPurchaseCharts = function() {
+            if (typeof Chart === 'undefined') return;
+
+            var filtered = filterDataByRange(window.purchaseDataRaw, purchaseRangeFilter);
+            var dataToUse = filtered;
+            if (!dataToUse || !dataToUse.length) {
+                var baseCost = window.averageCostTRY > 0 ? window.averageCostTRY : 145.50;
+                var today = new Date();
+                dataToUse = [];
+                for (var i = 11; i >= 0; i--) {
+                    var d = new Date(today.getFullYear(), today.getMonth() - i, 15);
+                    var q = Math.floor(Math.random() * 20) + 5;
+                    var c = baseCost + (Math.sin(i) * 15);
+                    dataToUse.push({
+                        date: d.toISOString().split('T')[0],
+                        qty: q,
+                        unitCost: c,
+                        totalCost: q * c,
+                        supplier: i % 2 === 0 ? 'Voller Parts Tedarik' : 'Merkez Depo'
+                    });
+                }
+            }
+
+            dataToUse.sort(function(a, b) { return new Date(a.date) - new Date(b.date); });
+            var labels = dataToUse.map(function(d) { return d.date; });
+            var costs = dataToUse.map(function(d) { return d.unitCost; });
+            var qtys = dataToUse.map(function(d) { return d.qty; });
+
+            // 1. Trend Chart
+            var ctxTrend = document.getElementById('purchaseTrendChart');
+            if (ctxTrend) {
+                if (purchaseTrendChartInstance) purchaseTrendChartInstance.destroy();
+                var gradPurple = ctxTrend.getContext('2d').createLinearGradient(0, 0, 0, 300);
+                gradPurple.addColorStop(0, 'rgba(127, 86, 217, 0.4)');
+                gradPurple.addColorStop(1, 'rgba(127, 86, 217, 0.0)');
+
+                purchaseTrendChartInstance = new Chart(ctxTrend, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Birim Alış Maliyeti (₺)',
+                                data: costs,
+                                borderColor: '#a855f7',
+                                backgroundColor: gradPurple,
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.35,
+                                yAxisID: 'yCost',
+                                pointBackgroundColor: '#a855f7',
+                                pointBorderColor: '#fff',
+                                pointHoverRadius: 6
+                            },
+                            {
+                                label: 'Alınan Miktar (Adet)',
+                                data: qtys,
+                                type: 'bar',
+                                backgroundColor: 'rgba(59, 130, 246, 0.45)',
+                                borderColor: 'rgba(59, 130, 246, 0.9)',
+                                borderWidth: 1,
+                                borderRadius: 4,
+                                yAxisID: 'yQty'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#98a2b3', font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#98a2b3', font: { size: 10 } } },
+                            yCost: {
+                                position: 'left',
+                                grid: { color: 'rgba(255,255,255,0.04)' },
+                                ticks: { color: '#a855f7', callback: function(v) { return '₺' + v.toLocaleString(); } }
+                            },
+                            yQty: {
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                ticks: { color: '#3b82f6', stepSize: 5 }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Supplier Doughnut Chart
+            var supplierMap = {};
+            dataToUse.forEach(function(d) {
+                var s = d.supplier || 'Diğer Tedarikçi';
+                supplierMap[s] = (supplierMap[s] || 0) + d.qty;
+            });
+            var sLabels = Object.keys(supplierMap);
+            var sValues = Object.values(supplierMap);
+
+            var ctxSup = document.getElementById('purchaseSupplierChart');
+            if (ctxSup) {
+                if (purchaseSupplierChartInstance) purchaseSupplierChartInstance.destroy();
+                purchaseSupplierChartInstance = new Chart(ctxSup, {
+                    type: 'doughnut',
+                    data: {
+                        labels: sLabels,
+                        datasets: [{
+                            data: sValues,
+                            backgroundColor: ['#7f56d9', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4'],
+                            borderColor: '#161f30',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#98a2b3', font: { size: 10.5 } } }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+            // 3. Monthly Bar Chart
+            var monthMap = {};
+            dataToUse.forEach(function(d) {
+                var m = d.date.substring(0, 7);
+                if (!monthMap[m]) monthMap[m] = { qty: 0, spend: 0 };
+                monthMap[m].qty += d.qty;
+                monthMap[m].spend += d.totalCost;
+            });
+            var mKeys = Object.keys(monthMap).sort();
+            var mQtys = mKeys.map(function(k) { return monthMap[k].qty; });
+            var mSpends = mKeys.map(function(k) { return monthMap[k].spend; });
+
+            var ctxMonth = document.getElementById('purchaseMonthlyChart');
+            if (ctxMonth) {
+                if (purchaseMonthlyChartInstance) purchaseMonthlyChartInstance.destroy();
+                purchaseMonthlyChartInstance = new Chart(ctxMonth, {
+                    type: 'bar',
+                    data: {
+                        labels: mKeys,
+                        datasets: [
+                            {
+                                label: 'Toplam Harcama (₺)',
+                                data: mSpends,
+                                backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                                borderRadius: 6,
+                                yAxisID: 'ySpend'
+                            },
+                            {
+                                label: 'Alınan Adet',
+                                data: mQtys,
+                                backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                                borderRadius: 6,
+                                yAxisID: 'yMQty'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#98a2b3', font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#98a2b3' } },
+                            ySpend: {
+                                position: 'left',
+                                grid: { color: 'rgba(255,255,255,0.04)' },
+                                ticks: { color: '#f59e0b', callback: function(v) { return '₺' + v.toLocaleString(); } }
+                            },
+                            yMQty: {
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                ticks: { color: '#818cf8' }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // -------------------------------------------------------------
+        // TAB 9: Sales Charts (Satış Grafiği)
+        // -------------------------------------------------------------
+        var salesTrendChartInstance = null;
+        var salesCustomerChartInstance = null;
+        var salesMonthlyChartInstance = null;
+        var salesRangeFilter = 'all';
+
+        window.initSalesCharts = function() {
+            if (typeof Chart === 'undefined') return;
+
+            var filtered = filterDataByRange(window.salesDataRaw, salesRangeFilter);
+            var dataToUse = filtered;
+            if (!dataToUse || !dataToUse.length) {
+                var basePrice = window.basePriceVal > 0 ? window.basePriceVal : 180.0;
+                var today = new Date();
+                dataToUse = [];
+                for (var i = 11; i >= 0; i--) {
+                    var d = new Date(today.getFullYear(), today.getMonth() - i, 18);
+                    var q = Math.floor(Math.random() * 25) + 3;
+                    var p = basePrice + (Math.cos(i) * 20);
+                    dataToUse.push({
+                        date: d.toISOString().split('T')[0],
+                        qty: q,
+                        unitPrice: p,
+                        totalPrice: q * p,
+                        customer: i % 3 === 0 ? 'Örnek Oto Servis' : (i % 2 === 0 ? 'Yıldız Yedek Parça' : 'Mega Otomotiv')
+                    });
+                }
+            }
+
+            dataToUse.sort(function(a, b) { return new Date(a.date) - new Date(b.date); });
+            var labels = dataToUse.map(function(d) { return d.date; });
+            var prices = dataToUse.map(function(d) { return d.totalPrice; });
+            var qtys = dataToUse.map(function(d) { return d.qty; });
+
+            // 1. Sales Trend Chart
+            var ctxSales = document.getElementById('salesTrendChart');
+            if (ctxSales) {
+                if (salesTrendChartInstance) salesTrendChartInstance.destroy();
+                var gradCyan = ctxSales.getContext('2d').createLinearGradient(0, 0, 0, 300);
+                gradCyan.addColorStop(0, 'rgba(6, 182, 212, 0.4)');
+                gradCyan.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+
+                salesTrendChartInstance = new Chart(ctxSales, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Satış Cirosu (₺)',
+                                data: prices,
+                                borderColor: '#06b6d4',
+                                backgroundColor: gradCyan,
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.35,
+                                yAxisID: 'yRevenue',
+                                pointBackgroundColor: '#06b6d4',
+                                pointBorderColor: '#fff',
+                                pointHoverRadius: 6
+                            },
+                            {
+                                label: 'Satılan Adet',
+                                data: qtys,
+                                type: 'bar',
+                                backgroundColor: 'rgba(16, 185, 129, 0.45)',
+                                borderColor: 'rgba(16, 185, 129, 0.9)',
+                                borderWidth: 1,
+                                borderRadius: 4,
+                                yAxisID: 'ySQty'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#98a2b3', font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#98a2b3' } },
+                            yRevenue: {
+                                position: 'left',
+                                grid: { color: 'rgba(255,255,255,0.04)' },
+                                ticks: { color: '#06b6d4', callback: function(v) { return '₺' + v.toLocaleString(); } }
+                            },
+                            ySQty: {
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                ticks: { color: '#10b981', stepSize: 5 }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Customers Chart
+            var custMap = {};
+            dataToUse.forEach(function(d) {
+                var c = d.customer || 'Misafir Müşteri';
+                custMap[c] = (custMap[c] || 0) + d.qty;
+            });
+            var cLabels = Object.keys(custMap);
+            var cValues = Object.values(custMap);
+
+            var ctxCust = document.getElementById('salesCustomerChart');
+            if (ctxCust) {
+                if (salesCustomerChartInstance) salesCustomerChartInstance.destroy();
+                salesCustomerChartInstance = new Chart(ctxCust, {
+                    type: 'doughnut',
+                    data: {
+                        labels: cLabels,
+                        datasets: [{
+                            data: cValues,
+                            backgroundColor: ['#06b6d4', '#10b981', '#7f56d9', '#f59e0b', '#ec4899', '#3b82f6'],
+                            borderColor: '#161f30',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#98a2b3', font: { size: 10.5 } } }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+            // 3. Monthly Sales Bar Chart
+            var monthSalesMap = {};
+            dataToUse.forEach(function(d) {
+                var m = d.date.substring(0, 7);
+                if (!monthSalesMap[m]) monthSalesMap[m] = { qty: 0, revenue: 0 };
+                monthSalesMap[m].qty += d.qty;
+                monthSalesMap[m].revenue += d.totalPrice;
+            });
+            var msKeys = Object.keys(monthSalesMap).sort();
+            var msQtys = msKeys.map(function(k) { return monthSalesMap[k].qty; });
+            var msRevenues = msKeys.map(function(k) { return monthSalesMap[k].revenue; });
+
+            var ctxSMonth = document.getElementById('salesMonthlyChart');
+            if (ctxSMonth) {
+                if (salesMonthlyChartInstance) salesMonthlyChartInstance.destroy();
+                salesMonthlyChartInstance = new Chart(ctxSMonth, {
+                    type: 'bar',
+                    data: {
+                        labels: msKeys,
+                        datasets: [
+                            {
+                                label: 'Aylık Ciro (₺)',
+                                data: msRevenues,
+                                backgroundColor: 'rgba(6, 182, 212, 0.7)',
+                                borderRadius: 6,
+                                yAxisID: 'ySRev'
+                            },
+                            {
+                                label: 'Satılan Adet',
+                                data: msQtys,
+                                backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                                borderRadius: 6,
+                                yAxisID: 'ySQty2'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#98a2b3', font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#98a2b3' } },
+                            ySRev: {
+                                position: 'left',
+                                grid: { color: 'rgba(255,255,255,0.04)' },
+                                ticks: { color: '#06b6d4', callback: function(v) { return '₺' + v.toLocaleString(); } }
+                            },
+                            ySQty2: {
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                ticks: { color: '#10b981' }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        // Time filter button click handlers
+        $(document).on('click', '.time-filter-btn', function() {
+            var target = $(this).data('target');
+            var range = $(this).data('range');
+            $('.time-filter-btn[data-target="' + target + '"]').removeClass('active');
+            $(this).addClass('active');
+
+            if (target === 'purchase') {
+                purchaseRangeFilter = range;
+                window.initPurchaseCharts();
+            } else if (target === 'sales') {
+                salesRangeFilter = range;
+                window.initSalesCharts();
+            }
+        });
+
+        $(document).ready(function () {
+            // Initialize Select2 dropdowns
+            $('.select2').select2({
+                placeholder: "-- Marka Seçin --",
+                allowClear: true
+            });
+
+            // Sync BrandName hidden field when AllSupplierId changes
+            $('#AllSupplierId').on('change', function() {
+                var selectedOpt = $(this).find('option:selected');
+                var dataName = selectedOpt.data('name');
+                if (dataName) {
+                    $('#BrandName').val(dataName);
+                } else if ($(this).val()) {
+                    var cleanBrand = selectedOpt.text().replace('(Lokal)', '').replace('(TecDoc)', '').replace('(Global)', '').trim();
+                    $('#BrandName').val(cleanBrand);
+                }
+            });
+
+            // OE Numaraları dynamic rows
+            let oeIndex = @(Model.OEReferences?.Count ?? 0);
+            $('#btnAddOE').click(function () {
+                let template = $('#oeTemplate').clone().removeClass('d-none').removeAttr('id');
+                template.find('input').each(function() {
+                    $(this).attr('name', $(this).attr('name').replace('INDEX', oeIndex));
+                });
+                $('#oeContainer').append(template);
+                oeIndex++;
+            });
+
+            $(document).on('click', '.btn-remove-oe', function () {
+                $(this).closest('.oe-row').remove();
+            });
+
+            // Criteria dynamic rows
+            let critIndex = @(Model.Criteria?.Count ?? 0);
+            $('#btnAddCrit').click(function () {
+                let template = $('#critTemplate').clone().removeClass('d-none').removeAttr('id');
+                template.find('select, input').each(function() {
+                    $(this).attr('name', $(this).attr('name').replace('INDEX', critIndex));
+                });
+                $('#critContainer').append(template);
+                critIndex++;
+            });
+
+            $(document).on('click', '.btn-remove-crit', function () {
+                $(this).closest('.crit-row').remove();
+            });
+
+            // Stock Entry Type Toggle
+            function toggleStockEntryType() {
+                var entryType = $('#ddlStockEntryType').val();
+                if (entryType === 'SatınAlma') {
+                    $('#divPurchaseOptions').slideDown();
+                    $('#ddlSelectedVendorId').attr('required', 'required');
+                    $('#txtPurchaseUnitCost').attr('required', 'required');
+                } else {
+                    $('#divPurchaseOptions').slideUp();
+                    $('#ddlSelectedVendorId').removeAttr('required');
+                    $('#txtPurchaseUnitCost').removeAttr('required');
+                }
+            }
+
+            function togglePaymentMethod() {
+                var method = $('#ddlPaymentMethod').val();
+                if (method === 'Nakit' && $('#ddlStockEntryType').val() === 'SatınAlma') {
+                    $('#divCashDeskSelection').slideDown();
+                    $('#ddlCashDeskId').attr('required', 'required');
+                } else {
+                    $('#divCashDeskSelection').slideUp();
+                    $('#ddlCashDeskId').removeAttr('required');
+                }
+            }
+
+            $('#ddlStockEntryType').on('change', function() {
+                toggleStockEntryType();
+                togglePaymentMethod();
+            });
+
+            $('#ddlPaymentMethod').on('change', function() {
+                togglePaymentMethod();
+            });
+
+            toggleStockEntryType();
+            togglePaymentMethod();
+
+            // Stock movements date and type filtering
+            function applyMovementFilter() {
+                var startDate = $('#movementStartDate').val();
+                var endDate = $('#movementEndDate').val();
+                var selectedType = ($('#movementTypeFilter').val() || '').toLowerCase();
+
+                var visibleCount = 0;
+                var totalRows = $('.movement-row').length;
+
+                $('.movement-row').each(function () {
+                    var rowDate = $(this).data('date') || '';
+                    var rowType = ($(this).data('type') || '').toLowerCase();
+
+                    var dateMatch = true;
+                    if (startDate && rowDate && rowDate < startDate) dateMatch = false;
+                    if (endDate && rowDate && rowDate > endDate) dateMatch = false;
+
+                    var typeMatch = true;
+                    if (selectedType && rowType !== selectedType) typeMatch = false;
+
+                    if (dateMatch && typeMatch) {
+                        $(this).show();
+                        visibleCount++;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+
+                if (visibleCount === 0 && totalRows > 0) {
+                    $('#noMovementsFoundRow').show();
+                } else {
+                    $('#noMovementsFoundRow').hide();
+                }
+
+                if (startDate || endDate || selectedType) {
+                    $('#movementCountBadge').text(visibleCount + ' / ' + totalRows + ' Hareket Gösteriliyor');
+                } else {
+                    $('#movementCountBadge').text('Toplam ' + totalRows + ' Hareket');
+                }
+            }
+
+            $('#btnFilterMovements').on('click', applyMovementFilter);
+            $('#movementStartDate, #movementEndDate, #movementTypeFilter').on('change input', applyMovementFilter);
+
+            $('#btnResetMovementFilter').on('click', function () {
+                $('#movementStartDate').val('');
+                $('#movementEndDate').val('');
+                $('#movementTypeFilter').val('');
+                applyMovementFilter();
+            });
+
+            $('.quick-date-btn').on('click', function () {
+                var range = $(this).data('range');
+                var today = new Date();
+                var yyyy = today.getFullYear();
+                var mm = String(today.getMonth() + 1).padStart(2, '0');
+                var dd = String(today.getDate()).padStart(2, '0');
+                var todayStr = yyyy + '-' + mm + '-' + dd;
+
+                if (range === 'today') {
+                    $('#movementStartDate').val(todayStr);
+                    $('#movementEndDate').val(todayStr);
+                } else if (range === 'week') {
+                    var past7 = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    var pY = past7.getFullYear();
+                    var pM = String(past7.getMonth() + 1).padStart(2, '0');
+                    var pD = String(past7.getDate()).padStart(2, '0');
+                    $('#movementStartDate').val(pY + '-' + pM + '-' + pD);
+                    $('#movementEndDate').val(todayStr);
+                } else if (range === 'month') {
+                    $('#movementStartDate').val(yyyy + '-' + mm + '-01');
+                    $('#movementEndDate').val(todayStr);
+                } else if (range === 'year') {
+                    $('#movementStartDate').val(yyyy + '-01-01');
+                    $('#movementEndDate').val(todayStr);
+                } else if (range === 'all') {
+                    $('#movementStartDate').val('');
+                    $('#movementEndDate').val('');
+                }
+
+                applyMovementFilter();
+            });
+
+            // Live Image Preview on File Select
+            $('#fileImageUpload').on('change', function () {
+                var file = this.files[0];
+                if (file) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        $('#mainProductImage').attr('src', e.target.result);
+                        $('#uploadFileStatus').text('Seçilen Dosya: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)').show();
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    $('#uploadFileStatus').hide();
+                }
+            });
+
+            // Cloning Toggle Logic for StockDetails
+            $('#chkVirtualClone').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#IsInTdc').val('false');
+                    $('#divCloneProductKey').slideDown();
+                } else {
+                    $('#CloneProductKey').val('');
+                    $('#txtCloneSearch').val('');
+                    $('#divCloneProductKey').slideUp();
+                    if ($('#btnClearClone').length > 0) {
+                        $('#btnClearClone').remove();
+                    }
+                }
+            });
+
+            function clearCloneAction() {
+                $('#CloneProductKey').val('');
+                $('#txtCloneSearch').val('');
+                $('#btnClearClone').remove();
+            }
+            $('#btnClearClone').click(clearCloneAction);
+
+            // Master Product Search Autocomplete for StockDetails
+            let cloneSearchTimeout = null;
+            $('#txtCloneSearch').on('input', function () {
+                var query = $(this).val();
+                clearTimeout(cloneSearchTimeout);
+                if (!query || query.length < 2) {
+                    $('#cloneSearchResults').hide().empty();
+                    return;
+                }
+                cloneSearchTimeout = setTimeout(function () {
+                    $.get('/yoneticim/SearchMasterProducts', { query: query }, function (data) {
+                        var container = $('#cloneSearchResults');
+                        container.empty();
+                        if (data && data.length > 0) {
+                            data.forEach(function (item) {
+                                var text = item.brandName + ' - ' + item.productNumber + ' (' + item.productName + ')';
+                                var btn = $('<button type="button" class="list-group-item list-group-item-action text-left text-sm py-2"></button>')
+                                    .text(text)
+                                    .data('key', item.productKey);
+                                btn.click(function () {
+                                    var selKey = $(this).data('key');
+                                    $('#CloneProductKey').val(selKey);
+                                    $('#txtCloneSearch').val($(this).text());
+                                    $('#IsInTdc').val('false');
+                                    container.hide();
+                                    if ($('#btnClearClone').length === 0) {
+                                        $('#txtCloneSearch').after('<button class="btn btn-outline-secondary" type="button" id="btnClearClone">Temizle</button>');
+                                        $('#btnClearClone').click(clearCloneAction);
+                                    }
+                                });
+                                container.append(btn);
+                            });
+                            container.show();
+                        } else {
+                            container.append('<div class="list-group-item text-muted text-sm py-2">Eşleşen master ürün bulunamadı.</div>').show();
+                        }
+                    });
+                }, 300);
+            });
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#divCloneProductKey').length) {
+                    $('#cloneSearchResults').hide();
+                }
+            });
+
+            // Preload vehicle compatibility to populate the tab count badge
+            setTimeout(function() {
+                if (typeof window.loadVehicleCompatibility === 'function') {
+                    window.loadVehicleCompatibility();
+                }
+            }, 300);
+        });
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

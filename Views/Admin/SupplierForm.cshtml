@@ -1,0 +1,286 @@
+@model EMP.Models.AllSupplier
+@{
+    bool isEdit = Model != null && Model.SupplierId > 0;
+    bool isGlobal = Model != null && Model.IsInTdc;
+    ViewData["Title"] = isEdit 
+        ? (isGlobal ? "Tedarikçi Detayı (Global - Kilitli)" : "Lokal Tedarikçi Düzenle") 
+        : "Yeni Lokal Tedarikçi Ekle";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar">
+    <a asp-action="AllSuppliers" class="secondary-btn text-decoration-none" style="color: var(--text-secondary);">
+        <i class="fas fa-arrow-left"></i> Listeye Dön
+    </a>
+</header>
+
+<div class="scroll-area flex-center">
+    <div class="form-card">
+        <h2>@ViewData["Title"]</h2>
+        <p class="subtitle" style="margin-bottom: 25px;">
+            @(isEdit 
+                ? (isGlobal ? "Global sistem markaları sadece görüntülenebilir, üzerinde değişiklik yapılamaz." : "Mevcut lokal tedarikçi ve marka tanımlarını güncelleyin.") 
+                : "Sisteme Global harici yeni bir yerel marka veya özel tedarikçi tanımlayın.")
+        </p>
+
+        <form asp-action="SaveSupplier" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="isEdit" value="@(isEdit ? "true" : "false")" />
+            <input type="hidden" asp-for="IsInTdc" />
+
+            @if (isGlobal)
+            {
+                <div class="alert-banner warning">
+                    <i class="fas fa-lock fa-lg"></i>
+                    <div>
+                        <strong>Global Sistem Verisi Koruması:</strong>
+                        <p class="mb-0">Bu marka / tedarikçi Global sistem kataloğuna aittir. Veri tabanı bütünlüğü ve katalog güvenliği politikası gereği doğrudan düzenlenemez veya silinemez.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert-banner info">
+                    <i class="fas fa-cube fa-lg"></i>
+                    <div>
+                        <strong>Lokal / Özel Tedarikçi:</strong>
+                        <p class="mb-0">Bu tedarikçi firma Global harici yerel portföy için tanımlanmaktadır. Tüm alanları özgürce güncelleyebilirsiniz.</p>
+                    </div>
+                </div>
+            }
+
+            <fieldset @(isGlobal ? "disabled" : "") style="border: none; padding: 0; margin: 0;">
+                <div class="section-title">Genel Bilgiler</div>
+                
+                <div class="grid-row">
+                    <div class="form-group">
+                        <label asp-for="SupplierId">Tedarikçi ID</label>
+                        @if (isEdit)
+                        {
+                            <input asp-for="SupplierId" readonly style="background: rgba(255, 255, 255, 0.02); color: #888; cursor: not-allowed;" />
+                            <span class="field-hint">Tedarikçi ID değeri düzenlenemez.</span>
+                        }
+                        else
+                        {
+                            <input asp-for="SupplierId" placeholder="örn: 102 veya boş bırakın" type="number" />
+                            <span class="field-hint">Sistem otomatik atayacaktır (Max + 1). Manuel girmek için doldurun.</span>
+                        }
+                        <span asp-validation-for="SupplierId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="SupplierName">Marka / Tedarikçi Adı</label>
+                        <input asp-for="SupplierName" placeholder="örn: BOSCH, VALEO, YERLİ OTOMOTİV" required />
+                        <span asp-validation-for="SupplierName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SupplierMatchCode">Eşleşme Kodu / Açıklama</label>
+                    <input asp-for="SupplierMatchCode" placeholder="örn: BSCH" />
+                    <span class="field-hint">Fiyat eşleştirme veya ERP entegrasyonu kodları için kullanılır.</span>
+                    <span asp-validation-for="SupplierMatchCode" class="text-danger"></span>
+                </div>
+
+                <div class="section-title">Medya ve Bulut Görselleri</div>
+
+                <div class="grid-row">
+                    <div class="form-group">
+                        <label asp-for="SupplierLogoName">Logo Dosya Adı</label>
+                        <input asp-for="SupplierLogoName" placeholder="örn: bosch.png" />
+                        <span class="field-hint">/img/logos/ altındaki logo dosya adı (ör. bosch.png).</span>
+                        <span asp-validation-for="SupplierLogoName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="S3Image">S3 Bulut Görseli (URL)</label>
+                        <input asp-for="S3Image" placeholder="https://s3.amazonaws.com/..." />
+                        <span class="field-hint">Tedarikçi görselinin bulut depolama (S3) adresi.</span>
+                        <span asp-validation-for="S3Image" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="section-title">İletişim ve Adres Bilgileri</div>
+
+                <div class="form-group">
+                    <label asp-for="Street">Sokak / Adres</label>
+                    <input asp-for="Street" placeholder="örn: Atatürk Mah. Fatih Cad. No: 12" />
+                    <span class="field-hint">Tedarikçinin genel merkez veya şube sokak adresi.</span>
+                    <span asp-validation-for="Street" class="text-danger"></span>
+                </div>
+
+                <div class="grid-row">
+                    <div class="form-group">
+                        <label asp-for="City">Şehir</label>
+                        <input asp-for="City" placeholder="örn: İstanbul, Ankara" />
+                        <span class="field-hint">Tedarikçinin bulunduğu şehir.</span>
+                        <span asp-validation-for="City" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="PostalCode">Posta Kodu</label>
+                        <input asp-for="PostalCode" placeholder="örn: 34000" />
+                        <span class="field-hint">Bölge posta kodu.</span>
+                        <span asp-validation-for="PostalCode" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="grid-row">
+                    <div class="form-group">
+                        <label asp-for="Phone">Telefon</label>
+                        <input asp-for="Phone" placeholder="örn: +90 212 123 4567" />
+                        <span class="field-hint">Müşteri temsilcisi veya genel telefon numarası.</span>
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Email">E-posta Adresi</label>
+                        <input asp-for="Email" placeholder="örn: info@tedarikci.com" type="email" />
+                        <span class="field-hint">İletişim kurulacak resmi e-posta adresi.</span>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Website">İnternet Sitesi (URL)</label>
+                    <input asp-for="Website" placeholder="örn: https://www.tedarikci.com" />
+                    <span class="field-hint">Tedarikçinin kurumsal internet adresi.</span>
+                    <span asp-validation-for="Website" class="text-danger"></span>
+                </div>
+
+                <div class="section-title">Yayın ve Görünürlük</div>
+
+                <div class="grid-row mb-4">
+                    <div class="form-group">
+                        <label class="toggle-group">
+                            <input asp-for="IsActive" type="checkbox" />
+                            <span class="fw-bold">Aktif Marka (Kullanıcılar görebilir)</span>
+                        </label>
+                        <span class="field-hint block-hint">Pasif yapıldığında, kullanıcılar bu tedarikçinin ürünlerini göremez.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="toggle-group">
+                            <input asp-for="IsPopular" type="checkbox" />
+                            <span class="fw-bold">Popüler Marka (Öne Çıkar)</span>
+                        </label>
+                        <span class="field-hint block-hint">Aktif edilirse, ana sayfadaki markalar vitrininde öne çıkarılır.</span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="d-flex justify-content-end gap-3 mt-4">
+                <a asp-action="AllSuppliers" class="secondary-btn text-decoration-none d-inline-flex align-items-center justify-content-center" style="width: auto; padding: 12px 24px; min-width: 100px;">İptal</a>
+                @if (isGlobal)
+                {
+                    <button type="button" class="secondary-btn d-inline-flex align-items-center justify-content-center" disabled style="width: auto; padding: 12px 24px; min-width: 180px; opacity: 0.6; cursor: not-allowed; background: rgba(255, 255, 255, 0.05); color: #aaa;" title="Global verileri değiştirilemez">
+                        <i class="fas fa-lock me-2"></i> Değişiklik Kilitli (Global)
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" class="primary-btn submit-btn d-inline-flex align-items-center justify-content-center" style="width: auto; padding: 12px 30px; min-width: 140px;">
+                        <i class="fas fa-save me-2"></i> Kaydet
+                    </button>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .form-card {
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin: 20px auto;
+            backdrop-filter: blur(10px);
+        }
+        .alert-banner {
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .alert-banner.warning {
+            background: rgba(247, 144, 9, 0.12);
+            border: 1px solid rgba(247, 144, 9, 0.35);
+            color: #f79009;
+        }
+        .alert-banner.info {
+            background: rgba(33, 150, 243, 0.12);
+            border: 1px solid rgba(33, 150, 243, 0.35);
+            color: #60a5fa;
+        }
+        .alert-banner strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+        .section-title { 
+            font-size: 16px; 
+            font-weight: 600; 
+            margin: 30px 0 16px 0; 
+            color: var(--primary); 
+            border-bottom: 1px solid var(--border-color); 
+            padding-bottom: 8px; 
+        }
+        .grid-row { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+        }
+        @@media (max-width: 768px) {
+            .grid-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(0, 112, 240, 0.15);
+        }
+        fieldset:disabled input {
+            cursor: not-allowed;
+            opacity: 0.6;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .field-hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: block;
+        }
+        .block-hint {
+            margin-left: 28px;
+            margin-top: 2px;
+        }
+        .toggle-group { display: flex; align-items: center; gap: 10px; cursor: pointer; color: white; margin-top: 10px; }
+        .toggle-group input[type="checkbox"] { 
+            width: 18px; 
+            height: 18px; 
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .text-danger { font-size: 12px; color: #f04438; margin-top: 5px; display: block; }
+    </style>
+}

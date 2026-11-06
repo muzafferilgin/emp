@@ -1,0 +1,83 @@
+@model EMP.Models.ManualTransactionViewModel
+@{
+    ViewData["Title"] = "Manuel İşlem Ekle";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Manuel Cari İşlem Kaydı</h1>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Yeni Hareket Formu</h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateTransaction" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="AccountId" class="form-label">Müşteri Hesabı</label>
+                            <select asp-for="AccountId" class="form-select" required>
+                                <option value="">--- Hesap Seçiniz ---</option>
+                                @if (Model.AvailableAccounts != null)
+                                {
+                                    foreach (var acc in Model.AvailableAccounts)
+                                    {
+                                        <option value="@acc.AccountId">@acc.Customer?.CompanyName (@acc.Currency)</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="AccountId" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="TransactionType" class="form-label">İşlem Tipi</label>
+                                <select asp-for="TransactionType" class="form-select" required>
+                                    <option value="Debit">Borç (Debit) - Müşterinin Borcu Artar</option>
+                                    <option value="Credit">Alacak (Credit) - Müşteri Ödeme Yaptı</option>
+                                </select>
+                                <span asp-validation-for="TransactionType" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Amount" class="form-label">Tutar</label>
+                                <input asp-for="Amount" type="number" step="0.01" class="form-control" required />
+                                <span asp-validation-for="Amount" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label asp-for="Currency" class="form-label">Para Birimi</label>
+                                <select asp-for="Currency" class="form-select">
+                                    <option value="TRY">TRY</option>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">İşlem Açıklaması</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" required placeholder="Örn: Mutabakat farkı düzeltmesi, İade tutarı vb."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="AccountTransactions" class="btn btn-secondary">İptal</a>
+                            <button type="submit" class="btn btn-primary">Kaydet ve Bakiyeyi Güncelle</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="alert alert-warning">
+                <strong>Dikkat:</strong> Kaydedilen finansal işlemler silinemez. Yanlış bir işlem yaparsanız, tam tersi yönde (Borç ise Alacak, Alacak ise Borç) bir düzeltme kaydı girmelisiniz.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

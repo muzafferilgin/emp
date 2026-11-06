@@ -1,0 +1,16 @@
+{
+  "countArticles": 1,
+  "articles": [
+    {
+      "articleSearchNo": "0 001 106 011",
+      "articleId": 25,
+      "articleNo": "0 001 106 011",
+      "articleProductName": "Marş motoru",
+      "supplierName": "BOSCH",
+      "supplierId": 30,
+      "articleMediaType": null,
+      "articleMediaFileName": null,
+      "s3image": null
+    }
+  ]
+}

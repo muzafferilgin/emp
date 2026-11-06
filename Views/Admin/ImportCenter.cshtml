@@ -1,0 +1,145 @@
+@{
+    ViewData["Title"] = "Veri Aktarım Merkezi";
+    Layout = "_AdminLayout";
+    var resultJson = TempData["ImportResult"] as string;
+    var result = !string.IsNullOrEmpty(resultJson) 
+        ? System.Text.Json.JsonSerializer.Deserialize<EMP.Services.ImportResult>(resultJson) 
+        : null;
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Global Veri Aktarım Merkezi</h1>
+    <p class="text-muted">Bu panel, yerel veri dosyalarındaki ham JSON verilerini veritabanına otomatik olarak işler.</p>
+
+    @if (result != null)
+    {
+        <div class="alert @(result.Success ? "alert-success" : "alert-danger") alert-dismissible fade show shadow" role="alert">
+            <h5 class="alert-heading">@(result.Success ? "İşlem Başarılı!" : "İşlem Başarısız!")</h5>
+            <p>@result.Message</p>
+            <hr>
+            <ul class="mb-0 small">
+                <li>İşlenen Toplam Kayıt: <strong>@result.ProcessedCount</strong></li>
+                <li>Yeni Eklenen: <strong>@result.InsertedCount</strong></li>
+                <li>Güncellenen: <strong>@result.UpdatedCount</strong></li>
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- 1. Temel Veriler -->
+        <div class="col-xl-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">1. Temel Yapı ve Hiyerarşi</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small">Ürünlerin ve araçların bağlanacağı temel kategorileri ve markaları içe aktarır.</p>
+                    <div class="d-grid gap-2">
+                        <form asp-action="ImportCategories" method="post">
+                            <button type="submit" class="btn btn-outline-primary w-100 text-start">
+                                <i class="fas fa-sitemap me-2"></i> Kategorileri Aktar (TumKategoriler_Gruplanmis.json)
+                            </button>
+                        </form>
+                        <form asp-action="ImportBrands" method="post">
+                            <button type="submit" class="btn btn-outline-primary w-100 text-start">
+                                <i class="fas fa-car-side me-2"></i> Markaları Aktar (manufacturers.json)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Araç ve Parça Üreticileri -->
+        <div class="col-xl-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">2. Üreticiler ve Araç Hiyerarşisi</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small">Parça markalarını ve araç modelleri/motorları hiyerarşisini kurar.</p>
+                    <div class="d-grid gap-2">
+                        <form asp-action="ImportSuppliers" method="post">
+                            <button type="submit" class="btn btn-outline-info w-100 text-start">
+                                <i class="fas fa-industry me-2"></i> Tedarikçileri Aktar (suppliers.json / AllSuppliers.json)
+                            </button>
+                        </form>
+                        <div class="mt-3 p-3 border rounded bg-light">
+                            <h6 class="small fw-bold">Logo Yönetimi</h6>
+                            <form asp-action="DownloadManufacturerLogos" method="post" class="mb-2">
+                                <button type="submit" class="btn btn-success btn-sm w-100 text-start">
+                                    <i class="fas fa-car me-2"></i> Araç Marka Logolarını İndir (brands/)
+                                </button>
+                            </form>
+                            <form asp-action="DownloadSupplierLogos" method="post">
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="url" class="form-control" placeholder="Tedarikçi Logo URL'si (örn: .../suppliers/)">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-download"></i> İndir
+                                    </button>
+                                </div>
+                                <div class="form-text small">Tedarikçi logoları için bulduğunuz adresi buraya yapıştırın.</div>
+                            </form>
+                        </div>
+                        <form asp-action="ImportVehicles" method="post" class="mt-2">
+                            <button type="submit" class="btn btn-outline-info w-100 text-start">
+                                <i class="fas fa-engine me-2"></i> Araç/Motor Listesini Aktar (birlestirilmis_veri.json)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Parçalar (En Ağır İşlem) -->
+        <div class="col-xl-12">
+            <div class="card shadow mb-4 border-left-danger">
+                <div class="card-header py-3 bg-dark text-white">
+                    <h6 class="m-0 font-weight-bold">3. Ürün Kataloğu (Kritik İşlem)</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <p class="mb-0">On binlerce parça kaydını sisteme işler. Bu işlem veri boyutuna göre birkaç dakika sürebilir.</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <form asp-action="ImportProducts" method="post">
+                                <button type="submit" class="btn btn-danger btn-lg" onclick="return confirm('Büyük miktarda veri işlenecek. Emin misiniz?')">
+                                    <i class="fas fa-box-open me-2"></i> Tüm Ürünleri Aktar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Veritabanı Yedek Yönetimi -->
+        <div class="col-xl-12">
+            <div class="card shadow mb-4 border-left-success">
+                <div class="card-header py-3 bg-success text-white">
+                    <h6 class="m-0 font-weight-bold">4. Veritabanı Yedek Yönetimi</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <p class="mb-0">Size ait özel stokları, fiyatları, siparişleri ve kullanıcı verilerini içeren izole veritabanı şemanızın tam SQL yedeğini indirir.</p>
+                            <small class="text-muted">Bu yedek dosyasını kendi yerel bilgisayarınızda arşivleyebilirsiniz.</small>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="/yoneticim/DownloadBackup" class="btn btn-success btn-lg">
+                                <i class="fas fa-download me-2"></i> Veritabanı Yedeğini İndir (.sql)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning shadow-sm">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Önemli Not:</strong> Aktarım işlemi mevcut kayıtları kontrol eder. Eğer kayıt veritabanında zaten varsa (ID çakışması), o kayıt güncellenir; yoksa yeni kayıt olarak eklenir.
+    </div>
+</div>

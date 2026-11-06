@@ -1,0 +1,512 @@
+@model IEnumerable<EMP.Models.OemSearchHistory>
+@{
+    ViewData["Title"] = "OEM Aramaları";
+    Layout = "_AdminLayout";
+    var missingOems = ViewBag.MissingOems as List<Tuple<string, int>>;
+    var usersList = ViewBag.UsersList as List<EMP.Models.User>;
+}
+
+@section Styles {
+    <!-- Load local Bootstrap CSS to comply with production CSP policies -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        /* Light Theme Overrides matching the mockup */
+        .oem-scroll-area {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            padding: 30px !important;
+            font-family: 'Inter', 'Outfit', sans-serif;
+        }
+
+        .oem-title {
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        /* Custom Flex Grid for Filters */
+        .oem-filters-card {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            padding: 20px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+            margin-bottom: 24px;
+        }
+
+        .oem-filters-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .oem-filter-item {
+            flex: 1 1 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .oem-filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .oem-filter-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .oem-input {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            height: 38px !important;
+        }
+
+        .oem-input::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        .oem-input:focus {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+        }
+
+        /* Buttons */
+        .btn-orange {
+            background-color: #f59e0b !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            height: 38px !important;
+        }
+        .btn-orange:hover {
+            background-color: #d97706 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-excel {
+            border: 1px solid #bbf7d0 !important;
+            color: #15803d !important;
+            background-color: #ffffff !important;
+            font-size: 13px !important;
+        }
+        .btn-excel:hover {
+            background-color: #f0fdf4 !important;
+        }
+
+        .btn-refresh {
+            border: 1px solid #cbd5e1 !important;
+            color: #475569 !important;
+            background-color: #ffffff !important;
+            font-size: 13px !important;
+        }
+        .btn-refresh:hover {
+            background-color: #f8fafc !important;
+        }
+
+        /* Custom Flex Grid for Stats */
+        .oem-stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .oem-stat-item {
+            flex: 1 1 250px;
+        }
+
+        .oem-stat-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            padding: 20px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+        }
+
+        .oem-stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .oem-stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Table styles */
+        .oem-table-card {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+            overflow: hidden;
+        }
+
+        .oem-table {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+        }
+
+        .oem-table th {
+            background-color: #f8fafc !important;
+            color: #64748b !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            padding: 12px 20px !important;
+        }
+
+        .oem-table td {
+            padding: 14px 20px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            font-size: 14px !important;
+            color: #334155 !important;
+        }
+
+        .oem-mono-badge {
+            font-family: monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            background-color: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .row-missing {
+            background-color: rgba(254, 226, 226, 0.25) !important;
+        }
+
+        /* Custom Tabs */
+        .oem-tab-container {
+            background-color: #e2e8f0;
+            padding: 4px;
+            border-radius: 8px;
+            display: inline-flex;
+            gap: 2px;
+        }
+
+        .oem-tab-btn {
+            border: none;
+            background: none;
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .oem-tab-btn.active {
+            background-color: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Alert Warning Box */
+        .oem-alert-warning {
+            background-color: #fffbeb !important;
+            border: 1px solid #fcd34d !important;
+            border-radius: 12px !important;
+            padding: 16px 20px !important;
+        }
+
+        .oem-alert-title {
+            color: #b45309 !important;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .oem-missing-badge {
+            background-color: #ffffff;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 6px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .oem-missing-badge:hover {
+            background-color: #fef3c7;
+        }
+    </style>
+}
+
+<!-- Top Header in layout bar -->
+<header class="top-bar px-4 d-flex align-items-center justify-content-between">
+    <div style="flex: 1;">
+        <h1 class="oem-title fs-5 mb-0 fw-bold">
+            <i class="fas fa-search text-info me-2"></i> OEM Aramaları
+        </h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" onclick="exportTableToExcel('oem_aramalari.csv')" class="btn btn-excel btn-sm d-flex align-items-center gap-2 rounded-3 px-3 py-1.5 fw-semibold shadow-sm">
+            <i class="fas fa-download"></i> Excel'e Aktar
+        </button>
+        <a href="/yoneticim/OemSearches" class="btn btn-refresh btn-sm d-flex align-items-center gap-2 rounded-3 px-3 py-1.5 fw-semibold shadow-sm">
+            <i class="fas fa-sync-alt"></i> Yenile
+        </a>
+    </div>
+</header>
+
+<!-- Scrollable content area -->
+<div class="scroll-area oem-scroll-area">
+    <!-- Filters Panel -->
+    <div class="oem-filters-card">
+        <form method="get" action="/yoneticim/OemSearches" id="filterForm">
+            <input type="hidden" name="onlyMissing" id="onlyMissingInput" value="@ViewBag.OnlyMissing?.ToString().ToLower()" />
+            
+            <div class="oem-filters-grid">
+                <div class="oem-filter-item">
+                    <label class="oem-filter-label">OEM Numarası</label>
+                    <input type="text" name="oemNumber" value="@ViewBag.OemNumber" class="form-control oem-input" placeholder="Ara..." />
+                </div>
+                
+                <div class="oem-filter-item">
+                    <label class="oem-filter-label"><i class="far fa-calendar-alt me-1"></i> Başlangıç Tarihi</label>
+                    <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control oem-input" />
+                </div>
+                
+                <div class="oem-filter-item">
+                    <label class="oem-filter-label"><i class="far fa-calendar-alt me-1"></i> Bitiş Tarihi</label>
+                    <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control oem-input" />
+                </div>
+                
+                <div class="oem-filter-item">
+                    <label class="oem-filter-label"><i class="far fa-user me-1"></i> Müşteri</label>
+                    <select name="userId" class="form-select oem-input">
+                        <option value="">Tüm Müşteriler</option>
+                        @if (usersList != null)
+                        {
+                            foreach (var u in usersList)
+                            {
+                                var isSelected = (ViewBag.SelectedUserId != null && (int)ViewBag.SelectedUserId == u.UserId) ? "selected" : "";
+                                <option value="@u.UserId" isSelected>@u.FirstName @u.LastName (@u.Email)</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            
+            <div class="oem-filter-actions">
+                <a href="/yoneticim/OemSearches" class="btn btn-sm btn-link text-secondary text-decoration-none d-flex align-items-center">Temizle</a>
+                <button type="submit" class="btn btn-orange px-4 py-2 rounded-3 text-sm">Filtrele</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- METRIC CARDS -->
+    <div class="oem-stats-grid">
+        <div class="oem-stat-item">
+            <div class="oem-stat-card d-flex align-items-center gap-4">
+                <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary fs-4" style="width: 48px; height: 48px; min-width: 48px;">
+                    <i class="fas fa-chart-line text-slate-500"></i>
+                </div>
+                <div>
+                    <div class="oem-stat-value text-slate-900">@ViewBag.TotalSearches</div>
+                    <div class="oem-stat-label">Toplam Arama</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="oem-stat-item">
+            <div class="oem-stat-card d-flex align-items-center gap-4">
+                <div class="rounded-3 bg-success bg-opacity-10 d-flex align-items-center justify-content-center text-success fs-4" style="width: 48px; height: 48px; min-width: 48px;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <div class="oem-stat-value text-success">@ViewBag.MatchesFound</div>
+                    <div class="oem-stat-label">Eşleşme Bulundu</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="oem-stat-item">
+            <div class="oem-stat-card d-flex align-items-center gap-4">
+                <div class="rounded-3 bg-danger bg-opacity-10 d-flex align-items-center justify-content-center text-danger fs-4" style="width: 48px; height: 48px; min-width: 48px;">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div>
+                    <div class="oem-stat-value text-danger">@ViewBag.MissingProducts</div>
+                    <div class="oem-stat-label">Ürün Bulunamadı</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert / Most Searched Missing -->
+    @if (missingOems != null && missingOems.Any())
+    {
+        <div class="oem-alert-warning p-4 mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3 oem-alert-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span class="fw-bold">En Çok Aranan Ama Katalogda Olmayan OEM Numaraları</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var oem in missingOems)
+                {
+                    <div class="oem-missing-badge shadow-sm" onclick="searchOemCode('@oem.Item1')">
+                        <span class="font-mono fw-bold text-slate-700 text-sm">@oem.Item1</span>
+                        <span class="badge bg-warning text-dark rounded-pill fw-bold text-xs ms-1">@oem.Item2 x</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Tabs Filtering -->
+    <div class="mb-3">
+        <div class="oem-tab-container">
+            <button type="button" onclick="setTabFilter(false)" class="oem-tab-btn @(ViewBag.OnlyMissing != true ? "active" : "")">
+                Tümü (@ViewBag.TotalSearches)
+            </button>
+            <button type="button" onclick="setTabFilter(true)" class="oem-tab-btn @(ViewBag.OnlyMissing == true ? "active" : "")">
+                Ürün Yok (@ViewBag.MissingProducts)
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN DATA TABLE -->
+    <div class="oem-table-card">
+        <div class="table-responsive">
+            <table class="table oem-table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">OEM Numarası</th>
+                        <th style="width: 15%;">Durum</th>
+                        <th style="width: 15%;">Eşleşen Ürün</th>
+                        <th style="width: 25%;">Müşteri</th>
+                        <th style="width: 20%;">Arama Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var log in Model)
+                        {
+                            <tr class="table-export-row @(!log.IsFound ? "row-missing" : "")">
+                                <td class="py-3">
+                                    <span class="oem-mono-badge">@log.OemNumber</span>
+                                </td>
+                                <td class="py-3">
+                                    @if (log.IsFound)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1 rounded-pill small">
+                                            <i class="fas fa-check-circle me-1"></i> Bulundu
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2.5 py-1 rounded-pill small">
+                                            <i class="fas fa-times-circle me-1"></i> Bulunamadı
+                                        </span>
+                                    }
+                                </td>
+                                <td class="py-3">
+                                    @if (log.IsFound)
+                                    {
+                                        <span class="fw-semibold text-slate-700">@log.ResultCount ürün</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td class="py-3">
+                                    @if (log.User != null)
+                                    {
+                                        <div>
+                                            <div class="fw-bold text-slate-800 leading-tight">@(log.User.Customer?.CompanyName ?? "Bireysel Müşteri")</div>
+                                            <div class="text-muted small leading-tight mt-0.5" style="font-size: 11px;">@log.User.FirstName @log.User.LastName</div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Bilinmeyen Kullanıcı</span>
+                                    }
+                                </td>
+                                <td class="py-3 text-muted small">
+                                    <i class="far fa-clock me-1"></i> @log.SearchDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-search me-2 fs-4 d-block mb-2"></i> Arama geçmişi bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setTabFilter(onlyMissing) {
+            $('#onlyMissingInput').val(onlyMissing);
+            $('#filterForm').submit();
+        }
+
+        function searchOemCode(oemCode) {
+            $('input[name="oemNumber"]').val(oemCode);
+            $('#filterForm').submit();
+        }
+
+        function exportTableToExcel(filename) {
+            var csv = [];
+            var headers = ["OEM Numarasi", "Durum", "Eslesen Urun", "Musteri / Kullanici", "Arama Tarihi"];
+            csv.push(headers.join(";"));
+
+            $('.table-export-row').each(function() {
+                var row = [];
+                var oem = $(this).find('td:nth-child(1) .oem-mono-badge').text().trim();
+                row.push('"' + oem.replace(/"/g, '""') + '"');
+                var status = $(this).find('td:nth-child(2)').text().trim();
+                row.push('"' + status.replace(/"/g, '""') + '"');
+                var count = $(this).find('td:nth-child(3)').text().trim();
+                row.push('"' + count.replace(/"/g, '""') + '"');
+                var customer = $(this).find('td:nth-child(4)').text().trim().replace(/[\r\n]+/g, " - ");
+                row.push('"' + customer.replace(/"/g, '""') + '"');
+                var date = $(this).find('td:nth-child(5)').text().trim();
+                row.push('"' + date.replace(/"/g, '""') + '"');
+
+                csv.push(row.join(";"));
+            });
+
+            var csvContent = "\uFEFF" + csv.join("\n");
+            var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement("a");
+            if (link.download !== undefined) {
+                var url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+    </script>
+}

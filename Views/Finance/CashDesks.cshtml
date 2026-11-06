@@ -1,0 +1,70 @@
+@model IEnumerable<EMP.Models.CashDesk>
+@{
+    ViewData["Title"] = "Kasa Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+<header class="top-bar mb-4">
+    <div class="welcome-box">
+        <h1 class="mb-0">Kasa ve Nakit Yönetimi</h1>
+        <p class="text-muted small">Tüm nakit varlıklarınızı ve kasa bakiyelerinizi buradan takip edin.</p>
+    </div>
+    <div class="top-actions">
+        <a asp-action="CreateCashDesk" class="btn btn-primary rounded-pill px-4">
+            <i class="fas fa-plus-circle me-2"></i> Yeni Kasa Ekle
+        </a>
+    </div>
+</header>
+
+<div class="row g-4">
+    @foreach (var desk in Model)
+    {
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden stat-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="fas fa-wallet fa-lg"></i>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-action="CashTransactions" asp-route-cashDeskId="@desk.CashDeskId">Hareketleri Gör</a></li>
+                                <li><a class="dropdown-item" asp-action="AddTransaction" asp-route-cashDeskId="@desk.CashDeskId" asp-route-type="In">Tahsilat Gir</a></li>
+                                <li><a class="dropdown-item" asp-action="AddTransaction" asp-route-cashDeskId="@desk.CashDeskId" asp-route-type="Out">Ödeme Gir</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#">Kasayı Kapat</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-1">@desk.CashDeskName</h5>
+                    <p class="text-muted small mb-3">@desk.Currency Hesabı</p>
+                    
+                    <div class="balance-info p-3 bg-light rounded-3 mb-3">
+                        <div class="small text-muted mb-1">Güncel Bakiye</div>
+                        <div class="h3 fw-bold mb-0 @(desk.CurrentBalance < 0 ? "text-danger" : "text-success")">
+                            @desk.CurrentBalance.ToString("N2") <small class="fs-6">@desk.Currency</small>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <a asp-action="CashTransactions" asp-route-cashDeskId="@desk.CashDeskId" class="btn btn-outline-dark btn-sm rounded-pill">
+                            İşlem Geçmişi <i class="fas fa-history ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .stat-card { transition: all 0.3s ease; border: 1px solid transparent !important; }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--primary) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important; }
+        .icon-box { transition: 0.3s; }
+        .stat-card:hover .icon-box { background: var(--primary) !important; color: white !important; }
+    </style>
+}

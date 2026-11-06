@@ -1,0 +1,651 @@
+/* 
+   =========================================
+   EMP Parts B2B - Premium Design System
+   Inspired by GlobalVeloParts B2B Aesthetics
+   =========================================
+*/
+
+:root {
+    --color-primary: #0054A6;       /* GlobalVeloParts Royal Blue */
+    --color-primary-hover: #003e80;
+    --color-accent: #15803d;        /* Emerald Green */
+    --color-accent-soft: #dcfce7;
+    --color-warning: #f59e0b;       /* Orange-yellow */
+    --color-danger: #ef4444;        /* Vibrant Red */
+    --color-base-100: #ffffff;
+    --color-base-200: #f1f5f9;      /* Warm light gray background */
+    --color-base-300: #e2e8f0;
+    --color-base-content: #1e293b;  /* Slate text */
+    --color-muted: #64748b;
+    --border-radius: 12px;
+    --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Base Body Styles */
+body {
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+    font-family: var(--font-family);
+    min-height: 100vh;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Header customization */
+.td-header {
+    background-color: var(--color-base-100) !important;
+    border-bottom: 1px solid var(--color-base-300);
+    min-height: 70px;
+    height: auto !important;
+    z-index: 1040;
+}
+
+/* Custom Grid Configurations */
+.grid-cols-auto_1fr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+}
+.grid-cols-1fr_auto {
+    display: grid;
+    grid-template-columns: 1fr auto;
+}
+
+/* B2B Premium Cards */
+.card {
+    background-color: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+/* DaisyUI Badge Mappings */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.5rem;
+    padding-left: 0.563rem;
+    padding-right: 0.563rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    width: fit-content;
+    font-weight: 600;
+    border-radius: 9999px;
+    border-width: 1px;
+}
+
+.badge-sm {
+    height: 1.25rem;
+    padding-left: 0.438rem;
+    padding-right: 0.438rem;
+    font-size: 0.7rem;
+}
+
+.badge-xs {
+    height: 1rem;
+    padding-left: 0.313rem;
+    padding-right: 0.313rem;
+    font-size: 0.65rem;
+}
+
+.badge-warning {
+    background-color: #fef3c7;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.badge-secondary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.badge-soft {
+    background-color: var(--color-accent-soft);
+    border-color: transparent;
+    color: var(--color-accent);
+}
+
+.badge-outline {
+    background-color: transparent;
+}
+
+/* Buttons System */
+.btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    border-color: transparent;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    height: 2.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    text-align: center;
+    text-decoration-line: none;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+.btn-primary:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.btn-secondary {
+    background-color: var(--color-base-content);
+    color: #ffffff;
+}
+.btn-secondary:hover {
+    background-color: #0f172a;
+}
+
+.btn-accent {
+    background-color: var(--color-accent);
+    color: #ffffff;
+}
+.btn-accent:hover {
+    background-color: #166534;
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--color-base-300);
+    color: var(--color-base-content);
+}
+.btn-outline:hover {
+    background-color: var(--color-base-200);
+}
+
+.btn-ghost {
+    background-color: transparent;
+    color: currentcolor;
+}
+.btn-ghost:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.btn-sm {
+    height: 2rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.813rem;
+}
+
+.btn-xs {
+    height: 1.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    font-size: 0.75rem;
+}
+
+.btn-circle {
+    border-radius: 9999px;
+    padding: 0;
+    width: 2.5rem;
+}
+.btn-circle.btn-xs {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* Spinner and Loaders */
+.spinner-border {
+    color: var(--color-primary);
+}
+
+/* Swiper Sliders Styling */
+.swiper-horizontal {
+    touch-action: pan-y;
+}
+
+.aspect-179\/54 {
+    aspect-ratio: 179 / 54;
+    max-height: 220px;
+}
+
+/* Tab Systems */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.tab {
+    display: inline-flex;
+    cursor: pointer;
+    user-select: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.875rem;
+    height: 2.5rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+}
+
+.tab-active, .tab.active {
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+/* Form Fields customization */
+.input {
+    border-radius: 8px;
+    border: 1px solid var(--color-base-300);
+    background-color: var(--color-base-100);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease-in-out;
+}
+.input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.input-ghost {
+    background-color: transparent;
+    border-color: transparent;
+}
+.input-ghost:focus {
+    outline: none;
+    border-color: transparent;
+}
+
+.join {
+    display: inline-flex;
+    align-items: stretch;
+}
+.join-item {
+    border-radius: 0;
+}
+.join > .join-item:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+.join > .join-item:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+/* Dividers */
+.divider {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    height: 1rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+.divider::before, .divider::after {
+    content: "";
+    flex-grow: 1;
+    height: 1px;
+    background-color: var(--color-base-300);
+}
+
+.divider-accent::before, .divider-accent::after {
+    background-color: var(--color-accent);
+    opacity: 0.3;
+}
+
+/* Dropdown Menu overrides */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+.dropdown-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    z-index: 100;
+    transition: all 0.2s;
+    background-color: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+    border-radius: 8px;
+    padding: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+.dropdown:hover .dropdown-content, .dropdown:focus-within .dropdown-content {
+    visibility: visible;
+    opacity: 1;
+}
+
+.dropdown-end .dropdown-content {
+    right: 0;
+}
+
+/* Category cards list */
+.td-category-card {
+    background-color: var(--color-base-100);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--color-base-300);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: all 0.25s ease;
+}
+.td-category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+}
+.td-category-header {
+    border-bottom: 1px solid var(--color-base-200);
+    padding: 1rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.td-category-body {
+    padding: 1rem;
+}
+.td-subcat-list {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+.td-subcat-link {
+    display: flex;
+    align-items: center;
+    padding: 0.35rem 0;
+    color: var(--color-muted);
+    text-decoration: none;
+    font-size: 0.813rem;
+    transition: color 0.15s ease;
+}
+.td-subcat-link:hover {
+    color: var(--color-primary);
+}
+
+.td-category-bg-icon {
+    position: absolute;
+    bottom: -15px;
+    right: -10px;
+    font-size: 5.5rem;
+    opacity: 0.04;
+    pointer-events: none;
+}
+
+/* Tooltip overlay styling */
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+.tooltip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--color-base-content);
+    color: var(--color-base-100);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s;
+}
+.tooltip:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Stock status indicators matching GlobalVeloParts */
+.indicator-var {
+    background-color: var(--color-accent);
+}
+.indicator-yok {
+    background-color: var(--color-danger);
+}
+.indicator-yolda {
+    background-color: #17a2b8;
+}
+.indicator-siparistede {
+    background-color: #844d96;
+}
+.indicator-last {
+    background-image: conic-gradient(var(--color-danger) 0deg, var(--color-danger) 180deg, var(--color-accent) 180deg, var(--color-accent) 360deg);
+}
+
+/* Glassmorphic loadings */
+.glassmorphic-blur {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* ========================================================
+   DESIGN REFINEMENTS - B2B Premium Upgrade (User Feedback)
+   ======================================================== */
+
+/* 1. Header Search Bar Upgrade */
+.td-search-bar {
+    max-width: 600px;
+    margin: 0 auto;
+}
+.td-search-bar .input-group {
+    background-color: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.td-search-bar .input-group:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 84, 159, 0.1);
+}
+.td-search-bar .input-group-text {
+    border: none;
+    background-color: transparent !important;
+    padding-left: 15px;
+    padding-right: 5px;
+}
+.td-search-input {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    font-size: 13px;
+    height: 38px;
+    padding-left: 8px;
+}
+.td-search-btn {
+    border: none;
+    border-left: 1px solid var(--color-base-300);
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.td-search-btn:hover {
+    background-color: var(--color-base-300);
+    color: var(--color-primary);
+}
+.td-search-bar .input-group-text i,
+.td-search-btn i {
+    font-size: 14px;
+}
+
+/* 2. Select2 Focus Upgrade */
+.select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 3px rgba(0, 84, 159, 0.15) !important;
+}
+
+/* 3. Search Selector Card Tabs (Araç Seçimi / VIN vs.) */
+.card-header-tabs {
+    border-bottom: 1px solid var(--color-base-300) !important;
+    margin-bottom: -1px;
+}
+.card-header-tabs .nav-item {
+    margin-bottom: -1px;
+}
+.card-header-tabs .nav-link {
+    background-color: #f8fafc !important;
+    border: 1px solid var(--color-base-300) !important;
+    border-bottom-color: transparent !important;
+    color: var(--color-muted) !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    padding: 0.75rem 1.25rem !important;
+    border-top-left-radius: 6px !important;
+    border-top-right-radius: 6px !important;
+    transition: all 0.15s ease !important;
+}
+.card-header-tabs .nav-link.active {
+    background-color: #ffffff !important;
+    border-color: var(--color-base-300) !important;
+    border-bottom-color: #ffffff !important;
+    color: var(--color-primary) !important;
+    font-weight: 700 !important;
+}
+.card-header-tabs .nav-link:not(.active) {
+    border-color: transparent !important;
+    border-bottom-color: var(--color-base-300) !important;
+}
+.card-header-tabs .nav-link:hover:not(.active) {
+    background-color: var(--color-base-200) !important;
+    border-bottom-color: var(--color-base-300) !important;
+    color: var(--color-primary) !important;
+}
+
+/* 4. Vehicle Type Selection Buttons (Pill overrides) */
+.td-sidebar-veh-types .btn {
+    border-radius: 30px !important;
+    border: 1px solid transparent !important;
+    background-color: transparent !important;
+    color: var(--color-primary) !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    padding: 0.4rem 1.2rem !important;
+    height: auto !important;
+    min-height: 34px !important;
+    transition: all 0.2s ease !important;
+    box-shadow: none !important;
+}
+.td-sidebar-veh-types .btn:hover {
+    background-color: var(--color-base-200) !important;
+    color: var(--color-primary-hover) !important;
+}
+.td-sidebar-veh-types .btn.active {
+    background-color: var(--color-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--color-primary) !important;
+}
+.td-sidebar-veh-types .btn.active i {
+    color: #ffffff !important;
+}
+
+/* 5. Right Sidebar Featured Cards Tabs */
+.featured-tabs .nav-link {
+    border-bottom: 2px solid transparent !important;
+    color: var(--color-muted) !important;
+    font-weight: 600 !important;
+    font-size: 0.825rem !important;
+    padding: 0.6rem 1.2rem !important;
+    transition: all 0.15s ease !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+}
+.featured-tabs .nav-link.active {
+    border-bottom-color: var(--color-primary) !important;
+    color: var(--color-primary) !important;
+    font-weight: 700 !important;
+    background-color: transparent !important;
+}
+.featured-tabs .nav-link:hover:not(.active) {
+    color: var(--color-primary-hover) !important;
+}
+
+/* 6. Aspect ratios and fitting logic */
+.object-cover {
+    object-fit: cover !important;
+}
+.object-contain {
+    object-fit: contain !important;
+}
+.object-fill {
+    object-fit: fill !important;
+}
+
+/* 7. Grid Column Helpers for search results (Responsive layout) */
+.grid {
+    display: grid;
+}
+.border-light {
+    border-color: var(--color-base-300) !important;
+}
+.grid-cols-11 > [class*="col-span-"] {
+    padding: 0.75rem !important;
+}
+
+@media (min-width: 992px) {
+    .grid-cols-11 {
+        grid-template-columns: repeat(11, 1fr) !important;
+    }
+    .col-span-5 {
+        grid-column: span 5 / span 5 !important;
+    }
+    .col-span-6 {
+        grid-column: span 6 / span 6 !important;
+    }
+    .grid-cols-11 > [class*="col-span-"] + [class*="col-span-"] {
+        border-left: 1px solid var(--color-base-300) !important;
+        border-top: none !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .grid-cols-11 {
+        grid-template-columns: 1fr !important;
+    }
+    .col-span-5, .col-span-6 {
+        grid-column: span 1 / span 1 !important;
+        width: 100% !important;
+    }
+    .grid-cols-11 > [class*="col-span-"] + [class*="col-span-"] {
+        border-top: 1px solid var(--color-base-300) !important;
+        border-left: none !important;
+    }
+}
+
+/* 8. Disabled Buttons Premium Look */
+.btn:disabled, .btn[disabled] {
+    background-color: #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+    color: #64748b !important;
+    cursor: not-allowed !important;
+    opacity: 0.8 !important;
+}

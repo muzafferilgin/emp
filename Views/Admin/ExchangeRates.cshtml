@@ -1,0 +1,531 @@
+@model IEnumerable<EMP.Models.ExchangeRate>
+@{
+    ViewData["Title"] = "Kur Yönetimi";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <!-- Load local Bootstrap CSS to comply with production CSP policies -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        /* Light Theme Overrides matching the mockup */
+        .oem-scroll-area {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            padding: 30px !important;
+            font-family: 'Inter', 'Outfit', sans-serif;
+        }
+
+        .oem-title {
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        /* Buttons */
+        .btn-orange {
+            background-color: #f59e0b !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            height: 38px !important;
+        }
+        .btn-orange:hover {
+            background-color: #d97706 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-refresh {
+            border: 1px solid #cbd5e1 !important;
+            color: #475569 !important;
+            background-color: #ffffff !important;
+            font-size: 13px !important;
+            height: 38px !important;
+            transition: all 0.2s;
+        }
+        .btn-refresh:hover {
+            background-color: #f1f5f9 !important;
+            border-color: #94a3b8 !important;
+        }
+
+        /* Search input inside toolbar */
+        .oem-filters-card {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            padding: 20px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+            margin-bottom: 24px;
+        }
+
+        .oem-input {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            height: 38px !important;
+        }
+
+        .oem-input::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        .oem-input:focus {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+        }
+
+        /* Premium Dashboard Cards */
+        .oem-grid-rates {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .oem-rate-card {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .oem-rate-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        /* Hover actions */
+        .oem-card-actions {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .oem-rate-card:hover .oem-card-actions {
+            opacity: 1;
+        }
+
+        .btn-card-action {
+            background: none !important;
+            border: none !important;
+            padding: 6px !important;
+            color: #64748b !important;
+            border-radius: 6px !important;
+            transition: all 0.2s;
+        }
+
+        .btn-card-action:hover {
+            background-color: #f1f5f9 !important;
+        }
+        
+        .btn-card-action.edit-hover:hover {
+            color: #0284c7 !important;
+        }
+
+        .btn-card-action.delete-hover:hover {
+            color: #dc2626 !important;
+        }
+
+        /* Icon Badge */
+        .oem-symbol-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: #fffbeb;
+            border: 1px solid #fef3c7;
+            color: #d97706;
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Premium Light-Themed Modal Style */
+        .modal-content {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04) !important;
+            border-radius: 16px !important;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #f1f5f9 !important;
+            padding: 16px 24px !important;
+        }
+
+        .modal-title {
+            color: #0f172a !important;
+            font-weight: 700 !important;
+        }
+
+        .modal-body {
+            padding: 24px !important;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #f1f5f9 !important;
+            padding: 16px 24px !important;
+            background-color: #f8fafc !important;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .modal-body label {
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            margin-bottom: 6px !important;
+            display: block;
+        }
+
+        .modal-body .form-control {
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            transition: all 0.2s;
+        }
+
+        .modal-body .form-control:focus {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+        }
+
+        /* Style switches */
+        .form-switch .form-check-input {
+            width: 2.5em !important;
+            height: 1.25em !important;
+            margin-top: 0.15em !important;
+            cursor: pointer;
+        }
+
+        .form-switch .form-check-input:checked {
+            background-color: #0086c9 !important;
+            border-color: #0086c9 !important;
+        }
+
+        .form-check-label {
+            color: #334155 !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            padding-left: 6px;
+            cursor: pointer;
+        }
+
+        .btn-modal-close {
+            background-color: #e2e8f0 !important;
+            color: #475569 !important;
+            border: none !important;
+            font-weight: 600;
+            padding: 10px 20px !important;
+            border-radius: 8px !important;
+        }
+        .btn-modal-close:hover {
+            background-color: #cbd5e1 !important;
+        }
+
+        .btn-modal-save {
+            background-color: #0086c9 !important;
+            color: #ffffff !important;
+            border: none !important;
+            font-weight: 600;
+            padding: 10px 28px !important;
+            border-radius: 8px !important;
+        }
+        .btn-modal-save:hover {
+            background-color: #006fa6 !important;
+        }
+
+        /* Dashed New Card */
+        .oem-dashed-card {
+            background-color: #ffffff !important;
+            border: 2px dashed #cbd5e1 !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .oem-dashed-card:hover {
+            border-color: #f59e0b !important;
+            background-color: #fffbeb !important;
+        }
+
+        .oem-dashed-card .plus-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .oem-dashed-card:hover .plus-circle {
+            background-color: #fef3c7;
+        }
+
+        .oem-dashed-card:hover .plus-icon {
+            color: #d97706 !important;
+        }
+    </style>
+}
+
+<!-- Top Header inside layout bar -->
+<header class="top-bar px-4 d-flex align-items-center justify-content-between">
+    <div style="flex: 1;">
+        <h1 class="oem-title fs-5 mb-0 fw-bold">
+            <i class="fas fa-trending-up text-warning me-2"></i> Kur Yönetimi
+        </h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <form asp-action="UpdateRatesFromTCMB" method="post" onsubmit="return confirm('TCMB kurlarını çekmek ve mevcut kurları güncellemek istediğinize emin misiniz?');" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-refresh btn-sm d-flex align-items-center gap-2 rounded-3 px-3 py-1.5 fw-semibold shadow-sm">
+                <i class="fas fa-university"></i> TCMB'den Güncelle
+            </button>
+        </form>
+        <form asp-action="UpdateRatesFromDoviz" method="post" onsubmit="return confirm('Doviz.com kurlarını çekmek ve mevcut kurları güncellemek istediğinize emin misiniz?');" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-refresh btn-sm d-flex align-items-center gap-2 rounded-3 px-3 py-1.5 fw-semibold shadow-sm">
+                <i class="fas fa-coins"></i> Doviz.com'dan Güncelle
+            </button>
+        </form>
+        <button type="button" class="btn btn-orange px-4 fw-bold rounded-3 d-flex align-items-center gap-2 shadow-sm" onclick="openCreateModal()">
+            <i class="fas fa-plus"></i> Yeni Kur Ekle
+        </button>
+    </div>
+</header>
+
+<!-- Scrollable content area -->
+<div class="scroll-area oem-scroll-area">
+    <!-- Feedback Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+            <i class="fas fa-check-circle fs-5"></i>
+            <div>@TempData["Success"]</div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 rounded-3 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+            <i class="fas fa-exclamation-circle fs-5"></i>
+            <div>@TempData["Error"]</div>
+        </div>
+    }
+
+    <!-- Search / Filter Card -->
+    <div class="oem-filters-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="position-relative" style="min-width: 320px;">
+                <span class="position-absolute start-0 top-50 translate-middle-y ps-3 text-muted">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" id="tableSearch" class="form-control oem-input ps-5" placeholder="Döviz kodu ile ara..." />
+            </div>
+            <div class="text-xs text-muted fw-semibold">
+                Toplam Kayıt: <span class="text-slate-900">@Model.Count()</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARDS GRID -->
+    <div class="oem-grid-rates">
+        @foreach (var rate in Model)
+        {
+            // Dynamic symbols and text maps based on currency code
+            string title = $"{rate.CurrencyCode} Kuru";
+            string description = $"{rate.CurrencyCode} Döviz Kuru";
+            string symbol = "¤";
+            
+            switch (rate.CurrencyCode.ToUpper())
+            {
+                case "GBP":
+                    title = "Standart Kur (GBP)";
+                    description = "İngiliz Sterlini - Varsayılan fiyat listesi";
+                    symbol = "£";
+                    break;
+                case "USD":
+                    title = "Dolar Kuru (USD)";
+                    description = "Amerikan Doları fiyat listesi";
+                    symbol = "$";
+                    break;
+                case "EUR":
+                    title = "Euro Kuru (EUR)";
+                    description = "Euro fiyat listesi";
+                    symbol = "€";
+                    break;
+                case "TRY":
+                    title = "TL Kuru";
+                    description = "Türk Lirası fiyat listesi";
+                    symbol = "₺";
+                    break;
+            }
+
+            <div class="oem-rate-card searchable-card" data-code="@rate.CurrencyCode.ToLower()">
+                <!-- Actions on hover -->
+                <div class="oem-card-actions">
+                    <button type="button" class="btn btn-card-action edit-hover" onclick="openEditModal(@rate.RateId, '@rate.CurrencyCode', @rate.RateValue.ToString("F4", System.Globalization.CultureInfo.InvariantCulture), @(rate.IsActive == true ? "true" : "false"))" title="Düzenle">
+                        <i class="fas fa-pencil-alt text-xs"></i>
+                    </button>
+                    <form asp-action="DeleteExchangeRate" asp-route-id="@rate.RateId" method="post" onsubmit="return confirm('@rate.CurrencyCode kurunu silmek istediğinize emin misiniz?');" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-card-action delete-hover" title="Sil">
+                            <i class="far fa-trash-alt text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Main layout -->
+                <div class="d-flex align-items-start gap-3">
+                    <div class="oem-symbol-box">@symbol</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="fw-bold text-slate-900 fs-6 leading-tight">@title</div>
+                        <div class="text-xs text-muted mt-0.5 font-semibold">@rate.CurrencyCode</div>
+                        <div class="text-xs text-secondary mt-1.5 leading-snug">@description</div>
+                    </div>
+                </div>
+
+                <!-- Divider and multiplier value -->
+                <div class="mt-4 pt-3 border-t border-slate-100 d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Kur Çarpanı</div>
+                        <div class="fw-bold text-slate-800 fs-5 mt-0.5">
+                            @rate.RateValue.ToString("N4")<span class="text-muted font-normal ms-1" style="font-size: 11px;">× baz fiyat</span>
+                        </div>
+                        <div class="text-muted mt-1" style="font-size: 10px;">
+                            <i class="far fa-clock"></i> @rate.RateDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+                    
+                    <div>
+                        @if (rate.IsActive == true)
+                        {
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2.5 py-1 rounded-pill small fw-semibold">
+                                <i class="fas fa-check-circle me-1"></i> Aktif
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2.5 py-1 rounded-pill small fw-semibold">
+                                <i class="fas fa-times-circle me-1"></i> Pasif
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Add New Card Button Grid element -->
+        <div onclick="openCreateModal()" class="oem-dashed-card">
+            <div class="plus-circle">
+                <i class="fas fa-plus plus-icon text-muted fs-5"></i>
+            </div>
+            <div class="text-sm fw-bold text-secondary">Yeni Kur Ekle</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Structure for Add/Edit Exchange Rate -->
+<div id="rateModal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form asp-action="SaveExchangeRate" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="RateId" id="modalRateId" value="0" />
+            
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Döviz Kuru Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="closeModal()" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Döviz Kodu</label>
+                        <input type="text" name="CurrencyCode" id="modalCurrencyCode" required placeholder="USD, EUR, GBP, CAD vb..." class="form-control" maxlength="3" style="text-transform: uppercase;" />
+                    </div>
+                    
+                    <div class="col-12">
+                        <label class="form-label">Kur Değeri (TL)</label>
+                        <input type="number" step="0.0001" name="RateValue" id="modalRateValue" required placeholder="0.0000" class="form-control" />
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="IsActive" id="modalIsActive" value="true" checked />
+                            <label class="form-check-label" for="modalIsActive">Aktif Kur</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer pt-2">
+                <button type="button" class="btn btn-modal-close" onclick="closeModal()">Vazgeç</button>
+                <button type="submit" class="btn btn-modal-save">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var rateModal;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            rateModal = new bootstrap.Modal(document.getElementById('rateModal'));
+
+            // Search implementation
+            $('#tableSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('.searchable-card').filter(function() {
+                    var code = $(this).attr('data-code');
+                    $(this).toggle(code.indexOf(value) > -1);
+                });
+            });
+        });
+
+        function openCreateModal() {
+            $('#modalTitle').text('Döviz Kuru Ekle');
+            $('#modalRateId').val(0);
+            $('#modalCurrencyCode').val('');
+            $('#modalRateValue').val('');
+            $('#modalIsActive').prop('checked', true);
+            rateModal.show();
+        }
+
+        function openEditModal(id, code, value, isActive) {
+            $('#modalTitle').text('Döviz Kuru Düzenle');
+            $('#modalRateId').val(id);
+            $('#modalCurrencyCode').val(code);
+            $('#modalRateValue').val(value);
+            $('#modalIsActive').prop('checked', isActive);
+            rateModal.show();
+        }
+
+        function closeModal() {
+            rateModal.hide();
+        }
+    </script>
+}

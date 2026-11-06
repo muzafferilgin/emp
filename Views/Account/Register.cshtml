@@ -1,0 +1,260 @@
+@model EMP.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Kaydol";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaydol - EMP</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0c111d;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #7f56d9;
+            --primary-hover: #6941c6;
+            --text-primary: #f9fafb;
+            --text-secondary: #98a2b3;
+            --error: #f04438;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(127, 86, 217, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 134, 201, 0.15) 0px, transparent 50%);
+            display: flex; align-items: center; justify-content: center; min-height: 100vh; color: var(--text-primary); padding: 40px 20px;
+        }
+
+        .login-card {
+            width: 100%; max-width: 800px; background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 24px; padding: 48px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); animation: fadeIn 0.6s ease-out;
+        }
+
+        @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { text-align: center; margin-bottom: 32px; }
+        .logo { font-size: 32px; font-weight: 700; margin-bottom: 20px; background: linear-gradient(135deg, #7f56d9 0%, #0086c9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+        .subtitle { color: var(--text-secondary); font-size: 14px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .full-width { grid-column: span 2; }
+        label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 14px; top: 15px; color: var(--text-secondary); }
+
+        input, select, textarea {
+            width: 100%; padding: 12px 14px 12px 42px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 12px; color: white; font-size: 15px; outline: none; transition: all 0.3s ease;
+        }
+        textarea { resize: none; padding-top: 12px; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 0 4px rgba(127, 86, 217, 0.15); }
+
+        .section-title { font-size: 16px; font-weight: 600; color: var(--primary); margin: 30px 0 15px 0; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        
+        .address-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; user-select: none; }
+        .address-toggle input { width: auto; height: auto; padding: 0; }
+
+        .submit-btn { width: 100%; padding: 16px; background-color: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 20px; }
+        .submit-btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+
+        .footer-links { text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-secondary); }
+        .footer-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        .validation-error { color: var(--error); font-size: 12px; margin-top: 4px; }
+        .error-summary { background: rgba(240, 68, 56, 0.1); border: 1px solid rgba(240, 68, 56, 0.2); padding: 12px; border-radius: 12px; margin-bottom: 20px; color: var(--error); font-size: 13px; }
+        .error-summary ul { list-style: none; }
+        
+        @@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-user-plus"></i>
+                <span>EMP Kayıt</span>
+            </div>
+            <h1>Yeni Müşteri Oluştur</h1>
+            <p class="subtitle">Sisteme hızlıca kaydolun ve avantajlardan yararlanın.</p>
+        </div>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="error-summary"></div>
+
+            <!-- Honeypot Bot Trap (Invisible to humans, automated spam bots will fill it) -->
+            <div style="display: none !important; opacity: 0; position: absolute; left: -9999px;" aria-hidden="true">
+                <label for="WebsiteUrl">Lütfen bu alanı boş bırakın</label>
+                <input type="text" id="WebsiteUrl" name="WebsiteUrl" autocomplete="off" tabindex="-1" value="" />
+            </div>
+
+            <div class="section-title"><i class="fas fa-building"></i> Firma Bilgileri</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CompanyName">Şirket Adı / Ünvan</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-id-badge"></i>
+                        <input asp-for="CompanyName" placeholder="Örn: AutoParts Ltd. Şti." required />
+                    </div>
+                    <span asp-validation-for="CompanyName" class="validation-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="GroupId">Müşteri Tipi</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-tags"></i>
+                        <select asp-for="GroupId" required>
+                            <option value="">--- Seçiniz ---</option>
+                            @if (ViewBag.Groups != null)
+                            {
+                                foreach (var g in ViewBag.Groups)
+                                {
+                                    <option value="@g.GroupId">@g.GroupName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <span asp-validation-for="GroupId" class="validation-error"></span>
+                </div>
+            </div>
+
+            <div class="section-title"><i class="fas fa-user"></i> Yetkili Kişi & Giriş Bilgileri</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FirstName">Ad</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user-edit"></i>
+                        <input asp-for="FirstName" placeholder="Adınız" required />
+                    </div>
+                    <span asp-validation-for="FirstName" class="validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="LastName">Soyad</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user-edit"></i>
+                        <input asp-for="LastName" placeholder="Soyadınız" required />
+                    </div>
+                    <span asp-validation-for="LastName" class="validation-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email">E-posta Adresi (Giriş İçin)</label>
+                <div class="input-wrapper">
+                    <i class="far fa-envelope"></i>
+                    <input asp-for="Email" type="email" placeholder="ornek@domain.com" required />
+                </div>
+                <span asp-validation-for="Email" class="validation-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Password">Şifre</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input asp-for="Password" type="password" placeholder="••••••••" required />
+                    </div>
+                    <span asp-validation-for="Password" class="validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Şifre Tekrar</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-check-double"></i>
+                        <input asp-for="ConfirmPassword" type="password" placeholder="••••••••" required />
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="validation-error"></span>
+                </div>
+            </div>
+
+            <div class="section-title"><i class="fas fa-map-marked-alt"></i> Adres Bilgileri (Opsiyonel)</div>
+            
+            <label class="address-toggle">
+                <input type="checkbox" id="enableAddress">
+                <span>Adres bilgilerimi şimdi girmek istiyorum</span>
+            </label>
+
+            <div id="addressSection" style="display: none;">
+                <div class="form-group">
+                    <label asp-for="AddressLine1">Adres Detayı</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-map-pin"></i>
+                        <textarea asp-for="AddressLine1" rows="2" placeholder="Mahalle, Sokak, No..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="City">Şehir</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-city"></i>
+                            <input asp-for="City" placeholder="İstanbul" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="District">İlçe</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-map"></i>
+                            <input asp-for="District" placeholder="Ümraniye" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="CellPhone">İletişim Telefonu</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone"></i>
+                            <input asp-for="CellPhone" placeholder="05xx ..." />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="PostalCode">Posta Kodu</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-mail-bulk"></i>
+                            <input asp-for="PostalCode" placeholder="34xxx" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Kayıt Ol ve Başla</button>
+        </form>
+
+        <div class="footer-links">
+            Zaten hesabınız var mı? <a asp-action="Login">Giriş Yap</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            $('#enableAddress').change(function() {
+                if(this.checked) {
+                    $('#addressSection').slideDown();
+                } else {
+                    $('#addressSection').slideUp();
+                    $('#addressSection input, #addressSection textarea').val('');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

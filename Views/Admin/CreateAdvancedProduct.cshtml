@@ -1,0 +1,2355 @@
+@model EMP.Models.AdvancedProductViewModel
+@{
+    ViewData["Title"] = "Ürün Kartı (Global Format)";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <!-- Load local Bootstrap CSS to comply with production CSP policies and fix form layout -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        /* Compact Form overrides - Final Balanced version v2 */
+        .form-control, .form-select, .input-group-text {
+            height: 38px !important;
+            font-size: 0.875rem !important;
+            padding: 0.375rem 0.75rem !important;
+        }
+        .form-label, label {
+            margin-bottom: 0.3rem !important;
+            font-size: 0.85rem !important;
+            font-weight: 500 !important;
+        }
+        .card-body {
+            padding: 1.25rem 1.4rem !important;
+        }
+        .card-header {
+            padding: 0.75rem 1.4rem !important;
+        }
+        .mb-3 {
+            margin-bottom: 1.2rem !important;
+        }
+        .mb-4 {
+            margin-bottom: 1.2rem !important;
+        }
+        .pb-2, .pt-2, .py-2 {
+            padding-top: 0.5rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+        .py-3 {
+            padding-top: 0.75rem !important;
+            padding-bottom: 0.75rem !important;
+        }
+        .row.mb-3 {
+            margin-bottom: 1.2rem !important;
+        }
+        .select2-container--default .select2-selection--single {
+            height: 38px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 36px !important;
+            font-size: 0.875rem !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px !important;
+        }
+        h1 {
+            font-size: 1.85rem !important;
+            margin-top: 1rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        .breadcrumb {
+            margin-bottom: 1.2rem !important;
+            padding: 0.5rem 0.75rem !important;
+            font-size: 0.875rem !important;
+        }
+
+        /* Dark Theme overrides for Bootstrap Form Controls */
+        .card {
+            background-color: #101828 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        .card-header {
+            background-color: #1d2939 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            color: #f9fafb !important;
+        }
+        .card-body {
+            color: #f9fafb !important;
+        }
+        .form-label, label {
+            color: #f9fafb !important;
+            font-weight: 500;
+        }
+        .form-control, .form-select {
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #f9fafb !important;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #1d2939 !important;
+            border-color: #7f56d9 !important;
+            color: #f9fafb !important;
+            box-shadow: 0 0 0 0.25rem rgba(127, 86, 217, 0.25) !important;
+        }
+        .form-control::placeholder {
+            color: #667085 !important;
+        }
+        .form-check-input {
+            background-color: #1d2939 !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+        }
+        .form-check-input:checked {
+            background-color: #7f56d9 !important;
+            border-color: #7f56d9 !important;
+        }
+        .bg-light {
+            background-color: #1d2939 !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        .text-muted {
+            color: #98a2b3 !important;
+        }
+        .input-group-text {
+            background-color: #1d2939 !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #f9fafb !important;
+        }
+        
+        /* Select2 Dark Mode Override */
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 0.375rem;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 36px;
+            color: #f9fafb !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px;
+        }
+        .select2-dropdown {
+            background-color: #1d2939 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #f9fafb !important;
+        }
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            background-color: #101828 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #f9fafb !important;
+        }
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #7f56d9 !important;
+        }
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: rgba(127, 86, 217, 0.3) !important;
+        }
+    </style>
+}
+
+
+<div class="scroll-area container-fluid px-4" style="padding-bottom: 80px;">
+    <h1 class="mt-2 mb-1" style="font-size: 1.8rem; font-weight: 700;">@(!string.IsNullOrEmpty(Model.ProductKey) ? "Ürün Düzenle" : "Yeni Ürün Ekle")</h1>
+    <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-action="Products">Ürünler</a></li>
+        <li class="breadcrumb-item active">Gelişmiş Form</li>
+    </ol>
+
+    <!-- Bilgilendirme ve Bildirim Mesajları -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 bg-success bg-opacity-25 text-white mb-3 shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2 text-success"></i> @TempData["Success"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 bg-danger bg-opacity-25 text-white mb-3 shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2 text-danger"></i> @TempData["Error"]
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <form asp-action="@(!string.IsNullOrEmpty(Model.ProductKey) ? "EditAdvancedProduct" : "CreateAdvancedProduct")" method="post" id="productForm">
+        @Html.AntiForgeryToken()
+        @if (!string.IsNullOrEmpty(Model.ProductKey))
+        {
+            <input type="hidden" asp-for="ProductKey" />
+        }
+        <div asp-validation-summary="All" class="alert alert-danger mb-3 py-2 text-sm" style="@(!ViewData.ModelState.IsValid ? "" : "display:none;")"></div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- 1. Parça Tanımı ve Global Bilgileri -->
+                <div class="card shadow mb-3">
+                    <div class="card-header py-2 bg-primary text-white">
+                        <h6 class="m-0 font-weight-bold" style="font-size: 14px;">1. Parça Tanımı ve Global Bilgileri</h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ProductNumber" class="form-label font-weight-bold">Üretici Parça No</label>
+                                <input asp-for="ProductNumber" class="form-control" required placeholder="Örn: VOL-62700 veya 0 986 478 402" />
+                                <span asp-validation-for="ProductNumber" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label asp-for="AllSupplierId" class="form-label mb-0 font-weight-bold">Parça Markası / Tedarikçi</label>
+                                    <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill" id="btnOpenQuickSupplierModal" style="font-size: 11px;">
+                                        <i class="fas fa-plus-circle me-1"></i> Yeni Marka/Tedarikçi Ekle
+                                    </button>
+                                </div>
+                                <select asp-for="AllSupplierId" class="form-select select2" id="AllSupplierId">
+                                    <option value="">-- Marka / Tedarikçi Seçin --</option>
+                                    @foreach (var sup in Model.AllSuppliers ?? new())
+                                    {
+                                        <option value="@sup.SupplierId" data-name="@sup.SupplierName" selected="@(sup.SupplierId == Model.AllSupplierId)">
+                                            @sup.SupplierName @(sup.IsInTdc ? "" : " (Lokal)")
+                                        </option>
+                                    }
+                                </select>
+                                <input type="hidden" asp-for="BrandName" id="BrandName" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="ProductName" class="form-label">Ürün Adı (Ticari)</label>
+                                <input asp-for="ProductName" class="form-control" required placeholder="Örn: Yağ Filtresi" />
+                                <span asp-validation-for="ProductName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ProductSubTitle" class="form-label">Ürün Alt Başlığı / Teknik Özet</label>
+                                <input asp-for="ProductSubTitle" class="form-control" placeholder="Hava Kanallı, 5 Delikli" />
+                            </div>
+                        </div>
+
+                        <!-- Klonlama Tercihi ve Global Arama Paneli -->
+                        <div class="card mb-3 p-3 rounded-3" style="background-color: #162032; border: 1px solid rgba(127, 86, 217, 0.35);">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                                    <input class="form-check-input" type="checkbox" id="chkVirtualClone" @(!string.IsNullOrEmpty(Model.CloneProductKey) ? "checked" : "") style="cursor: pointer; width: 2.4em; height: 1.25em;" />
+                                    <label class="form-check-label font-weight-bold" for="chkVirtualClone" style="cursor: pointer; font-size: 13.5px; color: #fff;">
+                                        Global Ürününden Klonla <span class="text-muted font-weight-normal" style="font-size: 12px;">(Referans ve Kriterleri Aktar)</span>
+                                        <i class="fas fa-info-circle text-muted ms-1" style="cursor: help;" title="Bu yerel ürünün OE referansları, teknik kriterleri ve ürün grubu gibi teknik verilerini mevcut bir Global master ürününden otomatik devralmak için işaretleyin. Yerel parça numarası, ürün adı ve tedarikçiniz korunur."></i>
+                                    </label>
+                                </div>
+                                <span class="badge" id="cloneStatusBadge" style="@(!string.IsNullOrEmpty(Model.CloneProductKey) ? "background: rgba(127, 86, 217, 0.2); color: #b692f6; border: 1px solid rgba(127, 86, 217, 0.4);" : "display:none;")">
+                                    <i class="fas fa-link me-1"></i> Klonlama Aktif
+                                </span>
+                            </div>
+                            <input type="hidden" asp-for="IsInTdc" id="IsInTdc" value="false" />
+
+                            <!-- Switch AÇILDIĞINDA Görünen Global Arama Kutusu ve Butonu -->
+                            <div id="divCloneProductKey" style="@(!string.IsNullOrEmpty(Model.CloneProductKey) ? "" : "display:none;")" class="mt-3 pt-3 border-top border-secondary border-opacity-25 position-relative">
+                                <label class="form-label font-weight-bold mb-1" style="color: #b692f6; font-size: 12.5px;">
+                                    <i class="fas fa-search me-1"></i> Global Kataloğunda Aranacak Ürün (Parça No / OE No / İsim)
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" id="txtCloneSearch" class="form-control" 
+                                           placeholder="Global parça numarası veya arama terimi girin (Örn: 0 986 478 402)..." 
+                                           value="@(ViewBag.MasterProductInfo ?? Model.CloneProductKey ?? "")" autocomplete="off" />
+                                    <button class="btn btn-primary px-3" type="button" id="btnSearchCatalog" style="background-color: #7f56d9; border-color: #7f56d9;">
+                                        <i class="fas fa-search me-1"></i> Katalogda Ara
+                                    </button>
+                                    <button class="btn btn-outline-secondary px-3 @(!string.IsNullOrEmpty(Model.CloneProductKey) ? "" : "d-none")" type="button" id="btnClearClone">
+                                        <i class="fas fa-times me-1"></i> Temizle
+                                    </button>
+                                </div>
+                                <input type="hidden" asp-for="CloneProductKey" id="CloneProductKey" />
+                                <div id="cloneSearchResults" class="list-group position-absolute shadow mt-1" style="z-index: 1050; display: none; max-height: 250px; overflow-y: auto; width: 100%;"></div>
+                                
+                                <div id="cloneSelectedInfo" class="mt-2 text-success small fw-bold" style="@(!string.IsNullOrEmpty(Model.CloneProductKey) ? "" : "display:none;")">
+                                    <i class="fas fa-check-circle me-1"></i> Bağlanan Global Ürün: <span id="lblSelectedClone" class="text-white">@(ViewBag.MasterProductInfo ?? Model.CloneProductKey ?? "")</span>
+                                </div>
+                                <span asp-validation-for="CloneProductKey" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Araç Segmenti / Ana Filtre -->
+                        <div class="card mb-3 p-3 rounded-3" style="background-color: #162032; border: 1px solid rgba(127, 86, 217, 0.35);">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <label class="form-label font-weight-bold mb-0" style="color: #b692f6; font-size: 13px;">
+                                        <i class="fas fa-layer-group me-1"></i> Araç Segmenti / Ana Filtre
+                                    </label>
+                                    <span class="text-muted ms-2" style="font-size: 11.5px;">(Kategorileri seçilen araç tipine göre daraltır)</span>
+                                </div>
+                                <span class="badge" id="lblActiveVehicleTypeName" style="background: rgba(127, 86, 217, 0.2); color: #b692f6; border: 1px solid rgba(127, 86, 217, 0.4); font-size: 12px; padding: 6px 12px;">
+                                    <i class="fas fa-car me-1" id="lblActiveVehicleTypeIcon"></i> <span id="lblActiveVehicleTypeText">Binek Araç</span>
+                                </span>
+                            </div>
+                            <div class="btn-group w-100 td-sidebar-veh-types" role="group" id="vehTypeButtonGroup">
+                                <button type="button" class="btn active btn-primary" onclick="selectSidebarVehicleType(1, this)" title="Binek Araç"><i class="fas fa-car me-1"></i><span class="d-none d-md-inline"> Binek Araç</span></button>
+                                <button type="button" class="btn btn-outline-primary" onclick="selectSidebarVehicleType(2, this)" title="Ağır Ticari"><i class="fas fa-truck me-1"></i><span class="d-none d-md-inline"> Ağır Ticari</span></button>
+                                <button type="button" class="btn btn-outline-primary" onclick="selectSidebarVehicleType(4, this)" title="Hafif Ticari"><i class="fas fa-truck-pickup me-1"></i><span class="d-none d-md-inline"> Hafif Ticari</span></button>
+                                <button type="button" class="btn btn-outline-primary" onclick="selectSidebarVehicleType(3, this)" title="Motosiklet"><i class="fas fa-motorcycle me-1"></i><span class="d-none d-md-inline"> Motosiklet</span></button>
+                                <button type="button" class="btn btn-outline-primary" onclick="selectSidebarVehicleType(10, this)" title="Akslar"><i class="fas fa-dharmachakra me-1"></i><span class="d-none d-md-inline"> Akslar</span></button>
+                                <button type="button" class="btn btn-outline-primary" onclick="selectSidebarVehicleType(8, this)" title="Motorlar"><i class="fas fa-microchip me-1"></i><span class="d-none d-md-inline"> Motorlar</span></button>
+                            </div>
+                            <input type="hidden" id="selectedVehicleTypeId" value="@(ViewBag.SelectedVehicleTypeId ?? 1)" />
+                        </div>
+
+                        <!-- Veritabanı Hiyerarşik Kategori ve Global G-ID Seçimi (Dinamik 4 Seviyeli Ağaç) -->
+                        <div class="row mb-3" id="rowCategoryLevels1and2">
+                            <div class="col-md-6" id="colCategoryLevel1">
+                                <label class="form-label font-weight-bold" style="color: #b692f6; font-size: 13px;">
+                                    <i class="fas fa-sitemap me-1"></i> 1. Ana Kategori (Grup)
+                                </label>
+                                <select id="ddlCategoryLevel1" class="form-select select2" style="width: 100%;">
+                                    <option value="">-- Ana Kategori Seçin --</option>
+                                    @if (ViewBag.ParentCategories != null)
+                                    {
+                                        if (ViewBag.ParentCategories is List<EMP.Models.CategorySelectDto> pDtoList)
+                                        {
+                                            foreach (var pCat in pDtoList)
+                                            {
+                                                <option value="@pCat.Id" selected="@(pCat.Id == (string?)ViewBag.SelectedParentCategoryId)">
+                                                    @pCat.Name
+                                                </option>
+                                            }
+                                        }
+                                        else if (ViewBag.ParentCategories is List<EMP.Models.Category> pCatList)
+                                        {
+                                            foreach (var pCat in pCatList)
+                                            {
+                                                <option value="@pCat.CategoryId" selected="@(pCat.CategoryId.ToString() == (string?)ViewBag.SelectedParentCategoryId)">
+                                                    @pCat.CategoryNameTr
+                                                </option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                                <div class="form-text text-muted" style="font-size: 11px;">Örn: Filtreler, Frenler, Aks tahriği, Motor vb.</div>
+                            </div>
+                            <div class="col-md-6" id="colCategoryLevel2">
+                                <label class="form-label font-weight-bold" style="color: #b692f6; font-size: 13px;">
+                                    <i class="fas fa-tags me-1"></i> 2. Alt Kategori (Bölüm)
+                                </label>
+                                <select id="ddlCategoryLevel2" class="form-select select2" style="width: 100%;">
+                                    <option value="">-- Önce Ana Kategori Seçin --</option>
+                                </select>
+                                <div class="form-text text-muted" style="font-size: 11px;">Örn: Kardan mili, Diferansiyel, Yağ Filtresi vb.</div>
+                            </div>
+                        </div>
+
+                        <!-- 3. ve 4. Seviye Alt Gruplar (İhtiyaç halinde dinamik açılır) -->
+                        <div class="row mb-3" id="rowCategoryLevels3and4" style="display: none;">
+                            <div class="col-md-6" id="colCategoryLevel3" style="display: none;">
+                                <label class="form-label font-weight-bold" style="color: #b692f6; font-size: 13px;">
+                                    <i class="fas fa-layer-group me-1"></i> 3. Alt Parça Grubu
+                                </label>
+                                <select id="ddlCategoryLevel3" class="form-select select2" style="width: 100%;">
+                                    <option value="">-- Alt Parça Grubu Seçin --</option>
+                                </select>
+                                <div class="form-text text-muted" style="font-size: 11px;">Örn: Yatak/Yataklama, Mafsal pulu vb.</div>
+                            </div>
+                            <div class="col-md-6" id="colCategoryLevel4" style="display: none;">
+                                <label class="form-label font-weight-bold" style="color: #b692f6; font-size: 13px;">
+                                    <i class="fas fa-puzzle-piece me-1"></i> 4. Detay Grubu / Global G-ID
+                                </label>
+                                <select id="ddlCategoryLevel4" class="form-select select2" style="width: 100%;">
+                                    <option value="">-- Detay Grubu Seçin --</option>
+                                </select>
+                                <div class="form-text text-muted" style="font-size: 11px;">En alt seviye parça detayı</div>
+                            </div>
+                        </div>
+
+                        <!-- Kategori Hiyerarşisi Özet Yolu (Breadcrumb) -->
+                        <div id="catBreadcrumbContainer" class="p-2 mb-3 rounded-2" style="background: rgba(127, 86, 217, 0.12); border: 1px dashed rgba(127, 86, 217, 0.35); display: none;">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="small" style="font-size: 12px; color: #b692f6;">
+                                    <i class="fas fa-sitemap me-1"></i> <strong>Seçilen Kategori Ağacı:</strong>
+                                    <span id="catBreadcrumbText" class="text-white ms-1 fw-bold"></span>
+                                </div>
+                                <span class="badge" id="lblFinalGenericArticleBadge" style="background: #7f56d9; color: #fff; font-size: 11px;">
+                                    G-ID: <span id="lblFinalGenericArticleId">-</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <input type="hidden" asp-for="GenericArticleId" id="GenericArticleId" />
+                        <input type="hidden" asp-for="CategoryId" id="CategoryId" value="@Model.CategoryId" />
+                        <span asp-validation-for="GenericArticleId" class="text-danger"></span>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label asp-for="ProductTitle" class="form-label font-weight-bold" style="font-size: 13px;">
+                                    <i class="fas fa-heading me-1 text-muted"></i> Global Standart Başlık
+                                </label>
+                                <input asp-for="ProductTitle" id="ProductTitle" class="form-control" placeholder="Örn: Yağ Filtresi, Fren Diski" />
+                                <div class="form-text text-muted" style="font-size: 11px;">Alt parça grubu seçildiğinde otomatik doldurulur, dilerseniz değiştirebilirsiniz.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. OE Referansları -->
+                <div class="card shadow mb-3">
+                    <div class="card-header py-2 bg-info text-white d-flex justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold" style="font-size: 14px;">2. OE / OES Referans Numaraları</h6>
+                        <button type="button" class="btn btn-light btn-sm py-0 px-2" style="font-size: 12px;" id="btnAddOE">
+                            <i class="fas fa-plus"></i> Yeni OE Ekle
+                        </button>
+                    </div>
+                    <div class="card-body p-3">
+                        <div id="oeContainer">
+                            <!-- Template Row -->
+                            <div class="row mb-2 oe-row d-none" id="oeTemplate">
+                                <div class="col-md-5">
+                                    <input name="OEReferences[INDEX].ManufacturerName" class="form-control form-control-sm" placeholder="Marka (Örn: BMW)" disabled />
+                                </div>
+                                <div class="col-md-5">
+                                    <input name="OEReferences[INDEX].OENumber" class="form-control form-control-sm" placeholder="OE No" disabled />
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm btnRemoveOE">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            @if (Model.OEReferences != null && Model.OEReferences.Any())
+                            {
+                                for (int i = 0; i < Model.OEReferences.Count; i++)
+                                {
+                                    <div class="row mb-2 oe-row">
+                                        <div class="col-md-5">
+                                            <input name="OEReferences[@i].ManufacturerName" value="@Model.OEReferences[i].ManufacturerName" class="form-control form-control-sm" />
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input name="OEReferences[@i].OENumber" value="@Model.OEReferences[i].OENumber" class="form-control form-control-sm" />
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm btnRemoveOE">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Teknik Kriterler -->
+                <div class="card shadow mb-3">
+                    <div class="card-header py-2 bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold" style="font-size: 14px;">3. Teknik Spesifikasyonlar / Kriterler</h6>
+                        <button type="button" class="btn btn-light btn-sm py-0 px-2" style="font-size: 12px;" id="btnAddCriteria">
+                            <i class="fas fa-plus"></i> Kriter Ekle
+                        </button>
+                    </div>
+                    <div class="card-body p-3">
+                        <div id="criteriaContainer">
+                            <!-- Template Row -->
+                            <div class="row mb-2 criteria-row d-none" id="criteriaTemplate">
+                                <div class="col-md-5">
+                                    <select name="Criteria[INDEX].CriteriaTypeId" class="form-select form-select-sm" disabled>
+                                        @foreach (var type in Model.AvailableCriteriaTypes ?? new())
+                                        {
+                                            <option value="@type.CriteriaTypeId">@type.CriteriaName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <input name="Criteria[INDEX].Value" class="form-control form-control-sm" placeholder="Değer (Örn: 280 mm)" disabled />
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm btnRemoveCriteria">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            @if (Model.Criteria != null && Model.Criteria.Any())
+                            {
+                                for (int i = 0; i < Model.Criteria.Count; i++)
+                                {
+                                    <div class="row mb-2 criteria-row">
+                                        <div class="col-md-5">
+                                            <select name="Criteria[@i].CriteriaTypeId" class="form-select form-select-sm">
+                                                @foreach (var type in Model.AvailableCriteriaTypes ?? new())
+                                                {
+                                                    <option value="@type.CriteriaTypeId" selected="@(type.CriteriaTypeId == Model.Criteria[i].CriteriaTypeId)">@type.CriteriaName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input name="Criteria[@i].Value" value="@Model.Criteria[i].Value" class="form-control form-control-sm" />
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm btnRemoveCriteria">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Depo ve Raf Stok Lokasyonları -->
+                <div class="card shadow mb-3">
+                    <div class="card-header py-2 bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold" style="font-size: 14px;">4. Depo ve Raf Stok Lokasyonları</h6>
+                        <button type="button" class="btn btn-light btn-sm py-0 px-2" style="font-size: 12px;" id="btnAddLocation">
+                            <i class="fas fa-plus"></i> Yeni Lokasyon Ekle
+                        </button>
+                    </div>
+                    <div class="card-body p-3">
+                        <div id="locationContainer">
+                            <!-- Template Row -->
+                            <div class="row mb-2 location-row d-none" id="locationTemplate">
+                                <input type="hidden" name="StockLocations[INDEX].InventoryId" value="0" disabled />
+                                <input type="hidden" name="StockLocations[INDEX].IsDeleted" value="false" class="is-deleted-flag" disabled />
+                                <div class="col-md-3">
+                                    <select name="StockLocations[INDEX].WarehouseId" class="form-select form-select-sm warehouse-select" disabled>
+                                        <option value="">-- Depo --</option>
+                                        @foreach (var wh in Model.AvailableWarehouses ?? new())
+                                        {
+                                            <option value="@wh.WarehouseId">@wh.WarehouseName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select name="StockLocations[INDEX].ShelfId" class="form-select form-select-sm shelf-select" disabled>
+                                        <option value="">-- Raf --</option>
+                                        @foreach (var shelf in Model.AvailableShelves ?? new())
+                                        {
+                                            <option value="@shelf.ShelfId" data-warehouse="@shelf.WarehouseId">@shelf.ShelfName</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input name="StockLocations[INDEX].StockQuantity" type="number" min="0" class="form-control form-control-sm text-center" placeholder="Miktar" value="0" disabled />
+                                </div>
+                                <div class="col-md-2">
+                                    <input name="StockLocations[INDEX].ReorderLevel" type="number" min="0" class="form-control form-control-sm text-center" placeholder="Kritik" value="5" disabled />
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm btnRemoveLocation">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            @if (Model.StockLocations != null && Model.StockLocations.Any())
+                            {
+                                for (int i = 0; i < Model.StockLocations.Count; i++)
+                                {
+                                    <div class="row mb-2 location-row">
+                                        <input type="hidden" name="StockLocations[@i].InventoryId" value="@Model.StockLocations[i].InventoryId" />
+                                        <input type="hidden" name="StockLocations[@i].IsDeleted" value="false" class="is-deleted-flag" />
+                                        <div class="col-md-3">
+                                            <select name="StockLocations[@i].WarehouseId" class="form-select form-select-sm warehouse-select" required>
+                                                <option value="">-- Depo --</option>
+                                                @foreach (var wh in Model.AvailableWarehouses ?? new())
+                                                {
+                                                    <option value="@wh.WarehouseId" selected="@(wh.WarehouseId == Model.StockLocations[i].WarehouseId)">@wh.WarehouseName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select name="StockLocations[@i].ShelfId" class="form-select form-select-sm shelf-select" required>
+                                                <option value="">-- Raf --</option>
+                                                @foreach (var shelf in Model.AvailableShelves ?? new())
+                                                {
+                                                    if (shelf.WarehouseId == Model.StockLocations[i].WarehouseId)
+                                                    {
+                                                        <option value="@shelf.ShelfId" data-warehouse="@shelf.WarehouseId" selected="@(shelf.ShelfId == Model.StockLocations[i].ShelfId)">@shelf.ShelfName</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@shelf.ShelfId" data-warehouse="@shelf.WarehouseId" style="display:none;">@shelf.ShelfName</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input name="StockLocations[@i].StockQuantity" type="number" min="0" value="@Model.StockLocations[i].StockQuantity" class="form-control form-control-sm text-center" required />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input name="StockLocations[@i].ReorderLevel" type="number" min="0" value="@Model.StockLocations[i].ReorderLevel" class="form-control form-control-sm text-center" required />
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm btnRemoveLocation">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kolon: Fiyat, Kategori ve Stok Girişi -->
+            <div class="col-lg-4">
+                <div class="card shadow mb-3">
+                    <div class="card-header py-2 bg-secondary text-white">
+                        <h6 class="m-0 font-weight-bold" style="font-size: 14px;">Satış, Vergi ve Stok Tercihleri</h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label asp-for="BasePrice" class="form-label mb-1" style="font-size: 13px;">Liste Fiyatı</label>
+                                <div class="input-group">
+                                    <input asp-for="BasePrice" type="number" step="0.01" class="form-control form-control-sm" style="height: 33px;" />
+                                    <select asp-for="BaseCurrency" class="input-group-text py-0" style="font-size: 0.8rem; height: 33px;">
+                                        <option value="TRY">TL</option>
+                                        <option value="EUR">€</option>
+                                        <option value="USD">$</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="TaxRateId" class="form-label mb-1" style="font-size: 13px;">KDV Oranı</label>
+                                <select asp-for="TaxRateId" class="form-select form-select-sm" style="height: 33px;">
+                                    @foreach (var tax in Model.TaxRates ?? new())
+                                    {
+                                        <option value="@tax.TaxRateId" selected="@(tax.TaxRateId == Model.TaxRateId)">@tax.TaxName (%@tax.TaxRate1)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <input type="hidden" asp-for="ReorderLevel" value="5" />
+
+                        <hr class="my-2" style="border-color: rgba(255,255,255,0.15);" />
+
+                        <h6 class="font-weight-bold text-success mb-2" style="font-size: 13.5px;"><i class="fas fa-layer-group me-1"></i> Stok Giriş Tercihleri</h6>
+                        
+                        <div class="mb-2">
+                            <label asp-for="StockEntryType" class="form-label text-slate-800 mb-1" style="font-size: 13px;">Stok Giriş Tipi</label>
+                            <select asp-for="StockEntryType" class="form-select form-select-sm border-success" id="ddlStockEntryType" style="height: 33px;">
+                                <option value="Devir">Devir (Hazır Depo Mevcudu)</option>
+                                <option value="SatınAlma">Satın Alma (Tedarikçiden Alım)</option>
+                            </select>
+                            <div class="form-text text-muted small mt-1" style="font-size:10px; line-height: 1.2;">Devir seçilirse herhangi bir cari veya kasa hareketi oluşmaz.</div>
+                        </div>
+
+                        <div id="divPurchaseOptions" style="display: none;">
+                            <div class="mb-2">
+                                <label asp-for="SelectedVendorId" class="form-label text-slate-800 mb-1" style="font-size: 13px;">Satıcı / Tedarikçi *</label>
+                                <select asp-for="SelectedVendorId" class="form-select form-select-sm border-success" id="ddlSelectedVendorId" style="height: 33px;">
+                                    <option value="">-- Satıcı Seçin --</option>
+                                    @if (ViewBag.Vendors != null)
+                                    {
+                                        foreach (var vendor in ViewBag.Vendors)
+                                        {
+                                            <option value="@vendor.CustomerId">@vendor.CompanyName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label asp-for="PurchaseUnitCost" class="form-label text-slate-800 mb-1" style="font-size: 13px;">Birim Alış Fiyatı *</label>
+                                    <div class="input-group input-group-sm">
+                                        <input asp-for="PurchaseUnitCost" type="number" step="0.01" class="form-control border-success" id="txtPurchaseUnitCost" placeholder="0.00" style="height: 33px;" />
+                                        <select asp-for="PurchaseCurrency" class="input-group-text border-success py-0" style="font-size: 0.75rem; height: 33px;">
+                                            <option value="TRY">TL</option>
+                                            <option value="EUR">€</option>
+                                            <option value="USD">$</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="PaymentMethod" class="form-label text-slate-800 mb-1" style="font-size: 13px;">Ödeme Yöntemi</label>
+                                    <select asp-for="PaymentMethod" class="form-select form-select-sm border-success" id="ddlPaymentMethod" style="height: 33px;">
+                                        <option value="Cari">Cari (Borçlanma)</option>
+                                        <option value="Nakit">Nakit (Kasa Ödemesi)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-2" id="divCashDeskSelection" style="display: none;">
+                                <label asp-for="CashDeskId" class="form-label text-slate-800 mb-1" style="font-size: 13px;">Ödeme Yapılacak Kasa *</label>
+                                <select asp-for="CashDeskId" class="form-select form-select-sm border-success" id="ddlCashDeskId" style="height: 33px;">
+                                    <option value="">-- Kasa Seçin --</option>
+                                    @if (ViewBag.CashDesks != null)
+                                    {
+                                        foreach (var desk in ViewBag.CashDesks)
+                                        {
+                                            <option value="@desk.CashDeskId">@desk.CashDeskName (@desk.Currency - Bakiye: @desk.CurrentBalance.ToString("N2"))</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-3">
+                            <button type="submit" id="btnSubmitProduct" class="btn btn-primary btn-sm font-weight-bold py-2 shadow-sm" style="background-color: #7f56d9; border-color: #7f56d9;">
+                                <i class="fas fa-save me-1"></i> Değişiklikleri Kaydet
+                            </button>
+                            <a asp-action="Products" class="btn btn-outline-secondary btn-sm py-2">
+                                <i class="fas fa-times me-1"></i> İptal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Excel ile Toplu Lokal Ürün İçe Aktarma Kartı -->
+                <div class="card shadow mb-3" style="background: linear-gradient(145deg, #162032 0%, #0f172a 100%) !important; border: 1.5px dashed rgba(16, 185, 129, 0.45) !important; border-radius: 12px;">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center" style="background: rgba(16, 185, 129, 0.12) !important; border-bottom: 1px solid rgba(16, 185, 129, 0.25) !important;">
+                        <h6 class="m-0 font-weight-bold d-flex align-items-center" style="font-size: 13.5px; color: #34d399;">
+                            <i class="fas fa-file-excel me-2 text-success fa-lg"></i> Excel'den Veri İçe Aktar
+                        </h6>
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 10px;">Toplu Lokal Ürün</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <p class="small mb-3" style="font-size: 12px; line-height: 1.45; color: #94a3b8 !important;">
+                            Müşterinizin lokal ürünlerini, parça kodlarını, fiyat ve stok mevcudunu Excel (.xlsx, .xls, .csv) dosyası üzerinden topluca içeri aktarabilirsiniz.
+                        </p>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-success btn-sm font-weight-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2" onclick="openProductImportModal()" style="background-color: #10b981; border-color: #10b981; border-radius: 8px; font-size: 13px;">
+                                <i class="fas fa-file-import fa-lg"></i>
+                                <span>Excel'den Ürünleri İçe Aktar</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-light btn-sm py-1 d-flex align-items-center justify-content-center gap-1" onclick="downloadProductTemplateExcel()" style="border-color: rgba(255, 255, 255, 0.15); color: #cbd5e1; font-size: 11.5px; border-radius: 6px;">
+                                <i class="fas fa-download text-success me-1"></i> Örnek Excel Şablonunu İndir (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Initialize Select2 dropdowns individually
+            $('#AllSupplierId').select2({
+                placeholder: "-- Marka / Tedarikçi Seçin --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Initialize Select2 for 4 category hierarchy levels
+            $('#ddlCategoryLevel1').select2({
+                placeholder: "-- 1. Ana Kategori Seçin --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $('#ddlCategoryLevel2').select2({
+                placeholder: "-- 2. Alt Kategori Seçin --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $('#ddlCategoryLevel3').select2({
+                placeholder: "-- 3. Alt Parça Grubu Seçin --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $('#ddlCategoryLevel4').select2({
+                placeholder: "-- 4. Detay Grubu Seçin --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Sync BrandName hidden field when AllSupplierId changes
+            $('#AllSupplierId').on('change', function() {
+                var selectedOpt = $(this).find('option:selected');
+                var dataName = selectedOpt.data('name');
+                if (dataName) {
+                    $('#BrandName').val(dataName);
+                } else if ($(this).val()) {
+                    var cleanBrand = selectedOpt.text().replace('(Lokal)', '').replace('(TecDoc)', '').replace('(Global)', '').trim();
+                    $('#BrandName').val(cleanBrand);
+                }
+            });
+
+            // --- Araç Segmenti (Vehicle Type) Yönetimi ---
+            const vehTypeInfo = {
+                1: { name: 'Binek Araç', icon: 'fas fa-car' },
+                2: { name: 'Ağır Ticari', icon: 'fas fa-truck' },
+                4: { name: 'Hafif Ticari', icon: 'fas fa-truck-pickup' },
+                3: { name: 'Motosiklet', icon: 'fas fa-motorcycle' },
+                10: { name: 'Akslar', icon: 'fas fa-dharmachakra' },
+                8: { name: 'Motorlar', icon: 'fas fa-microchip' }
+            };
+
+            var isPopulatingCategoryChain = false;
+
+            // Kategori sıfırlama yardımcısı
+            function resetCategoryLevel(fromLevel) {
+                for (var lvl = fromLevel; lvl <= 4; lvl++) {
+                    var ddl = $('#ddlCategoryLevel' + lvl);
+                    ddl.empty().append(new Option(lvl === 2 ? '-- Önce Ana Kategori Seçin --' : '-- Seçim Yapın --', '')).val('').trigger('change.select2');
+                    if (lvl === 3) $('#colCategoryLevel3').hide();
+                    if (lvl === 4) $('#colCategoryLevel4').hide();
+                }
+                if (fromLevel <= 3 && !$('#colCategoryLevel3').is(':visible') && !$('#colCategoryLevel4').is(':visible')) {
+                    $('#rowCategoryLevels3and4').hide();
+                }
+            }
+
+            // Kategori Breadcrumb ve Seçim Değerlerini Güncelleme
+            function updateCategoryBreadcrumb() {
+                var parts = [];
+                var finalId = null;
+                var finalName = '';
+
+                for (var lvl = 1; lvl <= 4; lvl++) {
+                    var ddl = $('#ddlCategoryLevel' + lvl);
+                    var val = ddl.val();
+                    var text = ddl.find('option:selected').text().trim();
+                    if (val && text && !text.startsWith('--')) {
+                        parts.push(text);
+                        if (lvl > 1) {
+                            finalId = parseInt(val) || null;
+                            finalName = text;
+                        }
+                    }
+                }
+
+                if (parts.length > 0 && finalId) {
+                    $('#catBreadcrumbContainer').slideDown(150);
+                    $('#catBreadcrumbText').text(parts.join('  ➔  '));
+                    $('#lblFinalGenericArticleId').text(finalId);
+                    $('#GenericArticleId').val(finalId);
+                    $('#CategoryId').val(finalId);
+
+                    if (!$('#ProductTitle').val() || $('#ProductTitle').data('autofilled') === true) {
+                        $('#ProductTitle').val(finalName).data('autofilled', true);
+                    }
+                    if (!$('#ProductName').val()) {
+                        $('#ProductName').val(finalName);
+                    }
+                } else {
+                    if (parts.length <= 1) {
+                        $('#catBreadcrumbContainer').slideUp(150);
+                        $('#lblFinalGenericArticleId').text('-');
+                        $('#GenericArticleId').val('');
+                        $('#CategoryId').val('');
+                    }
+                }
+            }
+
+            window.selectSidebarVehicleType = function (typeId, element, callback) {
+                $('.td-sidebar-veh-types .btn').removeClass('active').removeClass('btn-primary').addClass('btn-outline-primary');
+                
+                var activeBtn = element ? $(element) : $('.td-sidebar-veh-types .btn[onclick*="(' + typeId + ',"]');
+                if (activeBtn.length) {
+                    activeBtn.addClass('active').removeClass('btn-outline-primary').addClass('btn-primary');
+                }
+
+                $('#selectedVehicleTypeId').val(typeId);
+
+                var info = vehTypeInfo[typeId] || { name: 'Binek Araç', icon: 'fas fa-car' };
+                $('#lblActiveVehicleTypeText').text(info.name);
+                $('#lblActiveVehicleTypeIcon').attr('class', info.icon + ' me-1');
+
+                // Ana kategorileri sunucudan yükle
+                var parentDdl = $('#ddlCategoryLevel1');
+                parentDdl.empty().append(new Option('Kategoriler yükleniyor...', '')).prop('disabled', true).trigger('change.select2');
+
+                $.getJSON('/yoneticim/GetParentCategories', { vehicleTypeId: typeId }, function (res) {
+                    parentDdl.empty().append(new Option('-- 1. Ana Kategori Seçin --', ''));
+                    if (res && res.items && res.items.length > 0) {
+                        res.items.forEach(function (item) {
+                            parentDdl.append(new Option(item.name, item.id));
+                        });
+                    }
+                    parentDdl.prop('disabled', false).trigger('change.select2');
+
+                    if (typeof callback === 'function') {
+                        callback();
+                    } else {
+                        resetCategoryLevel(2);
+                        $('#catBreadcrumbContainer').slideUp(150);
+                    }
+                }).fail(function () {
+                    parentDdl.empty().append(new Option('-- Kategori Yüklenemedi --', '')).prop('disabled', false).trigger('change.select2');
+                    if (typeof callback === 'function') callback();
+                });
+            };
+
+            // 1. Seviye (Ana Kategori) Değişimi
+            $('#ddlCategoryLevel1').on('change', function () {
+                if (isPopulatingCategoryChain) return;
+
+                var parentVal = $(this).val();
+                resetCategoryLevel(2);
+                $('#catBreadcrumbContainer').slideUp(150);
+
+                if (!parentVal) {
+                    return;
+                }
+
+                var lvl2Ddl = $('#ddlCategoryLevel2');
+                lvl2Ddl.empty().append(new Option('Yükleniyor...', '')).prop('disabled', true).trigger('change.select2');
+
+                $.getJSON('/yoneticim/GetSubCategories', { parentIds: parentVal }, function (res) {
+                    lvl2Ddl.empty().append(new Option('-- 2. Alt Kategori Seçin --', ''));
+                    if (res && res.items && res.items.length > 0) {
+                        res.items.forEach(function (item) {
+                            var opt = new Option(item.name, item.id);
+                            $(opt).attr('data-has-children', item.hasChildren ? 'true' : 'false');
+                            lvl2Ddl.append(opt);
+                        });
+                    } else {
+                        lvl2Ddl.append(new Option('Alt kategori bulunamadı', ''));
+                    }
+                    lvl2Ddl.prop('disabled', false).val('').trigger('change.select2');
+                }).fail(function (xhr, status, err) {
+                    console.error("GetSubCategories (Level 2) error:", status, err, xhr.status);
+                    lvl2Ddl.empty().append(new Option('Kategoriler yüklenirken hata oluştu', '')).prop('disabled', false).trigger('change.select2');
+                });
+            });
+
+            // 2. Seviye (Bölüm) Değişimi
+            $('#ddlCategoryLevel2').on('change', function () {
+                if (isPopulatingCategoryChain) return;
+
+                var val = $(this).val();
+                resetCategoryLevel(3);
+
+                if (!val) {
+                    updateCategoryBreadcrumb();
+                    return;
+                }
+
+                var selectedOpt = $(this).find('option:selected');
+                var hasChildren = selectedOpt.attr('data-has-children') === 'true';
+
+                updateCategoryBreadcrumb();
+
+                if (hasChildren) {
+                    $('#rowCategoryLevels3and4').slideDown(200);
+                    $('#colCategoryLevel3').slideDown(200);
+
+                    var lvl3Ddl = $('#ddlCategoryLevel3');
+                    lvl3Ddl.empty().append(new Option('Yükleniyor...', '')).prop('disabled', true).trigger('change.select2');
+
+                    $.getJSON('/yoneticim/GetSubCategories', { parentIds: val }, function (res) {
+                        lvl3Ddl.empty().append(new Option('-- 3. Alt Parça Grubu Seçin --', ''));
+                        if (res && res.items && res.items.length > 0) {
+                            res.items.forEach(function (item) {
+                                var opt = new Option(item.name, item.id);
+                                $(opt).attr('data-has-children', item.hasChildren ? 'true' : 'false');
+                                lvl3Ddl.append(opt);
+                            });
+                        } else {
+                            lvl3Ddl.append(new Option('Alt parça grubu bulunamadı', ''));
+                        }
+                        lvl3Ddl.prop('disabled', false).val('').trigger('change.select2');
+                    }).fail(function (xhr, status, err) {
+                        console.error("GetSubCategories (Level 3) error:", status, err, xhr.status);
+                        lvl3Ddl.empty().append(new Option('Yüklenirken hata oluştu', '')).prop('disabled', false).trigger('change.select2');
+                    });
+                } else {
+                    $('#rowCategoryLevels3and4').slideUp(200);
+                    $('#colCategoryLevel3').hide();
+                    $('#colCategoryLevel4').hide();
+                }
+            });
+
+            // 3. Seviye (Alt Parça Grubu) Değişimi
+            $('#ddlCategoryLevel3').on('change', function () {
+                if (isPopulatingCategoryChain) return;
+
+                var val = $(this).val();
+                resetCategoryLevel(4);
+
+                if (!val) {
+                    updateCategoryBreadcrumb();
+                    return;
+                }
+
+                var selectedOpt = $(this).find('option:selected');
+                var hasChildren = selectedOpt.attr('data-has-children') === 'true';
+
+                updateCategoryBreadcrumb();
+
+                if (hasChildren) {
+                    $('#rowCategoryLevels3and4').slideDown(200);
+                    $('#colCategoryLevel4').slideDown(200);
+
+                    var lvl4Ddl = $('#ddlCategoryLevel4');
+                    lvl4Ddl.empty().append(new Option('Yükleniyor...', '')).prop('disabled', true).trigger('change.select2');
+
+                    $.getJSON('/yoneticim/GetSubCategories', { parentIds: val }, function (res) {
+                        lvl4Ddl.empty().append(new Option('-- 4. Detay Grubu Seçin --', ''));
+                        if (res && res.items && res.items.length > 0) {
+                            res.items.forEach(function (item) {
+                                var opt = new Option(item.name, item.id);
+                                $(opt).attr('data-has-children', item.hasChildren ? 'true' : 'false');
+                                lvl4Ddl.append(opt);
+                            });
+                        } else {
+                            lvl4Ddl.append(new Option('Detay grubu bulunamadı', ''));
+                        }
+                        lvl4Ddl.prop('disabled', false).val('').trigger('change.select2');
+                    }).fail(function (xhr, status, err) {
+                        console.error("GetSubCategories (Level 4) error:", status, err, xhr.status);
+                        lvl4Ddl.empty().append(new Option('Yüklenirken hata oluştu', '')).prop('disabled', false).trigger('change.select2');
+                    });
+                } else {
+                    $('#colCategoryLevel4').slideUp(200);
+                }
+            });
+
+            // 4. Seviye (Detay Grubu) Değişimi
+            $('#ddlCategoryLevel4').on('change', function () {
+                if (isPopulatingCategoryChain) return;
+                updateCategoryBreadcrumb();
+            });
+
+            // Kategori Hiyerarşisi Ağacını Sunucudan Yükleme Fonksiyonu (Klonlama ve Düzenleme İçin)
+            function populateCategoryChain(selectedId, callback) {
+                if (!selectedId) return;
+                isPopulatingCategoryChain = true;
+
+                $.getJSON('/yoneticim/GetSubCategories', { selectedId: selectedId }, function (res) {
+                    if (!res || !res.success || !res.chain || res.chain.length === 0) {
+                        isPopulatingCategoryChain = false;
+                        if (typeof callback === 'function') callback();
+                        return;
+                    }
+
+                    var vType = res.vehicleTypeId || 1;
+                    var chain = res.chain;
+
+                    selectSidebarVehicleType(vType, null, function () {
+                        // 1. Seviye
+                        var l1 = chain[0];
+                        if (l1) {
+                            var parentSelect = $('#ddlCategoryLevel1');
+                            var targetVal = l1.selectedValue ? l1.selectedValue.toString() : '';
+                            var matchOpt = parentSelect.find('option[value="' + targetVal + '"]');
+                            if (!matchOpt.length && l1.id) {
+                                parentSelect.find('option').each(function () {
+                                    var v = $(this).val();
+                                    if (v && v.split(',').indexOf(l1.id.toString()) !== -1) {
+                                        targetVal = v;
+                                        return false;
+                                    }
+                                });
+                            }
+                            parentSelect.val(targetVal).trigger('change.select2');
+                        }
+
+                        // 2. Seviye
+                        if (chain.length >= 2) {
+                            var l2 = chain[1];
+                            var lvl2 = $('#ddlCategoryLevel2');
+                            lvl2.empty().append(new Option('-- 2. Alt Kategori Seçin --', ''));
+                            if (l2.items && l2.items.length > 0) {
+                                l2.items.forEach(function (it) {
+                                    var opt = new Option(it.name, it.id, false, (it.id == l2.selectedValue));
+                                    $(opt).attr('data-has-children', it.hasChildren ? 'true' : 'false');
+                                    lvl2.append(opt);
+                                });
+                            }
+                            lvl2.val(l2.selectedValue).trigger('change.select2');
+                        }
+
+                        // 3. Seviye
+                        if (chain.length >= 3) {
+                            var l3 = chain[2];
+                            $('#rowCategoryLevels3and4').show();
+                            $('#colCategoryLevel3').show();
+                            var lvl3 = $('#ddlCategoryLevel3');
+                            lvl3.empty().append(new Option('-- 3. Alt Parça Grubu Seçin --', ''));
+                            if (l3.items && l3.items.length > 0) {
+                                l3.items.forEach(function (it) {
+                                    var opt = new Option(it.name, it.id, false, (it.id == l3.selectedValue));
+                                    $(opt).attr('data-has-children', it.hasChildren ? 'true' : 'false');
+                                    lvl3.append(opt);
+                                });
+                            }
+                            lvl3.val(l3.selectedValue).trigger('change.select2');
+                        } else {
+                            $('#colCategoryLevel3').hide();
+                        }
+
+                        // 4. Seviye
+                        if (chain.length >= 4) {
+                            var l4 = chain[3];
+                            $('#rowCategoryLevels3and4').show();
+                            $('#colCategoryLevel4').show();
+                            var lvl4 = $('#ddlCategoryLevel4');
+                            lvl4.empty().append(new Option('-- 4. Detay Grubu Seçin --', ''));
+                            if (l4.items && l4.items.length > 0) {
+                                l4.items.forEach(function (it) {
+                                    var opt = new Option(it.name, it.id, false, (it.id == l4.selectedValue));
+                                    $(opt).attr('data-has-children', it.hasChildren ? 'true' : 'false');
+                                    lvl4.append(opt);
+                                });
+                            }
+                            lvl4.val(l4.selectedValue).trigger('change.select2');
+                        } else {
+                            $('#colCategoryLevel4').hide();
+                        }
+
+                        if (chain.length < 3) {
+                            $('#rowCategoryLevels3and4').hide();
+                        }
+
+                        isPopulatingCategoryChain = false;
+                        updateCategoryBreadcrumb();
+
+                        if (typeof callback === 'function') callback();
+                    });
+                }).fail(function () {
+                    isPopulatingCategoryChain = false;
+                    if (typeof callback === 'function') callback();
+                });
+            }
+
+            // Sayfa açılışında kategori var ise (Klon veya Düzenleme) ağacı kur
+            var initialCatId = @(Model.GenericArticleId ?? Model.CategoryId ?? 0);
+            if (initialCatId > 0) {
+                populateCategoryChain(initialCatId);
+            } else {
+                var initVType = parseInt($('#selectedVehicleTypeId').val()) || 1;
+                if (initVType !== 1) {
+                    var initBtn = $('.td-sidebar-veh-types .btn[onclick*="(' + initVType + ',"]');
+                    if (initBtn.length) {
+                        $('.td-sidebar-veh-types .btn').removeClass('active').removeClass('btn-primary').addClass('btn-outline-primary');
+                        initBtn.addClass('active').removeClass('btn-outline-primary').addClass('btn-primary');
+                        var initInfo = vehTypeInfo[initVType];
+                        if (initInfo) {
+                            $('#lblActiveVehicleTypeText').text(initInfo.name);
+                            $('#lblActiveVehicleTypeIcon').attr('class', initInfo.icon + ' me-1');
+                        }
+                    }
+                }
+            }
+
+            // Kullanıcı elle başlık yazarsa otomatik doldurma bayrağını kaldır
+            $('#ProductTitle').on('input', function() {
+                $(this).data('autofilled', false);
+            });
+            // OE Management
+            let oeIndex = @(Model.OEReferences?.Count ?? 0);
+            $('#btnAddOE').click(function () {
+                let template = $('#oeTemplate').clone().removeClass('d-none').removeAttr('id');
+                template.find('input').each(function() {
+                    $(this).prop('disabled', false).attr('name', $(this).attr('name').replace('INDEX', oeIndex));
+                });
+                $('#oeContainer').append(template);
+                oeIndex++;
+            });
+
+            // Criteria Management
+            let critIndex = @(Model.Criteria?.Count ?? 0);
+            $('#btnAddCriteria').click(function () {
+                let template = $('#criteriaTemplate').clone().removeClass('d-none').removeAttr('id');
+                template.find('input, select').each(function() {
+                    $(this).prop('disabled', false).attr('name', $(this).attr('name').replace('INDEX', critIndex));
+                });
+                $('#criteriaContainer').append(template);
+                critIndex++;
+            });
+
+            // Common Remove Logic
+            $(document).on('click', '.btnRemoveOE, .btnRemoveCriteria', function () {
+                $(this).closest('.row').remove();
+            });
+
+            // Add first row if empty
+            if (oeIndex === 0) $('#btnAddOE').click();
+            if (critIndex === 0) $('#btnAddCriteria').click();
+
+            // Cloning Toggle Logic
+            $('#chkVirtualClone').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#divCloneProductKey').slideDown(250);
+                    $('#cloneStatusBadge').show();
+                    // Eğer klon arama kutusu boşsa ve yukarıdaki yerel parça no girilmişse, kolaylık için kopyala
+                    if (!$('#txtCloneSearch').val().trim() && $('#ProductNumber').val().trim()) {
+                        $('#txtCloneSearch').val($('#ProductNumber').val().trim());
+                    }
+                    $('#txtCloneSearch').focus();
+                } else {
+                    $('#divCloneProductKey').slideUp(200);
+                    $('#cloneStatusBadge').hide();
+                    clearCloneAction();
+                }
+                $('#IsInTdc').val('false');
+            });
+
+            function clearCloneAction() {
+                $('#CloneProductKey').val('');
+                $('#txtCloneSearch').val('');
+                $('#btnClearClone').addClass('d-none');
+                $('#cloneSelectedInfo').hide();
+                $('#lblSelectedClone').text('');
+                $('#cloneSearchResults').hide().empty();
+                $('#IsInTdc').val('false');
+            }
+            $('#btnClearClone').click(clearCloneAction);
+
+            // Global Suggestion Check
+            function checkGlobalCloneSuggestion() {
+                var isClone = $('#chkVirtualClone').is(':checked');
+                if (!isClone) return;
+
+                var brand = $('#AllSupplierId option:selected').text().trim();
+                var partNo = $('#ProductNumber').val();
+
+                if (!partNo || partNo.length < 2 || !brand || brand.startsWith('--')) {
+                    return;
+                }
+
+                $.get('/yoneticim/GetGlobalCloneSuggestion', { brand: brand, partNumber: partNo }, function (response) {
+                    if (response && response.success) {
+                        if (confirm('Bu parça daha önce "' + response.masterProductInfo + '" ile klonlanmış. Referans ve kriterleri otomatik aktarmak ister misiniz?')) {
+                            $('#CloneProductKey').val(response.masterProductKey);
+                            $('#txtCloneSearch').val(response.masterProductInfo);
+                            loadCloneDetails(response.masterProductKey);
+                        }
+                    }
+                });
+            }
+
+            $('#ProductNumber').blur(checkGlobalCloneSuggestion);
+            $('#AllSupplierId').change(checkGlobalCloneSuggestion);
+
+            // Katalogda Arama Fonksiyonu (SearchMasterProducts + Fallback to GetApiProductData)
+            function executeCatalogSearch(query) {
+                query = (query || $('#txtCloneSearch').val() || '').trim();
+                if (!query || query.length < 2) {
+                    $('#cloneSearchResults').hide().empty();
+                    return;
+                }
+
+                var btn = $('#btnSearchCatalog');
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Aranıyor...');
+
+                $.get('/yoneticim/SearchMasterProducts', { query: query }, function (data) {
+                    var container = $('#cloneSearchResults');
+                    container.empty();
+
+                    if (data && data.length > 0) {
+                        data.forEach(function (item) {
+                            var btnItem = $('<button type="button" class="list-group-item list-group-item-action text-start text-sm py-2"></button>')
+                                .css({ 'background-color': '#1d2939', 'color': '#fff', 'border-color': 'rgba(255,255,255,0.1)' })
+                                .html('<div class="d-flex justify-content-between align-items-center"><div><strong class="text-primary">' + item.productNumber + '</strong> <span class="badge bg-secondary ms-1">' + (item.brandName || '') + '</span></div><small class="text-muted">' + (item.productName || '') + '</small></div>')
+                                .data('key', item.productKey)
+                                .data('number', item.productNumber)
+                                .data('brand', item.brandName)
+                                .data('name', item.productName);
+
+                            btnItem.hover(
+                                function() { $(this).css('background-color', '#2d3748'); },
+                                function() { $(this).css('background-color', '#1d2939'); }
+                            );
+
+                            btnItem.click(function () {
+                                var selKey = $(this).data('key');
+                                var selNumber = $(this).data('number');
+                                var selBrand = $(this).data('brand');
+                                var selName = $(this).data('name');
+
+                                $('#CloneProductKey').val(selKey);
+                                $('#txtCloneSearch').val(selNumber + (selBrand ? ' [' + selBrand + ']' : '') + ' (' + selName + ')');
+                                container.hide();
+
+                                // Global klon detaylarını yükle
+                                loadCloneDetails(selKey);
+                            });
+
+                            container.append(btnItem);
+                        });
+                        container.show();
+                    } else {
+                        // Eğer lokal veri tabanında bulunamazsa Rapid API sorgusu dene
+                        $.get('/yoneticim/GetApiProductData', { articleNumber: query }, function (apiRes) {
+                            if (apiRes && apiRes.success) {
+                                var apiItem = $('<button type="button" class="list-group-item list-group-item-action text-start text-sm py-2"></button>')
+                                    .css({ 'background-color': '#1d2939', 'color': '#fff', 'border-color': 'rgba(255,255,255,0.1)' })
+                                    .html('<div class="d-flex justify-content-between align-items-center"><div><strong class="text-info">' + query + '</strong> <span class="badge bg-info ms-1">' + (apiRes.brandName || 'Global') + '</span></div><small class="text-muted">' + (apiRes.productName || '') + '</small></div>');
+
+                                apiItem.click(function() {
+                                    $('#txtCloneSearch').val(query + ' [' + (apiRes.brandName || '') + '] (' + (apiRes.productName || '') + ')');
+                                    container.hide();
+                                    if (apiRes.productName && !$('#ProductTitle').val()) {
+                                        $('#ProductTitle').val(apiRes.productName);
+                                    }
+                                    var apiCatId = apiRes.categoryId || apiRes.genericArticleId;
+                                    if (apiCatId) {
+                                        $('#GenericArticleId').val(apiCatId);
+                                        $('#CategoryId').val(apiCatId);
+                                        populateCategoryChain(apiCatId);
+                                    }
+                                    $('#cloneSelectedInfo').show();
+                                    $('#lblSelectedClone').text(query + ' [' + (apiRes.brandName || '') + '] - ' + (apiRes.productName || ''));
+                                    $('#btnClearClone').removeClass('d-none');
+                                });
+                                container.empty().append(apiItem).show();
+                            } else {
+                                container.html('<div class="list-group-item text-muted text-sm py-2" style="background-color: #1d2939; color: #98a2b3 !important;">Eşleşen Global ürün bulunamadı.</div>').show();
+                            }
+                        }).fail(function() {
+                            container.html('<div class="list-group-item text-muted text-sm py-2" style="background-color: #1d2939; color: #98a2b3 !important;">Eşleşen Global ürün bulunamadı.</div>').show();
+                        });
+                    }
+                }).always(function() {
+                    btn.prop('disabled', false).html('<i class="fas fa-search me-1"></i> Katalogda Ara');
+                });
+            }
+
+            // Klon Detaylarını Yükleme Fonksiyonu
+            // KURAL: Kullanıcının girdiği Üretici Parça No, Ürün Adı (Ticari), Parça Markası/Tedarikçi, Satış/Vergi/Stok Tercihleri ve Depo/Raf Lokasyonlarına ASLA dokunulmaz.
+            // SADECE Global Ürün Grubu (G-ID), Standart Başlık, OE Referansları ve Kriterler klonlanan üründen aktarılır.
+            function loadCloneDetails(productKey) {
+                $.get('/yoneticim/GetMasterProductCloneDetails', { productKey: productKey }, function(res) {
+                    if (res && res.success) {
+                        // 1. Global Ürün Grubu (G-ID) & Hiyerarşik Kategori Eşleştirmesi
+                        var targetCatId = res.categoryId || res.genericArticleId;
+                        if (targetCatId) {
+                            $('#GenericArticleId').val(targetCatId);
+                            $('#CategoryId').val(targetCatId);
+                            populateCategoryChain(targetCatId);
+                        }
+
+                        // 2. Global Standart Başlık
+                        if (res.productTitle) {
+                            $('#ProductTitle').val(res.productTitle);
+                        } else if (res.productName) {
+                            $('#ProductTitle').val(res.productName);
+                        }
+
+                        // 3. Ürün Alt Başlığı / Teknik Özet (eğer kullanıcı henüz bir şey yazmamışsa)
+                        if (res.productSubTitle && !$('#ProductSubTitle').val().trim()) {
+                            $('#ProductSubTitle').val(res.productSubTitle);
+                        }
+
+                        // 4. 2. OE / OES Referans Numaraları
+                        if (res.oeReferences && res.oeReferences.length > 0) {
+                            $('.oe-row:not(#oeTemplate)').remove();
+                            oeIndex = 0;
+                            res.oeReferences.forEach(function(oe) {
+                                var newRow = $('#oeTemplate').clone().removeAttr('id').removeClass('d-none');
+                                newRow.find('input').prop('disabled', false);
+                                newRow.find('input[name*="ManufacturerName"]').attr('name', 'OEReferences[' + oeIndex + '].ManufacturerName').val(oe.manufacturerName);
+                                newRow.find('input[name*="OENumber"]').attr('name', 'OEReferences[' + oeIndex + '].OENumber').val(oe.oeNumber);
+                                $('#oeContainer').append(newRow);
+                                oeIndex++;
+                            });
+                        }
+
+                        // 5. 3. Teknik Spesifikasyonlar / Kriterler
+                        if (res.criteria && res.criteria.length > 0) {
+                            $('.criteria-row:not(#criteriaTemplate)').remove();
+                            critIndex = 0;
+                            res.criteria.forEach(function(crit) {
+                                var newRow = $('#criteriaTemplate').clone().removeAttr('id').removeClass('d-none');
+                                newRow.find('input, select').prop('disabled', false);
+                                newRow.find('select[name*="CriteriaTypeId"]').attr('name', 'Criteria[' + critIndex + '].CriteriaTypeId').val(crit.criteriaTypeId);
+                                newRow.find('input[name*="Value"]').attr('name', 'Criteria[' + critIndex + '].Value').val(crit.value);
+                                $('#criteriaContainer').append(newRow);
+                                critIndex++;
+                            });
+                        }
+
+                        // Seçim bilgisini güncelle
+                        $('#cloneSelectedInfo').show();
+                        var brandDisplay = res.brandName ? ' [' + res.brandName + ']' : '';
+                        $('#lblSelectedClone').text(res.productNumber + brandDisplay + ' - ' + (res.productTitle || res.productName || ''));
+                        $('#btnClearClone').removeClass('d-none');
+
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: 'Global referans ve kriter bilgileri başarıyla aktarıldı!',
+                                showConfirmButton: false,
+                                timer: 3000
+                            });
+                        }
+                    }
+                });
+            }
+
+            // Katalogda Ara Butonu Tıklaması
+            $('#btnSearchCatalog').click(function () {
+                var q = $('#txtCloneSearch').val().trim();
+                if (!q) {
+                    if ($('#ProductNumber').val().trim()) {
+                        q = $('#ProductNumber').val().trim();
+                        $('#txtCloneSearch').val(q);
+                    } else {
+                        alert('Lütfen aranacak bir parça numarası veya arama terimi girin.');
+                        $('#txtCloneSearch').focus();
+                        return;
+                    }
+                }
+                executeCatalogSearch(q);
+            });
+
+            // txtCloneSearch içinde Enter tuşuna basıldığında arama yap
+            $('#txtCloneSearch').on('keypress', function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    executeCatalogSearch();
+                }
+            });
+
+            // Master Product Search Autocomplete (Canlı yazma gecikmeli arama)
+            let cloneSearchTimeout = null;
+            $('#txtCloneSearch').on('input', function () {
+                var query = $(this).val();
+                clearTimeout(cloneSearchTimeout);
+                
+                if (!query || query.length < 2) {
+                    $('#cloneSearchResults').hide().empty();
+                    return;
+                }
+
+                cloneSearchTimeout = setTimeout(function () {
+                    executeCatalogSearch(query);
+                }, 350);
+            });
+
+            // Arama sonuçları dışına tıklandığında listeyi kapat
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#divCloneProductKey').length) {
+                    $('#cloneSearchResults').hide();
+                }
+            });
+
+            // Location (Inventory) Management
+            let locIndex = @(Model.StockLocations?.Count ?? 0);
+            $('#btnAddLocation').click(function () {
+                let template = $('#locationTemplate').clone().removeClass('d-none').removeAttr('id');
+                template.find('input, select').each(function() {
+                    $(this).prop('disabled', false).attr('name', $(this).attr('name').replace('INDEX', locIndex));
+                });
+                template.find('.shelf-select').prop('disabled', true);
+                $('#locationContainer').append(template);
+                locIndex++;
+            });
+
+            // Remove Location
+            $(document).on('click', '.btnRemoveLocation', function () {
+                var row = $(this).closest('.location-row');
+                var idVal = row.find('input[name*="InventoryId"]').val();
+                if (idVal && idVal !== "0") {
+                    row.find('.is-deleted-flag').val('true');
+                    row.hide();
+                } else {
+                    row.remove();
+                }
+            });
+
+            // Filter shelves based on warehouse selection
+            $(document).on('change', '.warehouse-select', function() {
+                var whId = $(this).val();
+                var row = $(this).closest('.location-row');
+                var shelfSelect = row.find('.shelf-select');
+                
+                shelfSelect.val('');
+                if (whId) {
+                    shelfSelect.prop('disabled', false);
+                    shelfSelect.find('option').each(function() {
+                        var optionWhId = $(this).data('warehouse');
+                        if (!optionWhId || optionWhId.toString() === whId.toString()) {
+                            $(this).show();
+                        } else {
+                            $(this).hide();
+                        }
+                    });
+                } else {
+                    shelfSelect.prop('disabled', true);
+                }
+            });
+
+            // Toggle Stock Entry Purchase options based on selection
+            function toggleStockEntryType() {
+                var entryType = $('#ddlStockEntryType').val();
+                if (entryType === 'SatınAlma') {
+                    $('#divPurchaseOptions').slideDown();
+                    $('#ddlSelectedVendorId').attr('required', 'required');
+                    $('#txtPurchaseUnitCost').attr('required', 'required');
+                } else {
+                    $('#divPurchaseOptions').slideUp();
+                    $('#ddlSelectedVendorId').removeAttr('required');
+                    $('#txtPurchaseUnitCost').removeAttr('required');
+                }
+            }
+
+            function togglePaymentMethod() {
+                var method = $('#ddlPaymentMethod').val();
+                if (method === 'Nakit' && $('#ddlStockEntryType').val() === 'SatınAlma') {
+                    $('#divCashDeskSelection').slideDown();
+                    $('#ddlCashDeskId').attr('required', 'required');
+                } else {
+                    $('#divCashDeskSelection').slideUp();
+                    $('#ddlCashDeskId').removeAttr('required');
+                }
+            }
+
+            $('#ddlStockEntryType').on('change', function() {
+                toggleStockEntryType();
+                togglePaymentMethod();
+            });
+
+            $('#ddlPaymentMethod').on('change', function() {
+                togglePaymentMethod();
+            });
+
+            // Run on load
+            toggleStockEntryType();
+            togglePaymentMethod();
+
+            // --- Hızlı Tedarikçi / Marka Ekleme Modalı İşlemleri ---
+            $('#btnOpenQuickSupplierModal').on('click', function(e) {
+                e.preventDefault();
+                $('#quickSupplierName').val('');
+                $('#quickSupplierMatchCode').val('');
+                $('#quickSupplierError').hide();
+                var modal = new bootstrap.Modal(document.getElementById('quickSupplierModal'));
+                modal.show();
+                setTimeout(function() { $('#quickSupplierName').focus(); }, 400);
+            });
+
+            $('#btnSaveQuickSupplier').on('click', function() {
+                var name = $('#quickSupplierName').val().trim();
+                var matchCode = $('#quickSupplierMatchCode').val().trim();
+                if (!name) {
+                    $('#quickSupplierError').text('Lütfen bir marka / tedarikçi adı girin.').show();
+                    $('#quickSupplierName').focus();
+                    return;
+                }
+
+                var btn = $(this);
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Kaydediliyor...');
+                $('#quickSupplierError').hide();
+
+                $.ajax({
+                    url: '/yoneticim/HizliTedarikciEkle',
+                    type: 'POST',
+                    data: {
+                        supplierName: name,
+                        matchCode: matchCode,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Kaydet ve Seç');
+                        if (response.success) {
+                            var displayText = response.supplierName + ' (Lokal)';
+                            var existingOpt = $('#AllSupplierId option').filter(function() {
+                                return $(this).text().trim().toLowerCase() === displayText.toLowerCase();
+                            });
+
+                            if (existingOpt.length > 0) {
+                                $('#AllSupplierId').val(existingOpt.val()).trigger('change');
+                            } else {
+                                var newOption = new Option(displayText, response.supplierId, true, true);
+                                $(newOption).attr('data-name', response.supplierName);
+                                $('#AllSupplierId').append(newOption).trigger('change');
+                            }
+                            $('#BrandName').val(response.supplierName);
+
+                            // Modalı kapat
+                            var modalEl = document.getElementById('quickSupplierModal');
+                            var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                            if (modalInstance) modalInstance.hide();
+
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: response.message || 'Lokal tedarikçi eklendi ve seçildi!',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                });
+                            }
+                        } else {
+                            $('#quickSupplierError').text(response.message || 'Hata oluştu.').show();
+                        }
+                    },
+                    error: function() {
+                        btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Kaydet ve Seç');
+                        $('#quickSupplierError').text('Sunucu bağlantı hatası oluştu!').show();
+                    }
+                });
+            });
+
+            $('#quickSupplierName, #quickSupplierMatchCode').on('keypress', function(e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    $('#btnSaveQuickSupplier').click();
+                }
+            });
+
+            // Form Gönderim Denetimi ve Buton Durumu
+            $('#productForm').on('submit', function (e) {
+                var pNum = ($('#ProductNumber').val() || '').trim();
+                var pName = ($('#ProductName').val() || '').trim();
+
+                if (!pNum) {
+                    e.preventDefault();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Eksik Bilgi',
+                            text: 'Lütfen Üretici Parça No alanını doldurun.',
+                            confirmButtonText: 'Tamam',
+                            confirmButtonColor: '#7f56d9'
+                        });
+                    } else {
+                        alert('Lütfen Üretici Parça No alanını doldurun.');
+                    }
+                    $('#ProductNumber').focus();
+                    return false;
+                }
+
+                if (!pName) {
+                    e.preventDefault();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Eksik Bilgi',
+                            text: 'Lütfen Ürün Adı (Ticari) alanını doldurun.',
+                            confirmButtonText: 'Tamam',
+                            confirmButtonColor: '#7f56d9'
+                        });
+                    } else {
+                        alert('Lütfen Ürün Adı (Ticari) alanını doldurun.');
+                    }
+                    $('#ProductName').focus();
+                    return false;
+                }
+
+                // Çift tıklamayı engelle ve kullanıcıya görsel işlem bildirimi ver
+                var submitBtn = $('#btnSubmitProduct');
+                submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Kaydediliyor...');
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // ==========================================
+        // EXCEL TOPLU LOKAL ÜRÜN İÇE AKTARMA MODÜLÜ
+        // ==========================================
+        var productImportModalInstance = null;
+        var productExcelHeaders = [];
+        var productExcelRows = [];
+
+        function openProductImportModal() {
+            var modalEl = document.getElementById('productImportModal');
+            if (!productImportModalInstance) {
+                productImportModalInstance = new bootstrap.Modal(modalEl);
+            }
+            resetProductImportModal();
+            productImportModalInstance.show();
+        }
+
+        function resetProductImportModal() {
+            document.getElementById('pImportStep1').classList.remove('d-none');
+            document.getElementById('pImportStep2').classList.add('d-none');
+            document.getElementById('pImportStepStatus').classList.add('d-none');
+            document.getElementById('pImportStepResult').classList.add('d-none');
+            document.getElementById('btnRunProductImport').classList.add('d-none');
+            document.getElementById('btnBackToStep1').classList.add('d-none');
+            
+            var fileInput = document.getElementById('productExcelFile');
+            if (fileInput) fileInput.value = '';
+            
+            productExcelHeaders = [];
+            productExcelRows = [];
+        }
+
+        function downloadProductTemplateExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('Excel kütüphanesi yükleniyor, lütfen birkaç saniye sonra tekrar deneyin.');
+                return;
+            }
+            var wb = XLSX.utils.book_new();
+            var headers = [
+                "ParcaNo", "UrunAdi", "Marka", "Fiyat", "ParaBirimi", "KdvOrani", 
+                "StokMiktari", "Depo", "Raf", "OENumarasi", "Barkod", "Kategori", 
+                "Aciklama"
+            ];
+            var data = [
+                headers,
+                ["VOL-62700", "Hava Filtresi", "FILTRON", 285.50, "TRY", 20, 15, "Ana Depo", "A-12-01", "30745344", "5901234567890", "Filtreler", "Volvo V40 / S60 2.0 D2 Uyumlu"],
+                ["0 986 478 402", "Ön Fren Balatası Takımı", "BOSCH", 750.00, "TRY", 20, 8, "Ana Depo", "B-03-02", "1K0 698 151", "4047024823907", "Fren Sistemi", "VW Golf VII / Audi A3"],
+                ["LOK-55420", "Özel Salıncak Burcu", "LOKAL", 140.00, "TRY", 20, 30, "Ana Depo", "C-01-05", "", "", "Süspansiyon", "Güçlendirilmiş kauçuk burç"]
+            ];
+            var ws = XLSX.utils.aoa_to_sheet(data);
+            
+            ws['!cols'] = [
+                { wch: 18 }, // ParcaNo
+                { wch: 30 }, // UrunAdi
+                { wch: 15 }, // Marka
+                { wch: 12 }, // Fiyat
+                { wch: 10 }, // ParaBirimi
+                { wch: 10 }, // KdvOrani
+                { wch: 12 }, // StokMiktari
+                { wch: 15 }, // Depo
+                { wch: 12 }, // Raf
+                { wch: 18 }, // OENumarasi
+                { wch: 18 }, // Barkod
+                { wch: 16 }, // Kategori
+                { wch: 35 }  // Aciklama
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "LokalUrunler");
+            XLSX.writeFile(wb, "Lokal_Urun_Import_Sablonu.xlsx");
+        }
+
+        function handleProductExcelUpload(event) {
+            var file = event.target.files ? event.target.files[0] : (event.dataTransfer ? event.dataTransfer.files[0] : null);
+            if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                alert('Excel işleme kütüphanesi henüz yüklenmedi. Lütfen sayfayı yenileyin.');
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var data = new Uint8Array(e.target.result);
+                    var workbook = XLSX.read(data, { type: 'array' });
+                    
+                    if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+                        alert('Excel dosyasında sayfa bulunamadı.');
+                        return;
+                    }
+
+                    var firstSheetName = workbook.SheetNames[0];
+                    var worksheet = workbook.Sheets[firstSheetName];
+                    var rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+
+                    if (!rawRows || rawRows.length < 2) {
+                        alert('Excel dosyası çok az satır içeriyor veya boş. Lütfen en az bir başlık ve bir ürün satırı ekleyin.');
+                        return;
+                    }
+
+                    // Boş satırları filtrele
+                    rawRows = rawRows.filter(function(r) {
+                        return r && r.some(function(cell) { return String(cell).trim() !== ""; });
+                    });
+
+                    productExcelHeaders = rawRows[0].map(function(h) { return String(h).trim(); });
+                    productExcelRows = rawRows.slice(1);
+
+                    document.getElementById('lblImportRowCount').innerText = productExcelRows.length + ' Ürün Satırı Bulundu';
+
+                    populateProductMappingSelects();
+                    autoMapProductFields();
+
+                    document.getElementById('pImportStep1').classList.add('d-none');
+                    document.getElementById('pImportStep2').classList.remove('d-none');
+                    document.getElementById('btnRunProductImport').classList.remove('d-none');
+                    document.getElementById('btnBackToStep1').classList.remove('d-none');
+
+                    updateProductPreview();
+
+                    document.querySelectorAll('.pmap-select').forEach(function(select) {
+                        select.removeEventListener('change', updateProductPreview);
+                        select.addEventListener('change', updateProductPreview);
+                    });
+                } catch (err) {
+                    alert('Excel dosyası okunurken hata oluştu: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function populateProductMappingSelects() {
+            var selects = document.querySelectorAll('.pmap-select');
+            selects.forEach(function(select) {
+                var isRequired = select.hasAttribute('required');
+                var html = '<option value="">' + (isRequired ? '-- Sütun Seçin (Zorunlu) --' : '-- Eşleme Yok --') + '</option>';
+                productExcelHeaders.forEach(function(h, index) {
+                    html += '<option value="' + index + '">' + h + '</option>';
+                });
+                select.innerHTML = html;
+            });
+        }
+
+        function autoMapProductFields() {
+            var rules = {
+                'mapProductNumber': ['parca', 'parça', 'kod', 'code', 'stok_kodu', 'stok kodu', 'stokkodu', 'part', 'number', 'no', 'ürün kodu', 'urun kodu', 'parcano'],
+                'mapProductName': ['ad', 'adi', 'adı', 'urun', 'ürün', 'tanim', 'tanım', 'name', 'title', 'açıklama', 'aciklama', 'ürün adı', 'urun adi', 'parca adi'],
+                'mapBrandName': ['marka', 'brand', 'uretici', 'üretici', 'tedarikci', 'tedarikçi', 'supplier', 'maker'],
+                'mapBasePrice': ['fiyat', 'price', 'liste', 'liste fiyati', 'tutar', 'satis', 'satış', 'birim fiyat', 'cost'],
+                'mapBaseCurrency': ['doviz', 'döviz', 'para', 'currency', 'birim'],
+                'mapTaxRatePercent': ['kdv', 'tax', 'vergi', 'kdv orani', 'kdv oranı'],
+                'mapQuantityInStock': ['stok', 'miktar', 'adet', 'qty', 'quantity', 'bakiye', 'mevcut', 'stok miktari'],
+                'mapWarehouseName': ['depo', 'warehouse', 'ambar'],
+                'mapShelfName': ['raf', 'shelf', 'lokasyon', 'konum', 'location'],
+                'mapOenNumber': ['oe', 'oes', 'oem', 'orijinal', 'referans', 'ref', 'oe no', 'oem no'],
+                'mapEanNumber': ['barkod', 'barcode', 'ean', 'gtin'],
+                'mapCategoryName': ['kategori', 'category', 'grup', 'group', 'bolum', 'bölüm'],
+                'mapDescription': ['not', 'özellik', 'ozellik', 'description', 'alt baslik', 'alt başlık', 'detay']
+            };
+
+            for (var selectId in rules) {
+                var select = document.getElementById(selectId);
+                if (!select) continue;
+
+                var keywords = rules[selectId];
+                var matchedIndex = -1;
+
+                for (var i = 0; i < productExcelHeaders.length; i++) {
+                    var header = productExcelHeaders[i].toLowerCase().replace(/[^a-z0-9ğüşıöç]/gi, '');
+                    for (var k = 0; k < keywords.length; k++) {
+                        var kw = keywords[k].toLowerCase().replace(/[^a-z0-9ğüşıöç]/gi, '');
+                        if (header === kw || header.indexOf(kw) > -1) {
+                            matchedIndex = i;
+                            break;
+                        }
+                    }
+                    if (matchedIndex !== -1) break;
+                }
+
+                if (matchedIndex !== -1) {
+                    select.value = matchedIndex;
+                }
+            }
+        }
+
+        function getProductMappings() {
+            var getVal = function(id) {
+                var el = document.getElementById(id);
+                if (!el || el.value === "") return -1;
+                return parseInt(el.value);
+            };
+
+            return {
+                productNumberIndex: getVal('mapProductNumber'),
+                productNameIndex: getVal('mapProductName'),
+                brandNameIndex: getVal('mapBrandName'),
+                basePriceIndex: getVal('mapBasePrice'),
+                baseCurrencyIndex: getVal('mapBaseCurrency'),
+                taxRatePercentIndex: getVal('mapTaxRatePercent'),
+                quantityInStockIndex: getVal('mapQuantityInStock'),
+                warehouseNameIndex: getVal('mapWarehouseName'),
+                shelfNameIndex: getVal('mapShelfName'),
+                oenNumberIndex: getVal('mapOenNumber'),
+                eanNumberIndex: getVal('mapEanNumber'),
+                categoryNameIndex: getVal('mapCategoryName'),
+                descriptionIndex: getVal('mapDescription')
+            };
+        }
+
+        function updateProductPreview() {
+            var tbody = document.getElementById('productPreviewTable').querySelector('tbody');
+            tbody.innerHTML = '';
+
+            var map = getProductMappings();
+            var previewRows = productExcelRows.slice(0, 5);
+
+            previewRows.forEach(function(row) {
+                var pNum = map.productNumberIndex !== -1 ? (row[map.productNumberIndex] || '') : '<span class="text-danger small">Eşleşmedi</span>';
+                var pName = map.productNameIndex !== -1 ? (row[map.productNameIndex] || '') : '<span class="text-danger small">Eşleşmedi</span>';
+                var brand = map.brandNameIndex !== -1 ? (row[map.brandNameIndex] || '') : (document.getElementById('importDefaultBrand').value || 'LOKAL');
+                var price = map.basePriceIndex !== -1 ? (row[map.basePriceIndex] || '0.00') : '-';
+                var currency = map.baseCurrencyIndex !== -1 ? (row[map.baseCurrencyIndex] || 'TRY') : 'TRY';
+                var qty = map.quantityInStockIndex !== -1 ? (row[map.quantityInStockIndex] || '0') : '0';
+                var wh = map.warehouseNameIndex !== -1 ? (row[map.warehouseNameIndex] || '') : '';
+                var shelf = map.shelfNameIndex !== -1 ? (row[map.shelfNameIndex] || '') : '';
+                var whShelf = (wh || shelf) ? (wh + (shelf ? ' / ' + shelf : '')) : '-';
+                var oen = map.oenNumberIndex !== -1 ? (row[map.oenNumberIndex] || '-') : '-';
+
+                var tr = document.createElement('tr');
+                tr.innerHTML = 
+                    '<td class="fw-bold text-white">' + pNum + '</td>' +
+                    '<td>' + pName + '</td>' +
+                    '<td><span class="badge" style="background: rgba(127, 86, 217, 0.2); color: #c084fc;">' + brand + '</span></td>' +
+                    '<td>' + price + ' ' + currency + '</td>' +
+                    '<td><span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7;">' + qty + '</span></td>' +
+                    '<td>' + whShelf + '</td>' +
+                    '<td>' + oen + '</td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        function runProductImport() {
+            var map = getProductMappings();
+            if (map.productNumberIndex === -1) {
+                alert("Lütfen Parça / Ürün No sütununu eşleştirin.");
+                return;
+            }
+            if (map.productNameIndex === -1) {
+                alert("Lütfen Ürün Adı / Tanımı sütununu eşleştirin.");
+                return;
+            }
+
+            var defaultBrand = document.getElementById('importDefaultBrand').value.trim() || 'LOKAL';
+            var defaultWarehouseVal = document.getElementById('importDefaultWarehouseId').value;
+            var defaultWarehouseId = defaultWarehouseVal ? parseInt(defaultWarehouseVal) : null;
+            var updateIfExists = document.getElementById('chkUpdateIfExists').checked;
+            var targetTenantSelect = document.getElementById('importTargetTenantId');
+            var targetTenantId = targetTenantSelect ? targetTenantSelect.value : null;
+
+            var products = [];
+            productExcelRows.forEach(function(row) {
+                var pNum = String(row[map.productNumberIndex] || '').trim();
+                if (!pNum) return;
+
+                var pName = map.productNameIndex !== -1 ? String(row[map.productNameIndex] || '').trim() : '';
+                if (!pName) pName = pNum;
+
+                var pBrand = map.brandNameIndex !== -1 ? String(row[map.brandNameIndex] || '').trim() : '';
+                if (!pBrand) pBrand = defaultBrand;
+
+                var rawPrice = map.basePriceIndex !== -1 ? row[map.basePriceIndex] : null;
+                var basePrice = null;
+                if (rawPrice !== null && rawPrice !== undefined && rawPrice !== '') {
+                    var parsedPrice = parseFloat(String(rawPrice).replace(',', '.').replace(/[^0-9.]/g, ''));
+                    if (!isNaN(parsedPrice)) basePrice = parsedPrice;
+                }
+
+                var baseCurrency = map.baseCurrencyIndex !== -1 ? String(row[map.baseCurrencyIndex] || '').trim().toUpperCase() : 'TRY';
+                if (baseCurrency === 'TL') baseCurrency = 'TRY';
+
+                var rawTax = map.taxRatePercentIndex !== -1 ? row[map.taxRatePercentIndex] : null;
+                var taxPercent = null;
+                if (rawTax !== null && rawTax !== undefined && rawTax !== '') {
+                    var parsedTax = parseFloat(String(rawTax).replace(',', '.').replace(/[^0-9.]/g, ''));
+                    if (!isNaN(parsedTax)) taxPercent = parsedTax;
+                }
+
+                var rawQty = map.quantityInStockIndex !== -1 ? row[map.quantityInStockIndex] : null;
+                var quantity = 0;
+                if (rawQty !== null && rawQty !== undefined && rawQty !== '') {
+                    var parsedQty = parseInt(String(rawQty).replace(/[^0-9]/g, ''));
+                    if (!isNaN(parsedQty)) quantity = parsedQty;
+                }
+
+                var warehouse = map.warehouseNameIndex !== -1 ? String(row[map.warehouseNameIndex] || '').trim() : '';
+                var shelf = map.shelfNameIndex !== -1 ? String(row[map.shelfNameIndex] || '').trim() : '';
+                var oen = map.oenNumberIndex !== -1 ? String(row[map.oenNumberIndex] || '').trim() : '';
+                var ean = map.eanNumberIndex !== -1 ? String(row[map.eanNumberIndex] || '').trim() : '';
+                var cat = map.categoryNameIndex !== -1 ? String(row[map.categoryNameIndex] || '').trim() : '';
+                var desc = map.descriptionIndex !== -1 ? String(row[map.descriptionIndex] || '').trim() : '';
+
+                products.push({
+                    ProductNumber: pNum,
+                    ProductName: pName,
+                    BrandName: pBrand,
+                    BasePrice: basePrice,
+                    BaseCurrency: baseCurrency,
+                    TaxRatePercent: taxPercent,
+                    QuantityInStock: quantity,
+                    WarehouseName: warehouse,
+                    ShelfName: shelf,
+                    CategoryName: cat,
+                    OenNumber: oen,
+                    EanNumber: ean,
+                    Description: desc
+                });
+            });
+
+            if (products.length === 0) {
+                alert("Aktarılacak geçerli ürün satırı bulunamadı. Lütfen Excel dosyasındaki satırları kontrol edin.");
+                return;
+            }
+
+            document.getElementById('pImportStep2').classList.add('d-none');
+            document.getElementById('btnRunProductImport').classList.add('d-none');
+            document.getElementById('btnBackToStep1').classList.add('d-none');
+            document.getElementById('pImportStepStatus').classList.remove('d-none');
+
+            var payload = {
+                TargetTenantId: targetTenantId,
+                UpdateIfExists: updateIfExists,
+                DefaultWarehouseId: defaultWarehouseId,
+                DefaultBrandName: defaultBrand,
+                Products: products
+            };
+
+            fetch('/yoneticim/UrunleriIceriAktar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                document.getElementById('pImportStepStatus').classList.add('d-none');
+                if (data.success) {
+                    document.getElementById('pImportStepResult').classList.remove('d-none');
+                    document.getElementById('pImportResultSummaryText').innerText = data.message || "Ürünler başarıyla sisteme aktarıldı.";
+                    document.getElementById('resTotalCount').innerText = data.totalCount || products.length;
+                    document.getElementById('resAddedCount').innerText = data.addedCount || 0;
+                    document.getElementById('resUpdatedCount').innerText = data.updatedCount || 0;
+                } else {
+                    alert("İçe aktarma hatası: " + (data.message || "Bilinmeyen bir hata oluştu."));
+                    document.getElementById('pImportStep2').classList.remove('d-none');
+                    document.getElementById('btnRunProductImport').classList.remove('d-none');
+                    document.getElementById('btnBackToStep1').classList.remove('d-none');
+                }
+            })
+            .catch(function(err) {
+                document.getElementById('pImportStepStatus').classList.add('d-none');
+                document.getElementById('pImportStep2').classList.remove('d-none');
+                document.getElementById('btnRunProductImport').classList.remove('d-none');
+                document.getElementById('btnBackToStep1').classList.remove('d-none');
+                alert("İstek sırasında bir sunucu hatası oluştu: " + err.message);
+            });
+        }
+
+        // Dropzone Sürükle-Bırak Olay Dinleyicileri
+        $(document).ready(function() {
+            var dropZone = document.getElementById('productDropZone');
+            if (dropZone) {
+                ['dragenter', 'dragover'].forEach(function(eventName) {
+                    dropZone.addEventListener(eventName, function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropZone.style.background = 'rgba(16, 185, 129, 0.12)';
+                        dropZone.style.borderColor = '#10b981';
+                    }, false);
+                });
+                ['dragleave', 'drop'].forEach(function(eventName) {
+                    dropZone.addEventListener(eventName, function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropZone.style.background = 'rgba(16, 185, 129, 0.04)';
+                        dropZone.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+                    }, false);
+                });
+                dropZone.addEventListener('drop', function(e) {
+                    var dt = e.dataTransfer;
+                    var files = dt.files;
+                    if (files && files.length > 0) {
+                        handleProductExcelUpload({ target: { files: files } });
+                    }
+                }, false);
+            }
+        });
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<!-- Hızlı Lokal Marka / Tedarikçi Ekleme Modalı -->
+<div class="modal fade" id="quickSupplierModal" tabindex="-1" aria-labelledby="quickSupplierModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #1d2939; color: #f9fafb; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                <h5 class="modal-title fs-6 fw-bold" id="quickSupplierModalLabel">
+                    <i class="fas fa-plus-circle text-success me-2"></i> Yeni Lokal Marka / Tedarikçi Tanımla
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body py-3">
+                <div class="alert alert-info py-2 px-3 mb-3 border-0 bg-info bg-opacity-10 text-info" style="font-size: 12.5px;">
+                    <i class="fas fa-info-circle me-1"></i> Tanımladığınız bu üretici/marka sisteme <strong>Lokal Tedarikçi</strong> olarak anında kaydedilecek ve ürününüze atanacaktır.
+                </div>
+                <div class="mb-3">
+                    <label for="quickSupplierName" class="form-label small fw-bold">Marka / Tedarikçi Adı <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="quickSupplierName" placeholder="örn: AYD, YERLİ OTOMOTİV, KALE" autocomplete="off" />
+                </div>
+                <div class="mb-2">
+                    <label for="quickSupplierMatchCode" class="form-label small">Eşleşme Kodu / Açıklama (Opsiyonel)</label>
+                    <input type="text" class="form-control" id="quickSupplierMatchCode" placeholder="örn: AYD, KALE" autocomplete="off" />
+                </div>
+                <div id="quickSupplierError" class="text-danger small mt-2" style="display:none;"></div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-sm btn-success rounded-pill px-4" id="btnSaveQuickSupplier">
+                    <i class="fas fa-check me-1"></i> Kaydet ve Seç
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Excel'den Toplu Lokal Ürün İçe Aktarma Modalı -->
+<div class="modal fade" id="productImportModal" tabindex="-1" aria-labelledby="productImportModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="background: #162032; color: #f9fafb; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px;">
+            <div class="modal-header py-3 px-4" style="background: #1e293b; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" style="background: rgba(16, 185, 129, 0.15); width: 40px; height: 40px;">
+                        <i class="fas fa-file-excel fa-lg text-success"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold mb-0 text-white" id="productImportModalLabel">Excel'den Toplu Lokal Ürün İçe Aktarma</h5>
+                        <small class="text-muted" style="font-size: 11.5px;">Müşterinizin özel ve lokal yedek parçalarını sisteme topluca aktarın</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            
+            <div class="modal-body p-4" style="max-height: calc(85vh - 130px); overflow-y: auto;">
+                <!-- ADIM 1: Dosya Yükleme / Dropzone -->
+                <div id="pImportStep1">
+                    <div class="border-2 rounded-3 p-5 text-center cursor-pointer mb-3" 
+                         style="border: 2px dashed rgba(16, 185, 129, 0.5) !important; background: rgba(16, 185, 129, 0.04); cursor: pointer; transition: all 0.2s ease;" 
+                         id="productDropZone" 
+                         onclick="document.getElementById('productExcelFile').click()">
+                        <div class="mb-3">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-success"></i>
+                        </div>
+                        <h5 class="fw-bold text-white mb-2">Excel Dosyası Seçin veya Buraya Sürükleyin</h5>
+                        <p class="text-muted small mb-3">Desteklenen formatlar: <b>.xlsx, .xls, .csv</b> (Maksimum 10.000 satır)</p>
+                        <button type="button" class="btn btn-sm btn-success px-4 py-2 fw-bold rounded-pill shadow-sm">
+                            <i class="fas fa-folder-open me-1"></i> Bilgisayardan Dosya Seç
+                        </button>
+                        <input type="file" id="productExcelFile" accept=".xlsx, .xls, .csv" class="d-none" onchange="handleProductExcelUpload(event)" />
+                    </div>
+
+                    <div class="card p-3 rounded-3 border-0" style="background: #1e293b;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <h6 class="fw-bold mb-1" style="font-size: 13px; color: #cbd5e1;"><i class="fas fa-lightbulb text-warning me-1"></i> Dosyanız hazır değil mi?</h6>
+                                <p class="text-muted small mb-0" style="font-size: 11.5px;">Tüm parça, fiyat, stok ve OE alanlarını içeren örnek şablonu indirip doldurabilirsiniz.</p>
+                            </div>
+                            <button type="button" class="btn btn-outline-success btn-sm px-3 rounded-pill" onclick="downloadProductTemplateExcel()">
+                                <i class="fas fa-download me-1"></i> Hazır Excel Şablonunu İndir (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADIM 2: Eşleştirme ve Önizleme -->
+                <div id="pImportStep2" class="d-none">
+                    @if (User.IsInRole("SuperAdmin"))
+                    {
+                        <div class="row g-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-slate-200 small"><i class="fas fa-building text-success me-1"></i> Aktarılacak Hedef Firma / Veritabanı</label>
+                                <select id="importTargetTenantId" class="form-select form-select-sm" style="background: #1e293b; color: #fff;">
+                                    <option value="">-- Mevcut Oturum Açılan Firma --</option>
+                                    @if (ViewBag.Tenants != null)
+                                    {
+                                        foreach (var t in ViewBag.Tenants)
+                                        {
+                                            <option value="@t.TenantId">@t.Name (@t.TenantId)</option>
+                                        }
+                                    }
+                                </select>
+                                <div class="form-text text-muted" style="font-size: 11px;">Belirtilmezse oturum açmış olduğunuz aktif firmanın veritabanına aktarılır.</div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Ürün Varsayılan Tercihleri -->
+                    <div class="row g-3 mb-3 p-3 rounded-3" style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mb-1">Varsayılan Marka / Tedarikçi</label>
+                            <input type="text" id="importDefaultBrand" class="form-control form-control-sm" placeholder="Örn: LOKAL" value="LOKAL" />
+                            <div class="form-text text-muted" style="font-size: 10.5px;">Excel'de marka sütunu boşsa atanacak marka</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold mb-1">Varsayılan Depo</label>
+                            <select id="importDefaultWarehouseId" class="form-select form-select-sm">
+                                <option value="">-- Depo Seçin --</option>
+                                @if (Model.AvailableWarehouses != null)
+                                {
+                                    foreach (var wh in Model.AvailableWarehouses)
+                                    {
+                                        <option value="@wh.WarehouseId">@wh.WarehouseName</option>
+                                    }
+                                }
+                            </select>
+                            <div class="form-text text-muted" style="font-size: 10.5px;">Excel'de depo sütunu boşsa stoğun yazılacağı depo</div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-center pt-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="chkUpdateIfExists" checked />
+                                <label class="form-check-label small fw-bold text-white" for="chkUpdateIfExists">
+                                    Mevcut Ürün Varsa Güncelle
+                                </label>
+                                <div class="form-text text-muted" style="font-size: 10.5px;">Aynı parça kodu varsa fiyat ve stok bilgilerini günceller.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Akıllı Eşleştirme Bilgilendirmesi -->
+                    <div class="alert alert-info border-0 rounded-3 py-2 px-3 mb-3 d-flex align-items-center gap-2" style="background: rgba(14, 165, 233, 0.15); color: #7dd3fc; font-size: 12.5px;">
+                        <i class="fas fa-magic text-info fa-lg"></i>
+                        <span>Sütunlarınız Excel başlıklarına göre <strong>otomatik eşleştirildi</strong>. Gerekirse aşağıdaki açılır kutulardan eşleştirmeleri değiştirebilirsiniz.</span>
+                    </div>
+
+                    <!-- Sütun Eşleştirme Formu -->
+                    <div class="row g-3 mb-4">
+                        <!-- Zorunlu Alanlar -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 h-100" style="background: #1e293b; border-left: 3px solid #10b981;">
+                                <h6 class="fw-bold mb-2 text-success small"><i class="fas fa-star me-1"></i> Zorunlu Alanlar</h6>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold mb-1">Parça / Ürün No <span class="text-danger">*</span></label>
+                                    <select id="mapProductNumber" class="form-select form-select-sm pmap-select" required></select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold mb-1">Ürün Adı / Tanımı <span class="text-danger">*</span></label>
+                                    <select id="mapProductName" class="form-select form-select-sm pmap-select" required></select>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label small mb-1">Marka / Tedarikçi</label>
+                                    <select id="mapBrandName" class="form-select form-select-sm pmap-select"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fiyat ve Stok -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 h-100" style="background: #1e293b; border-left: 3px solid #7f56d9;">
+                                <h6 class="fw-bold mb-2 small" style="color: #c084fc;"><i class="fas fa-coins me-1"></i> Fiyat, Vergi & Stok</h6>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-7">
+                                        <label class="form-label small mb-1">Liste Satış Fiyatı</label>
+                                        <select id="mapBasePrice" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                    <div class="col-5">
+                                        <label class="form-label small mb-1">Para Birimi</label>
+                                        <select id="mapBaseCurrency" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">KDV Oranı (%)</label>
+                                        <select id="mapTaxRatePercent" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Stok Miktarı</label>
+                                        <select id="mapQuantityInStock" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-0">
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Depo Adı</label>
+                                        <select id="mapWarehouseName" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Raf Kodu</label>
+                                        <select id="mapShelfName" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ek Bilgiler -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 h-100" style="background: #1e293b; border-left: 3px solid #0ea5e9;">
+                                <h6 class="fw-bold mb-2 text-info small"><i class="fas fa-tags me-1"></i> Referanslar ve Detay</h6>
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">OE / OES Referans No</label>
+                                    <select id="mapOenNumber" class="form-select form-select-sm pmap-select"></select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">Barkod (EAN)</label>
+                                    <select id="mapEanNumber" class="form-select form-select-sm pmap-select"></select>
+                                </div>
+                                <div class="row g-2 mb-0">
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Kategori / Grup</label>
+                                        <select id="mapCategoryName" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Açıklama</label>
+                                        <select id="mapDescription" class="form-select form-select-sm pmap-select"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canlı Önizleme Tablosu -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0 text-white small">
+                            <i class="fas fa-eye me-1 text-success"></i> Veri Önizlemesi (İlk 5 Satır)
+                        </h6>
+                        <span class="badge" id="lblImportRowCount" style="background: rgba(127, 86, 217, 0.25); color: #c084fc; border: 1px solid rgba(127, 86, 217, 0.4);">0 Satır Bulundu</span>
+                    </div>
+                    <div class="table-responsive border border-secondary border-opacity-25 rounded-3 mb-2" style="max-height: 220px; background: #0f172a;">
+                        <table class="table table-sm table-dark table-hover mb-0 small" id="productPreviewTable">
+                            <thead>
+                                <tr style="background: #1e293b; color: #94a3b8; font-size: 11.5px;">
+                                    <th>Parça No</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Marka</th>
+                                    <th>Fiyat</th>
+                                    <th>Stok</th>
+                                    <th>Depo / Raf</th>
+                                    <th>OE No</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ADIM 3: Yükleme Spinner'ı -->
+                <div id="pImportStepStatus" class="d-none text-center py-5">
+                    <div class="spinner-border text-success mb-3" role="status" style="width: 3.5rem; height: 3.5rem;">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2" id="pImportStatusText">Ürünler İşleniyor ve Kaydediliyor...</h5>
+                    <p class="text-muted small" id="pImportStatusSubtext">Lütfen işlem tamamlanana kadar sayfayı kapatmayın.</p>
+                </div>
+
+                <!-- ADIM 4: Başarı / Sonuç Bildirimi -->
+                <div id="pImportStepResult" class="d-none text-center py-4">
+                    <div class="rounded-circle p-3 d-inline-flex align-items-center justify-content-center mb-3" style="background: rgba(16, 185, 129, 0.15); width: 70px; height: 70px;">
+                        <i class="fas fa-check-circle fa-3x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Toplu Ürün Aktarımı Tamamlandı!</h5>
+                    <p class="text-muted small mb-4" id="pImportResultSummaryText">Ürünler başarıyla sisteme aktarıldı.</p>
+                    
+                    <div class="row g-2 justify-content-center mb-4">
+                        <div class="col-sm-3">
+                            <div class="p-3 rounded-3" style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08);">
+                                <div class="text-muted small">Toplam Okunan</div>
+                                <div class="fs-4 fw-bold text-white" id="resTotalCount">0</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="p-3 rounded-3" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);">
+                                <div class="text-success small">Yeni Eklenen</div>
+                                <div class="fs-4 fw-bold text-success" id="resAddedCount">0</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="p-3 rounded-3" style="background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.3);">
+                                <div class="text-info small">Güncellenen</div>
+                                <div class="fs-4 fw-bold text-info" id="resUpdatedCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <a asp-action="Products" class="btn btn-primary px-4 py-2 fw-bold rounded-pill" style="background-color: #7f56d9; border-color: #7f56d9;">
+                            <i class="fas fa-boxes me-1"></i> Ürünler Listesine Git
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary px-4 py-2 rounded-pill" onclick="resetProductImportModal()">
+                            <i class="fas fa-redo me-1"></i> Başka Dosya Yükle
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer py-2 px-4" style="background: #1e293b; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                <button type="button" id="btnBackToStep1" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-none" onclick="resetProductImportModal()">
+                    <i class="fas fa-arrow-left me-1"></i> Dosyayı Değiştir
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Kapat</button>
+                <button type="button" id="btnRunProductImport" class="btn btn-sm btn-success px-4 fw-bold rounded-pill d-none shadow-sm" onclick="runProductImport()">
+                    <i class="fas fa-file-import me-1"></i> Verileri Sisteme Aktar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+## .NET Build & Publish outputs
+bin/
+obj/
+publish_output/
+publish/
+out/
+*.publishproj
+*.zip
+
+## Python environments & temporary caches
+.venv/
+env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+## Sensitive Scripts (contain live database & server root passwords)
+scratch/
+*.py
+*.ps1
+tecdocVeriCek/
+emp/
+
+## Node.js
+node_modules/
+
+## Database dumps, large exports & backups (files > 10MB)
+*.sql
+*.dump
+*.bak
+*.tar.gz
+*.xlsx
+*.xlsm
+*.csv
+wwwroot/*.json
+!wwwroot/json/**
+wwwroot/*.xlsx
+wwwroot/*.xlsm
+wwwroot/*.csv
+wwwroot/*.sql
+wwwroot/*.txt
+!wwwroot/img/logos/placeholder.txt
+
+## IDE and Editor temporary files
+.vs/
+.vscode/
+.idea/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+## Sensitive configuration files (passwords & API keys)
+appsettings.json
+appsettings.*.json
+!appsettings.Development.json
+!appsettings.template.json
+
+## Logs, text dumps and temporary test files
+*.log
+*.tmp
+build_errors.txt
+build_errors_utf8.txt
+
+## OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
