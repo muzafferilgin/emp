@@ -474,13 +474,21 @@ body.velo-app .td-search-tabs-header .nav-link.active {
     color: var(--v-gr) !important;
 }
 
+body.velo-app .td-sidebar-veh-types {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+}
+
 body.velo-app .td-sidebar-veh-types .btn {
     border-color: var(--v-ln) !important;
     color: var(--v-mut) !important;
     background: var(--v-bg) !important;
     border-radius: 8px !important;
-    margin: 0 2px;
-    padding: 7px 4px;
+    margin: 0 !important;
+    padding: 7px 2px;
+    min-width: 0;
     transition: all 0.15s;
 }
 
