@@ -996,28 +996,32 @@
         $(document).ready(function () {
             let currentVehicleTypeId = 1;
 
-            // Initialize Swiper Sliders
-            new Swiper('.swiper-top-filters', {
-                slidesPerView: 'auto',
-                spaceBetween: 8,
-                freeMode: true
-            });
-            new Swiper('.swiper-campaigns', {
-                loop: true,
-                autoplay: {
-                    delay: 4000,
-                    disableOnInteraction: false,
-                },
-                pagination: {
-                    el: '.swiper-pagination',
-                    clickable: true,
-                }
-            });
-            new Swiper('.swiper-group-shortcuts', {
-                slidesPerView: 'auto',
-                spaceBetween: 8,
-                freeMode: true
-            });
+            // Initialize Swiper Sliders (Safe guard in case CDN is blocked/offline)
+            if (typeof Swiper !== 'undefined') {
+                try {
+                    new Swiper('.swiper-top-filters', {
+                        slidesPerView: 'auto',
+                        spaceBetween: 8,
+                        freeMode: true
+                    });
+                    new Swiper('.swiper-campaigns', {
+                        loop: true,
+                        autoplay: {
+                            delay: 4000,
+                            disableOnInteraction: false,
+                        },
+                        pagination: {
+                            el: '.swiper-pagination',
+                            clickable: true,
+                        }
+                    });
+                    new Swiper('.swiper-group-shortcuts', {
+                        slidesPerView: 'auto',
+                        spaceBetween: 8,
+                        freeMode: true
+                    });
+                } catch (e) { console.warn('Swiper init skipped:', e); }
+            }
 
             // Marka logolu select2 (Açık dropdown listesi için)
             function formatState (state) {
@@ -1033,32 +1037,37 @@
                 return $('<div class="d-flex align-items-center brand-row-selection" style="height: 22px; line-height: 22px;"><img src="' + logoUrl + '" class="brand-logo-img me-2" style="max-height: 16px; max-width: 35px; margin-right: 8px; object-fit: contain; vertical-align: middle;" onerror="this.remove();" alt=""><span class="brand-label" style="font-weight: 500;">' + state.text + '</span></div>');
             };
 
-            $('#brandSelect').select2({
-                templateResult: formatState,
-                templateSelection: formatSelection,
-                placeholder: "Üretici",
-                allowClear: true,
-                dropdownParent: $('#manualSearchTab')
-            });
+            // Safe guard for Select2 so brand/model/engine loading NEVER stops if CDN is unavailable
+            if ($.fn && $.fn.select2) {
+                try {
+                    $('#brandSelect').select2({
+                        templateResult: formatState,
+                        templateSelection: formatSelection,
+                        placeholder: "Üretici",
+                        allowClear: true,
+                        dropdownParent: $('#manualSearchTab')
+                    });
 
-            $('#modelSelect, #engineSelect').select2({
-                dropdownParent: $('#manualSearchTab'),
-                width: '100%'
-            });
+                    $('#modelSelect, #engineSelect').select2({
+                        dropdownParent: $('#manualSearchTab'),
+                        width: '100%'
+                    });
 
-            $('#supplierFilterSelect').select2({
-                dropdownParent: $('#manualSearchTab'),
-                placeholder: "Marka Seçin",
-                allowClear: true,
-                width: '100%'
-            });
+                    $('#supplierFilterSelect').select2({
+                        dropdownParent: $('#manualSearchTab'),
+                        placeholder: "Marka Seçin",
+                        allowClear: true,
+                        width: '100%'
+                    });
 
-            $('#productGroupFilterSelect').select2({
-                dropdownParent: $('#manualSearchTab'),
-                placeholder: "Ürün Grubu Seçin",
-                allowClear: true,
-                width: '100%'
-            });
+                    $('#productGroupFilterSelect').select2({
+                        dropdownParent: $('#manualSearchTab'),
+                        placeholder: "Ürün Grubu Seçin",
+                        allowClear: true,
+                        width: '100%'
+                    });
+                } catch (e) { console.warn('Select2 init skipped:', e); }
+            }
 
             // Load Suppliers
             $.getJSON('/Home/GetAllSuppliers', function(data) {
