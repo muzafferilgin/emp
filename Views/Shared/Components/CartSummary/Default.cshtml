@@ -1,13 +1,15 @@
 @model EMP.ViewComponents.CartSummaryViewModel
 
-<a class="btn btn-sm btn-light border d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1.5 position-relative text-dark text-decoration-none shadow-2xs hover-border-primary header-cart-link" asp-controller="Cart" asp-action="Index" id="header-cart-btn" title="Sepetimi Görüntüle">
-    <div class="position-relative d-inline-flex align-items-center justify-content-center">
-        <i class="fas fa-shopping-cart text-primary fs-6 header-cart-icon"></i>
-        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-white header-cart-badge @(Model.ItemCount > 0 ? "" : "d-none")" style="font-size: 0.65rem; padding: 0.25em 0.55em;">
-            @Model.ItemCount
-        </span>
-    </div>
-    <span class="d-none d-md-inline-block fw-bold text-dark header-cart-total" style="font-size: 0.85rem;">
-        @(Model.ItemCount > 0 ? Model.TotalAmount.ToString("N2") + " TL" : "Sepet")
+<a class="velo-bt velo-bt-cart header-cart-link" asp-controller="Cart" asp-action="Index" id="header-cart-btn" title="Sepetimi Görüntüle">
+    <i class="fas fa-shopping-cart header-cart-icon"></i>
+    <span class="d-none d-sm-inline">Sepet</span>
+    <span class="badge rounded-pill bg-white text-dark fw-bold header-cart-badge @(Model.ItemCount > 0 ? "" : "d-none")" style="font-size: 11px;">
+        @Model.ItemCount
     </span>
+    @if (Model.ItemCount > 0)
+    {
+        <span class="d-none d-lg-inline fw-bold header-cart-total" style="font-size: 13.5px;">
+            · @Model.TotalAmount.ToString("N2") ₺
+        </span>
+    }
 </a>

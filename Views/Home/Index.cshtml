@@ -1,4 +1,28 @@
-<div class="container-fluid px-4 mt-3">
+<div class="velo-wrap mt-3">
+    <!-- VELO B2B HIZLI ERİŞİM & ÖZET ŞERİDİ -->
+    <section class="velo-kp" aria-label="Hızlı erişim ve özet">
+        <a href="/Home/Search" class="velo-kc text-decoration-none">
+            <small><i class="fas fa-search me-1" style="color: var(--v-gr);"></i>Katalog &amp; OE Arama</small>
+            <b>600.000+ Parça</b>
+            <span>OE, parça no, marka veya şasi ile ara</span>
+        </a>
+        <a href="/Account/Orders" class="velo-kc text-decoration-none">
+            <small><i class="fas fa-box-open me-1" style="color: var(--v-gr);"></i>Siparişlerim</small>
+            <b>Sipariş Takibi</b>
+            <span>Açık siparişler ve kargo durumu</span>
+        </a>
+        <button type="button" class="velo-kc text-start border" data-bs-toggle="modal" data-bs-target="#modalCariEkstre">
+            <small><i class="fas fa-file-invoice-dollar me-1" style="color: var(--v-gr);"></i>Cari Hesap</small>
+            <b>Ekstre &amp; Bakiye</b>
+            <span>Güncel borç, alacak ve mutabakat</span>
+        </button>
+        <button type="button" class="velo-kc velo-kc-accent text-start" data-bs-toggle="modal" data-bs-target="#modalSanalPos">
+            <small><i class="fas fa-credit-card me-1"></i>3D Secure Ödeme</small>
+            <b>Sanal POS</b>
+            <span>Taksitli ve güvenli hızlı tahsilat →</span>
+        </button>
+    </section>
+
 <div class="row g-4">
         <!-- LEFT COLUMN (Sidebar) -->
         <div class="col-lg-3 col-12">
@@ -18,12 +42,12 @@
                     <ul class="nav nav-tabs td-search-tabs-header">
                         <li class="nav-item">
                             <a class="nav-link active" data-bs-toggle="tab" href="#manualSearchTab">
-                                <i class="fas fa-search"></i>
+                                <i class="fas fa-car me-1"></i> Araç Seç
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" data-bs-toggle="tab" href="#vinSearchTab">
-                                <i class="fas fa-id-card"></i>
+                                <i class="fas fa-fingerprint me-1"></i> Şasi (VIN)
                             </a>
                         </li>
                     </ul>
