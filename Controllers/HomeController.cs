@@ -27,7 +27,7 @@ public class HomeController : Controller
             0 AS ""quantityInStock"", 
             m.base_price, m.base_currency, m.""tax_rateId"", m.""CategoryIds"", m.""GroupID"", 
             m.""ManufacturerID"", m.""AllSupplierId"", m.""brandName"", m.""ProductNumber"", 
-            COALESCE(m.""CleanedProductNumber"", UPPER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(m.""ProductNumber"", ''), ' ', ''), '-', ''), '.', ''), '/', ''))) AS ""CleanedProductNumber"", 
+            m.""CleanedProductNumber"", 
             m.""productKey"", m.""product_key"", m.""ProductGroup"", m.""ProductGroupDescription"", m.""PackagingUnit"", 
             m.""QuantityPerPackagingUnit"", m.""Status"", m.is_active, m.is_deleted, m.ean_number, 
             m.is_accessory, m.""IsInTdc"", m.""CloneProductKey"", m.""ratingStars"", m.""ratingCounts"", 
@@ -41,8 +41,8 @@ public class HomeController : Controller
             ""quantityInStock"", 
             base_price, base_currency, ""tax_rateId"", ""CategoryIds"", ""GroupID"", 
             ""ManufacturerID"", ""AllSupplierId"", ""brandName"", ""ProductNumber"", 
-            COALESCE(""CleanedProductNumber"", UPPER(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(""ProductNumber"", ''), ' ', ''), '-', ''), '.', ''), '/', ''))) AS ""CleanedProductNumber"", 
-            ""productKey"", ""product_key"", ""ProductGroup"", ""ProductGroupDescription"", ""PackagingUnit"", 
+            ""CleanedProductNumber"", 
+            ""productKey"", ""product_key"", ""ProductGroup"", ""ProductGroupDescription"", ""PackagingUnit"",  
             ""QuantityPerPackagingUnit"", ""Status"", is_active, is_deleted, ean_number, 
             is_accessory, ""IsInTdc"", ""CloneProductKey"", ""ratingStars"", ""ratingCounts"", 
             avg_rating, total_ratings, ""QuantityUnit"", created_at
@@ -244,9 +244,6 @@ public class HomeController : Controller
 
         baseQuery = baseQuery.Where(p => p.IsActive == true && !p.IsDeleted);
         baseQuery = baseQuery.Include(p => p.Manufacturer);
-
-        // Get initial unfiltered count to decide if API fallback is needed
-        int initialCount = await baseQuery.CountAsync();
 
         // Step 2: Fallback to RapidAPI search & auto-cache (Self-Healing) (DISABLED for performance and direct DB search)
         bool shouldCallApi = false;
@@ -480,12 +477,67 @@ public class HomeController : Controller
                 .ToList();
         }
 
-        // Step 4: Extract unique brands & categories from the UNFILTERED database results matching the search query
-        // Optimization: If the text query is empty but brand or category filters are active, apply those filters to the queryable
-        // before running .ToListAsync() to avoid loading all 171k+ products in memory (which causes execution timeout / memory exhaustion).
-        var matchingQuery = baseQuery;
-        if (string.IsNullOrWhiteSpace(query))
+        // Step 4-7: Single-query materialization when text query is provided (eliminates 6 redundant UNION scans!)
+        int matchingCount;
+        int filteredCount;
+        int actualTotalCount;
+        bool isCapped = false;
+        List<string> uniqueBrands;
+        List<string> uniqueCategories;
+        List<Product> products;
+
+        if (page < 1) page = 1;
+        if (pageSize < 5) pageSize = 25;
+
+        if (!string.IsNullOrWhiteSpace(query))
         {
+            var allMatchedProducts = await baseQuery
+                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
+                .ThenBy(p => p.IsInTdc)
+                .ThenBy(p => p.ProductKey)
+                .Take(2000)
+                .ToListAsync();
+
+            matchingCount = allMatchedProducts.Count;
+
+            uniqueBrands = allMatchedProducts
+                .Where(p => !string.IsNullOrWhiteSpace(p.BrandName))
+                .Select(p => p.BrandName!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(b => b)
+                .ToList();
+
+            uniqueCategories = allMatchedProducts
+                .Where(p => !string.IsNullOrWhiteSpace(p.ProductName)
+                         && p.ProductName != p.ProductNumber
+                         && p.ProductName != p.BrandName + " " + p.ProductNumber)
+                .Select(p => p.ProductName!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c)
+                .ToList();
+
+            IEnumerable<Product> filteredList = allMatchedProducts;
+            if (selectedBrandsList.Any())
+            {
+                var brandSet = new HashSet<string>(selectedBrandsList, StringComparer.OrdinalIgnoreCase);
+                filteredList = filteredList.Where(p => p.BrandName != null && brandSet.Contains(p.BrandName.Trim()));
+            }
+            if (selectedCategoriesList.Any())
+            {
+                var catSet = new HashSet<string>(selectedCategoriesList, StringComparer.OrdinalIgnoreCase);
+                filteredList = filteredList.Where(p =>
+                    (p.ProductName != null && catSet.Contains(p.ProductName.Trim())) ||
+                    (p.ProductGroup != null && catSet.Contains(p.ProductGroup.Trim())));
+            }
+
+            var materializedFiltered = filteredList.ToList();
+            actualTotalCount = materializedFiltered.Count;
+            filteredCount = actualTotalCount;
+            products = materializedFiltered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        }
+        else
+        {
+            var matchingQuery = baseQuery;
             if (selectedBrandsList.Any())
             {
                 matchingQuery = matchingQuery.Where(p => selectedBrandsList.Contains(p.BrandName));
@@ -494,72 +546,53 @@ public class HomeController : Controller
             {
                 matchingQuery = matchingQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)));
             }
+
+            matchingCount = await matchingQuery.CountAsync();
+
+            uniqueBrands = (await matchingQuery
+                .Where(p => p.BrandName != null && p.BrandName != "")
+                .Select(p => p.BrandName)
+                .Distinct()
+                .ToListAsync())
+                .Select(b => b!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(b => b)
+                .ToList();
+
+            uniqueCategories = (await matchingQuery
+                .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
+                .Select(p => p.ProductName)
+                .Distinct()
+                .ToListAsync())
+                .Select(c => c!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c)
+                .ToList();
+
+            filteredCount = matchingCount;
+            actualTotalCount = filteredCount;
+            if (filteredCount > 5000)
+            {
+                isCapped = true;
+                filteredCount = 5000;
+            }
+            if (page * pageSize > 5000)
+            {
+                page = 5000 / pageSize;
+                if (page < 1) page = 1;
+            }
+
+            products = await matchingQuery
+                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
+                .ThenBy(p => p.IsInTdc)
+                .ThenBy(p => p.ProductKey)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
         }
-
-        int matchingCount = await matchingQuery.CountAsync();
-
-        var uniqueBrands = (await matchingQuery
-            .Where(p => p.BrandName != null && p.BrandName != "")
-            .Select(p => p.BrandName)
-            .Distinct()
-            .ToListAsync())
-            .Select(b => b!.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(b => b)
-            .ToList();
-
-        var uniqueCategories = (await matchingQuery
-            .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
-            .Select(p => p.ProductName)
-            .Distinct()
-            .ToListAsync())
-            .Select(c => c!.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(c => c)
-            .ToList();
 
         ViewBag.UniqueBrands = uniqueBrands;
         ViewBag.UniqueCategories = uniqueCategories;
-
-        // Step 5: Apply selected Brand and Category filters
-        var filteredQuery = baseQuery;
-
-        if (selectedBrandsList.Any())
-        {
-            filteredQuery = filteredQuery.Where(p => selectedBrandsList.Contains(p.BrandName));
-        }
-
-        if (selectedCategoriesList.Any())
-        {
-            filteredQuery = filteredQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)));
-        }
-
-        // Step 6: Count filtered results
-        int filteredCount = await filteredQuery.CountAsync();
-
-        bool isCapped = false;
-        int actualTotalCount = filteredCount;
-        if (filteredCount > 5000)
-        {
-            isCapped = true;
-            filteredCount = 5000;
-        }
-
-        // Step 7: Apply Skip/Take Pagination
-        if (page < 1) page = 1;
-        if (pageSize < 5) pageSize = 25; // default size
-
-        if (page * pageSize > 5000)
-        {
-            page = 5000 / pageSize;
-            if (page < 1) page = 1;
-        }
-
-        filteredQuery = filteredQuery.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.IsInTdc).ThenBy(p => p.ProductKey);
-        var products = await filteredQuery
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
 
         // Step 8: Build the view model and populate pagination metadata
         var viewModel = await BuildProductListViewModel(products, query);
@@ -1650,36 +1683,44 @@ public class HomeController : Controller
         }
         viewModel.Warehouses = warehouses;
 
-        var productKeys = products.Select(p => p.ProductKey).Where(k => k != null).ToList();
+        var productKeys = products.Select(p => p.ProductKey).Where(k => k != null).Distinct().ToList();
+        var cloneKeys = products.Select(p => p.CloneProductKey).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
+        var imageLookupKeys = productKeys.Union(cloneKeys).Distinct().ToList();
         var warehouseIds = warehouses.Select(w => w.WarehouseId).ToList();
 
         // Batch load inventory records for these products and warehouses
         var allInventories = await _context.Inventories
+            .AsNoTracking()
             .Where(i => productKeys.Contains(i.ProductKey) && i.WarehouseId != null && warehouseIds.Contains(i.WarehouseId.Value))
             .ToListAsync();
 
-        // Batch load OEM numbers matching the query (stripping spaces, dashes, periods for clean matching)
-        var cleanQuery = (query ?? "").Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper();
+        // Batch load OEM numbers matching the query using indexed CleanedOemNumber (avoids 19.7M Replace scan!)
+        var cleanQuery = (query ?? "").Replace(" ", "").Replace("-", "").Replace(".", "").Replace("/", "").ToUpper();
         var allMatchedOems = new List<Oemnumber>();
-        if (!string.IsNullOrWhiteSpace(cleanQuery))
+        if (!string.IsNullOrWhiteSpace(cleanQuery) && productKeys.Any())
         {
+            var cleanPrefix = $"{cleanQuery}%";
             allMatchedOems = await _context.Oemnumbers
-                .Where(o => productKeys.Contains(o.ProductKey) && 
-                    o.OemNumber != null && 
-                    o.OemNumber.Replace(" ", "").Replace("-", "").Replace(".", "").Contains(cleanQuery))
+                .AsNoTracking()
+                .Where(o => productKeys.Contains(o.ProductKey) &&
+                    o.CleanedOemNumber != null &&
+                    EF.Functions.Like(o.CleanedOemNumber, cleanPrefix))
                 .ToListAsync();
         }
 
         // Batch load criteria values with type info
         var allCriteria = await _context.ProductCriteriaValues
+            .AsNoTracking()
             .Include(c => c.CriteriaType)
             .Where(c => productKeys.Contains(c.ProductKey))
             .ToListAsync();
 
-        // Batch load images
+        // Batch load images (including cloned master product keys for fallback)
         var allImages = await _context.AllImages
-            .Where(img => productKeys.Contains(img.ProductKey))
-            .OrderBy(img => img.DisplayOrder)
+            .AsNoTracking()
+            .Where(img => imageLookupKeys.Contains(img.ProductKey))
+            .OrderByDescending(img => img.IsPrimary == true)
+            .ThenBy(img => img.DisplayOrder)
             .ToListAsync();
 
         foreach (var p in products)
@@ -1689,9 +1730,16 @@ public class HomeController : Controller
                 : await _priceService.CalculatePriceForGroupAsync(p.ProductKey!, 0);
 
             var primaryImage = allImages
-                .Where(img => img.ProductKey == p.ProductKey)
+                .Where(img => img.ProductKey == p.ProductKey && !string.IsNullOrEmpty(img.ImageUrl))
                 .Select(img => img.ImageUrl)
-                .FirstOrDefault() ?? "/images/no-image.png";
+                .FirstOrDefault()
+                ?? (!string.IsNullOrEmpty(p.CloneProductKey)
+                    ? allImages
+                        .Where(img => img.ProductKey == p.CloneProductKey && !string.IsNullOrEmpty(img.ImageUrl))
+                        .Select(img => img.ImageUrl)
+                        .FirstOrDefault()
+                    : null)
+                ?? "/images/no-image.png";
 
             // Find matching OEM number
             var matchedOems = allMatchedOems.Where(o => o.ProductKey == p.ProductKey).ToList();
