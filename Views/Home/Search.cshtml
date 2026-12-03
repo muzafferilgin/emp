@@ -255,8 +255,10 @@
                                             }
                                             else if (!string.IsNullOrWhiteSpace(item.BrandName))
                                             {
-                                                var brandLogoUrl = $"/img/brands/{item.BrandName}.png";
-                                                <img src="@brandLogoUrl" alt="@item.BrandName" style="max-height: 46px; opacity: 0.9;" onerror="this.onerror=null;this.src='@noImgSvg';" />
+                                                var brandSlug = System.Text.RegularExpressions.Regex.Replace(item.BrandName.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+                                                var brandPngUrl = $"/img/logos/{brandSlug}.png";
+                                                var brandSvgUrl = $"/img/logos/{brandSlug}.svg";
+                                                <img src="@brandPngUrl" alt="@item.BrandName" style="max-height: 46px; opacity: 0.92;" onerror="if(!this.dataset.triedSvg){this.dataset.triedSvg='1';this.src='@brandSvgUrl';}else{this.onerror=null;this.src='@noImgSvg';}" />
                                             }
                                             else
                                             {
