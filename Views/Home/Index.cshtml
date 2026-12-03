@@ -289,15 +289,20 @@
         <div id="vhForYouContainer" class="vh-prod-grid"></div>
         <div id="vhForYouTableWrap" class="velo-filter-card d-none">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
-                    <thead style="background: var(--v-bg); font-size: 11.5px; text-transform: uppercase;">
-                        <tr class="text-muted">
-                            <th class="ps-3 py-2.5">Kod / Marka</th>
-                            <th class="py-2.5">Ürün Adı</th>
-                            <th class="text-center py-2.5">Depo Durumu</th>
-                            <th class="text-end py-2.5">KDV Hariç</th>
-                            <th class="text-end py-2.5">KDV Dahil</th>
-                            <th class="text-end pe-3 py-2.5">İşlem</th>
+                <table class="vh-b2b-table">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Görsel</th>
+                            <th>Marka</th>
+                            <th>Ürün kodu</th>
+                            <th>Ürün açıklaması</th>
+                            <th class="text-center">Birim</th>
+                            <th>Depo</th>
+                            <th class="text-center">Para birimi</th>
+                            <th class="text-end">Liste fiyatı</th>
+                            <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV hariç</div></th>
+                            <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV dahil</div></th>
+                            <th class="text-end pe-3">Sepet</th>
                         </tr>
                     </thead>
                     <tbody id="vhForYouTableBody"></tbody>
@@ -477,30 +482,30 @@
 
     var FOR_YOU_DATA = {
         tekrar: [
-            { brand: 'BOSCH', logo: 'bosch.png', code: '0 986 424 889', name: 'YAĞ FİLTRESİ', desc: 'Bosch Yağ filtresi - Çoklu araç uyumu', demand: 44, wh: ['ok','ok','ok'], list: '260,00', disc: 18, net: '214,50', gross: '257,40', tint: 'tint-blue', icon: 'filter', liked: true },
-            { brand: 'TRW', logo: 'trw.png', code: 'DF4161', name: 'FREN DİSKİ (ÇİFT)', desc: 'TRW Fren diski (çift) - Renault Clio 5', demand: 20, wh: ['ok','ok','low'], list: '2.750,00', disc: 13, net: '2.380,00', gross: '2.856,00', tint: 'tint-pink', icon: 'brake', liked: true },
-            { brand: 'MANN', logo: 'mann.svg', code: 'C 27 006', name: 'HAVA FİLTRESİ', desc: 'Mann Hava filtresi - Toyota Corolla E210', demand: 17, wh: ['low','none','low'], list: '389,00', disc: 15, net: '329,90', gross: '395,88', tint: 'tint-blue', icon: 'filter', liked: true },
-            { brand: 'BOSCH', logo: 'bosch.png', code: 'A0004207500', name: 'DİSK FREN BALATA TAKIMI', desc: 'Bosch Disk fren balata takımı - Mercedes', demand: 21, wh: ['ok','low','low'], list: '2.487,64', disc: 25, net: '1.866,97', gross: '2.240,36', tint: 'tint-pink', icon: 'brake', liked: true },
-            { brand: 'BOSCH', logo: 'bosch.png', code: 'S4 008 B', name: 'AKÜ 74 AH - BOSCH', desc: 'Bosch Akü 74 Ah - Çoklu araç uyumu', demand: 37, wh: ['ok','low','low'], list: '4.890,00', disc: 10, net: '4.390,00', gross: '5.268,00', tint: 'tint-amber', icon: 'bolt', liked: true },
-            { brand: 'BOSCH', logo: 'bosch.png', code: 'FR7DC+', name: 'BUJİ SETİ (4 LÜ)', desc: 'Bosch Buji seti (4 lü) - Benzinli motorlar', demand: 16, wh: ['ok','ok','ok'], list: '520,00', disc: 7, net: '486,00', gross: '583,20', tint: 'tint-mint', icon: 'engine', liked: true },
-            { brand: 'LUK', logo: 'luk.png', code: '415 0414 10', name: 'ÇİFT KÜTLELİ VOLAN', desc: 'LuK Çift kütleli volan - Renault Megane', demand: 29, wh: ['low','low','low'], list: '11.800,00', disc: 20, net: '9.440,00', gross: '11.328,00', tint: 'tint-purple', icon: 'bearing', liked: true },
-            { brand: 'GATES', logo: 'gates.png', code: 'KTB 1180', name: 'TRİGER KAYIŞ SETİ', desc: 'Gates Triger kayış seti - 1.6 TDI motorlar', demand: 45, wh: ['ok','ok','low'], list: '3.180,00', disc: 14, net: '2.745,90', gross: '3.295,08', tint: 'tint-mint', icon: 'engine', liked: true },
-            { brand: 'CASTROL', logo: 'castrol.png', code: '5W30-4L', name: 'MOTOR YAĞI 5W-30 (4 L)', desc: 'Castrol Motor yağı 5W-30 (4 L) - Çoklu araç', demand: 10, wh: ['ok','ok','ok'], list: '1.480,00', disc: 13, net: '1.290,00', gross: '1.548,00', tint: 'tint-peach', icon: 'oil', liked: true },
-            { brand: 'FILTRON', logo: 'filtron.png', code: 'AP 183/9', name: 'HAVA FİLTRESİ - FİLTRON', desc: 'Filtron Hava filtresi - Toyota Corolla E210', demand: 11, wh: ['ok','ok','ok'], list: '345,00', disc: 19, net: '279,00', gross: '334,80', tint: 'tint-blue', icon: 'filter', liked: false }
+            { brand: 'BOSCH', brandLabel: 'Bosch', logo: 'bosch.png', code: '0 986 424 889', name: 'YAĞ FİLTRESİ', title: 'Yağ filtresi', desc: 'Çoklu araç uyumu', unit: 'AD', badges: ['kampanya'], prev: false, demand: 44, wh: ['ok','ok','ok'], list: '260,00', disc: 18, net: '214,50', gross: '257,40', tint: 'tint-blue', icon: 'filter', liked: true },
+            { brand: 'TRW', brandLabel: 'TRW', logo: 'trw.png', code: 'DF4161', name: 'FREN DİSKİ (ÇİFT)', title: 'Fren diski (çift)', desc: 'Renault Clio 5', unit: 'TK', badges: ['yeni'], prev: true, demand: 20, wh: ['ok','ok','low'], list: '2.750,00', disc: 13, net: '2.380,00', gross: '2.856,00', tint: 'tint-pink', icon: 'brake', liked: true },
+            { brand: 'MANN', brandLabel: 'Mann', logo: 'mann.svg', code: 'C 27 006', name: 'HAVA FİLTRESİ', title: 'Hava filtresi', desc: 'Toyota Corolla E210', unit: 'AD', badges: ['kampanya', 'outlet'], prev: false, demand: 17, wh: ['low','none','low'], list: '389,00', disc: 15, net: '329,90', gross: '395,88', tint: 'tint-blue', icon: 'filter', liked: true },
+            { brand: 'BOSCH', brandLabel: 'Bosch', logo: 'bosch.png', code: 'A0004207500', name: 'DİSK FREN BALATA TAKIMI', title: 'Disk fren balata takımı', desc: 'Mercedes W203 / W204', unit: 'TK', badges: ['kampanya'], prev: false, demand: 21, wh: ['ok','low','low'], list: '2.487,64', disc: 25, net: '1.866,97', gross: '2.240,36', tint: 'tint-pink', icon: 'brake', liked: true },
+            { brand: 'BOSCH', brandLabel: 'Bosch', logo: 'bosch.png', code: 'S4 008 B', name: 'AKÜ 74 AH - BOSCH', title: 'Akü 74 Ah', desc: 'Çoklu araç uyumu', unit: 'AD', badges: [], prev: false, demand: 37, wh: ['ok','low','low'], list: '4.890,00', disc: 10, net: '4.390,00', gross: '5.268,00', tint: 'tint-amber', icon: 'bolt', liked: true },
+            { brand: 'BOSCH', brandLabel: 'Bosch', logo: 'bosch.png', code: 'FR7DC+', name: 'BUJİ SETİ (4 LÜ)', title: 'Buji seti (4 lü)', desc: 'Benzinli motorlar', unit: 'TK', badges: ['yeni'], prev: true, demand: 16, wh: ['ok','ok','ok'], list: '520,00', disc: 7, net: '486,00', gross: '583,20', tint: 'tint-mint', icon: 'engine', liked: true },
+            { brand: 'LUK', brandLabel: 'LuK', logo: 'luk.png', code: '415 0414 10', name: 'ÇİFT KÜTLELİ VOLAN', title: 'Çift kütleli volan', desc: 'Renault Megane 4', unit: 'AD', badges: ['kampanya'], prev: false, demand: 29, wh: ['low','low','low'], list: '11.800,00', disc: 20, net: '9.440,00', gross: '11.328,00', tint: 'tint-purple', icon: 'bearing', liked: true },
+            { brand: 'GATES', brandLabel: 'Gates', logo: 'gates.png', code: 'KTB 1180', name: 'TRİGER KAYIŞ SETİ', title: 'Triger kayış seti', desc: '1.6 TDI motorlar', unit: 'TK', badges: [], prev: false, demand: 45, wh: ['ok','ok','low'], list: '3.180,00', disc: 14, net: '2.745,90', gross: '3.295,08', tint: 'tint-mint', icon: 'engine', liked: true },
+            { brand: 'CASTROL', brandLabel: 'Castrol', logo: 'castrol.png', code: '5W30-4L', name: 'MOTOR YAĞI 5W-30 (4 L)', title: 'Motor yağı 5W-30 (4 L)', desc: 'Çoklu araç uyumu', unit: 'LT', badges: ['kampanya'], prev: false, demand: 10, wh: ['ok','ok','ok'], list: '1.480,00', disc: 13, net: '1.290,00', gross: '1.548,00', tint: 'tint-peach', icon: 'oil', liked: true },
+            { brand: 'FILTRON', brandLabel: 'Filtron', logo: 'filtron.png', code: 'AP 183/9', name: 'HAVA FİLTRESİ - FİLTRON', title: 'Hava filtresi', desc: 'Toyota Corolla E210', unit: 'AD', badges: ['outlet'], prev: false, demand: 11, wh: ['ok','ok','ok'], list: '345,00', disc: 19, net: '279,00', gross: '334,80', tint: 'tint-blue', icon: 'filter', liked: false }
         ],
         firsatlar: [
-            { brand: 'BREMBO', logo: 'brembo.png', code: 'P 85 075', name: 'ÖN FREN BALATA TAKIMI', desc: 'Brembo Ön balata - VW Golf / Passat', demand: 32, wh: ['ok','ok','ok'], list: '2.190,00', disc: 26, net: '1.620,00', gross: '1.944,00', tint: 'tint-pink', icon: 'brake', liked: false },
-            { brand: 'VALEO', logo: 'valeo.svg', code: '826317', name: 'DEBRİYAJ SETİ 3 PARÇA', desc: 'Valeo Debriyaj seti - Renault Megane / Clio', demand: 24, wh: ['ok','low','ok'], list: '5.400,00', disc: 24, net: '4.104,00', gross: '4.924,80', tint: 'tint-purple', icon: 'bearing', liked: false },
-            { brand: 'MOTUL', logo: 'motul.png', code: '8100 X-CESS', name: 'MOTOR YAĞI 5W-40 (5 L)', desc: 'Motul Tam sentetik motor yağı 5W-40', demand: 41, wh: ['ok','ok','ok'], list: '1.950,00', disc: 22, net: '1.520,00', gross: '1.824,00', tint: 'tint-peach', icon: 'oil', liked: false },
-            { brand: 'SKF', logo: 'skf.svg', code: 'VKBA 3643', name: 'ÖN TEKERLEK RULMAN KİTİ', desc: 'SKF Tekerlek rulmanı - VW / Audi / Skoda', demand: 19, wh: ['ok','ok','low'], list: '1.680,00', disc: 20, net: '1.344,00', gross: '1.612,80', tint: 'tint-purple', icon: 'bearing', liked: false },
-            { brand: 'MAHLE', logo: 'mahle.png', code: 'OX 388D', name: 'YAĞ FİLTRESİ ELEMENT', desc: 'Mahle Yağ filtresi - 1.6 TDI / 2.0 TDI', demand: 35, wh: ['ok','ok','ok'], list: '340,00', disc: 24, net: '258,00', gross: '309,60', tint: 'tint-blue', icon: 'filter', liked: false }
+            { brand: 'BREMBO', brandLabel: 'Brembo', logo: 'brembo.png', code: 'P 85 075', name: 'ÖN FREN BALATA TAKIMI', title: 'Ön fren balata takımı', desc: 'VW Golf / Passat', unit: 'TK', badges: ['kampanya'], prev: false, demand: 32, wh: ['ok','ok','ok'], list: '2.190,00', disc: 26, net: '1.620,00', gross: '1.944,00', tint: 'tint-pink', icon: 'brake', liked: false },
+            { brand: 'VALEO', brandLabel: 'Valeo', logo: 'valeo.svg', code: '826317', name: 'DEBRİYAJ SETİ 3 PARÇA', title: 'Debriyaj seti 3 parça', desc: 'Renault Megane / Clio', unit: 'TK', badges: ['kampanya', 'outlet'], prev: true, demand: 24, wh: ['ok','low','ok'], list: '5.400,00', disc: 24, net: '4.104,00', gross: '4.924,80', tint: 'tint-purple', icon: 'bearing', liked: false },
+            { brand: 'MOTUL', brandLabel: 'Motul', logo: 'motul.png', code: '8100 X-CESS', name: 'MOTOR YAĞI 5W-40 (5 L)', title: 'Motor yağı 5W-40 (5 L)', desc: 'Tam sentetik', unit: 'LT', badges: ['kampanya'], prev: false, demand: 41, wh: ['ok','ok','ok'], list: '1.950,00', disc: 22, net: '1.520,00', gross: '1.824,00', tint: 'tint-peach', icon: 'oil', liked: false },
+            { brand: 'SKF', brandLabel: 'SKF', logo: 'skf.svg', code: 'VKBA 3643', name: 'ÖN TEKERLEK RULMAN KİTİ', title: 'Ön tekerlek rulman kiti', desc: 'VW / Audi / Skoda', unit: 'TK', badges: [], prev: false, demand: 19, wh: ['ok','ok','low'], list: '1.680,00', disc: 20, net: '1.344,00', gross: '1.612,80', tint: 'tint-purple', icon: 'bearing', liked: false },
+            { brand: 'MAHLE', brandLabel: 'Mahle', logo: 'mahle.png', code: 'OX 388D', name: 'YAĞ FİLTRESİ ELEMENT', title: 'Yağ filtresi element', desc: '1.6 TDI / 2.0 TDI', unit: 'AD', badges: ['kampanya'], prev: false, demand: 35, wh: ['ok','ok','ok'], list: '340,00', disc: 24, net: '258,00', gross: '309,60', tint: 'tint-blue', icon: 'filter', liked: false }
         ],
         yeni: [
-            { brand: 'ZIMMERMANN', logo: 'zimmermann.png', code: '100.3300.20', name: 'COAT Z FREN DİSKİ', desc: 'Otto Zimmermann Kaplamalı ön disk', demand: 14, wh: ['ok','ok','low'], list: '3.250,00', disc: 15, net: '2.762,50', gross: '3.315,00', tint: 'tint-pink', icon: 'brake', liked: false },
-            { brand: 'HENGST', logo: 'hengst.png', code: 'E2998LC', name: 'KARBONLU POLEN FİLTRESİ', desc: 'Hengst Aktif karbon kabin filtresi', demand: 22, wh: ['ok','ok','ok'], list: '490,00', disc: 18, net: '401,80', gross: '482,16', tint: 'tint-blue', icon: 'filter', liked: false },
-            { brand: 'BILSTEIN', logo: 'bilstein.svg', code: '22-183699', name: 'B4 ÖN AMORTİSÖR', desc: 'Bilstein B4 Gazlı ön amortisör', demand: 18, wh: ['low','ok','ok'], list: '2.890,00', disc: 16, net: '2.427,60', gross: '2.913,12', tint: 'tint-mint', icon: 'susp', liked: false },
-            { brand: 'FEBI', logo: 'febi.svg', code: '32541', name: 'ÖN SALINCAK TAKIMI', desc: 'Febi Bilstein Alt salıncak - Fiat Egea', demand: 27, wh: ['ok','ok','ok'], list: '1.720,00', disc: 17, net: '1.427,60', gross: '1.713,12', tint: 'tint-mint', icon: 'susp', liked: false },
-            { brand: 'LIQUI MOLY', logo: 'liqui-moly.png', code: 'LM-3701', name: 'TOP TEC 4200 5W-30', desc: 'Liqui Moly 5W-30 5L Longlife III', demand: 33, wh: ['ok','ok','ok'], list: '2.450,00', disc: 15, net: '2.082,50', gross: '2.499,00', tint: 'tint-peach', icon: 'oil', liked: false }
+            { brand: 'ZIMMERMANN', brandLabel: 'Zimmermann', logo: 'zimmermann.png', code: '100.3300.20', name: 'COAT Z FREN DİSKİ', title: 'Coat Z fren diski', desc: 'Kaplamalı ön disk', unit: 'TK', badges: ['yeni'], prev: false, demand: 14, wh: ['ok','ok','low'], list: '3.250,00', disc: 15, net: '2.762,50', gross: '3.315,00', tint: 'tint-pink', icon: 'brake', liked: false },
+            { brand: 'HENGST', brandLabel: 'Hengst', logo: 'hengst.png', code: 'E2998LC', name: 'KARBONLU POLEN FİLTRESİ', title: 'Karbonlu polen filtresi', desc: 'Aktif karbon kabin filtresi', unit: 'AD', badges: ['yeni'], prev: false, demand: 22, wh: ['ok','ok','ok'], list: '490,00', disc: 18, net: '401,80', gross: '482,16', tint: 'tint-blue', icon: 'filter', liked: false },
+            { brand: 'BILSTEIN', brandLabel: 'Bilstein', logo: 'bilstein.svg', code: '22-183699', name: 'B4 ÖN AMORTİSÖR', title: 'B4 ön amortisör', desc: 'Gazlı ön amortisör', unit: 'AD', badges: ['yeni'], prev: false, demand: 18, wh: ['low','ok','ok'], list: '2.890,00', disc: 16, net: '2.427,60', gross: '2.913,12', tint: 'tint-mint', icon: 'susp', liked: false },
+            { brand: 'FEBI', brandLabel: 'Febi', logo: 'febi.svg', code: '32541', name: 'ÖN SALINCAK TAKIMI', title: 'Ön salıncak takımı', desc: 'Fiat Egea alt salıncak', unit: 'TK', badges: ['yeni'], prev: true, demand: 27, wh: ['ok','ok','ok'], list: '1.720,00', disc: 17, net: '1.427,60', gross: '1.713,12', tint: 'tint-mint', icon: 'susp', liked: false },
+            { brand: 'LIQUI MOLY', brandLabel: 'Liqui Moly', logo: 'liqui-moly.png', code: 'LM-3701', name: 'TOP TEC 4200 5W-30', title: 'Top Tec 4200 5W-30', desc: '5L Longlife III', unit: 'LT', badges: ['yeni', 'kampanya'], prev: false, demand: 33, wh: ['ok','ok','ok'], list: '2.450,00', disc: 15, net: '2.082,50', gross: '2.499,00', tint: 'tint-peach', icon: 'oil', liked: false }
         ]
     };
 
@@ -577,13 +582,37 @@
             tblWrap.classList.remove('d-none');
             tblBody.innerHTML = list.map(function (p) {
                 var q = encodeURIComponent(p.code);
-                return '<tr>'
-                    + '<td class="ps-3"><div class="fw-bold font-monospace">' + p.code + '</div><span class="velo-brand-pill" style="font-size:9.5px;">' + p.brand + '</span></td>'
-                    + '<td><div class="fw-bold" style="color:var(--v-ink);">' + p.name + '</div><div class="small text-muted">' + p.desc + '</div></td>'
-                    + '<td class="text-center">' + whPill(p.wh[0]) + ' ' + whPill(p.wh[1]) + ' ' + whPill(p.wh[2]) + '</td>'
-                    + '<td class="text-end fw-bold">' + p.net + ' ₺</td>'
-                    + '<td class="text-end fw-bold" style="color:var(--v-gr);">' + p.gross + ' ₺</td>'
-                    + '<td class="text-end pe-3"><a href="/Home/Search?query=' + q + '" class="velo-btn-add text-decoration-none" style="height:30px;font-size:12px;"><i class="fas fa-shopping-cart"></i> İncele</a></td>'
+                var tagsHtml = (p.badges || []).map(function (b) {
+                    if (b === 'kampanya') return '<span class="vh-tag vh-tag-kampanya"><i class="fas fa-tag" style="font-size:9px;"></i>Kampanyalı</span>';
+                    if (b === 'yeni') return '<span class="vh-tag vh-tag-yeni">Yeni</span>';
+                    if (b === 'outlet') return '<span class="vh-tag vh-tag-outlet">Outlet</span>';
+                    return '';
+                }).join('');
+                function depoRow(city, st) {
+                    var ico = st === 'ok' ? '<i class="far fa-check-circle" style="color:#128058;"></i>'
+                            : st === 'low' ? '<i class="fas fa-exclamation-triangle" style="color:#D97706;"></i>'
+                            : '<i class="far fa-times-circle" style="color:#C8102E;"></i>';
+                    return '<div class="vh-depo-row"><span class="vh-depo-city">' + ico + city + '</span>' + whPill(st) + '</div>';
+                }
+                return '<tr class="' + (p.prev ? 'vh-row-prev' : '') + '">'
+                    + '<td class="ps-3"><div class="vh-tbl-imgbox ' + p.tint + '">' + (ICONS[p.icon] || ICONS.filter)
+                    + '<button type="button" class="vh-tbl-fav' + (p.liked ? ' liked' : '') + '" onclick="this.classList.toggle(\'liked\')" title="Favori"><i class="fas fa-heart"></i></button></div>'
+                    + (tagsHtml ? '<div class="d-flex flex-column align-items-start gap-1">' + tagsHtml + '</div>' : '') + '</td>'
+                    + '<td><img src="/img/logos/' + p.logo + '" alt="' + p.brand + '" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" loading="lazy"/><div class="small text-muted fw-semibold">' + (p.brandLabel || p.brand) + '</div></td>'
+                    + '<td><div class="d-inline-flex align-items-center gap-1.5"><a href="/Home/Search?query=' + q + '" class="fw-bold font-monospace text-decoration-none" style="color:var(--v-ink);font-size:13.5px;">' + p.code + '</a>'
+                    + '<button type="button" class="btn btn-link p-0 text-muted" style="font-size:12px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + p.code + '\')" title="Kodu kopyala"><i class="far fa-copy"></i></button></div>'
+                    + (p.prev ? '<div><span class="vh-prev-pill"><i class="fas fa-check" style="font-size:9px;"></i>Daha önce alındı</span></div>' : '') + '</td>'
+                    + '<td><div class="fw-bold" style="color:var(--v-ink);font-size:13.5px;">' + (p.title || p.name) + '</div><div class="small text-muted">' + p.desc + '</div></td>'
+                    + '<td class="text-center"><span class="vh-unit-pill">' + (p.unit || 'AD') + '</span></td>'
+                    + '<td><div class="vh-depo-list">' + depoRow('Ankara', p.wh[0]) + depoRow('İstanbul', p.wh[1]) + depoRow('İzmir', p.wh[2]) + '</div></td>'
+                    + '<td class="text-center"><span class="vh-curr-pill"><i>₺</i>TL</span></td>'
+                    + '<td class="text-end text-muted text-decoration-line-through text-nowrap">' + p.list + ' ₺</td>'
+                    + '<td class="text-end text-nowrap"><div class="fw-bold" style="color:var(--v-ink);font-size:14px;">' + p.net + ' ₺</div><div class="fw-bold" style="color:#C8102E;font-size:11px;">%' + p.disc + ' indirim</div></td>'
+                    + '<td class="text-end fw-bold text-nowrap" style="color:var(--v-ink);font-size:14px;">' + p.gross + ' ₺</td>'
+                    + '<td class="text-end pe-3"><div class="vh-tbl-cartbox">'
+                    + '<div class="velo-qty-join"><button type="button" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
+                    + '<a href="/Home/Search?query=' + q + '" class="vh-tbl-addbtn">Sepete ekle</a>'
+                    + '</div></td>'
                     + '</tr>';
             }).join('');
         } else {

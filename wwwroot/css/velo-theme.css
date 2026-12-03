@@ -1787,3 +1787,238 @@ footer.velo-footer .velo-footer-logo img {
     border-color: var(--v-nv);
     color: #FFFFFF;
 }
+
+
+/* ==========================================================================
+   Velo B2B 11-Column Data Table View (Home/Index & Home/Search)
+   ========================================================================== */
+
+.vh-b2b-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+
+.vh-b2b-table thead th {
+    background: var(--v-bg);
+    color: var(--v-mut);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--v-ln);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.vh-b2b-table tbody tr {
+    background: var(--v-sf);
+    transition: background-color 0.15s;
+}
+
+.vh-b2b-table tbody tr:hover {
+    background: var(--v-bg);
+}
+
+.vh-b2b-table tbody tr.vh-row-prev {
+    background: #E9F7F0;
+}
+
+:root[data-theme="dark"] .vh-b2b-table tbody tr.vh-row-prev {
+    background: rgba(18, 128, 88, 0.14);
+}
+
+.vh-b2b-table tbody td {
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--v-ln);
+    vertical-align: middle;
+}
+
+.vh-tbl-imgbox {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+}
+
+.vh-tbl-imgbox svg {
+    width: 26px;
+    height: 26px;
+}
+
+.vh-tbl-imgbox img {
+    max-width: 44px;
+    max-height: 44px;
+    object-fit: contain;
+}
+
+.vh-tbl-fav {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--v-ln);
+    background: #FFFFFF;
+    color: #94A3B8;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.vh-tbl-fav.liked,
+.vh-tbl-fav:hover {
+    color: #C8102E;
+}
+
+.vh-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.vh-tag-kampanya { background: #F59E0B; color: #FFFFFF; }
+.vh-tag-yeni     { background: #128058; color: #FFFFFF; }
+.vh-tag-outlet   { background: #92400E; color: #FFFFFF; }
+
+.vh-prev-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    background: #FFFFFF;
+    border: 1px solid #A7E3C9;
+    color: #128058;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+}
+
+:root[data-theme="dark"] .vh-prev-pill {
+    background: rgba(18, 128, 88, 0.18);
+    border-color: rgba(18, 128, 88, 0.45);
+    color: #6EE7B7;
+}
+
+.vh-unit-pill {
+    display: inline-block;
+    min-width: 34px;
+    text-align: center;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--v-bg);
+    border: 1px solid var(--v-ln);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--v-ink);
+}
+
+.vh-curr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px 3px 4px;
+    border-radius: 99px;
+    background: var(--v-bg);
+    border: 1px solid var(--v-ln);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--v-ink);
+}
+
+.vh-curr-pill > i {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--v-nv);
+    color: #FFFFFF;
+    font-style: normal;
+    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vh-depo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 158px;
+}
+
+.vh-depo-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.vh-depo-city {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--v-ink);
+}
+
+.vh-tbl-cartbox {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 122px;
+    margin-left: auto;
+}
+
+.vh-tbl-cartbox .velo-qty-join {
+    width: 100%;
+    height: 30px;
+    justify-content: space-between;
+}
+
+.vh-tbl-cartbox .velo-qty-join input {
+    flex: 1;
+    width: 36px;
+}
+
+.vh-tbl-addbtn {
+    width: 100%;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--v-nv);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.16s;
+}
+
+.vh-tbl-addbtn:hover:not(:disabled) {
+    background: var(--v-gr);
+    color: #FFFFFF;
+}
+
+.vh-tbl-addbtn:disabled {
+    background: var(--v-ln);
+    color: var(--v-mut);
+    cursor: not-allowed;
+}
