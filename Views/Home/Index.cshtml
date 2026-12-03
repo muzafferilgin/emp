@@ -369,7 +369,7 @@
                             <!-- Tab 1: Günün Parçası -->
                             <div class="tab-pane fade show active" id="gununParcasiTab">
                                 <div class="d-flex flex-column align-items-center">
-                                    <div class="position-relative w-100 rounded border p-3 text-center d-flex align-items-center justify-content-center" style="height: 130px; background: linear-gradient(135deg, var(--v-bg), #E8EEF6);">
+                                    <div class="position-relative w-100 rounded border p-3 text-center d-flex align-items-center justify-content-center" style="height: 130px; background: linear-gradient(135deg, var(--v-bg), var(--v-grb));">
                                         <span class="badge bg-warning text-dark border-0 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1 position-absolute" style="top: 10px; left: 10px; border-radius: 20px; font-size: 11px;">
                                             <i class="far fa-star text-dark"></i> Size Özel
                                         </span>
@@ -402,7 +402,7 @@
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="badge border-danger text-danger bg-danger-subtle px-2 py-1" style="font-size: 11px; border-radius: 6px;">%21</span>
-                                            <a href="/Home/Search?query=0986424889" class="btn btn-primary btn-sm px-3" style="background-color: #0054A6; border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
+                                            <a href="/Home/Search?query=0986424889" class="btn btn-primary btn-sm px-3" style="background-color: var(--v-gr); border-color: var(--v-gr); border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
                                         </div>
                                     </div>
                                 </div>
@@ -443,7 +443,7 @@
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="badge border-danger text-danger bg-danger-subtle px-2 py-1" style="font-size: 11px; border-radius: 6px;">%28</span>
-                                            <a href="/Home/Search?query=Adblue" class="btn btn-primary btn-sm px-3" style="background-color: #0054A6; border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
+                                            <a href="/Home/Search?query=Adblue" class="btn btn-primary btn-sm px-3" style="background-color: var(--v-gr); border-color: var(--v-gr); border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
                                         </div>
                                     </div>
                                 </div>
@@ -866,6 +866,20 @@
         .velo-home .td-subcat-link:hover { color: var(--v-gr); }
         .velo-home .td-sidebar-veh-types .btn.active { background: var(--v-nv); border-color: var(--v-nv); color: #fff; }
         .velo-home .featured-tabs .nav-link.active { color: var(--v-gr); border-color: var(--v-gr); }
+        /* Ürün kartı / Satın Al / sayfalama noktaları */
+        .velo-home { --swiper-theme-color: var(--v-gr); --swiper-pagination-color: var(--v-gr); }
+        .velo-home .swiper-pagination-bullet-active { background: var(--v-gr); }
+        .velo-home .btn-danger, .velo-home .btn-showcase-add { background: var(--v-gr); border-color: var(--v-gr); color: #fff; }
+        .velo-home .btn-danger:hover, .velo-home .btn-showcase-add:hover { background: var(--v-grh); border-color: var(--v-grh); color: #fff; }
+        .velo-home .btn-success { background: var(--v-grh); border-color: var(--v-grh); }
+        .velo-home .btn-outline-secondary { color: var(--v-ink); border-color: var(--v-ln); background: var(--v-sf); }
+        .velo-home .btn-outline-secondary:hover { background: var(--v-bg); border-color: var(--v-gr); color: var(--v-gr); }
+        .b2b-showcase-item .fs-5 { color: var(--v-ink) !important; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .b2b-showcase-item .badge.bg-success { background: var(--v-grb) !important; color: var(--v-gr) !important; }
+        .velo-home .bg-danger-subtle { background: color-mix(in srgb, var(--v-rd) 10%, var(--v-sf)) !important; color: var(--v-rd) !important; border-color: color-mix(in srgb, var(--v-rd) 30%, transparent) !important; }
+        .velo-home .featured-tabs .nav-link { color: var(--v-mut); border-radius: 0; }
+        .velo-home .featured-tabs .nav-link.active { background: var(--v-sf); color: var(--v-gr); border-color: var(--v-gr) !important; }
+        .velo-home .text-warning { color: var(--v-am) !important; }
         .velo-home .font-monospace { font-variant-numeric: tabular-nums; }
     </style>
 }
