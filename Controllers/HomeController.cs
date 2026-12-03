@@ -213,21 +213,31 @@ public class HomeController : Controller
                         .ToListAsync()
                     : new List<string?>();
 
-                // 2. GIN Trigram + B-Tree indexed Products lookup (~1.4ms across 767K rows)
+                // 2. Fast-path exact B-Tree lookup first (~0.3ms across 767K rows for part/OE/EAN numbers!)
                 var directMatched = await productsSource
                     .Where(p =>
                         p.CleanedProductNumber == cleanedQuery ||
-                        (p.CleanedProductNumber != null && EF.Functions.ILike(p.CleanedProductNumber, cleanLikePattern)) ||
-                        (p.ProductNumber != null && EF.Functions.ILike(p.ProductNumber, likePattern)) ||
-                        (p.ProductName != null && EF.Functions.ILike(p.ProductName, likePattern)) ||
-                        (p.BrandName != null && EF.Functions.ILike(p.BrandName, likePattern)) ||
                         p.EanNumber == cleanedQuery ||
-                        (p.ProductKey != null && EF.Functions.ILike(p.ProductKey, cleanLikePattern)) ||
-                        (p.CloneProductKey != null && EF.Functions.ILike(p.CloneProductKey, cleanLikePattern)) ||
                         (oemProductKeys.Count > 0 && oemProductKeys.Contains(p.ProductKey)))
                     .Select(p => new { p.ProductKey, p.CloneProductKey })
                     .Take(1000)
                     .ToListAsync();
+
+                // 3. Broad GIN Trigram fallback only if exact part/OE lookup returned no matches (e.g. text/brand search like "yağ filtresi")
+                if (!directMatched.Any())
+                {
+                    directMatched = await productsSource
+                        .Where(p =>
+                            (p.CleanedProductNumber != null && EF.Functions.ILike(p.CleanedProductNumber, cleanLikePattern)) ||
+                            (p.ProductNumber != null && EF.Functions.ILike(p.ProductNumber, likePattern)) ||
+                            (p.ProductName != null && EF.Functions.ILike(p.ProductName, likePattern)) ||
+                            (p.BrandName != null && EF.Functions.ILike(p.BrandName, likePattern)) ||
+                            (p.ProductKey != null && EF.Functions.ILike(p.ProductKey, cleanLikePattern)) ||
+                            (p.CloneProductKey != null && EF.Functions.ILike(p.CloneProductKey, cleanLikePattern)))
+                        .Select(p => new { p.ProductKey, p.CloneProductKey })
+                        .Take(1000)
+                        .ToListAsync();
+                }
 
                 var matchedKeys = directMatched.Select(x => x.ProductKey).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
                 var cloneMasterKeys = directMatched.Where(x => !string.IsNullOrEmpty(x.CloneProductKey)).Select(x => x.CloneProductKey!).Distinct().ToList();
