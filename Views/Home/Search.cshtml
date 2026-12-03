@@ -31,57 +31,70 @@
     </div>
 }
 
-<div class="container-fluid mt-4 px-4 pb-5">
-    <div class="row g-3">
-        <!-- LEFT FILTER COLUMN & SEARCH CONTROLLERS -->
-        <div class="col-lg-3 col-12">
-            <!-- GENERAL SEARCH CARD -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="p-3 bg-light border-bottom">
-                    <span class="fw-bold text-dark" style="font-size: 0.875rem;"><i class="fas fa-search me-2 text-primary"></i>Kriter Arama</span>
-                </div>
-                <div class="card-body p-3">
-                    <form asp-controller="Home" asp-action="Search" method="get" class="w-100">
-                        <div class="mb-3">
-                            <label class="small fw-semibold text-muted mb-1">Herhangi bir numara veya kod</label>
-                            <input type="text" name="query" class="form-control form-control-sm bg-light font-monospace" placeholder="OE No, Parça No, vb. girin" value="@Model.Query" style="font-weight: 600;" />
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="small fw-semibold text-muted mb-1">Arama Modu</label>
-                            <select name="numberType" class="form-select form-select-sm bg-light" id="number-type-select-override">
-                                <option value="10" selected>Tüm ürünler</option>
-                                <option value="0">Ürün numarası</option>
-                                <option value="3">Karşılaştırma numarası</option>
-                                <option value="2">Kullanım numarası</option>
-                                <option value="1">OE numarası</option>
-                                <option value="4">Yedek ürün</option>
-                                <option value="5">Değiştirilmiş ürün</option>
-                                <option value="6">GTIN/EAN</option>
-                                <option value="7">Uygun ürün</option>
-                                <option value="8">IAM numarası</option>
-                            </select>
-                        </div>
-
-                        <button class="btn btn-primary btn-sm w-100 fw-bold" type="submit"><i class="fas fa-search me-2"></i>Kataloğu Ara</button>
-                    </form>
-                </div>
+<div class="velo-wrap mt-3 pb-5">
+    <!-- VELO B2B HERO HEADER & INTEGRATED SEARCH BAR -->
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <span class="text-white">Ürün Arama</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <span>›</span>
+                <span class="text-white fw-semibold font-monospace">@Model.Query</span>
+            }
+        </div>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+            <div>
+                <h1>@(string.IsNullOrWhiteSpace(Model.Query) ? "Parça Kataloğu Arama" : $"\"{Model.Query}\" Arama Sonuçları")</h1>
+                <p class="velo-hero-sub">
+                    OE numarası, üretici kodu, EAN barkodu veya parça tanımı ile tüm global ve lokal katalogda anlık stok ve fiyat sorgulayın.
+                </p>
             </div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge rounded-pill px-3 py-2" style="background: rgba(255,255,255,0.14); color:#fff; font-size: 13px; font-weight: 700;">
+                    <i class="fas fa-layer-group me-1 text-success"></i>@Model.FilteredItems Kayıt Bulundu
+                </span>
+            </div>
+        </div>
 
+        <form asp-controller="Home" asp-action="Search" method="get" class="velo-hero-search">
+            <select name="numberType" id="number-type-select-override" aria-label="Arama Modu">
+                <option value="10" selected>Tüm ürünler</option>
+                <option value="0">Ürün numarası</option>
+                <option value="3">Karşılaştırma numarası</option>
+                <option value="2">Kullanım numarası</option>
+                <option value="1">OE numarası</option>
+                <option value="4">Yedek ürün</option>
+                <option value="5">Değiştirilmiş ürün</option>
+                <option value="6">GTIN/EAN</option>
+                <option value="7">Uygun ürün</option>
+                <option value="8">IAM numarası</option>
+            </select>
+            <input type="text" name="query" class="font-monospace" placeholder="OE No, Parça No, Marka veya Tanım girin..." value="@Model.Query" />
+            <button class="velo-btn-go" type="submit">
+                <i class="fas fa-search me-2"></i>Kataloğu Ara
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-3">
+        <!-- LEFT FILTER COLUMN -->
+        <div class="col-lg-3 col-12">
             <!-- PRODUCT GROUPS FILTER CARD -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
-                    <span class="fw-bold text-dark" style="font-size: 0.875rem;"><i class="fas fa-filter me-2 text-primary"></i>Ürün Grupları</span>
-                    <button type="button" class="btn btn-link btn-xs p-0 text-decoration-none select-all-btn fw-bold" data-target="filter-category-checkbox">Tümünü Seç</button>
+            <div class="velo-filter-card">
+                <div class="velo-filter-head">
+                    <span><i class="fas fa-filter me-2" style="color: var(--v-gr);"></i>Ürün Grupları</span>
+                    <button type="button" class="btn btn-link btn-xs p-0 text-decoration-none select-all-btn fw-bold" style="color: var(--v-gr); font-size: 12px;" data-target="filter-category-checkbox">Tümünü Seç</button>
                 </div>
-                <div class="card-body p-3" style="max-height: 250px; overflow-y: auto;">
+                <div class="velo-filter-body">
                     @if (ViewBag.UniqueCategories != null && ViewBag.UniqueCategories.Count > 0)
                     {
                         foreach (var cat in ViewBag.UniqueCategories)
                         {
                             <div class="form-check py-1">
                                 <input class="form-check-input filter-category-checkbox" type="checkbox" value="@cat" id="cat-@cat.GetHashCode()" @(Model.SelectedCategories.Contains(cat) ? "checked" : "")>
-                                <label class="form-check-label small w-100 cursor-pointer text-dark" for="cat-@cat.GetHashCode()">
+                                <label class="form-check-label small w-100 cursor-pointer" style="color: var(--v-ink);" for="cat-@cat.GetHashCode()">
                                     @cat
                                 </label>
                             </div>
@@ -95,19 +108,19 @@
             </div>
 
             <!-- BRANDS FILTER CARD -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
-                    <span class="fw-bold text-dark" style="font-size: 0.875rem;"><i class="fas fa-bookmark me-2 text-primary"></i>Markalar</span>
-                    <button type="button" class="btn btn-link btn-xs p-0 text-decoration-none select-all-btn fw-bold" data-target="filter-brand-checkbox">Tümünü Seç</button>
+            <div class="velo-filter-card">
+                <div class="velo-filter-head">
+                    <span><i class="fas fa-bookmark me-2" style="color: var(--v-gr);"></i>Markalar</span>
+                    <button type="button" class="btn btn-link btn-xs p-0 text-decoration-none select-all-btn fw-bold" style="color: var(--v-gr); font-size: 12px;" data-target="filter-brand-checkbox">Tümünü Seç</button>
                 </div>
-                <div class="card-body p-3" style="max-height: 250px; overflow-y: auto;">
+                <div class="velo-filter-body">
                     @if (ViewBag.UniqueBrands != null && ViewBag.UniqueBrands.Count > 0)
                     {
                         foreach (var brand in ViewBag.UniqueBrands)
                         {
                             <div class="form-check py-1">
                                 <input class="form-check-input filter-brand-checkbox" type="checkbox" value="@brand" id="brand-@brand.GetHashCode()" @(Model.SelectedBrands.Contains(brand) ? "checked" : "")>
-                                <label class="form-check-label small w-100 cursor-pointer text-dark" for="brand-@brand.GetHashCode()">
+                                <label class="form-check-label small w-100 cursor-pointer" style="color: var(--v-ink);" for="brand-@brand.GetHashCode()">
                                     @brand
                                 </label>
                             </div>
@@ -119,84 +132,89 @@
                     }
                 </div>
             </div>
+
+            @if (Model.SelectedBrands.Any() || Model.SelectedCategories.Any())
+            {
+                <button type="button" id="btn-reset-filters-side" onclick="document.getElementById('btn-reset-filters') ? document.getElementById('btn-reset-filters').click() : (window.location.href='/Home/Search?query=' + encodeURIComponent('@Model.Query'));" class="velo-btn-detail w-100 justify-content-center mb-3">
+                    <i class="fas fa-times-circle"></i>Aktif Filtreleri Temizle
+                </button>
+            }
         </div>
 
         <!-- RIGHT RESULT COLUMN -->
         <div class="col-lg-9 col-12">
             <!-- RESULTS VIEW OPTIONS BAR -->
-            <div class="card border-0 shadow-sm mb-3">
-                <div class="card-body py-2.5 px-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="/" class="btn btn-outline btn-xs btn-circle"><i class="fas fa-chevron-left"></i></a>
-                        <span class="fw-bold text-dark" style="font-size: 0.95rem;">
-                            "@Model.Query" Sonuçları (@Model.FilteredItems kayıt)
-                        </span>
+            <div class="velo-toolbar">
+                <div class="d-flex align-items-center gap-2">
+                    <a href="/" class="velo-btn-detail" style="height:32px; padding:0 10px;" title="Ana Sayfa"><i class="fas fa-arrow-left"></i></a>
+                    <span class="fw-bold" style="font-size: 15px; color: var(--v-ink); font-family: 'Plus Jakarta Sans', sans-serif;">
+                        "@Model.Query" <span class="text-muted fw-semibold">(@Model.FilteredItems kayıt)</span>
+                    </span>
+                </div>
+
+                <!-- Layout Options switches (Pure JS controllers) -->
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <!-- Görünüm: Liste / Tablo -->
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="small fw-bold text-muted" style="font-size: 12px;">Görünüm:</span>
+                        <div class="join">
+                            <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item"><i class="fas fa-list me-1"></i>Liste</button>
+                            <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item"><i class="fas fa-th me-1"></i>Tablo</button>
+                        </div>
                     </div>
 
-                    <!-- Layout Options switches (Pure JS controllers) -->
-                    <div class="d-flex align-items-center gap-3 flex-wrap">
-                        <!-- Görünüm: Liste / Tablo -->
-                        <div class="d-flex align-items-center gap-1">
-                            <span class="small fw-bold text-muted" style="font-size: 11px;">Görünüm:</span>
-                            <div class="join">
-                                <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item"><i class="fas fa-list me-1"></i>Liste</button>
-                                <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item"><i class="fas fa-th me-1"></i>Tablo</button>
-                            </div>
+                    <!-- İskonto: Açık / Kapalı -->
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small fw-bold text-muted" style="font-size: 12px;">İskonto:</span>
+                        <div class="form-check form-switch mb-0 d-flex align-items-center gap-1">
+                            <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-discount-view" checked>
+                            <span class="badge badge-outline badge-xs text-success border-success" id="discount-badge-status-text">Açık</span>
                         </div>
+                    </div>
 
-                        <!-- İskonto: Açık / Kapalı -->
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="small fw-bold text-muted" style="font-size: 11px;">İskonto:</span>
-                            <div class="form-check form-switch mb-0">
-                                <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-discount-view" checked>
-                                <span class="badge badge-outline badge-xs text-success border-success" id="discount-badge-status-text">Açık</span>
-                            </div>
-                        </div>
-
-                        <!-- Net Fiyat: KDV Dahil / Hariç -->
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="small fw-bold text-muted" style="font-size: 11px;">Net Fiyat:</span>
-                            <div class="form-check form-switch mb-0">
-                                <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-vat-view" checked>
-                                <span class="badge badge-outline badge-xs text-primary border-primary" id="vat-badge-status-text">KDV Dahil</span>
-                            </div>
+                    <!-- Net Fiyat: KDV Dahil / Hariç -->
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small fw-bold text-muted" style="font-size: 12px;">Net Fiyat:</span>
+                        <div class="form-check form-switch mb-0 d-flex align-items-center gap-1">
+                            <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-vat-view" checked>
+                            <span class="badge badge-outline badge-xs text-primary border-primary" id="vat-badge-status-text">KDV Dahil</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- GLOBAL BLUE RESULTS & PAGINATION PANEL -->
-            <div class="card border-0 mb-3 text-white shadow-sm" style="background-color: var(--color-primary);">
-                <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between">
-                    <span class="fw-bold" style="font-size: 0.9rem;">Parça Kataloğu Arama</span>
-                    
-                    <!-- Pagination controller -->
-                    <div class="d-flex align-items-center justify-content-center">
-                        <button type="button" class="btn btn-link text-white p-0 me-3 nav-page-btn @(Model.Page <= 1 ? "disabled opacity-50" : "")" data-page="@(Model.Page - 1)">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <span class="small fw-bold select-none" style="font-size: 12px;">
-                            Sonuç @Model.StartItemIndex - @Model.EndItemIndex / Toplam @Model.FilteredItems
-                        </span>
-                        <button type="button" class="btn btn-link text-white p-0 ms-3 nav-page-btn @(Model.Page >= Model.TotalPages ? "disabled opacity-50" : "")" data-page="@(Model.Page + 1)">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
+            <!-- VELO NAVY RESULTS & PAGINATION BAR -->
+            <div class="velo-pager-bar">
+                <span class="fw-bold" style="font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif;">
+                    <i class="fas fa-boxes me-2" style="color: #5CE1A8;"></i>Parça Kataloğu Sonuçları
+                </span>
 
-                    <!-- Page size dropdown -->
-                    <div class="dropdown">
-                        <button class="btn btn-link text-white p-0 dropdown-toggle text-decoration-none d-flex align-items-center gap-1" type="button" id="pageSizeBtn" data-bs-toggle="dropdown">
-                            <i class="fas fa-cog me-1"></i><span style="font-size: 12px;">Sayfa: @Model.PageSize</span>
-                        </button>
-                        <div class="dropdown-content dropdown-content-end p-2 shadow-lg" style="min-width: 120px;">
-                            @foreach (var s in new[] { 5, 10, 15, 25, 50, 100 })
-                            {
-                                <div class="form-check mb-1">
-                                    <input class="form-check-input page-size-radio" type="radio" name="pageSizeVal" id="pageSize-@s" value="@s" @(Model.PageSize == s ? "checked" : "")>
-                                    <label class="form-check-label small text-dark cursor-pointer w-100" for="pageSize-@s">@s Kayıt</label>
-                                </div>
-                            }
-                        </div>
+                <!-- Pagination controller -->
+                <div class="d-flex align-items-center justify-content-center">
+                    <button type="button" class="btn btn-link text-white p-0 me-3 nav-page-btn @(Model.Page <= 1 ? "disabled opacity-50" : "")" data-page="@(Model.Page - 1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="small fw-bold select-none" style="font-size: 13px;">
+                        Sonuç @Model.StartItemIndex - @Model.EndItemIndex / Toplam @Model.FilteredItems
+                    </span>
+                    <button type="button" class="btn btn-link text-white p-0 ms-3 nav-page-btn @(Model.Page >= Model.TotalPages ? "disabled opacity-50" : "")" data-page="@(Model.Page + 1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Page size dropdown -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-white p-0 dropdown-toggle text-decoration-none d-flex align-items-center gap-1" type="button" id="pageSizeBtn" data-bs-toggle="dropdown">
+                        <i class="fas fa-sliders-h me-1"></i><span style="font-size: 13px; font-weight: 600;">Sayfa: @Model.PageSize</span>
+                    </button>
+                    <div class="dropdown-content dropdown-content-end p-2 shadow-lg" style="min-width: 130px;">
+                        @foreach (var s in new[] { 5, 10, 15, 25, 50, 100 })
+                        {
+                            <div class="form-check mb-1">
+                                <input class="form-check-input page-size-radio" type="radio" name="pageSizeVal" id="pageSize-@s" value="@s" @(Model.PageSize == s ? "checked" : "")>
+                                <label class="form-check-label small text-dark cursor-pointer w-100" for="pageSize-@s">@s Kayıt</label>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -205,150 +223,148 @@
             <div id="results-view-container">
                 @if (!Model.Products.Any())
                 {
-                    <div class="card p-5 text-center border-0 rounded bg-white shadow-sm">
-                        <div class="mb-3"><i class="fas fa-search fa-3x text-muted opacity-50"></i></div>
-                        <h5 class="fw-bold text-dark">Kriterlerinize uygun ürün bulunamadı.</h5>
-                        <p class="text-muted small">Lütfen başka aramalar yapın ya da sol taraftaki filtreleri temizleyin.</p>
-                        <button type="button" id="btn-reset-filters" class="btn btn-outline btn-sm mx-auto mt-2"><i class="fas fa-sync-alt me-1"></i>Filtreleri Sıfırla</button>
+                    <div class="velo-prod-card p-5 text-center">
+                        <div class="mb-3"><i class="fas fa-search fa-3x" style="color: var(--v-mut); opacity: 0.45;"></i></div>
+                        <h5 class="fw-bold" style="color: var(--v-ink);">Kriterlerinize uygun ürün bulunamadı.</h5>
+                        <p class="text-muted small">Lütfen başka bir OE/parça numarası deneyin veya sol taraftaki filtreleri temizleyin.</p>
+                        <button type="button" id="btn-reset-filters" class="velo-btn-add mx-auto mt-2"><i class="fas fa-sync-alt"></i>Filtreleri Sıfırla</button>
                     </div>
                 }
                 else
                 {
-                    <ul class="d-flex flex-column gap-2 list-unstyled p-0" id="product-list-container">
+                    var noImgSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%23F0F4F8'/%3E%3Ccircle cx='40' cy='40' r='18' fill='none' stroke='%2394A3B8' stroke-width='3' stroke-dasharray='6 4'/%3E%3Ccircle cx='40' cy='40' r='7' fill='%23CBD5E1'/%3E%3C/svg%3E";
+                    <ul class="d-flex flex-column gap-3 list-unstyled p-0" id="product-list-container">
                         @foreach (var item in Model.Products)
                         {
-                            <!-- Mocking discount percentage dynamically for B2B layout -->
-                            var discountPercent = item.Price.BasePrice > 0 
-                                ? (int)Math.Round((double)((item.Price.BasePrice - item.Price.DiscountedPrice) / item.Price.BasePrice * 100)) 
+                            var discountPercent = item.Price.BasePrice > 0
+                                ? (int)Math.Round((double)((item.Price.BasePrice - item.Price.DiscountedPrice) / item.Price.BasePrice * 100))
                                 : 0;
 
                             var actualStock = item.QuantityInStock ?? 0;
                             var isStocked = actualStock > 0;
                             var isAvailable = item.Price.BasePrice > 0;
-                            var mainStock = isStocked ? $"{actualStock} Adet" : "Stokta Yok";
-                            var localStock = isStocked ? "Var" : "Stokta Yok";
 
-                            <li class="bg-white border rounded shadow-xs overflow-hidden product-card-list-item" data-brand="@(item.BrandName?.Trim())" data-category="@(item.ProductName?.Trim())">
-                                <div class="grid grid-cols-11 rounded [&>*[class*='col-span-']]:p-3 [&>*[class*='col-span-']+*[class*='col-span-']]:border-l border-light">
-                                    <!-- Left Section (col-span-5): Images and specifications -->
-                                    <div class="col-span-5">
-                                        <div class="row g-0 align-items-stretch">
-                                            <!-- Image Part (col-4) -->
-                                            <div class="col-4 d-flex align-items-center justify-content-center bg-white p-2">
-                                                <div class="relative aspect-square w-100 d-flex align-items-center justify-content-center" style="max-height: 100px;">
-                                                    @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png")
-                                                    {
-                                                        <img src="@item.ImageUrl" alt="@item.ProductName" class="img-fluid object-contain" style="max-height: 90px;" />
-                                                    }
-                                                    else
-                                                    {
-                                                        var brandLogoUrl = $"/img/brands/{item.BrandName}.png";
-                                                        <img src="@brandLogoUrl" class="img-fluid object-contain" style="max-height: 40px; opacity: 0.85;" onerror="this.src='https://placehold.co/100x100?text=No+Photo';" />
-                                                    }
-                                                </div>
+                            <li class="velo-prod-card product-card-list-item" data-brand="@(item.BrandName?.Trim())" data-category="@(item.ProductName?.Trim())">
+                                <div class="row g-0 align-items-stretch velo-prod-grid">
+                                    <!-- Left Section: Image & Part Identity -->
+                                    <div class="col-xl-5 col-md-6 p-3 d-flex gap-3 align-items-center">
+                                        <div class="velo-prod-imgbox">
+                                            @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png")
+                                            {
+                                                <img src="@item.ImageUrl" alt="@item.ProductName" onerror="this.onerror=null;this.src='@noImgSvg';" />
+                                            }
+                                            else
+                                            {
+                                                var brandLogoUrl = $"/img/brands/{item.BrandName}.png";
+                                                <img src="@brandLogoUrl" alt="@item.BrandName" style="max-height: 46px; opacity: 0.9;" onerror="this.onerror=null;this.src='@noImgSvg';" />
+                                            }
+                                        </div>
+
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                                <span class="velo-brand-pill">@item.BrandName</span>
+                                                @if (!string.IsNullOrWhiteSpace(item.FoundVia))
+                                                {
+                                                    <span class="velo-found-pill"><i class="fas fa-check-circle" style="font-size:10px;"></i>@item.FoundVia</span>
+                                                }
                                             </div>
 
-                                            <!-- Data Specs Part (col-8) -->
-                                            <div class="col-8">
-                                                <div class="d-flex flex-column gap-1">
-                                                    <div class="border-bottom pb-1 mb-1">
-                                                        <span class="badge bg-primary text-white font-monospace text-uppercase" style="font-size: 10px;">@item.BrandName</span>
-                                                    </div>
-                                                    <div class="d-flex flex-column gap-px" style="font-size: 11px;">
-                                                        <div class="d-flex justify-content-between">
-                                                            <span class="fw-bold text-dark">Üretici No:</span>
-                                                            <a href="javascript:void(0)" 
-                                                               class="text-decoration-none fw-bold text-primary hover-underline global-number-trigger font-monospace"
-                                                               data-number="@item.ProductNumber"
-                                                               data-key="@item.ProductKey"
-                                                               data-brand="@item.BrandName"
-                                                               data-name="@item.ProductName">
-                                                                @item.ProductNumber
-                                                                <i class="fas fa-caret-down opacity-50 ms-0.5" style="font-size: 0.65rem;"></i>
-                                                            </a>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between text-truncate"><span class="fw-bold text-dark">OE No:</span><span class="font-monospace text-muted text-truncate" style="max-width: 130px;">@(item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? "A000" + Math.Abs(item.ProductNumber.GetHashCode()).ToString().Substring(0, 6))</span></div>
-                                                        <div class="d-flex justify-content-between"><span class="fw-bold text-dark">Tanım:</span><span class="text-truncate text-end text-muted" style="max-width: 150px;" title="@item.ProductName">@item.ProductName</span></div>
-                                                    </div>
-                                                </div>
+                                            <div class="mb-1">
+                                                <a href="javascript:void(0)"
+                                                   class="text-decoration-none fw-bold hover-underline global-number-trigger font-monospace"
+                                                   style="font-size: 16px; color: var(--v-nv);"
+                                                   data-number="@item.ProductNumber"
+                                                   data-key="@item.ProductKey"
+                                                   data-brand="@item.BrandName"
+                                                   data-name="@item.ProductName">
+                                                    @item.ProductNumber
+                                                    <i class="fas fa-caret-down opacity-50 ms-1" style="font-size: 11px;"></i>
+                                                </a>
+                                            </div>
+
+                                            <div class="fw-semibold text-truncate mb-1" style="font-size: 13.5px; color: var(--v-ink);" title="@item.ProductName">
+                                                @item.ProductName
+                                            </div>
+
+                                            <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 12px;">
+                                                <span class="fw-semibold">OE:</span>
+                                                <span class="font-monospace text-truncate" style="max-width: 170px;">
+                                                    @(item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? "Referans Detayda")
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- Right Section (col-span-6): Warehouses and pricing actions -->
-                                    <div class="col-span-6">
-                                        <div class="row g-0 h-100 align-items-stretch">
-                                            <!-- Warehouse stocks (col-5) -->
-                                            <div class="col-5 p-2 d-flex flex-column justify-content-center" style="font-size: 10px; border-right: 1px solid var(--color-base-200);">
-                                                <div class="fw-bold text-dark border-bottom pb-1 mb-1"><i class="fas fa-warehouse me-1 text-primary"></i>Şube Stok Durumu</div>
-                                                <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-                                                    @if (Model.Warehouses != null && Model.Warehouses.Any())
-                                                    {
-                                                        foreach (var wh in Model.Warehouses)
-                                                        {
-                                                            var stockQty = item.WarehouseStocks.ContainsKey(wh.WarehouseId) ? item.WarehouseStocks[wh.WarehouseId] : 0;
-                                                            var hasStock = stockQty > 0;
-                                                            var stockText = hasStock ? $"{stockQty} Adet" : "Stokta Yok";
-                                                            <li class="d-flex align-items-center justify-content-between">
-                                                                <span>@wh.WarehouseName.ToUpper()</span>
-                                                                <span class="badge badge-xs text-white border-0 @(hasStock ? "indicator-var" : "indicator-yok")">@stockText</span>
-                                                            </li>
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        <li class="text-muted text-center" style="font-size: 9px;">Depo tanımlanmamış</li>
-                                                    }
-                                                </ul>
+                                    <!-- Middle Section: Warehouse Stocks -->
+                                    <div class="col-xl-3 col-md-6 p-3 d-flex flex-column justify-content-center velo-prod-mid" style="border-left: 1px solid var(--v-ln);">
+                                        <div class="fw-bold mb-2 pb-1 d-flex align-items-center gap-1" style="font-size: 12px; color: var(--v-mut); border-bottom: 1px solid var(--v-ln); text-transform: uppercase; letter-spacing: 0.04em;">
+                                            <i class="fas fa-warehouse" style="color: var(--v-gr);"></i>Şube Stok Durumu
+                                        </div>
+                                        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                                            @if (Model.Warehouses != null && Model.Warehouses.Any())
+                                            {
+                                                foreach (var wh in Model.Warehouses)
+                                                {
+                                                    var stockQty = item.WarehouseStocks.ContainsKey(wh.WarehouseId) ? item.WarehouseStocks[wh.WarehouseId] : 0;
+                                                    var hasStock = stockQty > 0;
+                                                    var stockText = hasStock ? $"{stockQty} Adet" : "Stokta Yok";
+                                                    <li class="d-flex align-items-center justify-content-between" style="font-size: 12px;">
+                                                        <span class="fw-semibold" style="color: var(--v-ink);">@wh.WarehouseName.ToUpper()</span>
+                                                        <span class="@(hasStock ? "velo-stock-ok" : "velo-stock-no")">@stockText</span>
+                                                    </li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li class="text-muted text-center small">Depo tanımlanmamış</li>
+                                            }
+                                        </ul>
+                                    </div>
+
+                                    <!-- Right Section: Price & Actions -->
+                                    <div class="col-xl-4 col-md-12 p-3 d-flex flex-column justify-content-between text-end velo-prod-right" style="border-left: 1px solid var(--v-ln); background: var(--v-bg);">
+                                        <div>
+                                            <div class="d-flex justify-content-end align-items-center gap-2 mb-1">
+                                                @if (discountPercent > 0)
+                                                {
+                                                    <span class="badge rounded-pill discount-badge-field" style="background: rgba(200,16,46,0.12); color: var(--v-rd); font-size: 11px; font-weight: 700;">%@discountPercent İskonto</span>
+                                                    <span class="text-muted text-decoration-line-through original-price-field" style="font-size: 12.5px;">@item.Price.BasePrice.ToString("N2") @item.Price.Currency</span>
+                                                }
                                             </div>
 
-                                            <!-- Price Add to cart (col-7) -->
-                                            <div class="col-7 p-2 d-flex flex-column justify-content-between text-end">
-                                                <!-- Pricing displays -->
-                                                <div>
-                                                    <div class="d-flex justify-content-end align-items-center gap-1.5 mb-1">
-                                                        @if (discountPercent > 0)
-                                                        {
-                                                            <span class="badge badge-outline badge-xs text-danger border-danger discount-badge-field">%@discountPercent İskonto</span>
-                                                            <div class="text-muted small text-decoration-line-through original-price-field" style="font-size: 10px;">@item.Price.BasePrice.ToString("N2") @item.Price.Currency</div>
-                                                        }
-                                                    </div>
-                                                    
-                                                    <!-- Net prices (Dynamic KDV bindings) -->
-                                                    <div class="fw-bold text-success" style="font-size: 1.15rem;">
-                                                        <!-- KDV Dahil price displays -->
-                                                        <span class="price-val-display-dahil">@item.Price.FinalTotalPrice.ToString("N2") @item.Price.Currency</span>
-                                                        <!-- KDV Hariç price displays -->
-                                                        <span class="price-val-display-haric d-none">@item.Price.DiscountedPrice.ToString("N2") @item.Price.Currency</span>
-                                                    </div>
-                                                    
-                                                    <div class="small text-muted font-italic vat-subtitle" style="font-size: 10px;">
-                                                        <span class="vat-subtitle-dahil">(KDV Dahil)</span>
-                                                        <span class="vat-subtitle-haric d-none">(+ KDV %@item.Price.TaxRate.ToString("N0"))</span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Cart submissions spinner and Add button -->
-                                                <div class="d-flex align-items-center justify-content-end gap-1.5 mt-2">
-                                                    <!-- Quantity spinner join -->
-                                                    <div class="join border border-secondary-subtle rounded" style="height: 28px;">
-                                                        <button type="button" class="btn btn-outline btn-xs join-item dec-qty px-1.5 border-0 bg-light" style="height:26px;">-</button>
-                                                        <input type="number" class="form-control text-center join-item qty-input p-0 border-0 bg-white" value="1" min="1" style="width: 32px; height: 26px; font-size: 0.8rem; font-weight: 600;">
-                                                        <button type="button" class="btn btn-outline btn-xs join-item inc-qty px-1.5 border-0 bg-light" style="height:26px;">+</button>
-                                                    </div>
-
-                                                    <!-- Add to cart form -->
-                                                    <form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0">
-                                                        @Html.AntiForgeryToken()
-                                                        <input type="hidden" name="productKey" value="@item.ProductKey" />
-                                                        <input type="hidden" name="quantity" class="form-qty-val" value="1" />
-                                                        <button type="submit" class="btn btn-accent btn-xs rounded shadow-xs" style="height: 28px;" @(isAvailable && isStocked ? "" : "disabled")>
-                                                            <i class="fas fa-shopping-cart"></i>
-                                                        </button>
-                                                    </form>
-                                                    <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="btn btn-outline btn-xs rounded d-inline-flex align-items-center gap-1 fw-bold text-xs" style="height: 28px; padding-left: 8px; padding-right: 8px;" title="Detayları Gör"><i class="fas fa-info-circle"></i>Detay</a>
-                                                </div>
+                                            <!-- Net prices (Dynamic KDV bindings) -->
+                                            <div class="velo-price-main">
+                                                <span class="price-val-display-dahil">@item.Price.FinalTotalPrice.ToString("N2") @item.Price.Currency</span>
+                                                <span class="price-val-display-haric d-none">@item.Price.DiscountedPrice.ToString("N2") @item.Price.Currency</span>
                                             </div>
+
+                                            <div class="small text-muted vat-subtitle mt-1" style="font-size: 11.5px;">
+                                                <span class="vat-subtitle-dahil">KDV Dahil Net Fiyat</span>
+                                                <span class="vat-subtitle-haric d-none">+ %@item.Price.TaxRate.ToString("N0") KDV Hariç</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cart submissions spinner and Add button -->
+                                        <div class="d-flex align-items-center justify-content-end gap-2 mt-3 flex-wrap">
+                                            <div class="velo-qty-join">
+                                                <button type="button" class="dec-qty" aria-label="Azalt">−</button>
+                                                <input type="number" class="qty-input" value="1" min="1" aria-label="Adet" />
+                                                <button type="button" class="inc-qty" aria-label="Artır">+</button>
+                                            </div>
+
+                                            <form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productKey" value="@item.ProductKey" />
+                                                <input type="hidden" name="quantity" class="form-qty-val" value="1" />
+                                                <button type="submit" class="velo-btn-add" @(isAvailable && isStocked ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete Ekle" : "Stokta Yok")">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                    <span>Sepete Ekle</span>
+                                                </button>
+                                            </form>
+
+                                            <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="velo-btn-detail" title="Teknik Detayları Gör">
+                                                <i class="fas fa-info-circle"></i>Detay
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -475,11 +491,11 @@
             }
         }
 
-        /* Table Layout Mode styles matching DaisyUI */
+        /* Table / Grid Layout Mode styles */
         #product-list-container.view-table-layout {
             display: grid !important;
             grid-template-columns: 1fr !important;
-            gap: 12px !important;
+            gap: 14px !important;
         }
         @@media (min-width: 768px) {
             #product-list-container.view-table-layout {
@@ -489,32 +505,50 @@
 
         #product-list-container.view-table-layout .product-card-list-item {
             margin-bottom: 0 !important;
+            display: flex;
+            flex-direction: column;
         }
 
-        #product-list-container.view-table-layout .grid-cols-11 {
+        #product-list-container.view-table-layout .velo-prod-grid {
             display: flex !important;
             flex-direction: column !important;
             height: 100% !important;
         }
 
-        #product-list-container.view-table-layout .col-span-5,
-        #product-list-container.view-table-layout .col-span-6 {
+        #product-list-container.view-table-layout .velo-prod-grid > div {
             width: 100% !important;
-            flex: 1 1 auto !important;
+            max-width: 100% !important;
+            flex: 0 0 auto !important;
             border-left: 0 !important;
         }
 
-        #product-list-container.view-table-layout .col-span-6 {
-            border-top: 1px solid var(--color-base-300) !important;
-            padding-top: 12px !important;
+        #product-list-container.view-table-layout .velo-prod-mid,
+        #product-list-container.view-table-layout .velo-prod-right {
+            border-top: 1px solid var(--v-ln) !important;
+        }
+
+        #product-list-container.view-table-layout .velo-prod-right {
+            flex: 1 1 auto !important;
+        }
+
+        @@media (max-width: 1199.98px) {
+            .velo-prod-mid,
+            .velo-prod-right {
+                border-left: 0 !important;
+                border-top: 1px solid var(--v-ln) !important;
+            }
+        }
+
+        :root[data-theme="dark"] .global-number-trigger {
+            color: #93C5FD !important;
         }
         
         #globalContextMenu .dropdown-item {
             transition: background-color 0.15s, color 0.15s;
         }
         #globalContextMenu .dropdown-item:hover {
-            background-color: #f1f5f9;
-            color: #0054A6 !important;
+            background-color: var(--v-bg);
+            color: var(--v-gr) !important;
         }
         .hover-underline:hover {
             text-decoration: underline !important;
