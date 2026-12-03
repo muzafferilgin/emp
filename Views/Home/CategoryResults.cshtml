@@ -3,25 +3,31 @@
     ViewData["Title"] = Model.CategoryName;
 }
 
-<div class="container-fluid mt-4 px-4 pb-5">
-    <!-- Üst Yol (Breadcrumb) & Başlık -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-2" style="font-size: 0.85rem;">
-                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted"><i class="fas fa-home"></i> Ana Sayfa</a></li>
-                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Araç Seçimi</a></li>
-                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">@Model.CategoryName</li>
-                </ol>
-            </nav>
-            <div class="d-flex justify-content-between align-items-center">
-                <h2 class="h3 mb-0 text-dark fw-bold">
-                    <span class="text-primary"><i class="fas fa-cubes me-2"></i>@Model.CategoryName</span>
-                    <span class="badge bg-secondary-subtle text-secondary fs-6 fw-normal ms-2 border" style="vertical-align: middle;">
-                        @Model.Articles.Count Uyumlu Parça Listeleniyor
+<div class="velo-wrap mt-3 pb-5">
+    <!-- VELO B2B HERO HEADER -->
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <a href="/">Araç Seçimi</a>
+            <span>›</span>
+            <span class="text-white fw-semibold">@Model.CategoryName</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="mb-0"><i class="fas fa-cubes me-2" style="color: #5CE1A8;"></i>@Model.CategoryName</h1>
+                    <span class="badge rounded-pill px-3 py-1.5" style="background: rgba(255,255,255,0.16); color: #fff; font-size: 13px; font-weight: 700;">
+                        @Model.Articles.Count Uyumlu Parça
                     </span>
-                </h2>
+                </div>
+                <p class="velo-hero-sub mb-0">
+                    @(Model.SelectedVehicle != null ? $"{Model.SelectedVehicle.Manufacturer?.CompanyName} {Model.SelectedVehicle.Model?.ModelName} • {Model.SelectedVehicle.EShortName}" : "Seçili araca uyumlu parçalar listelenmektedir.")
+                </p>
             </div>
+            <a href="/" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
+                <i class="fas fa-exchange-alt me-1.5"></i> Farklı Araç Seç
+            </a>
         </div>
     </div>
 
@@ -29,80 +35,80 @@
         <!-- SOL PANEL: GÜNCEL SEÇİM & TEKNİK VERİLER -->
         <div class="col-lg-3 col-md-4">
             <!-- Güncel Seçim Kartı -->
-            <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #1e293b, #0f172a);">
-                <div class="card-body p-4 text-white">
+            <div class="velo-filter-card mb-3" style="background: linear-gradient(135deg, var(--v-nv), #143A6B); border: 0;">
+                <div class="p-4 text-white">
                     <div class="d-flex justify-content-between align-items-start mb-3">
-                        <span class="badge bg-primary text-white px-3 py-1.5 rounded-pill fs-7 fw-semibold"><i class="fas fa-car me-1"></i> Güncel Seçim</span>
+                        <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background: var(--v-gr); color: #fff; font-size: 11.5px;"><i class="fas fa-car me-1"></i> Güncel Seçim</span>
                         @if (Model.SelectedVehicle?.Manufacturer != null)
                         {
                             var logoPath = $"/img/brands/{Model.SelectedVehicle.Manufacturer.ManufacturerOldId}.png";
-                            <img src="@logoPath" alt="@Model.SelectedVehicle.Manufacturer.CompanyName" class="bg-white rounded p-1" style="height: 32px; max-width: 60px; object-fit: contain; border: 1px solid rgba(255,255,255,0.15);" onerror="this.style.display='none'" />
+                            <img src="@logoPath" alt="@Model.SelectedVehicle.Manufacturer.CompanyName" class="bg-white rounded p-1" style="height: 32px; max-width: 60px; object-fit: contain;" onerror="this.style.display='none'" />
                         }
                     </div>
-                    
-                    <h5 class="fw-bold mb-1 text-white text-uppercase" style="font-size: 1.1rem; letter-spacing: 0.5px;">
+
+                    <h5 class="fw-bold mb-1 text-white text-uppercase" style="font-size: 16px;">
                         @Model.SelectedVehicle?.Manufacturer?.CompanyName @Model.SelectedVehicle?.Model?.ModelName
                     </h5>
-                    <p class="text-white-50 mb-3 fs-7">@Model.SelectedVehicle?.EShortName</p>
-                    
-                    <div class="d-flex flex-wrap gap-2 mb-2">
+                    <p class="mb-3 small" style="color: #C9D9EE;">@Model.SelectedVehicle?.EShortName</p>
+
+                    <div class="d-flex flex-wrap gap-1.5">
                         @if (!string.IsNullOrEmpty(Model.SelectedVehicle?.FuelType))
                         {
-                            <span class="badge bg-white-10 text-white border border-white-20 px-2.5 py-1.5 fs-8 rounded"><i class="fas fa-gas-pump me-1"></i> @Model.SelectedVehicle.FuelType</span>
+                            <span class="badge px-2.5 py-1.5 rounded" style="background: rgba(255,255,255,0.14); color: #fff; font-size: 11px;"><i class="fas fa-gas-pump me-1"></i> @Model.SelectedVehicle.FuelType</span>
                         }
                         @if (!string.IsNullOrEmpty(Model.SelectedVehicle?.Hpower))
                         {
-                            <span class="badge bg-white-10 text-white border border-white-20 px-2.5 py-1.5 fs-8 rounded"><i class="fas fa-tachometer-alt me-1"></i> @Model.SelectedVehicle.Hpower BG / @Model.SelectedVehicle.KWPower kW</span>
+                            <span class="badge px-2.5 py-1.5 rounded" style="background: rgba(255,255,255,0.14); color: #fff; font-size: 11px;"><i class="fas fa-tachometer-alt me-1"></i> @Model.SelectedVehicle.Hpower BG / @Model.SelectedVehicle.KWPower kW</span>
                         }
                         @if (!string.IsNullOrEmpty(Model.SelectedVehicle?.CapacityTech))
                         {
-                            <span class="badge bg-white-10 text-white border border-white-20 px-2.5 py-1.5 fs-8 rounded"><i class="fas fa-cogs me-1"></i> @(Model.SelectedVehicle.CapacityTech) cc</span>
+                            <span class="badge px-2.5 py-1.5 rounded" style="background: rgba(255,255,255,0.14); color: #fff; font-size: 11px;"><i class="fas fa-cogs me-1"></i> @(Model.SelectedVehicle.CapacityTech) cc</span>
                         }
                     </div>
                 </div>
             </div>
 
             <!-- Teknik Veriler Kartı -->
-            <div class="card border-0 shadow-sm border-top border-4 border-primary" style="border-radius: 12px; overflow: hidden;">
-                <div class="card-header bg-white py-3 border-bottom">
-                    <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-list-alt text-primary me-2"></i> Araç Teknik Detayları</h6>
+            <div class="velo-filter-card mb-3">
+                <div class="velo-filter-head">
+                    <span><i class="fas fa-list-alt me-2" style="color: var(--v-gr);"></i>Araç Teknik Detayları</span>
                 </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover table-striped mb-0 text-muted fs-7" style="vertical-align: middle;">
+                <div class="p-0">
+                    <table class="table table-hover table-striped mb-0" style="font-size: 13px; vertical-align: middle;">
                         <tbody>
                             @if (Model.SelectedVehicle != null)
                             {
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark" style="width: 45%;">Üretim Yılı</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold">@Model.SelectedVehicle.ProductionPeriod</td>
+                                    <td class="ps-3 text-muted py-2" style="width: 45%;">Üretim Yılı</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold" style="color: var(--v-ink);">@Model.SelectedVehicle.ProductionPeriod</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">Motor Kodu</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold text-primary">@(Model.SelectedVehicle.EngineDesc ?? Model.SelectedVehicle.EngineType ?? "N/A")</td>
+                                    <td class="ps-3 text-muted py-2">Motor Kodu</td>
+                                    <td class="pe-3 text-end py-2 fw-bold font-monospace" style="color: var(--v-gr);">@(Model.SelectedVehicle.EngineDesc ?? Model.SelectedVehicle.EngineType ?? "N/A")</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">Çekiş Tipi</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold">@(Model.SelectedVehicle.DriveType ?? "Önden Çekiş")</td>
+                                    <td class="ps-3 text-muted py-2">Çekiş Tipi</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold" style="color: var(--v-ink);">@(Model.SelectedVehicle.DriveType ?? "Önden Çekiş")</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">Gövde Tipi</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold">@(Model.SelectedVehicle.BodyType ?? "N/A")</td>
+                                    <td class="ps-3 text-muted py-2">Gövde Tipi</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold" style="color: var(--v-ink);">@(Model.SelectedVehicle.BodyType ?? "N/A")</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">Silindir Sayısı</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold">@(Model.SelectedVehicle.NumberOfCylinders?.ToString() ?? "4") Silindir</td>
+                                    <td class="ps-3 text-muted py-2">Silindir Sayısı</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold" style="color: var(--v-ink);">@(Model.SelectedVehicle.NumberOfCylinders?.ToString() ?? "4") Silindir</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">Valf Sayısı</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold">@(Model.SelectedVehicle.NumberOfValves?.ToString() ?? "16") Valf</td>
+                                    <td class="ps-3 text-muted py-2">Valf Sayısı</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold" style="color: var(--v-ink);">@(Model.SelectedVehicle.NumberOfValves?.ToString() ?? "16") Valf</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">Fren Sistemi</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold">@(Model.SelectedVehicle.BrakeSystem ?? "Disk/Kampana")</td>
+                                    <td class="ps-3 text-muted py-2">Fren Sistemi</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold" style="color: var(--v-ink);">@(Model.SelectedVehicle.BrakeSystem ?? "Disk/Kampana")</td>
                                 </tr>
                                 <tr>
-                                    <td class="ps-3 fw-medium py-2.5 text-dark">K-Type No</td>
-                                    <td class="pe-3 text-end py-2.5 text-dark fw-semibold text-secondary">@Model.SelectedVehicle.VehicleOldId</td>
+                                    <td class="ps-3 text-muted py-2">K-Type No</td>
+                                    <td class="pe-3 text-end py-2 fw-semibold font-monospace text-muted">@Model.SelectedVehicle.VehicleOldId</td>
                                 </tr>
                             }
                             else
@@ -117,239 +123,222 @@
             </div>
 
             <!-- Değiştir Butonu -->
-            <a href="/" class="btn btn-outline-secondary w-100 mt-3 py-2 fw-semibold fs-7" style="border-radius: 8px;">
-                <i class="fas fa-exchange-alt me-1"></i> Farklı Bir Araç Sorgula
+            <a href="/" class="velo-btn-detail w-100 justify-content-center" style="height: 40px;">
+                <i class="fas fa-exchange-alt"></i> Farklı Bir Araç Sorgula
             </a>
         </div>
 
         <!-- SAĞ PANEL: UYUMLU PARÇALARIN B2B TABLOSU -->
         <div class="col-lg-9 col-md-8">
             <!-- Arama & Filtreleme Barı -->
-            <div class="card border-0 shadow-sm p-3 mb-4 d-flex flex-md-row flex-column gap-3 justify-content-between align-items-center" style="border-radius: 12px;">
-                <div class="input-group" style="max-width: 400px; border-radius: 8px; overflow: hidden; border: 1px solid #dee2e6;">
-                    <span class="input-group-text bg-white border-0 text-muted"><i class="fas fa-search"></i></span>
-                    <input type="text" id="articleSearchInput" class="form-control border-0 py-2 fs-7" placeholder="Ürün no, parça adı veya marka ara..." />
+            <div class="velo-toolbar mb-3">
+                <div class="input-group" style="max-width: 420px;">
+                    <span class="input-group-text" style="background: var(--v-bg); border-color: var(--v-ln); color: var(--v-mut);"><i class="fas fa-search"></i></span>
+                    <input type="text" id="articleSearchInput" class="form-control" style="font-size: 13.5px;" placeholder="Ürün no, parça adı veya marka ara..." />
                 </div>
-                <div class="d-flex align-items-center gap-2 w-100 w-md-auto">
-                    <span class="fs-7 text-muted text-nowrap d-none d-lg-inline"><i class="fas fa-filter"></i> Üretici Filtresi:</span>
-                    <select id="brandFilterSelect" class="form-select fs-7" style="border-radius: 8px; min-width: 160px; max-width: 220px; border: 1px solid #dee2e6;">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted text-nowrap d-none d-lg-inline"><i class="fas fa-filter me-1" style="color: var(--v-gr);"></i>Üretici:</span>
+                    <select id="brandFilterSelect" class="form-select form-select-sm" style="min-width: 170px; max-width: 230px; font-size: 13px;">
                         <option value="">Tüm Markalar</option>
                     </select>
                 </div>
             </div>
 
             <!-- Ürün Bulunamadı Durumu -->
-            <div id="noProductsAlert" class="card border-0 shadow-sm p-5 text-center d-none" style="border-radius: 12px;">
+            <div id="noProductsAlert" class="velo-filter-card p-5 text-center d-none">
                 <div class="mb-3 text-muted"><i class="fas fa-exclamation-circle fa-3x"></i></div>
-                <h5 class="fw-bold">Aramanızla Eşleşen Ürün Bulunamadı</h5>
+                <h5 class="fw-bold" style="color: var(--v-ink);">Aramanızla Eşleşen Ürün Bulunamadı</h5>
                 <p class="text-muted small">Lütfen arama terimlerinizi kontrol edin veya filtreleri sıfırlayın.</p>
-                <button type="button" id="resetFiltersBtn" class="btn btn-primary btn-sm px-4 mt-2 rounded-pill">Filtreleri Temizle</button>
+                <button type="button" id="resetFiltersBtn" class="velo-btn-add mx-auto mt-2">Filtreleri Temizle</button>
             </div>
 
-            <!-- Global Stilinde Mavi Başlık Çubuğu -->
-            <div class="d-flex align-items-center justify-content-between text-white px-3 py-2.5 mb-3 fw-semibold shadow-sm" style="background-color: #0054A6; border-radius: 6px; font-size: 0.85rem;">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fas fa-folder-open"></i>
+            <!-- Velo Lacivert Başlık Çubuğu -->
+            <div class="velo-pager-bar mb-3">
+                <div class="d-flex align-items-center gap-2 fw-bold" style="font-size: 14px;">
+                    <i class="fas fa-folder-open" style="color: #5CE1A8;"></i>
                     <span>@Model.CategoryName</span>
                 </div>
-                <div class="d-flex align-items-center gap-3">
-                    <span>Sonuç 1 - @Model.Articles.Count Başlangıç @Model.Articles.Count</span>
-                    <i class="fas fa-th-list fs-6"></i>
+                <div class="d-flex align-items-center gap-3 small fw-semibold">
+                    <span>Toplam @Model.Articles.Count Uyumlu Parça</span>
+                    <i class="fas fa-th-list"></i>
                 </div>
             </div>
 
             <!-- Makale Tablosu -->
-            <div class="table-responsive border rounded-3 bg-white shadow-sm mb-4" style="overflow: hidden;">
-                <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem; border-collapse: collapse;">
-                    <thead class="bg-light text-secondary fw-semibold border-bottom" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                        <tr>
-                            <th style="width: 16%; padding: 12px 16px;">Ürün Numarası</th>
-                            <th style="width: 8%; padding: 12px 16px;" class="text-center"><i class="fas fa-camera"></i></th>
-                            <th style="width: 44%; padding: 12px 16px;">Tanım</th>
-                            <th style="width: 15%; padding: 12px 16px;" class="text-center">B2B Fiyatı</th>
-                            <th style="width: 10%; padding: 12px 16px;" class="text-center">Miktar</th>
-                            <th style="width: 7%; padding: 12px 16px;" class="text-center"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="articleListContainer">
-                        @{
-                            var keyMap = ViewBag.ProductKeysMap as Dictionary<string, string> ?? new Dictionary<string, string>();
-                        }
-                        @foreach (var article in Model.Articles)
-                        {
-                            // Yerel B2B Veritabanı ile Eşleştirme yapalım
-                            var normalizedNo = article.ArticleNumber.Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper();
-                            var matchedLocal = Model.LocalProducts.FirstOrDefault(p => p.ProductNumber.Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper() == normalizedNo);
-                            var hasPrice = matchedLocal != null;
-
-                            string productKey = "";
-                            if (keyMap.TryGetValue(normalizedNo, out var pk))
-                            {
-                                productKey = pk;
+            <div class="velo-filter-card mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size: 13.5px;">
+                        <thead style="background: var(--v-bg); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px;">
+                            <tr class="text-muted">
+                                <th style="width: 17%; padding: 12px 16px;">Ürün Numarası</th>
+                                <th style="width: 8%; padding: 12px 16px;" class="text-center"><i class="fas fa-camera"></i></th>
+                                <th style="width: 42%; padding: 12px 16px;">Tanım & Kriterler</th>
+                                <th style="width: 15%; padding: 12px 16px;" class="text-center">B2B Fiyatı</th>
+                                <th style="width: 10%; padding: 12px 16px;" class="text-center">Miktar</th>
+                                <th style="width: 8%; padding: 12px 16px;" class="text-center">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="articleListContainer">
+                            @{
+                                var keyMap = ViewBag.ProductKeysMap as Dictionary<string, string> ?? new Dictionary<string, string>();
                             }
-                            else if (matchedLocal != null)
+                            @foreach (var article in Model.Articles)
                             {
-                                productKey = matchedLocal.ProductKey ?? "";
-                            }
+                                var normalizedNo = article.ArticleNumber.Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper();
+                                var matchedLocal = Model.LocalProducts.FirstOrDefault(p => p.ProductNumber.Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper() == normalizedNo);
+                                var hasPrice = matchedLocal != null;
 
-                            if (string.IsNullOrEmpty(productKey))
-                            {
-                                var cleanedNo = article.ArticleNumber.Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper();
-                                productKey = $"{article.BrandName}_{cleanedNo}";
-                            }
+                                string productKey = "";
+                                if (keyMap.TryGetValue(normalizedNo, out var pk))
+                                {
+                                    productKey = pk;
+                                }
+                                else if (matchedLocal != null)
+                                {
+                                    productKey = matchedLocal.ProductKey ?? "";
+                                }
 
-                            <tr class="article-row border-bottom" 
-                                style="transition: background-color 0.2s;"
-                                data-brand="@article.BrandName"
-                                data-number="@article.ArticleNumber"
-                                data-name="@article.GenericArticleName @article.ArticleProductName">
-                                
-                                <!-- 1. Ürün Numarası (ve Checkbox) -->
-                                <td style="padding: 14px 16px;">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <input class="form-check-input border-secondary-subtle shadow-none" type="checkbox" style="width: 14px; height: 14px; border-radius: 3px;" />
-                                        <a href="javascript:void(0)" 
-                                           class="text-decoration-none fw-bold text-primary hover-underline global-number-trigger"
-                                           data-number="@article.ArticleNumber"
-                                           data-key="@productKey"
-                                           data-brand="@article.BrandName"
-                                           data-name="@article.GenericArticleName">
-                                            @article.ArticleNumber
-                                            <i class="fas fa-caret-down opacity-50 ms-0.5" style="font-size: 0.65rem;"></i>
-                                        </a>
+                                if (string.IsNullOrEmpty(productKey))
+                                {
+                                    var cleanedNo = article.ArticleNumber.Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper();
+                                    productKey = $"{article.BrandName}_{cleanedNo}";
+                                }
 
-                                    </div>
-                                </td>
+                                <tr class="article-row"
+                                    data-brand="@article.BrandName"
+                                    data-number="@article.ArticleNumber"
+                                    data-name="@article.GenericArticleName @article.ArticleProductName">
 
-                                <!-- 2. Ürün Görseli -->
-                                <td style="padding: 14px 16px;" class="text-center">
-                                    @if (!string.IsNullOrEmpty(article.S3Image))
-                                    {
-                                        <img src="@article.S3Image" alt="@article.ArticleProductName" class="img-fluid rounded border p-1 bg-white" style="max-height: 48px; max-width: 48px; object-fit: contain; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-                                    }
-                                    else
-                                    {
-                                        <div class="text-muted opacity-25">
-                                            <i class="fas fa-camera" style="font-size: 14px;"></i>
+                                    <!-- 1. Ürün Numarası -->
+                                    <td style="padding: 14px 16px;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input class="form-check-input shadow-none" type="checkbox" style="width: 14px; height: 14px;" />
+                                            <a href="javascript:void(0)"
+                                               class="text-decoration-none fw-bold font-monospace hover-underline global-number-trigger"
+                                               style="color: var(--v-nv);"
+                                               data-number="@article.ArticleNumber"
+                                               data-key="@productKey"
+                                               data-brand="@article.BrandName"
+                                               data-name="@article.GenericArticleName">
+                                                @article.ArticleNumber
+                                                <i class="fas fa-caret-down opacity-50 ms-0.5" style="font-size: 10px;"></i>
+                                            </a>
                                         </div>
-                                    }
-                                </td>
+                                    </td>
 
-                                <!-- 3. Tanım (Marka, Jenerik İsim, Kriterler) -->
-                                <td style="padding: 14px 16px;">
-                                    <div class="d-flex align-items-center gap-1.5 mb-1">
-                                        <span class="fw-bold text-dark text-uppercase tracking-wider" style="font-size: 0.8rem;">
-                                            @article.BrandName
-                                        </span>
-                                        <i class="fas fa-check-circle text-success fs-9 opacity-75"></i>
-                                    </div>
-                                    
-                                    <span class="d-block text-secondary-emphasis fw-semibold mb-1" style="font-size: 0.8rem;">
-                                        @article.GenericArticleName
-                                        @if (!string.IsNullOrEmpty(article.ArticleProductName) && article.ArticleProductName != article.GenericArticleName)
+                                    <!-- 2. Ürün Görseli -->
+                                    <td style="padding: 14px 16px;" class="text-center">
+                                        @if (!string.IsNullOrEmpty(article.S3Image))
                                         {
-                                            <span class="text-muted fw-normal"> - @article.ArticleProductName</span>
-                                        }
-                                    </span>
-
-                                    <!-- Stok Durumu -->
-                                    <div class="mb-1.5">
-                                        @if (matchedLocal != null && (matchedLocal.QuantityInStock ?? 0) > 0)
-                                        {
-                                            <span class="badge bg-success text-white px-2 py-0.5 rounded-pill" style="font-size: 0.68rem; font-weight: 600;">
-                                                Stokta Var (@matchedLocal.QuantityInStock.Value Adet)
-                                            </span>
+                                            <img src="@article.S3Image" alt="@article.ArticleProductName" class="img-fluid rounded border p-1 bg-white" style="max-height: 48px; max-width: 48px; object-fit: contain; cursor: pointer;" />
                                         }
                                         else
                                         {
-                                            <span class="badge bg-danger text-white px-2 py-0.5 rounded-pill" style="font-size: 0.68rem; font-weight: 600;">
-                                                Stokta Yok
-                                            </span>
-                                        }
-                                    </div>
-
-                                    <!-- Teknik Kriterler -->
-                                    @if (article.AllSpecifications != null && article.AllSpecifications.Any())
-                                    {
-                                        <div class="text-muted" style="font-size: 0.72rem; line-height: 1.45;">
-                                            @foreach (var spec in article.AllSpecifications)
-                                            {
-                                                <span class="me-2.5 d-inline-block">
-                                                    <span class="fw-bold text-secondary">@spec.CriteriaName:</span> 
-                                                    <span class="text-dark fw-medium">@spec.CriteriaValue</span>;
-                                                </span>
-                                            }
-                                        </div>
-                                    }
-                                </td>
-
-                                <!-- 4. B2B Fiyatı -->
-                                <td style="padding: 14px 16px;" class="text-center">
-                                    @if (hasPrice && matchedLocal != null)
-                                    {
-                                        <div>
-                                            @if (matchedLocal.Price.DiscountedPrice < matchedLocal.Price.BasePrice)
-                                            {
-                                                <div class="text-muted text-decoration-line-through mb-0" style="font-size: 0.7rem; line-height: 1.1;">
-                                                    @matchedLocal.Price.BasePrice.ToString("N2") @matchedLocal.Price.Currency
-                                                </div>
-                                            }
-                                            <div class="fw-bold text-success" style="font-size: 0.95rem; line-height: 1.2;">
-                                                @matchedLocal.Price.DiscountedPrice.ToString("N2") <span style="font-size: 0.75rem;">@matchedLocal.Price.Currency</span>
+                                            <div class="text-muted opacity-25">
+                                                <i class="fas fa-camera" style="font-size: 14px;"></i>
                                             </div>
-                                            <div class="text-muted fs-9" style="margin-top: 1px;">+ KDV (%@matchedLocal.Price.TaxRate.ToString("N0"))</div>
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div>
-                                            <span class="badge bg-light text-secondary border px-2.5 py-1 rounded" style="font-size: 0.7rem;">Normal</span>
-                                            <span class="d-block text-muted mt-1" style="font-size: 0.68rem; font-weight: 500;">Fiyat Sorunuz</span>
-                                        </div>
-                                    }
-                                </td>
+                                        }
+                                    </td>
 
-                                <!-- 5. Miktar Girişi -->
-                                <td style="padding: 14px 16px;" class="text-center">
-                                    <div class="d-flex align-items-center justify-content-center">
+                                    <!-- 3. Tanım -->
+                                    <td style="padding: 14px 16px;">
+                                        <div class="d-flex align-items-center gap-1.5 mb-1">
+                                            <span class="velo-brand-pill" style="font-size: 10px;">@article.BrandName</span>
+                                            @if (matchedLocal != null && (matchedLocal.QuantityInStock ?? 0) > 0)
+                                            {
+                                                <span class="velo-stock-ok">Stokta Var (@matchedLocal.QuantityInStock.Value Adet)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="velo-stock-no">Stokta Yok</span>
+                                            }
+                                        </div>
+
+                                        <div class="fw-semibold mb-1" style="font-size: 13px; color: var(--v-ink);">
+                                            @article.GenericArticleName
+                                            @if (!string.IsNullOrEmpty(article.ArticleProductName) && article.ArticleProductName != article.GenericArticleName)
+                                            {
+                                                <span class="text-muted fw-normal"> - @article.ArticleProductName</span>
+                                            }
+                                        </div>
+
+                                        @if (article.AllSpecifications != null && article.AllSpecifications.Any())
+                                        {
+                                            <div class="text-muted" style="font-size: 11.5px; line-height: 1.45;">
+                                                @foreach (var spec in article.AllSpecifications)
+                                                {
+                                                    <span class="me-2 d-inline-block">
+                                                        <span class="fw-bold">@spec.CriteriaName:</span>
+                                                        <span style="color: var(--v-ink);">@spec.CriteriaValue</span>;
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <!-- 4. B2B Fiyatı -->
+                                    <td style="padding: 14px 16px;" class="text-center">
                                         @if (hasPrice && matchedLocal != null)
                                         {
-                                            <div class="input-group input-group-sm justify-content-center" style="width: 75px; border-radius: 4px; overflow: hidden; border: 1px solid #dee2e6;">
-                                                <input type="number" name="quantity" class="form-control text-center p-1 fw-bold input-qty" value="1" min="1" max="99" style="font-size: 0.8rem; border: none; height: 26px;" form="form-@article.ArticleId" />
+                                            <div>
+                                                @if (matchedLocal.Price.DiscountedPrice < matchedLocal.Price.BasePrice)
+                                                {
+                                                    <div class="text-muted text-decoration-line-through" style="font-size: 11px;">
+                                                        @matchedLocal.Price.BasePrice.ToString("N2") @matchedLocal.Price.Currency
+                                                    </div>
+                                                }
+                                                <div class="fw-bold" style="font-size: 15px; color: var(--v-gr);">
+                                                    @matchedLocal.Price.DiscountedPrice.ToString("N2") <span style="font-size: 12px;">@matchedLocal.Price.Currency</span>
+                                                </div>
+                                                <div class="text-muted" style="font-size: 11px;">+ KDV (%@matchedLocal.Price.TaxRate.ToString("N0"))</div>
                                             </div>
                                         }
                                         else
                                         {
-                                            <div class="input-group input-group-sm justify-content-center" style="width: 75px; border-radius: 4px; overflow: hidden; border: 1px solid #e9ecef;">
-                                                <input type="number" class="form-control text-center p-1 text-muted bg-light border-0" value="1" disabled style="font-size: 0.8rem; height: 26px;" />
+                                            <div>
+                                                <span class="badge border px-2 py-1" style="background: var(--v-bg); color: var(--v-mut); font-size: 11px;">Fiyat Sorunuz</span>
                                             </div>
                                         }
-                                    </div>
-                                </td>
+                                    </td>
 
-                                <!-- 6. Aksiyon Butonu (Sepete Ekle veya Fiyat Al) -->
-                                <td style="padding: 14px 16px;" class="text-center">
-                                    @if (hasPrice && matchedLocal != null)
-                                    {
-                                        <form action="/Cart/AddToCart" method="post" class="add-to-cart-form d-inline-block" id="form-@article.ArticleId">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="productKey" value="@matchedLocal.ProductKey" />
-                                            <button type="submit" class="btn btn-outline-primary btn-sm p-1.5 px-2.5 d-flex align-items-center justify-content-center border" style="border-radius: 4px; transition: all 0.2s;" @((matchedLocal.QuantityInStock ?? 0) > 0 ? "" : "disabled") onmouseover="this.style.backgroundColor='#0d6efd'; this.style.color='white'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#0d6efd'">
-                                                <i class="fas fa-shopping-cart" style="font-size: 0.85rem;"></i>
+                                    <!-- 5. Miktar Girişi -->
+                                    <td style="padding: 14px 16px;" class="text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            @if (hasPrice && matchedLocal != null)
+                                            {
+                                                <input type="number" name="quantity" class="form-control form-control-sm text-center fw-bold input-qty" value="1" min="1" max="99" style="width: 64px;" form="form-@article.ArticleId" />
+                                            }
+                                            else
+                                            {
+                                                <input type="number" class="form-control form-control-sm text-center text-muted" value="1" disabled style="width: 64px;" />
+                                            }
+                                        </div>
+                                    </td>
+
+                                    <!-- 6. Aksiyon Butonu -->
+                                    <td style="padding: 14px 16px;" class="text-center">
+                                        @if (hasPrice && matchedLocal != null)
+                                        {
+                                            <form action="/Cart/AddToCart" method="post" class="add-to-cart-form d-inline-block m-0" id="form-@article.ArticleId">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productKey" value="@matchedLocal.ProductKey" />
+                                                <button type="submit" class="velo-btn-add px-2.5" style="height: 34px;" @((matchedLocal.QuantityInStock ?? 0) > 0 ? "" : "disabled") title="Sepete Ekle">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="velo-btn-detail px-2.5" style="height: 34px;" onclick="askPriceForArticle('@article.ArticleNumber', '@article.BrandName')" title="Fiyat Teklifi İste">
+                                                <i class="fas fa-phone-alt"></i>
                                             </button>
-                                        </form>
-                                    }
-                                    else
-                                    {
-                                        <button class="btn btn-outline-warning btn-sm p-1.5 px-2.5 d-flex align-items-center justify-content-center border" style="border-radius: 4px; transition: all 0.2s;" onclick="askPriceForArticle('@article.ArticleNumber', '@article.BrandName')" onmouseover="this.style.backgroundColor='#ffc107'; this.style.color='black'" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#ffc107'">
-                                            <i class="fas fa-phone-alt" style="font-size: 0.85rem;"></i>
-                                        </button>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

@@ -3,48 +3,66 @@
     ViewData["Title"] = "Ödeme ve Onay";
 }
 
-<div class="container mt-4 mb-5">
-    <h2 class="mb-4 text-center"><i class="fas fa-shopping-bag text-primary"></i> Siparişi Tamamla</h2>
+<div class="velo-wrap mt-3 mb-5">
+    <!-- VELO B2B HERO HEADER -->
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <a href="/Cart">Sepetim</a>
+            <span>›</span>
+            <span class="text-white fw-semibold">Ödeme ve Onay</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1"><i class="fas fa-shield-alt me-2" style="color: #5CE1A8;"></i>Siparişi Tamamla</h1>
+                <p class="velo-hero-sub mb-0">Teslimat, fatura ve ödeme yönteminizi seçerek B2B siparişinizi güvenle onaylayın.</p>
+            </div>
+            <a href="/Cart" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
+                <i class="fas fa-arrow-left me-1.5"></i> Sepete Dön
+            </a>
+        </div>
+    </div>
 
     <form asp-action="PlaceOrder" method="post">
         @Html.AntiForgeryToken()
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <div class="row">
+        <div class="row g-4">
             <!-- SOL KOLON: ADRES VE ÖDEME -->
             <div class="col-lg-8">
                 <!-- 1. ADRES SEÇİMİ -->
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-white py-3">
-                        <h5 class="mb-0"><i class="fas fa-map-marker-alt me-2 text-danger"></i> Adres Bilgileri</h5>
+                <div class="velo-filter-card">
+                    <div class="velo-filter-head">
+                        <span><i class="fas fa-map-marker-alt me-2" style="color: var(--v-gr);"></i>1. Adres Bilgileri</span>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold small">Teslimat Adresi</label>
+                    <div class="p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small" style="color: var(--v-ink);">Teslimat Adresi</label>
                                 <select asp-for="SelectedShippingAddressId" class="form-select">
                                     @foreach (var addr in Model.Addresses ?? new())
                                     {
                                         <option value="@addr.AddressId">@addr.AddressName - @addr.City</option>
                                     }
                                 </select>
-                                <span asp-validation-for="SelectedShippingAddressId" class="text-danger"></span>
+                                <span asp-validation-for="SelectedShippingAddressId" class="text-danger small"></span>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold small">Fatura Adresi</label>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small" style="color: var(--v-ink);">Fatura Adresi</label>
                                 <select asp-for="SelectedBillingAddressId" class="form-select">
                                     @foreach (var addr in Model.Addresses ?? new())
                                     {
                                         <option value="@addr.AddressId">@addr.AddressName - @addr.City</option>
                                     }
                                 </select>
-                                <span asp-validation-for="SelectedBillingAddressId" class="text-danger"></span>
+                                <span asp-validation-for="SelectedBillingAddressId" class="text-danger small"></span>
                             </div>
                         </div>
                         @if (!(Model.Addresses?.Any() ?? false))
                         {
-                            <div class="alert alert-warning small">
-                                <i class="fas fa-exclamation-triangle"></i> Kayıtlı adresiniz bulunamadı. 
+                            <div class="alert alert-warning small mt-3 mb-0">
+                                <i class="fas fa-exclamation-triangle me-1"></i> Kayıtlı adresiniz bulunamadı.
                                 <a href="/Address/Create" class="alert-link">Yeni adres eklemek için tıklayın.</a>
                             </div>
                         }
@@ -52,76 +70,78 @@
                 </div>
 
                 <!-- 2. ÖDEME YÖNTEMİ -->
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-white py-3">
-                        <h5 class="mb-0"><i class="fas fa-credit-card me-2 text-success"></i> Ödeme Yöntemi</h5>
+                <div class="velo-filter-card">
+                    <div class="velo-filter-head">
+                        <span><i class="fas fa-credit-card me-2" style="color: var(--v-gr);"></i>2. Ödeme Yöntemi</span>
                     </div>
-                    <div class="card-body">
+                    <div class="p-4">
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <div class="form-check border p-3 rounded text-center h-100">
-                                    <input class="form-check-input d-none" type="radio" asp-for="SelectedPaymentMethod" value="havale" id="payHavale" checked>
-                                    <label class="form-check-label w-100 cursor-pointer" for="payHavale">
-                                        <i class="fas fa-university fa-2x mb-2 text-muted"></i>
+                                <div class="h-100">
+                                    <input class="form-check-input d-none velo-pay-radio" type="radio" asp-for="SelectedPaymentMethod" value="havale" id="payHavale" checked>
+                                    <label class="velo-pay-option w-100 h-100 text-center p-3 cursor-pointer" for="payHavale">
+                                        <i class="fas fa-university fa-2x mb-2"></i>
                                         <div class="fw-bold">Havale / EFT</div>
                                         <small class="text-muted">Banka hesabımıza</small>
                                     </label>
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-check border p-3 rounded text-center h-100">
-                                    <input class="form-check-input d-none" type="radio" asp-for="SelectedPaymentMethod" value="cari" id="payCari">
-                                    <label class="form-check-label w-100 cursor-pointer" for="payCari">
-                                        <i class="fas fa-user-tie fa-2x mb-2 text-muted"></i>
+                                <div class="h-100">
+                                    <input class="form-check-input d-none velo-pay-radio" type="radio" asp-for="SelectedPaymentMethod" value="cari" id="payCari">
+                                    <label class="velo-pay-option w-100 h-100 text-center p-3 cursor-pointer" for="payCari">
+                                        <i class="fas fa-user-tie fa-2x mb-2"></i>
                                         <div class="fw-bold">Cari Hesaptan</div>
                                         <small class="text-muted">B2B Bakiyenizden</small>
                                     </label>
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-check border p-3 rounded text-center h-100">
-                                    <input class="form-check-input d-none" type="radio" asp-for="SelectedPaymentMethod" value="kredi_karti" id="payKK">
-                                    <label class="form-check-label w-100 cursor-pointer" for="payKK">
-                                        <i class="fas fa-credit-card fa-2x mb-2 text-muted"></i>
+                                <div class="h-100">
+                                    <input class="form-check-input d-none velo-pay-radio" type="radio" asp-for="SelectedPaymentMethod" value="kredi_karti" id="payKK">
+                                    <label class="velo-pay-option w-100 h-100 text-center p-3 cursor-pointer" for="payKK">
+                                        <i class="fas fa-credit-card fa-2x mb-2"></i>
                                         <div class="fw-bold">Kredi Kartı</div>
-                                        <small class="text-muted">Güvenli Online Ödeme</small>
+                                        <small class="text-muted">3D Secure Online Ödeme</small>
                                     </label>
                                 </div>
                             </div>
                         </div>
 
                         <!-- KREDİ KARTI FORMU (Gizli) -->
-                        <div id="creditCardForm" style="display:none;" class="mt-4 p-4 border rounded bg-light">
-                            <h6 class="mb-3 fw-bold">Kart Bilgileri</h6>
-                            <div class="row">
-                                <div class="col-md-12 mb-3">
-                                    <label asp-for="CreditCard.HolderName" class="form-label small">Kart Üzerindeki İsim</label>
+                        <div id="creditCardForm" style="display:none; background: var(--v-bg); border: 1px solid var(--v-ln);" class="mt-4 p-4 rounded-3">
+                            <h6 class="mb-3 fw-bold" style="color: var(--v-ink);">Kart Bilgileri</h6>
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label asp-for="CreditCard.HolderName" class="form-label small fw-semibold">Kart Üzerindeki İsim</label>
                                     <input asp-for="CreditCard.HolderName" class="form-control" placeholder="AD SOYAD" />
                                 </div>
-                                <div class="col-md-8 mb-3">
-                                    <label asp-for="CreditCard.CardNumber" class="form-label small">Kart Numarası</label>
-                                    <input asp-for="CreditCard.CardNumber" class="form-control" placeholder="0000 0000 0000 0000" />
+                                <div class="col-md-8">
+                                    <label asp-for="CreditCard.CardNumber" class="form-label small fw-semibold">Kart Numarası</label>
+                                    <input asp-for="CreditCard.CardNumber" class="form-control font-monospace" placeholder="0000 0000 0000 0000" />
                                 </div>
-                                <div class="col-md-2 mb-3">
-                                    <label asp-for="CreditCard.ExpirationDate" class="form-label small">AA/YY</label>
-                                    <input asp-for="CreditCard.ExpirationDate" class="form-control" placeholder="MM/YY" />
+                                <div class="col-md-2">
+                                    <label asp-for="CreditCard.ExpirationDate" class="form-label small fw-semibold">AA/YY</label>
+                                    <input asp-for="CreditCard.ExpirationDate" class="form-control font-monospace" placeholder="MM/YY" />
                                 </div>
-                                <div class="col-md-2 mb-3">
-                                    <label asp-for="CreditCard.CVV" class="form-label small">CVV</label>
-                                    <input asp-for="CreditCard.CVV" class="form-control" placeholder="123" />
+                                <div class="col-md-2">
+                                    <label asp-for="CreditCard.CVV" class="form-label small fw-semibold">CVV</label>
+                                    <input asp-for="CreditCard.CVV" class="form-control font-monospace" placeholder="123" />
                                 </div>
                             </div>
-                            <div class="text-center small text-muted">
-                                <i class="fas fa-lock me-1"></i> 256-bit SSL ile güvenli ödeme. Kart bilgileriniz kaydedilmez.
+                            <div class="text-center small text-muted mt-3">
+                                <i class="fas fa-lock me-1" style="color: var(--v-gr);"></i> 256-bit SSL ile güvenli ödeme. Kart bilgileriniz kaydedilmez.
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 3. NOTLAR -->
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body p-3">
-                        <label class="form-label fw-bold small">Sipariş Notu (Opsiyonel)</label>
+                <div class="velo-filter-card">
+                    <div class="velo-filter-head">
+                        <span><i class="fas fa-sticky-note me-2" style="color: var(--v-gr);"></i>3. Sipariş Notu (Opsiyonel)</span>
+                    </div>
+                    <div class="p-4">
                         <textarea asp-for="OrderNotes" class="form-control" rows="2" placeholder="Siparişinizle ilgili iletmek istedikleriniz..."></textarea>
                     </div>
                 </div>
@@ -129,43 +149,43 @@
 
             <!-- SAĞ KOLON: SİPARİŞ ÖZETİ -->
             <div class="col-lg-4">
-                <div class="card shadow border-0 sticky-top" style="top: 20px;">
-                    <div class="card-header bg-dark text-white py-3">
-                        <h5 class="mb-0">Sipariş Özeti</h5>
+                <div class="velo-filter-card sticky-top mb-0" style="top: 85px;">
+                    <div class="velo-filter-head" style="background: var(--v-nv); color: #fff; border-bottom: 0;">
+                        <span><i class="fas fa-receipt me-2" style="color: #5CE1A8;"></i>Sipariş Özeti</span>
                     </div>
-                    <div class="card-body">
-                        <div class="cart-items-preview mb-3" style="max-height: 200px; overflow-y: auto;">
+                    <div class="p-4">
+                        <div class="cart-items-preview mb-3" style="max-height: 220px; overflow-y: auto;">
                             @foreach (var item in Model.CartItems ?? new())
                             {
-                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                                    <div class="small">
-                                        <div class="fw-bold">@item.Product?.ProductName</div>
+                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom: 1px solid var(--v-ln);">
+                                    <div class="small pe-2">
+                                        <div class="fw-bold" style="color: var(--v-ink);">@item.Product?.ProductName</div>
                                         <div class="text-muted">@item.Quantity x @item.UnitPrice?.ToString("N2") TL</div>
                                     </div>
-                                    <div class="fw-bold">@((item.UnitPrice * item.Quantity)?.ToString("N2")) TL</div>
+                                    <div class="fw-bold text-nowrap" style="color: var(--v-ink);">@((item.UnitPrice * item.Quantity)?.ToString("N2")) TL</div>
                                 </div>
                             }
                         </div>
 
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Ara Toplam:</span>
-                            <span>@Model.Subtotal.ToString("N2") TL</span>
+                        <div class="d-flex justify-content-between mb-2 text-muted">
+                            <span>Ara Toplam:</span>
+                            <span class="fw-semibold" style="color: var(--v-ink);">@Model.Subtotal.ToString("N2") TL</span>
                         </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">KDV Toplam:</span>
-                            <span>@Model.TaxTotal.ToString("N2") TL</span>
+                        <div class="d-flex justify-content-between mb-2 text-muted">
+                            <span>KDV Toplam:</span>
+                            <span class="fw-semibold" style="color: var(--v-ink);">@Model.TaxTotal.ToString("N2") TL</span>
                         </div>
-                        <hr />
-                        <div class="d-flex justify-content-between mb-4">
-                            <span class="h5 fw-bold">GENEL TOPLAM:</span>
-                            <span class="h5 fw-bold text-primary">@Model.GrandTotal.ToString("N2") TL</span>
+                        <hr style="border-color: var(--v-ln);" />
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-bold" style="color: var(--v-ink); font-size: 16px;">GENEL TOPLAM:</span>
+                            <span class="velo-price-main" style="font-size: 24px; color: var(--v-gr);">@Model.GrandTotal.ToString("N2") TL</span>
                         </div>
 
                         <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary btn-lg py-3 shadow">
-                                <i class="fas fa-check-circle me-2"></i> Siparişi Onayla
+                            <button type="submit" class="velo-btn-add justify-content-center" style="height: 46px; font-size: 15px;">
+                                <i class="fas fa-check-circle"></i> Siparişi Onayla
                             </button>
-                            <a href="/Cart" class="btn btn-outline-secondary btn-sm">Sepete Geri Dön</a>
+                            <a href="/Cart" class="velo-btn-detail justify-content-center" style="height: 40px;">Sepete Geri Dön</a>
                         </div>
                     </div>
                 </div>
@@ -176,12 +196,24 @@
 
 <style>
     .cursor-pointer { cursor: pointer; }
-    .form-check-input:checked + .form-check-label {
-        border-color: #0d6efd !important;
-        background-color: #f8faff;
+    .velo-pay-option {
+        display: block;
+        border: 1.5px solid var(--v-ln);
+        border-radius: 12px;
+        background: var(--v-bg);
+        color: var(--v-ink);
+        transition: border-color 0.18s, background-color 0.18s, transform 0.15s;
     }
-    .form-check-input:checked + .form-check-label i {
-        color: #0d6efd !important;
+    .velo-pay-option i {
+        color: var(--v-mut);
+        transition: color 0.18s;
+    }
+    .velo-pay-radio:checked + .velo-pay-option {
+        border-color: var(--v-gr);
+        background: var(--v-grb);
+    }
+    .velo-pay-radio:checked + .velo-pay-option i {
+        color: var(--v-gr);
     }
 </style>
 
