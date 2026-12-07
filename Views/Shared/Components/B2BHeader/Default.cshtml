@@ -226,3 +226,49 @@
     });
 })();
 </script>
+
+<script>
+/* Sepete ekle animasyonu (portal): uçan ürün + sepet zıplaması + toast */
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function cartEls() { return [document.getElementById('header-cart-btn'), document.querySelector('.header-cart-badge')]; }
+    window.veloCartPulse = function () {
+        var els = cartEls();
+        els.forEach(function (x) { if (!x) return; x.classList.remove('cpl'); void x.offsetWidth; x.classList.add('cpl'); });
+        setTimeout(function () { els.forEach(function (x) { if (x) x.classList.remove('cpl'); }); }, 700);
+    };
+    window.veloCartFly = function (src) {
+        var t = document.getElementById('header-cart-btn');
+        if (!t || reduce || !src || !src.getBoundingClientRect) { window.veloCartPulse(); return; }
+        var a = (src.closest && src.closest('button,a')) || src;
+        var r = a.getBoundingClientRect(), q = t.getBoundingClientRect();
+        if (!q.width || !r.width) { window.veloCartPulse(); return; }
+        var x0 = r.left + r.width / 2 - 17, y0 = r.top + r.height / 2 - 17;
+        var x1 = q.left + q.width / 2 - 17, y1 = q.top + q.height / 2 - 17;
+        var d = document.createElement('div');
+        d.className = 'cfly'; d.setAttribute('aria-hidden', 'true');
+        d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/></svg>';
+        d.style.left = x0 + 'px'; d.style.top = y0 + 'px';
+        document.body.appendChild(d);
+        var dx = x1 - x0, dy = y1 - y0, up = Math.min(120, Math.abs(dy) * .5 + 60);
+        if (!d.animate) { document.body.removeChild(d); window.veloCartPulse(); return; }
+        var an = d.animate([
+            { transform: 'translate(0,0) scale(.6)', opacity: 0 },
+            { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .12 },
+            { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - up) + 'px) scale(1.05) rotate(120deg)', opacity: 1, offset: .55 },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.35) rotate(300deg)', opacity: .9 }
+        ], { duration: 720, easing: 'cubic-bezier(.45,.05,.35,1)' });
+        an.onfinish = function () { if (d.parentNode) d.parentNode.removeChild(d); window.veloCartPulse(); };
+    };
+    var toastT = null;
+    window.veloToast = function (msg) {
+        var el = document.getElementById('veloToast');
+        if (!el) { el = document.createElement('div'); el.id = 'veloToast'; el.className = 'velo-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+        el.textContent = msg;
+        void el.offsetWidth;
+        el.classList.add('on');
+        clearTimeout(toastT);
+        toastT = setTimeout(function () { el.classList.remove('on'); }, 2600);
+    };
+})();
+</script>

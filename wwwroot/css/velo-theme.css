@@ -2581,3 +2581,13 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-search-grid > li.hmc{list-style:none}
 .vh-search-grid .hmb{flex:1}
 .vh-search-grid .hmac{margin-top:auto}
+
+/* Faz 24: Sepete ekle animasyonu (portal birebir) */
+.cfly{position:fixed;z-index:3000;width:34px;height:34px;border-radius:50%;background:var(--v-gr);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 6px 16px rgba(18,128,88,.5)}
+.cfly svg{width:20px;height:20px}
+#header-cart-btn.cpl{animation:cplb .6s cubic-bezier(.3,1.6,.5,1)}
+.header-cart-badge.cpl{animation:cplb .6s cubic-bezier(.3,1.8,.5,1) .05s}
+@keyframes cplb{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.velo-toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);background:var(--v-ink);color:var(--v-bg);padding:12px 20px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:3100;font-weight:600}
+.velo-toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.cfly{display:none}#header-cart-btn.cpl,.header-cart-badge.cpl{animation:none}}
