@@ -24,7 +24,6 @@
         <div class="ub-group">
             @if (Model.IsAuthenticated)
             {
-                <span class="d-none d-sm-inline">Müşteri No: <b>@Model.CustomerNo</b></span>
             }
             <span class="ub-rate">USD <b>@Model.UsdRate.ToString("N4") ₺</b></span>
             <span class="ub-rate">EUR <b>@Model.EurRate.ToString("N4") ₺</b></span>
