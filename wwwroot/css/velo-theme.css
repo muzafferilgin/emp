@@ -3225,3 +3225,6 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-otv .kmsk{font-family:inherit;cursor:pointer}
 .vh-otv .fv{padding:0;cursor:pointer}
 .vh-otv .ukdv{max-width:200px}
+/* Faz 33: Popüler / Starline şeritlerinde kart genişliği sabit (kartlar sıkışıp bozuluyordu) */
+.vh-prod-track .hmc{flex:0 0 250px;width:250px;min-width:250px}
+.vh-prod-track{align-items:stretch}
