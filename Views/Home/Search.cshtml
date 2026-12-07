@@ -378,7 +378,7 @@
 </div>
 
 <!-- Global B2B Premium Context Menu -->
-<div id="globalContextMenu" class="dropdown-menu shadow border rounded-2 py-1 position-absolute" style="display: none; z-index: 1050; min-width: 200px; font-size: 0.8rem; border-color: #dee2e6;">
+<div id="globalContextMenu" class="dropdown-menu shadow border rounded-2 py-1 position-absolute" style="display: none; z-index: 1050; min-width: 200px; font-size: 0.8rem; border-color: var(--v-ln);">
     <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="javascript:void(0)" id="menuCopyNumber">
         <i class="far fa-copy text-primary fs-7" style="width: 16px;"></i> Ürün numarasını kopyalayın
     </a>
@@ -412,8 +412,8 @@
             right: 24px;
             z-index: 2000;
             max-width: 420px;
-            background-color: #ffc107;
-            color: #1e293b;
+            background-color: var(--v-amb);
+            color: var(--v-ink);
             border-radius: 8px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
             padding: 18px 36px 18px 20px;
@@ -422,12 +422,12 @@
             gap: 16px;
             font-family: 'Inter', sans-serif;
             animation: slideInRight 0.3s ease-out;
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--v-am);
         }
 
         .popup-icon-container {
             font-size: 20px;
-            color: #1e293b;
+            color: var(--v-am);
             margin-top: 2px;
         }
 
@@ -441,7 +441,7 @@
             font-weight: 700;
             font-size: 14px;
             margin: 0;
-            color: #0f172a;
+            color: var(--v-ink);
         }
 
         .popup-text {
@@ -459,7 +459,7 @@
             border: none;
             cursor: pointer;
             font-size: 16px;
-            color: #475569;
+            color: var(--v-mut);
             padding: 0;
             display: flex;
             align-items: center;
@@ -468,7 +468,7 @@
         }
 
         .popup-close-btn:hover {
-            color: #0f172a;
+            color: var(--v-ink);
         }
 
         @@keyframes slideInRight {
@@ -848,7 +848,7 @@
                             `,
                             showCloseButton: true,
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     })
                     .fail(function () {
@@ -857,7 +857,7 @@
                             title: brandName,
                             text: 'Bu üreticiye ait adres bilgisi bulunmamaktadır.',
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     });
             });
@@ -907,7 +907,7 @@
                     `,
                     showCloseButton: true,
                     confirmButtonText: 'Kapat',
-                    confirmButtonColor: '#0054A6'
+                    confirmButtonColor: '#128058'
                 });
             });
             
@@ -939,7 +939,7 @@
                             `,
                             showCloseButton: true,
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     })
                     .fail(function () {
@@ -948,7 +948,7 @@
                             title: 'Orijinal Parça Bilgisi',
                             text: 'Bu ürüne ait orijinal parça referans bilgisi bulunamadı.',
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     });
             });

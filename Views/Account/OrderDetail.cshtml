@@ -378,7 +378,7 @@
         left: 10%;
         right: 10%;
         height: 4px;
-        background-color: #e2e8f0;
+        background-color: var(--v-ln);
         z-index: 0;
     }
     .stepper-item {
@@ -388,25 +388,25 @@
     .step-counter {
         width: 48px;
         height: 48px;
-        background-color: #f1f5f9;
-        color: #64748b;
+        background-color: var(--v-bg);
+        color: var(--v-mut);
         font-size: 1.15rem;
-        border: 3px solid #ffffff;
+        border: 3px solid var(--v-sf);
         box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         transition: all 0.3s ease;
     }
     .stepper-item.completed .step-counter {
-        background-color: #15803d;
+        background-color: var(--v-gr);
         color: #ffffff;
     }
     .stepper-item.active .step-counter {
-        background-color: #0054A6;
+        background-color: var(--v-nv);
         color: #ffffff;
         transform: scale(1.1);
-        box-shadow: 0 4px 12px rgba(0,84,166,0.3);
+        box-shadow: 0 4px 12px rgba(11,37,69,0.3);
     }
     .hover-primary:hover {
-        color: #0054A6 !important;
+        color: var(--v-gr) !important;
     }
     .hover-elevate {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
