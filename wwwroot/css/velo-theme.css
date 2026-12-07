@@ -2114,3 +2114,18 @@ body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-
 .velo-nv .velo-nav-item > i { display: none; }
 .velo-nv .dropdown-toggle::after { display: none; }
 .velo-nv .navbar-nav { gap: 2px; }
+
+/* ===== Faz 11: Banner CTA / kod / marka kartı (portal .r2 .bcta .bsoon .bbp) ===== */
+.vh-hero-desc { margin: 0 0 14px; }
+.vh-hero-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; color: rgba(255,255,255,.8); }
+.vh-bcta { background: #fff; color: #0B2545; padding: 11px 22px; border-radius: 9px; font-weight: 700; }
+.vh-hero-slide:hover .vh-bcta { background: #E6ECF4; }
+.vh-hero-row code { background: rgba(255,255,255,.18); color: #fff; padding: 4px 11px; border-radius: 6px; font-weight: 700; }
+.vh-bsoon { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 99px; background: rgba(141,198,63,.18); border: 1px solid #8DC63F; color: #B9E36E; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.vh-bsoon::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8DC63F; }
+.vh-bbp { position: absolute; right: 72px; top: 50%; width: 300px; height: 150px; border-radius: 20px; background: #fff; display: grid; place-items: center; box-shadow: 0 22px 44px -18px rgba(0,0,0,.55); transform: translateY(-50%) translateX(70px) scale(.9); opacity: 0; transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .15s, opacity .8s ease .2s; }
+.vh-hero-slide.active .vh-bbp { transform: translateY(-50%); opacity: 1; }
+.vh-bbp img { display: block; width: 240px; height: 100px; object-fit: contain; }
+.vh-bwm { font: 600 44px/1 'Outfit', sans-serif; color: #0B2545; letter-spacing: -.02em; }
+.vh-bwm b { color: #128058; font-weight: 800; }
+@media (max-width: 700px) { .vh-bbp { display: none; } .vh-hero-row { font-size: 13px; } }

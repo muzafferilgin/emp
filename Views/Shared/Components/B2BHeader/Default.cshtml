@@ -58,6 +58,13 @@
                 <span>@Model.CurrentBalance.ToString("N2") @Model.Currency</span>
             </button>
 
+            <!-- Favoriler (tarayıcıda saklanır) -->
+            <button type="button" class="velo-bt" id="veloFavBtn" title="Favorilerim">
+                <i class="fas fa-heart"></i>
+                <span class="d-none d-xxl-inline">Favoriler</span>
+                <span class="velo-badge" id="veloFavN">0</span>
+            </button>
+
             <!-- Bildirimler / Duyurular -->
             <div class="dropdown">
                 <button class="velo-bt" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Duyurular ve Bildirimler">
@@ -291,3 +298,35 @@
         </div>
     </div>
 </nav>
+
+<script>
+(function () {
+    var K = 'velo_favs';
+    function get() { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return []; } }
+    function save(a) { try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) { } }
+    function paint() {
+        var f = get(), n = document.getElementById('veloFavN');
+        if (n) { n.textContent = f.length; n.style.display = f.length ? '' : 'none'; }
+        document.querySelectorAll('.vh-pcard-fav[data-code]').forEach(function (b) { b.classList.toggle('liked', f.indexOf(b.getAttribute('data-code')) > -1); });
+    }
+    window.veloFav = {
+        has: function (c) { return get().indexOf(c) > -1; },
+        toggle: function (c) { var a = get(), i = a.indexOf(c); if (i > -1) a.splice(i, 1); else a.push(c); save(a); paint(); },
+        paint: paint
+    };
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.vh-pcard-fav[data-code]');
+        if (b) { e.preventDefault(); e.stopPropagation(); veloFav.toggle(b.getAttribute('data-code')); }
+    }, true);
+    document.addEventListener('DOMContentLoaded', function () {
+        paint();
+        var fb = document.getElementById('veloFavBtn');
+        if (fb) fb.addEventListener('click', function () {
+            var f = get();
+            var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+            var html = f.length ? '<div style="text-align:left">' + f.map(function (c) { return '<a href="/Home/Search?query=' + encodeURIComponent(c) + '" class="font-monospace" style="display:block;padding:8px 4px;border-bottom:1px solid var(--v-ln);color:var(--v-nv);text-decoration:none">' + esc(c) + '</a>'; }).join('') + '</div>' : 'Henüz favori ürününüz yok. Kartlardaki kalp simgesine dokunarak ekleyin.';
+            if (window.Swal) Swal.fire({ title: 'Favorilerim', html: html, confirmButtonColor: '#128058', confirmButtonText: 'Kapat' });
+        });
+    });
+})();
+</script>
