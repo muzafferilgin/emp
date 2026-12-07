@@ -437,7 +437,7 @@
                                             <td>
                                                 @if (!string.IsNullOrWhiteSpace(brandSlug))
                                                 {
-                                                    <img src="/img/logos/@(brandSlug).png" alt="@item.BrandName" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" onerror="if(!this.dataset.triedSvg){this.dataset.triedSvg='1';this.src='/img/logos/@(brandSlug).svg';}else{this.style.display='none';}" />
+                                                    <img src="/img/logos/@(brandSlug).png" alt="@item.BrandName" class="vh-tbl-blogo" onerror="if(!this.dataset.triedSvg){this.dataset.triedSvg='1';this.src='/img/logos/@(brandSlug).svg';}else{this.style.display='none';}" />
                                                 }
                                                 <div class="small fw-semibold" style="color: var(--v-ink);">@(string.IsNullOrWhiteSpace(item.BrandName) ? "LOKAL" : item.BrandName)</div>
                                             </td>

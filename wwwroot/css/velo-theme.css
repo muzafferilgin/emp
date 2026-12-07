@@ -2153,3 +2153,8 @@ body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-
 .vh-seg button, .vh-seg .btn { height: 34px; padding: 0 14px; border: 0 !important; border-radius: 0 !important; background: var(--v-sf); color: var(--v-ink); font-weight: 700; font-size: 13px; cursor: pointer; }
 .vh-seg button.on, .vh-seg .btn-accent { background: var(--v-nv) !important; color: #fff !important; }
 .velo-toolbar b { font-weight: 800; }
+
+/* Marka logoları: yüklenen görsel ne olursa olsun sabit kutu (genişlik x yükseklik) */
+img.vh-tbl-blogo { display: block; width: 84px; height: 28px; max-width: none; object-fit: contain; object-position: left center; margin-bottom: 3px; }
+img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: contain; object-position: right center; }
+.vh-brands-row img, .vh-brand-tile img { object-fit: contain; }
