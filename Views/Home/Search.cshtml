@@ -149,33 +149,21 @@
                     </span>
                 </div>
 
-                <!-- Layout Options switches (Pure JS controllers) -->
-                <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <!-- Görünüm: Liste / Tablo -->
-                    <div class="d-flex align-items-center gap-1">
-                        <span class="small fw-bold text-muted" style="font-size: 12px;">Görünüm:</span>
-                        <div class="join">
-                            <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item">Kart</button>
-                            <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item">Tablo</button>
-                        </div>
+                <!-- Görünüm anahtarları (portal: KDV hariç/dahil + Kart/Tablo) -->
+                <div class="d-flex align-items-center gap-2 flex-wrap vh-tb-right">
+                    <div class="vh-seg" role="group" aria-label="Fiyat gösterimi">
+                        <button type="button" id="vh-vat-haric">KDV hariç</button>
+                        <button type="button" id="vh-vat-dahil" class="on">KDV dahil</button>
                     </div>
-
-                    <!-- İskonto: Açık / Kapalı -->
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="small fw-bold text-muted" style="font-size: 12px;">İskonto:</span>
-                        <div class="form-check form-switch mb-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-discount-view" checked>
-                            <span class="badge badge-outline badge-xs text-success border-success" id="discount-badge-status-text">Açık</span>
-                        </div>
+                    <div class="vh-seg join" role="group" aria-label="Görünüm">
+                        <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item">Kart</button>
+                        <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item">Tablo</button>
                     </div>
-
-                    <!-- Net Fiyat: KDV Dahil / Hariç -->
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="small fw-bold text-muted" style="font-size: 12px;">Net Fiyat:</span>
-                        <div class="form-check form-switch mb-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-vat-view" checked>
-                            <span class="badge badge-outline badge-xs text-primary border-primary" id="vat-badge-status-text">KDV Dahil</span>
-                        </div>
+                    <div class="d-none">
+                        <input class="form-check-input" type="checkbox" id="toggle-discount-view" checked>
+                        <span id="discount-badge-status-text">Açık</span>
+                        <input class="form-check-input" type="checkbox" id="toggle-vat-view" checked>
+                        <span id="vat-badge-status-text">KDV Dahil</span>
                     </div>
                 </div>
             </div>
@@ -314,8 +302,8 @@
                                                 }
                                             </span>
                                         </div>
-                                        <div class="vh-pr-row main"><span class="text-muted">KDV hariç</span><strong class="price-val-display-haric">@item.Price.DiscountedPrice.ToString("N2") @item.Price.Currency</strong></div>
-                                        <div class="vh-pr-row"><span class="text-muted">KDV dahil</span><span class="fw-bold price-val-display-dahil" style="color:var(--v-ink);">@item.Price.FinalTotalPrice.ToString("N2") @item.Price.Currency</span></div>
+                                        <div class="vh-pr-row main"><span class="text-muted">KDV hariç</span><strong>@item.Price.DiscountedPrice.ToString("N2") @item.Price.Currency</strong></div>
+                                        <div class="vh-pr-row"><span class="text-muted">KDV dahil</span><span class="fw-bold" style="color:var(--v-ink);">@item.Price.FinalTotalPrice.ToString("N2") @item.Price.Currency</span></div>
                                     </div>
                                     <div class="vh-pcard-foot">
                                         <div class="velo-qty-join">
@@ -886,6 +874,12 @@
             });
 
             // 3. Net Fiyat (KDV Dahil / KDV Hariç) Toggle
+            $("#vh-vat-haric, #vh-vat-dahil").click(function() {
+                var dahil = this.id === "vh-vat-dahil";
+                $("#vh-vat-dahil").toggleClass("on", dahil);
+                $("#vh-vat-haric").toggleClass("on", !dahil);
+                $("#toggle-vat-view").prop("checked", dahil).trigger("change");
+            });
             $("#toggle-vat-view").change(function() {
                 var isChecked = $(this).is(":checked");
                 if (isChecked) {
