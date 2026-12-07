@@ -7,57 +7,28 @@
     const decimal FreeShippingThreshold = 1500m;
 }
 
-<div class="velo-wrap mt-3 mb-5">
-    <!-- VELO B2B HERO HEADER -->
-    <div class="velo-hero">
-        <div class="velo-hero-bc">
-            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
-            <span>›</span>
-            <span class="text-white fw-semibold">Sepetim</span>
-        </div>
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                    <h1 class="mb-0"><i class="fas fa-shopping-bag me-2" style="color: #5CE1A8;"></i>Alışveriş Sepetim</h1>
-                    <span class="badge rounded-pill px-3 py-1.5" style="background: rgba(255,255,255,0.16); color: #fff; font-size: 13px; font-weight: 700;" id="cart-item-badge">
-                        @Model.Sum(i => i.Quantity ?? 0) Ürün
-                    </span>
-                </div>
-                <p class="velo-hero-sub mb-0">B2B iskonto oranlarınız ve güncel depo stokları otomatik olarak hesaplanır.</p>
-            </div>
-            @if (Model.Any())
-            {
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(200,16,46,0.22); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;" onclick="confirmClearCart()">
-                        <i class="fas fa-trash-alt me-1.5"></i> Sepeti Temizle
-                    </button>
-                    <a href="/" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
-                        <i class="fas fa-arrow-left me-1.5"></i> Alışverişe Devam Et
-                    </a>
-                </div>
-            }
-        </div>
+<div class="velo-wrap vh-ck mt-3 mb-5">
+    <a href="/Home/Search" class="vh-ck-back">← Alışverişe devam et</a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <h1 class="vh-ck-h1 mb-0">Sepetim</h1>
+        <span class="vh-ck-count" id="cart-item-badge">@Model.Sum(i => i.Quantity ?? 0) Ürün</span>
+    </div>
+
+    <div class="vh-ck-stp">
+        <div class="on"><i>1</i>Sepetim</div>
+        <div><i>2</i>Teslimat ve ödeme</div>
+        <div><i>3</i>Sipariş onayı</div>
     </div>
 
     <!-- BOŞ SEPET GÖRÜNÜMÜ -->
     <div id="empty-cart-container" class="@(Model.Any() ? "d-none" : "")">
-        <div class="velo-filter-card text-center py-5 px-3">
-            <div class="py-4">
-                <div class="empty-cart-icon-box mx-auto mb-4 d-flex align-items-center justify-content-center" style="width: 84px; height: 84px; border-radius: 50%; background: var(--v-bg); border: 1px solid var(--v-ln);">
-                    <i class="fas fa-shopping-cart fa-2x" style="color: var(--v-mut);"></i>
-                </div>
-                <h3 class="fw-bold mb-2" style="color: var(--v-ink);">Sepetinizde Ürün Bulunmuyor</h3>
-                <p class="text-muted mx-auto mb-4" style="max-width: 480px;">
-                    Aradığınız yedek parçayı OE numarası, parça kodu veya araç markanıza göre anında bulup sepetinize ekleyebilirsiniz.
-                </p>
-                <div class="d-flex justify-content-center flex-wrap gap-2">
-                    <a href="/" class="velo-btn-add text-decoration-none px-4" style="height: 42px;">
-                        <i class="fas fa-search"></i> Parça Aramaya Başla
-                    </a>
-                    <a href="/Home/Search?query=" class="velo-btn-detail px-4" style="height: 42px;">
-                        <i class="fas fa-th-large"></i> Kataloğu İncele
-                    </a>
-                </div>
+        <div class="vh-ck-box text-center py-5 px-3 mt-3">
+            <div class="vh-ck-empty-ico mx-auto mb-3"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20a1 1 0 100-2 1 1 0 000 2zM18 20a1 1 0 100-2 1 1 0 000 2z"/></svg></div>
+            <h3 class="fw-bold mb-2" style="color: var(--v-ink);">Sepetin boş</h3>
+            <p class="mx-auto mb-4" style="max-width: 460px; color: var(--v-mut);">Parça ekleyerek başla. OE numarası, parça kodu veya araç bilgisiyle arama yapabilirsin.</p>
+            <div class="d-flex justify-content-center flex-wrap gap-2">
+                <a href="/Home/Search" class="vh-ck-go vh-ck-inline">Ürün aramaya başla</a>
+                <a href="/" class="vh-ck-go vh-ck-o2 vh-ck-inline">Ana sayfa</a>
             </div>
         </div>
     </div>
@@ -65,269 +36,140 @@
     <!-- DOLU SEPET GÖRÜNÜMÜ -->
     @if (Model.Any())
     {
-        <div id="full-cart-container" class="row g-4">
-            <!-- SOL KOLON: ÜRÜN LİSTESİ -->
-            <div class="col-lg-8">
-                <!-- Ücretsiz Kargo İlerleme Çubuğu -->
-                @{
-                    foreach (var item in Model)
-                    {
-                        var itemNet = (item.UnitPrice ?? 0) * (item.Quantity ?? 0);
-                        var itemVat = itemNet * ((item.TaxRate ?? 0) / 100);
-                        subTotal += itemNet;
-                        totalTax += itemVat;
-                        totalQuantity += item.Quantity ?? 0;
-                    }
-                    decimal initialGrandTotal = subTotal + totalTax;
-                    decimal remainingFreeShipping = Math.Max(0, FreeShippingThreshold - initialGrandTotal);
-                    int progressPercent = Math.Min(100, (int)((initialGrandTotal / FreeShippingThreshold) * 100));
-                }
-
-                <div class="velo-filter-card p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2 text-sm">
-                        <span class="fw-semibold d-flex align-items-center gap-2" style="color: var(--v-ink);">
-                            <i class="fas fa-truck" style="color: var(--v-gr);"></i>
-                            <span id="free-shipping-text">
-                                @if (initialGrandTotal >= FreeShippingThreshold)
-                                {
-                                    <span class="fw-bold" style="color: var(--v-gr);">Tebrikler! Siparişinizde Kargo ÜCRETSİZ!</span>
-                                }
-                                else
-                                {
-                                    <span>Ücretsiz kargo fırsatına kalan: <strong style="color: var(--v-gr);" id="free-shipping-remaining">@remainingFreeShipping.ToString("N2") TL</strong></span>
-                                }
-                            </span>
+        foreach (var item in Model)
+        {
+            var itemNet = (item.UnitPrice ?? 0) * (item.Quantity ?? 0);
+            var itemVat = itemNet * ((item.TaxRate ?? 0) / 100);
+            subTotal += itemNet;
+            totalTax += itemVat;
+            totalQuantity += item.Quantity ?? 0;
+        }
+        decimal initialGrandTotal = subTotal + totalTax;
+        decimal remainingFreeShipping = Math.Max(0, FreeShippingThreshold - initialGrandTotal);
+        int progressPercent = Math.Min(100, (int)((initialGrandTotal / FreeShippingThreshold) * 100));
+        <div id="full-cart-container" class="vh-ck-grid">
+            <!-- SOL KOLON -->
+            <div class="vh-ck-main">
+                <div class="vh-ck-box vh-ck-ship">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+                        <span class="fw-semibold" id="free-shipping-text">
+                            @if (initialGrandTotal >= FreeShippingThreshold)
+                            {
+                                <span class="fw-bold" style="color: var(--v-gr);">Tebrikler! Siparişinde kargo ücretsiz.</span>
+                            }
+                            else
+                            {
+                                <span>Ücretsiz kargoya kalan: <strong style="color: var(--v-gr);" id="free-shipping-remaining">@remainingFreeShipping.ToString("N2") TL</strong></span>
+                            }
                         </span>
-                        <span class="small text-muted" id="free-shipping-threshold-info">1.500 TL üzeri kargo bedava</span>
+                        <span class="small" style="color: var(--v-mut);" id="free-shipping-threshold-info">1.500 TL üzeri kargo ücretsiz</span>
                     </div>
-                    <div class="progress" style="height: 8px; border-radius: 999px; background: var(--v-bg);">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated"
-                             id="free-shipping-progress"
-                             role="progressbar"
-                             style="width: @progressPercent%; background-color: var(--v-gr);"
-                             aria-valuenow="@progressPercent"
-                             aria-valuemin="0"
-                             aria-valuemax="100"></div>
-                    </div>
+                    <div class="vh-ck-bar"><div id="free-shipping-progress" role="progressbar" style="width: @progressPercent%;" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100"></div></div>
                 </div>
 
-                <!-- Sepet Tablosu -->
-                <div class="velo-filter-card mb-3">
-                    <div class="velo-filter-head">
-                        <span><i class="fas fa-boxes me-2" style="color: var(--v-gr);"></i>Sepetteki Parçalar (<span id="cart-item-count-text">@Model.Count()</span> Kalem)</span>
-                        <span class="small text-muted fw-normal">Birim Fiyatlara B2B İndirimleri Dahildir</span>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" id="cart-items-table">
-                            <thead style="background: var(--v-bg); font-size: 12px; text-transform: uppercase;">
-                                <tr class="text-muted">
-                                    <th scope="col" class="ps-3 py-2.5" style="min-width: 250px;">Ürün Bilgisi</th>
-                                    <th scope="col" class="text-center py-2.5" style="width: 140px;">Miktar</th>
-                                    <th scope="col" class="text-end py-2.5" style="width: 120px;">Birim (Net)</th>
-                                    <th scope="col" class="text-end py-2.5" style="width: 80px;">KDV</th>
-                                    <th scope="col" class="text-end py-2.5" style="width: 130px;">Toplam</th>
-                                    <th scope="col" class="text-center py-2.5" style="width: 50px;"></th>
+                <div class="vh-ck-tw">
+                    <table id="cart-items-table" class="vh-ck-table">
+                        <thead>
+                            <tr>
+                                <th>Ürün</th>
+                                <th>Birim fiyat <small>(KDV hariç)</small></th>
+                                <th>Adet</th>
+                                <th class="text-end">Tutar <small>(KDV dahil)</small></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var lineSubtotal = (item.UnitPrice ?? 0) * (item.Quantity ?? 0);
+                                var lineTax = lineSubtotal * ((item.TaxRate ?? 0) / 100);
+                                var lineTotal = lineSubtotal + lineTax;
+                                int stock = item.Product?.QuantityInStock ?? 0;
+                                var pname = item.Product?.ProductName ?? "Ürün";
+                                <tr id="cart-row-@item.CartItemId" class="cart-item-row">
+                                    <td class="vh-c1">
+                                        <div class="vh-ck-ci">
+                                            <span class="vh-ck-th" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10l11-6 11 6v12l-11 6-11-6zM5 10l11 6 11-6M16 16v12"/></svg></span>
+                                            <div>
+                                                <div class="vh-ck-pn">@(item.Product?.BrandName ?? "Genel") · <span class="font-monospace">@(item.Product?.ProductNumber ?? item.ProductKey)</span></div>
+                                                <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="vh-ck-name">@(item.Product?.ProductName ?? "Ürün Adı Belirtilmemiş")</a>
+                                                <div class="vh-ck-bgs">
+                                                    @if (stock > 0)
+                                                    {
+                                                        <span class="vh-ck-bg ok">Stokta · @stock adet</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="vh-ck-bg bad">Tükendi</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="vh-c2" data-l="Birim fiyat">
+                                        <b>@item.UnitPrice?.ToString("N2") @item.Currency</b>
+                                        <span class="vh-ck-alt">%@item.TaxRate?.ToString("N0") KDV</span>
+                                    </td>
+                                    <td class="vh-c3">
+                                        <div class="velo-qty-join vh-ck-q">
+                                            <button type="button" class="btn-cart-dec" onclick="updateCartItemQty(@item.CartItemId, -1)" aria-label="Azalt">−</button>
+                                            <input type="number" id="qty-input-@item.CartItemId" value="@item.Quantity" min="1" max="@(stock > 0 ? stock : 999)" class="cart-qty-input" onchange="onQtyDirectChange(@item.CartItemId, this.value, @stock)" aria-label="Adet" />
+                                            <button type="button" class="btn-cart-inc" onclick="updateCartItemQty(@item.CartItemId, 1)" aria-label="Artır">+</button>
+                                        </div>
+                                    </td>
+                                    <td class="vh-c4 text-end" data-l="Tutar">
+                                        <b id="line-total-@item.CartItemId">@lineTotal.ToString("N2") @item.Currency</b>
+                                    </td>
+                                    <td class="vh-c5">
+                                        <button type="button" class="vh-ck-kx" onclick="removeCartItem(@item.CartItemId, '@(item.Product?.ProductName ?? "Ürün")')" title="Sepetten kaldır" aria-label="Kaldır">×</button>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Model)
-                                {
-                                    var lineSubtotal = (item.UnitPrice ?? 0) * (item.Quantity ?? 0);
-                                    var lineTax = lineSubtotal * ((item.TaxRate ?? 0) / 100);
-                                    var lineTotal = lineSubtotal + lineTax;
-                                    int stock = item.Product?.QuantityInStock ?? 0;
+                            }
+                        </tbody>
+                    </table>
+                </div>
 
-                                    <tr id="cart-row-@item.CartItemId" class="cart-item-row position-relative">
-                                        <!-- Ürün Bilgisi -->
-                                        <td class="ps-3 py-3">
-                                            <div class="d-flex align-items-start gap-3">
-                                                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: var(--v-bg); border: 1px solid var(--v-ln);">
-                                                    <i class="fas fa-cogs" style="color: var(--v-mut); font-size: 18px;"></i>
-                                                </div>
-                                                <div>
-                                                    <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="fw-bold text-decoration-none mb-1 d-block lh-sm" style="font-size: 14px; color: var(--v-ink);">
-                                                        @(item.Product?.ProductName ?? "Ürün Adı Belirtilmemiş")
-                                                    </a>
-                                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1" style="font-size: 12px;">
-                                                        <span class="velo-brand-pill" style="font-size: 10px;">@(item.Product?.BrandName ?? "Genel")</span>
-                                                        <span class="text-muted">Ref: <strong class="font-monospace" style="color: var(--v-ink);">@(item.Product?.ProductNumber ?? item.ProductKey)</strong></span>
-                                                    </div>
-                                                    <div style="font-size: 11.5px;">
-                                                        @if (stock > 0)
-                                                        {
-                                                            <span class="velo-stock-ok"><i class="fas fa-check-circle me-1"></i>Stokta var (@stock adet)</span>
-                                                        }
-                                                        else
-                                                        {
-                                                            <span class="velo-stock-no"><i class="fas fa-times-circle me-1"></i>Tükendi</span>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        <!-- Miktar Stepper -->
-                                        <td class="text-center">
-                                            <div class="velo-qty-join" style="height: 34px;">
-                                                <button type="button"
-                                                        class="btn-cart-dec"
-                                                        onclick="updateCartItemQty(@item.CartItemId, -1)"
-                                                        title="1 Azalt">
-                                                    −
-                                                </button>
-                                                <input type="number"
-                                                       id="qty-input-@item.CartItemId"
-                                                       value="@item.Quantity"
-                                                       min="1"
-                                                       max="@(stock > 0 ? stock : 999)"
-                                                       class="cart-qty-input"
-                                                       style="width: 44px;"
-                                                       onchange="onQtyDirectChange(@item.CartItemId, this.value, @stock)" />
-                                                <button type="button"
-                                                        class="btn-cart-inc"
-                                                        onclick="updateCartItemQty(@item.CartItemId, 1)"
-                                                        title="1 Arttır">
-                                                    +
-                                                </button>
-                                            </div>
-                                        </td>
-
-                                        <!-- Net Birim Fiyat -->
-                                        <td class="text-end fw-semibold text-muted" style="font-size: 13.5px;">
-                                            @item.UnitPrice?.ToString("N2") @item.Currency
-                                        </td>
-
-                                        <!-- KDV -->
-                                        <td class="text-end text-muted small">
-                                            %@item.TaxRate?.ToString("N0")
-                                        </td>
-
-                                        <!-- Satır Toplamı (KDV Dahil) -->
-                                        <td class="text-end fw-bold" style="font-size: 14.5px; color: var(--v-gr);" id="line-total-@item.CartItemId">
-                                            @lineTotal.ToString("N2") @item.Currency
-                                        </td>
-
-                                        <!-- Sil Butonu -->
-                                        <td class="text-center">
-                                            <button type="button"
-                                                    class="btn btn-link text-danger p-1 text-decoration-none border-0"
-                                                    onclick="removeCartItem(@item.CartItemId, '@(item.Product?.ProductName ?? "Ürün")')"
-                                                    title="Ürünü Sepetten Kaldır">
-                                                <i class="far fa-trash-alt"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                <div class="vh-ck-box">
+                    <b>Kampanya kodu</b>
+                    <div class="d-flex gap-2 mt-2">
+                        <input type="text" id="coupon-input" class="vh-ck-fld" placeholder="Örnek: KIS" aria-label="Kampanya kodu" />
+                        <button type="button" class="vh-ck-apply" onclick="applyCoupon()">Uygula</button>
                     </div>
                 </div>
 
-                <!-- Güven ve Teslimat Notları -->
-                <div class="row g-3 mt-1">
-                    <div class="col-sm-4">
-                        <div class="velo-filter-card p-3 mb-0 d-flex align-items-center gap-3">
-                            <i class="fas fa-shield-alt fa-lg" style="color: var(--v-nv);"></i>
-                            <div>
-                                <div class="fw-bold small" style="color: var(--v-ink);">256-Bit SSL Güvenlik</div>
-                                <div class="text-muted" style="font-size: 12px;">Ödemeleriniz şifrelenir</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="velo-filter-card p-3 mb-0 d-flex align-items-center gap-3">
-                            <i class="fas fa-truck-fast fa-lg" style="color: var(--v-gr);"></i>
-                            <div>
-                                <div class="fw-bold small" style="color: var(--v-ink);">Hızlı Sevkiyat</div>
-                                <div class="text-muted" style="font-size: 12px;">Aynı gün kargoya teslim</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="velo-filter-card p-3 mb-0 d-flex align-items-center gap-3">
-                            <i class="fas fa-check-circle fa-lg" style="color: var(--v-gr);"></i>
-                            <div>
-                                <div class="fw-bold small" style="color: var(--v-ink);">%100 Orijinal / Garantili</div>
-                                <div class="text-muted" style="font-size: 12px;">B2B Distribütör güvencesi</div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="vh-ck-actions">
+                    <button type="button" class="vh-ck-bkx vh-ck-rd" onclick="confirmClearCart()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sepeti temizle
+                    </button>
                 </div>
             </div>
 
-            <!-- SAĞ KOLON: SİPARİŞ ÖZETİ (STICKY) -->
-            <div class="col-lg-4">
-                <div class="velo-filter-card sticky-top mb-0" style="top: 85px;">
-                    <div class="velo-filter-head" style="background: var(--v-nv); color: #fff; border-bottom: 0;">
-                        <span><i class="fas fa-receipt me-2" style="color: #5CE1A8;"></i>Sipariş Özeti</span>
-                    </div>
-                    <div class="p-4">
-                        <!-- Ara Toplam -->
-                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-muted">
-                            <span>Ara Toplam (Net):</span>
-                            <span class="fw-semibold" style="color: var(--v-ink);" id="summary-subtotal">@subTotal.ToString("N2") TL</span>
-                        </div>
-
-                        <!-- KDV -->
-                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-muted">
-                            <span>KDV Toplamı:</span>
-                            <span class="fw-semibold" style="color: var(--v-ink);" id="summary-tax">@totalTax.ToString("N2") TL</span>
-                        </div>
-
-                        <!-- Kargo Bedeli -->
-                        <div class="d-flex justify-content-between align-items-center mb-3 text-muted">
-                            <span>Kargo:</span>
-                            <span id="summary-shipping">
-                                @if (initialGrandTotal >= FreeShippingThreshold)
-                                {
-                                    <span class="velo-stock-ok">ÜCRETSİZ</span>
-                                }
-                                else
-                                {
-                                    <span class="small text-muted">Teslimatta / Standart</span>
-                                }
-                            </span>
-                        </div>
-
-                        <!-- Kupon Kodu Alanı -->
-                        <div class="input-group mb-3">
-                            <input type="text" id="coupon-input" class="form-control form-control-sm" placeholder="İndirim / Kupon Kodu" />
-                            <button class="btn btn-sm fw-semibold" style="background: var(--v-nv); color: #fff;" type="button" onclick="applyCoupon()">
-                                Uygula
-                            </button>
-                        </div>
-
-                        <hr style="border-color: var(--v-ln);">
-
-                        <!-- GENEL TOPLAM -->
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div>
-                                <span class="fw-bold d-block m-0" style="color: var(--v-ink); font-size: 15px;">Ödenecek Tutar</span>
-                                <span class="text-muted" style="font-size: 12px;">(KDV Dahil)</span>
-                            </div>
-                            <span class="velo-price-main" style="font-size: 24px; color: var(--v-gr);" id="summary-grand-total">
-                                @initialGrandTotal.ToString("N2") TL
-                            </span>
-                        </div>
-
-                        <!-- AKSİYON BUTONLARI -->
-                        <div class="d-grid gap-2">
-                            <a href="/Checkout" class="velo-btn-add justify-content-center text-decoration-none" style="height: 46px; font-size: 15px;">
-                                <i class="fas fa-credit-card"></i> Siparişi Tamamla
-                            </a>
-                            <a href="/" class="velo-btn-detail justify-content-center" style="height: 40px;">
-                                <i class="fas fa-search"></i> Başka Parça Ara
-                            </a>
-                        </div>
-                    </div>
-                    <div class="py-3 text-center" style="background: var(--v-bg); border-top: 1px solid var(--v-ln);">
-                        <span class="text-muted small d-flex align-items-center justify-content-center gap-1.5">
-                            <i class="fas fa-lock" style="color: var(--v-gr);"></i> Güvenli SSL ödeme altyapısıyla korunmaktadır.
-                        </span>
-                    </div>
+            <!-- SAĞ KOLON: SİPARİŞ ÖZETİ -->
+            <aside class="vh-ck-sm vh-ck-box">
+                <h2>Sipariş özeti</h2>
+                <div class="vh-ck-sr"><span>Ara toplam (KDV hariç)</span><span id="summary-subtotal">@subTotal.ToString("N2") TL</span></div>
+                <div class="vh-ck-sr"><span>KDV</span><span id="summary-tax">@totalTax.ToString("N2") TL</span></div>
+                <div class="vh-ck-sr"><span>Kargo</span>
+                    <span id="summary-shipping">
+                        @if (initialGrandTotal >= FreeShippingThreshold)
+                        {
+                            <span class="vh-ck-free">Ücretsiz</span>
+                        }
+                        else
+                        {
+                            <span class="small" style="color: var(--v-mut);">Teslimatta / Standart</span>
+                        }
+                    </span>
                 </div>
-            </div>
+                <div class="vh-ck-sr vh-ck-tt"><span>Ödenecek tutar <small>(KDV dahil)</small></span><span id="summary-grand-total">@initialGrandTotal.ToString("N2") TL</span></div>
+                <a href="/Checkout" class="vh-ck-go">Teslimat ve ödemeye geç</a>
+                <a href="/Home/Search" class="vh-ck-go vh-ck-o2">Başka parça ara</a>
+                <ul class="vh-ck-trust">
+                    <li>256-bit SSL ile güvenli ödeme</li>
+                    <li>Aynı gün kargoya teslim</li>
+                    <li>%100 orijinal ürün, distribütör güvencesi</li>
+                </ul>
+            </aside>
         </div>
     }
 </div>
