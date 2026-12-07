@@ -297,41 +297,94 @@
         </div>
         <div class="vh-brands-row">
             @{
-                var featuredBrands = new (string Name, string File, string Query)[] {
-                    ("Zimmermann", "zimmermann.png", "Zimmermann"),
-                    ("Motul", "motul.png", "Motul"),
-                    ("Febi", "febi.svg", "Febi"),
-                    ("Mahle", "mahle.png", "Mahle"),
-                    ("Hengst", "hengst.png", "Hengst"),
-                    ("Purflux", "purflux.png", "Purflux"),
-                    ("Donaldson", "donaldson.png", "Donaldson"),
-                    ("Hifi Filter", "hifi-filter.png", "Hifi"),
-                    ("Parker", "parker.png", "Parker"),
-                    ("Mobil", "mobil.png", "Mobil"),
-                    ("Liqui Moly", "liqui-moly.png", "Liqui Moly"),
-                    ("Bosch", "bosch.png", "Bosch"),
-                    ("Brembo", "brembo.png", "Brembo"),
-                    ("Mann", "mann.svg", "Mann"),
-                    ("TRW", "trw.png", "TRW"),
-                    ("Valeo", "valeo.svg", "Valeo"),
-                    ("SKF", "skf.svg", "SKF"),
-                    ("INA", "ina.png", "INA"),
-                    ("LuK", "luk.png", "LuK"),
-                    ("Gates", "gates.png", "Gates"),
-                    ("Castrol", "castrol.png", "Castrol"),
-                    ("Filtron", "filtron.png", "Filtron"),
-                    ("Textar", "textar.png", "Textar"),
-                    ("Starline", "starline.png", "Starline")
+                var featuredBrands = new (string Name, string File)[] {
+                    ("Kendi markamız", "neovelo.png"),
+                    ("Bosch", "bosch.png"),
+                    ("Sachs", "sachs.png"),
+                    ("Gates", "gates.png"),
+                    ("Mann", "mann.svg"),
+                    ("TRW", "trw.png"),
+                    ("Castrol", "castrol.png"),
+                    ("Varta", "varta.svg"),
+                    ("Nissens", "nissens.png"),
+                    ("Filtron", "filtron.png"),
+                    ("Mutlu", "mutlu.png"),
+                    ("Monroe", "monroe.png"),
+                    ("Valeo", "valeo.svg"),
+                    ("Brembo", "brembo.png"),
+                    ("ATE", "ate.png"),
+                    ("Textar", "textar.svg"),
+                    ("Starline", "starline.png"),
+                    ("LuK", "luk.png"),
+                    ("INA", "ina.png"),
+                    ("Ferodo", "ferodo.png"),
+                    ("Delphi", "delphi.png"),
+                    ("Zimmermann", "zimmermann.png"),
+                    ("Motul", "motul.png"),
+                    ("Febi", "febi.svg"),
+                    ("Mahle", "mahle.png"),
+                    ("Hengst", "hengst.png"),
+                    ("Purflux", "purflux.png"),
+                    ("Donaldson", "donaldson.png"),
+                    ("Hifi Filter", "hifi-filter.png"),
+                    ("Parker", "parker.png"),
+                    ("Mobil", "mobil.png"),
+                    ("Liqui Moly", "liqui-moly.png"),
+                    ("Victor Reinz", "victor-reinz.png"),
+                    ("Elring", "elring.png"),
+                    ("Ajusa", "ajusa.png"),
+                    ("Nüral", "nural.png"),
+                    ("Goetze", "goetze.png"),
+                    ("Glyco", "glyco.png"),
+                    ("Payen", "payen.png"),
+                    ("AE", "ae.png"),
+                    ("Dayco", "dayco.svg"),
+                    ("SKF", "skf.svg"),
+                    ("Kolbenschmidt", "kolbenschmidt.png"),
+                    ("Pierburg", "pierburg.png"),
+                    ("Lemförder", "lemforder.svg"),
+                    ("FAG", "fag.png"),
+                    ("SNR", "snr.png"),
+                    ("Meyle", "meyle.png"),
+                    ("Bilstein", "bilstein.svg"),
+                    ("KYB", "kyb.png"),
+                    ("Contitech", "contitech.png"),
+                    ("Hella", "hella.png"),
+                    ("Magneti Marelli", "magneti-marelli.png"),
+                    ("TYC", "tyc.png"),
+                    ("Denso", "denso.png"),
+                    ("Exide", ""),
+                    ("Hepu", "hepu.png"),
+                    ("Graf", "graf.png"),
+                    ("Dolz", "dolz.png"),
+                    ("GKN", ""),
+                    ("ZF", "zf.png"),
+                    ("MAPA", "mapa.png"),
+                    ("Garrett", "garrett.svg"),
+                    ("BorgWarner", "borgwarner.png"),
+                    ("Bosal", "bosal.png"),
+                    ("Walker", "walker.png"),
+                    ("NGK", "ngk.svg")
                 };
+                var brandDur = (featuredBrands.Length * 3.2).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "s";
             }
-            <div class="vh-brt">
+            <div class="vh-brt" style="animation-duration:@brandDur">
             @for (int pass = 0; pass < 2; pass++)
             {
                 foreach (var b in featuredBrands)
                 {
-                    <a href="/Home/Search?query=@Uri.EscapeDataString(b.Query)" class="vh-brand-tile" title="@b.Name" @(pass == 1 ? "aria-hidden=true tabindex=-1" : "")>
+                    var isNeo = b.Name == "Kendi markamız";
+                    var qName = isNeo ? "Neovelo" : b.Name;
+                    <a href="/Home/Search?query=@Uri.EscapeDataString(qName)" class="vh-brand-tile@(isNeo ? " vh-brand-neo" : "")" title="@b.Name" @(pass == 1 ? "aria-hidden=true tabindex=-1" : "")>
                         <div class="vh-brand-box">
-                            <img src="/img/logos/@b.File" alt="@(pass == 1 ? "" : b.Name)" loading="lazy" />
+                            @if (string.IsNullOrEmpty(b.File))
+                            {
+                                <i>@b.Name</i>
+                            }
+                            else
+                            {
+                                <img src="/img/logos/@b.File" alt="@(pass == 1 ? "" : b.Name)" loading="lazy" />
+                            }
                         </div>
                         <span>@b.Name</span>
                     </a>

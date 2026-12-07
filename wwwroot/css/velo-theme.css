@@ -3833,3 +3833,18 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-deal-slide .vh-deal-social{display:flex}
 @media(max-width:700px){.vh-deal-price{font-size:22px}.vh-deal-buy{align-items:flex-start;text-align:left}.vh-deal-dots{display:none}}
 @media(prefers-reduced-motion:reduce){.vh-deal-slide{transition:none}}
+
+/* Faz 41: Markalar şeridi - orijinal ölçüler (96x76 kutu, 11px etiket, 8px aralık) ve hız (marka sayısı x 3.2 sn) */
+.vh-brands-row{padding:6px 0 6px}
+.vh-brt{gap:8px;padding-right:8px;animation-duration:214.4s}
+.vh-brand-tile{display:flex;flex-direction:column;align-items:center;gap:8px;width:auto;flex:none;transform:none}
+.vh-brand-tile:hover{transform:none}
+.vh-brand-box{display:flex;align-items:center;justify-content:center;width:96px;height:76px;padding:12px;margin:0;background:#fff;border:1px solid rgba(203,213,225,.7);border-radius:14px;box-shadow:none;transition:transform .3s,border-color .3s,box-shadow .3s}
+.vh-brand-box img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.vh-brand-box i{font:800 10px/1.15 'Source Sans 3',system-ui,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;text-align:center}
+.vh-brand-tile span{font:600 11px/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:.04em;color:var(--v-mut);transition:color .3s;overflow:visible}
+.vh-brand-tile:hover .vh-brand-box{transform:scale(1.13);border-color:var(--v-gr);box-shadow:0 6px 22px -4px rgba(18,128,88,.25)}
+.vh-brand-tile:hover span{color:var(--v-gr)}
+.vh-brand-neo .vh-brand-box{width:200px;padding:8px 14px;border:2px solid var(--v-gr);box-shadow:0 8px 22px -10px rgba(18,128,88,.55)}
+.vh-brand-neo span{color:var(--v-gr);font-weight:800;letter-spacing:.02em}
+.vh-brand-box,.vh-brand-box *{box-sizing:border-box}
