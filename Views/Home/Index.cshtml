@@ -681,6 +681,12 @@
         var txt = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok';
         return '<div class="' + cls + '"><i></i><span>' + label + '</span><b>' + txt + '</b></div>';
     }
+    function hmcWhAll(p) {
+        var names = p.whNames && p.whNames.length ? p.whNames : ['Ankara', 'İstanbul', 'İzmir'];
+        var wh = p.wh || [];
+        if (!wh.length) return '<div class="no"><i></i><span>Depo</span><b>Tanımsız</b></div>';
+        return wh.map(function (st, i) { return hmcWh(names[i] || ('Depo ' + (i + 1)), st); }).join('');
+    }
     function renderCard(p) {
         var q = encodeURIComponent(p.code);
         var code = String(p.code).replace(/"/g, '&quot;');
@@ -688,7 +694,7 @@
         var tag = (p.badges && p.badges.length) ? (p.badges.indexOf('yeni') > -1 ? 'Yeni' : p.badges.indexOf('outlet') > -1 ? 'Outlet' : 'Kampanyalı') : '';
         return '<article class="hmc">'
             + '<div class="hmi" style="--h:' + (HMC_HUE[p.tint] || 215) + '">'
-            + '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + (HMC_ICONS[p.icon] || HMC_ICONS.filter) + '</svg>'
+            + (p.img ? '<img src="' + p.img + '" alt="" style="max-height:80px;max-width:80%;object-fit:contain" onerror="this.onerror=null;this.style.display=\'none\'">' : '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + (HMC_ICONS[p.icon] || HMC_ICONS.filter) + '</svg>')
             + '<button type="button" class="fv' + (liked ? ' on' : '') + '" data-code="' + code + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Favori" title="Favori"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button>'
             + (tag ? '<span class="hmtg"><span class="ukg y">' + tag + '</span></span>' : '')
             + '<span class="hmbr">' + (p.brandLabel || p.brand) + '</span>'
@@ -696,16 +702,16 @@
             + '<div class="hmb">'
             + '<div class="hmcd"><div class="hmpn"><b>' + p.code + '</b>'
             + '<button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(p.code).replace(/'/g, "\\'") + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>'
-            + '<img class="hmlg" src="/img/logos/' + p.logo + '" alt="' + p.brand + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="this.style.visibility=\'hidden\'" /></div>'
+            + '<img class="hmlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="if(!this.dataset.t&&!' + (p.logo ? 'true' : 'false') + '){this.dataset.t=1;this.src=\'/img/logos/' + (p.slug || 'x') + '.svg\';}else{this.style.visibility=\'hidden\'}" /></div>'
             + '<a class="nm hmnm" href="/Home/Search?query=' + q + '">' + (p.title || p.name) + '</a>'
             + '<div class="hmvh" title="' + hmcDesc(p).replace(/"/g, '&quot;') + '">' + hmcDesc(p) + '</div>'
-            + '<div class="hmsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.1 1.6 2.4C10 8.3 10.6 5.5 12 3z"/></svg><span>Bu hafta <b>' + p.demand + '</b> bayi sipariş etti</span></div>'
+            + (p.demand ? '<div class="hmsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.1 1.6 2.4C10 8.3 10.6 5.5 12 3z"/></svg><span>Bu hafta <b>' + p.demand + '</b> bayi sipariş etti</span></div>' : '')
             + '<div class="hmdp" aria-label="Depo stokları"><small>Depo stokları</small>'
-            + hmcWh('Ankara', p.wh[0]) + hmcWh('İstanbul', p.wh[1]) + hmcWh('İzmir', p.wh[2]) + '</div>'
+            + hmcWhAll(p) + '</div>'
             + '<div class="hmpr">'
-            + '<div class="hmx"><span>Liste</span><span class="hml"><s>' + p.list + ' ₺</s><em class="hmch">%' + p.disc + '</em></span></div>'
-            + '<div class="hmx hmh"><span>KDV hariç</span><b>' + p.net + ' ₺</b></div>'
-            + '<div class="hmx hmd2"><span>KDV dahil</span><b>' + p.gross + ' ₺</b></div>'
+            + '<div class="hmx"><span>Liste</span>' + (p.disc > 0 ? '<span class="hml"><s>' + p.list + ' ' + (p.cur || '₺') + '</s><em class="hmch">%' + p.disc + '</em></span>' : '<span class="hml">' + p.list + ' ' + (p.cur || '₺') + '</span>') + '</div>'
+            + '<div class="hmx hmh"><span>KDV hariç</span><b>' + p.net + ' ' + (p.cur || '₺') + '</b></div>'
+            + '<div class="hmx hmd2"><span>KDV dahil</span><b>' + p.gross + ' ' + (p.cur || '₺') + '</b></div>'
             + '</div>'
             + '<div class="ac hmac">'
             + '<div class="q"><button type="button" aria-label="Azalt" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" aria-label="Artır" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
@@ -756,11 +762,37 @@
             .catch(function () { });
     }
 
+    var REAL = {}, REQ = {}, DONE = {};
+    function loadReal(tab, done) {
+        if (REQ[tab]) return;
+        REQ[tab] = 1;
+        fetch('/Home/ForYouProducts?tab=' + tab, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (rows) {
+                if (rows && rows.length) {
+                    rows.forEach(function (r) { keyCache[r.code] = { key: r.key, stock: r.stock }; });
+                    REAL[tab] = rows;
+                }
+            })
+            .catch(function () { })
+            .then(function () { DONE[tab] = 1; if (done) done(); });
+    }
+    function strip(elId, tab, demo) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        function draw() { var list = REAL[tab] || demo; el.innerHTML = list.map(renderCard).join(''); hydrateCart(); }
+        el.innerHTML = '<div class="vh-sec-sub" style="padding:18px 4px">Ürünler yükleniyor…</div>';
+        loadReal(tab, draw);
+    }
     var currentTab = 'tekrar';
     var currentMode = 'card';
 
     function renderForYou() {
-        var list = FOR_YOU_DATA[currentTab] || FOR_YOU_DATA.tekrar;
+        var tabNow = currentTab;
+        if (!DONE[tabNow]) {
+            loadReal(tabNow, function () { if (currentTab === tabNow) renderForYou(); });
+        }
+        var list = REAL[tabNow] || (DONE[tabNow] ? (FOR_YOU_DATA[tabNow] || FOR_YOU_DATA.tekrar) : []);
         var grid = document.getElementById('vhForYouContainer');
         var tblWrap = document.getElementById('vhForYouTableWrap');
         var tblBody = document.getElementById('vhForYouTableBody');
@@ -787,7 +819,7 @@
                     + '<td class="ps-3"><div class="vh-tbl-imgbox ' + p.tint + '">' + (ICONS[p.icon] || ICONS.filter)
                     + '<button type="button" class="vh-tbl-fav' + (p.liked ? ' liked' : '') + '" onclick="this.classList.toggle(\'liked\')" title="Favori"><i class="fas fa-heart"></i></button></div>'
                     + (tagsHtml ? '<div class="d-flex flex-column align-items-start gap-1">' + tagsHtml + '</div>' : '') + '</td>'
-                    + '<td><img src="/img/logos/' + p.logo + '" alt="' + p.brand + '" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" loading="lazy"/><div class="small text-muted fw-semibold">' + (p.brandLabel || p.brand) + '</div></td>'
+                    + '<td><img src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" loading="lazy"/><div class="small text-muted fw-semibold">' + (p.brandLabel || p.brand) + '</div></td>'
                     + '<td><div class="d-inline-flex align-items-center gap-1.5"><a href="/Home/Search?query=' + q + '" class="fw-bold font-monospace text-decoration-none" style="color:var(--v-ink);font-size:13.5px;">' + p.code + '</a>'
                     + '<button type="button" class="btn btn-link p-0 text-muted" style="font-size:12px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + p.code + '\')" title="Kodu kopyala"><i class="far fa-copy"></i></button></div>'
                     + (p.prev ? '<div><span class="vh-prev-pill"><i class="fas fa-check" style="font-size:9px;"></i>Daha önce alındı</span></div>' : '') + '</td>'
@@ -807,7 +839,7 @@
         } else {
             tblWrap.classList.add('d-none');
             grid.classList.remove('d-none');
-            grid.innerHTML = list.map(renderCard).join('');
+            grid.innerHTML = list.length ? list.map(renderCard).join('') : '<div class="vh-sec-sub" style="padding:18px 4px">Ürünler yükleniyor…</div>';
         }
         hydrateCart();
     }
@@ -832,12 +864,8 @@
 
     renderForYou();
 
-    var popEl = document.getElementById('vhPopularTrack');
-    if (popEl) popEl.innerHTML = POPULAR_DATA.map(renderCard).join('');
-
-    var starEl = document.getElementById('vhStarlineTrack');
-    if (starEl) starEl.innerHTML = STARLINE_DATA.map(renderCard).join('');
-    hydrateCart();
+    strip('vhPopularTrack', 'populer', POPULAR_DATA);
+    strip('vhStarlineTrack', 'starline', STARLINE_DATA);
 
     // Ürün grupları: kayan şerit (duraklat / önceki / sonraki)
     (function () {
