@@ -110,6 +110,57 @@ public class PortalController : Controller
         public List<EkstreRowVm> Rows { get; set; } = new();
     }
 
+    public class PosInvVm
+    {
+        public string No { get; set; } = "";
+        public string Issue { get; set; } = "";
+        public string Due { get; set; } = "";
+        public decimal Amount { get; set; }
+    }
+
+    public class SanalPosVm
+    {
+        public string CompanyName { get; set; } = "";
+        public decimal Balance { get; set; }
+        public decimal CreditLimit { get; set; }
+        public string Currency { get; set; } = "₺";
+        public List<PosInvVm> Invoices { get; set; } = new();
+    }
+
+    /// <summary>Sanal POS sayfası: cari bakiye, limit ve açık faturalar veritabanından; kart akışı demodur.</summary>
+    [HttpGet]
+    public async Task<IActionResult> SanalPos()
+    {
+        var vm = new SanalPosVm();
+        if (int.TryParse(User.FindFirst("CustomerId")?.Value, out int cid))
+        {
+            var customer = await _context.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.CustomerId == cid);
+            if (customer != null)
+            {
+                vm.CompanyName = customer.CompanyName ?? "";
+                vm.Balance = customer.CurrentBalance ?? 0m;
+                vm.CreditLimit = customer.CreditLimit ?? 0m;
+                var uids = await _context.Users.AsNoTracking().Where(u => u.CustomerId == cid).Select(u => u.UserId).ToListAsync();
+                var closed = new[] { "paid", "ödendi", "odendi", "cancelled", "iptal" };
+                var invs = await _context.Invoices.AsNoTracking()
+                    .Where(i => i.UserId.HasValue && uids.Contains(i.UserId.Value)
+                        && (i.TotalAmount ?? 0m) > 0
+                        && (i.Status == null || !closed.Contains(i.Status.ToLower())))
+                    .OrderBy(i => i.DueDate)
+                    .Take(20)
+                    .ToListAsync();
+                vm.Invoices = invs.Select(i => new PosInvVm
+                {
+                    No = i.InvoiceNumber,
+                    Issue = (i.IssueDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd"),
+                    Due = (i.DueDate ?? i.IssueDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd"),
+                    Amount = i.TotalAmount ?? 0m
+                }).ToList();
+            }
+        }
+        return View(vm);
+    }
+
     [HttpGet]
     public async Task<IActionResult> CariEkstre()
     {

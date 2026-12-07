@@ -816,7 +816,7 @@
                     return '<div class="vh-depo-row"><span class="vh-depo-city">' + ico + city + '</span>' + whPill(st) + '</div>';
                 }
                 return '<tr class="' + (p.prev ? 'vh-row-prev' : '') + '">'
-                    + '<td class="ps-3"><div class="vh-tbl-imgbox ' + p.tint + '">' + (ICONS[p.icon] || ICONS.filter)
+                    + '<td class="ps-3"><div class="vh-tbl-imgbox ' + p.tint + '">' + (p.img ? '<img src="' + p.img + '" alt="" style="max-height:48px;max-width:48px;object-fit:contain" onerror="this.style.display=\'none\'">' : (ICONS[p.icon] || ICONS.filter))
                     + '<button type="button" class="vh-tbl-fav' + (p.liked ? ' liked' : '') + '" onclick="this.classList.toggle(\'liked\')" title="Favori"><i class="fas fa-heart"></i></button></div>'
                     + (tagsHtml ? '<div class="d-flex flex-column align-items-start gap-1">' + tagsHtml + '</div>' : '') + '</td>'
                     + '<td><img src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" loading="lazy"/><div class="small text-muted fw-semibold">' + (p.brandLabel || p.brand) + '</div></td>'
