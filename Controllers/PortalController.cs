@@ -45,6 +45,55 @@ public class PortalController : Controller
     public IActionResult Favoriler() => View();
 
     [HttpGet]
+    public IActionResult Duyurular() => View();
+
+    [HttpGet]
+    public IActionResult Iadeler() => View();
+
+    /// <summary>İadeler sayfası için kullanıcının teslim edilmiş siparişleri (yalnızca okuma).</summary>
+    [HttpGet]
+    public async Task<IActionResult> IadeData()
+    {
+        var userIdStr = User.FindFirst("UserId")?.Value;
+        if (!int.TryParse(userIdStr, out int userId)) return Json(new { orders = new List<object>() });
+
+        var profile = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.IdentityUserId == userId);
+        if (profile == null) return Json(new { orders = new List<object>() });
+
+        var rows = await _context.Orders.AsNoTracking()
+            .Include(o => o.OrderItems).ThenInclude(i => i.Product)
+            .Include(o => o.Shipments)
+            .Where(o => o.UserId == profile.UserId && o.Status == "Delivered" && !o.IsDeleted)
+            .OrderByDescending(o => o.OrderDate)
+            .Take(60)
+            .ToListAsync();
+
+        var list = rows.Select(o =>
+        {
+            var delivered = o.Shipments.Select(s => s.ActualDeliveryDate).Max() ?? o.OrderDate ?? DateTime.Now;
+            return new
+            {
+                no = "SP-" + o.OrderId,
+                date = (o.OrderDate ?? delivered).ToString("dd.MM.yyyy"),
+                eta = delivered.ToString("dd.MM.yyyy"),
+                total = o.TotalAmount,
+                items = o.OrderItems.Where(i => (i.Quantity ?? 0) > 0).Select(i => new
+                {
+                    name = i.Product != null ? i.Product.ProductName : "Ürün",
+                    code = i.Product != null ? (i.Product.ProductNumber ?? "") : "",
+                    brand = i.Product != null ? (i.Product.BrandName ?? "—") : "—",
+                    cat = i.Product != null ? (i.Product.ProductGroupDescription ?? i.Product.ProductGroup ?? "Diğer") : "Diğer",
+                    qty = i.Quantity ?? 1,
+                    unit = i.UnitPrice ?? 0m
+                }).ToList()
+            };
+        }).ToList();
+
+        return Json(new { orders = list });
+    }
+
+
+    [HttpGet]
     public async Task<IActionResult> Kampanyalar()
     {
         var now = DateTime.Now;
