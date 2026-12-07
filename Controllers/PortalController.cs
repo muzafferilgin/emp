@@ -45,6 +45,9 @@ public class PortalController : Controller
     public IActionResult Favoriler() => View();
 
     [HttpGet]
+    public IActionResult Duyurular() => View();
+
+    [HttpGet]
     public async Task<IActionResult> Kampanyalar()
     {
         var now = DateTime.Now;

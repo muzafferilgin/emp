@@ -3228,3 +3228,141 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 /* Faz 33: Popüler / Starline şeritlerinde kart genişliği sabit (kartlar sıkışıp bozuluyordu) */
 .vh-prod-track .hmc{flex:0 0 250px;width:250px;min-width:250px}
 .vh-prod-track{align-items:stretch}
+
+/* ===== Faz 34: Duyurular sayfası (orijinal birebir) ===== */
+@keyframes dyin { 
+  0% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: none; }
+}
+#dyp .uabc{font-size: 13px; color: var(--v-mut); margin-top: 10px;}
+#dyp .uabc .lk{font-size: 13px;}
+#dyp .uals{color: var(--v-mut); margin: 0px 0px 14px;}
+#dyp .uahero{position: relative; overflow: hidden; margin-top: 14px; padding: 20px 26px 22px; border-radius: 18px; background: linear-gradient(115deg,var(--v-nv) 0%,#1B4B8C 100%); color: rgb(255, 255, 255);}
+#dyp .uahero::before{content: ""; position: absolute; right: -80px; top: -120px; width: 420px; height: 420px; border-radius: 50%; box-shadow: rgba(255, 255, 255, 0.04) 0px 0px 0px 40px, rgba(255, 255, 255, 0.03) 0px 0px 0px 90px, rgba(255, 255, 255, 0.02) 0px 0px 0px 150px; pointer-events: none;}
+#dyp .uahero > *{position: relative;}
+#dyp .uahero .uabc, #dyp .uahero .uabc .lk{color: rgb(185, 201, 224);}
+#dyp .uahero .uabc .lk{font-weight: 700;}
+#dyp .uahero h1{color: rgb(255, 255, 255); font-size: 30px; margin-top: 8px;}
+#dyp .uahero .uals{color: rgb(201, 214, 232); max-width: 640px;}
+#dyp .xchero{flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; display: flex !important; padding: 16px 24px 18px !important;}
+#dyp .xchero h1{font-size: 26px !important; margin-top: 4px !important;}
+#dyp .xcha{display: flex; gap: 8px;}
+#dyp .xchb{padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); color: rgb(255, 255, 255); font-weight: 700; font-size: 13.5px; font-family: inherit; cursor: pointer;}
+#dyp .xchb:hover{background: rgba(255, 255, 255, 0.24);}
+@media (max-width: 480px){#dyp .xchero{align-items: flex-start !important;}}
+@media (max-width: 700px){#dyp .uahero{padding: 16px 16px 18px; border-radius: 14px;}}
+@media (max-width: 700px){#dyp .uahero h1{font-size: 24px;}}
+.dypg .dybar{display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 18px 0px 14px;}
+#dyp .dych{display: flex; gap: 8px; flex-wrap: wrap;}
+#dyp .dych button{height: 38px; padding: 0px 14px; border-radius: 99px; border: 1px solid rgb(215, 222, 232); background: rgb(255, 255, 255); color: rgb(11, 37, 69); font-weight: 700; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background 0.15s, border-color 0.15s;}
+#dyp .dych button em{font-style: normal; font-size: 12px; color: rgb(91, 107, 127); background: rgb(238, 242, 247); border-radius: 99px; padding: 1px 7px;}
+#dyp .dych button:hover{border-color: rgb(11, 37, 69);}
+#dyp .dych button.on{background: rgb(11, 37, 69); border-color: rgb(11, 37, 69); color: rgb(255, 255, 255);}
+#dyp .dych button.on em{background: rgba(255, 255, 255, 0.2); color: rgb(255, 255, 255);}
+#dyp .dysr{display: flex; align-items: center; gap: 8px; height: 40px; padding: 0px 12px; border: 1px solid rgb(215, 222, 232); border-radius: 12px; background: rgb(255, 255, 255); color: rgb(91, 107, 127); min-width: min(100%, 280px);}
+#dyp .dysr input{border: 0px; outline: 0px; background: none; font: inherit; color: rgb(11, 37, 69); width: 100%;}
+#dyp .dylist{display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px;}
+#dyp .dyc{background: rgb(255, 255, 255); border: 1px solid rgb(225, 231, 239); border-radius: 16px; overflow: hidden; position: relative; transition: box-shadow 0.2s, border-color 0.2s;}
+#dyp .dyc::before{content: ""; position: absolute; left: 0px; top: 0px; bottom: 0px; width: 4px; background: rgb(18, 128, 88);}
+#dyp .dyc-kampanya::before{background: rgb(232, 89, 12);}
+#dyp .dyc-lojistik::before{background: rgb(27, 111, 209);}
+#dyp .dyc-sistem::before{background: rgb(122, 90, 248);}
+#dyp .dyc-fiyat::before{background: rgb(200, 16, 46);}
+#dyp .dyc-marka::before{background: rgb(141, 198, 63);}
+#dyp .dyc-kurumsal::before{background: rgb(11, 37, 69);}
+#dyp .dyc:hover{box-shadow: rgba(11, 37, 69, 0.45) 0px 12px 28px -18px;}
+#dyp .dyc.open{border-color: rgb(185, 198, 214);}
+#dyp .dyt{color-scheme: unset; forced-color-adjust: unset; math-depth: unset; position: unset; position-anchor: unset; text-size-adjust: unset; appearance: unset; color: unset; font: unset; font-palette: unset; font-synthesis: unset; position-area: unset; text-orientation: unset; text-rendering: unset; text-spacing-trim: unset; -webkit-font-smoothing: unset; -webkit-locale: unset; -webkit-text-orientation: unset; -webkit-writing-mode: unset; writing-mode: unset; zoom: unset; accent-color: unset; place-content: unset; place-self: unset; alignment-baseline: unset; anchor-name: unset; anchor-scope: unset; animation-composition: unset; animation: unset; animation-trigger: unset; app-region: unset; aspect-ratio: unset; backdrop-filter: unset; backface-visibility: unset; background: unset; background-blend-mode: unset; baseline-shift: unset; baseline-source: unset; block-size: unset; border-block: unset; border: unset; border-radius: unset; border-collapse: unset; border-end-end-radius: unset; border-end-start-radius: unset; border-inline: unset; border-shape: unset; border-start-end-radius: unset; border-start-start-radius: unset; inset: unset; box-decoration-break: unset; box-shadow: unset; break-after: unset; break-before: unset; break-inside: unset; buffered-rendering: unset; caption-side: unset; caret-animation: unset; caret-color: unset; caret-shape: unset; clear: unset; clip: unset; clip-path: unset; clip-rule: unset; color-interpolation: unset; color-interpolation-filters: unset; color-rendering: unset; columns: unset; column-fill: unset; rule-break: unset; rule: unset; rule-inset: unset; rule-visibility-items: unset; column-span: unset; contain: unset; contain-intrinsic-block-size: unset; contain-intrinsic-size: unset; contain-intrinsic-inline-size: unset; container: unset; content: unset; content-visibility: unset; corner-shape: unset; corner-block-end-shape: unset; corner-block-start-shape: unset; counter-increment: unset; counter-reset: unset; counter-set: unset; cx: unset; cy: unset; d: unset; dominant-baseline: unset; dynamic-range-limit: unset; empty-cells: unset; field-sizing: unset; fill: unset; fill-opacity: unset; fill-rule: unset; filter: unset; flex: unset; flex-flow: unset; flex-line-count: unset; float: unset; flood-color: unset; flood-opacity: unset; frame-sizing: unset; grid: unset; grid-area: unset; height: unset; hyphenate-character: unset; hyphenate-limit-chars: unset; hyphens: unset; image-orientation: unset; image-rendering: unset; initial-letter: unset; inline-size: unset; inset-block: unset; inset-inline: unset; interactivity: unset; interest-delay: unset; interpolate-size: unset; isolation: unset; justify-items: unset; letter-spacing: unset; lighting-color: unset; line-break: unset; list-style: unset; margin-block: unset; margin: unset; margin-inline: unset; margin-trim: unset; marker: unset; mask: unset; mask-type: unset; math-shift: unset; math-style: unset; max-block-size: unset; max-height: unset; max-inline-size: unset; max-width: unset; min-block-size: unset; min-height: unset; min-inline-size: unset; min-width: unset; mix-blend-mode: unset; object-fit: unset; object-position: unset; object-view-box: unset; offset: unset; opacity: unset; order: unset; orphans: unset; outline: unset; outline-offset: unset; overflow-anchor: unset; overflow-block: unset; overflow-clip-margin: unset; overflow-inline: unset; overflow-wrap: unset; overflow: unset; overlay: unset; overscroll-behavior-block: unset; overscroll-behavior-inline: unset; overscroll-behavior: unset; padding-block: unset; padding-inline: unset; page: unset; page-margin-safety: unset; page-orientation: unset; paint-order: unset; perspective: unset; perspective-origin: unset; pointer-events: unset; position-try: unset; position-visibility: unset; print-color-adjust: unset; quotes: unset; r: unset; reading-flow: unset; reading-order: unset; resize: unset; rotate: unset; ruby-align: unset; ruby-overhang: unset; ruby-position: unset; rule-overlap: unset; rx: unset; ry: unset; scale: unset; scroll-axis-lock: unset; scroll-behavior: unset; scroll-initial-target: unset; scroll-margin-block: unset; scroll-margin: unset; scroll-margin-inline: unset; scroll-marker-group: unset; scroll-padding-block: unset; scroll-padding: unset; scroll-padding-inline: unset; scroll-snap-align: unset; scroll-snap-stop: unset; scroll-snap-type: unset; scroll-target-group: unset; scroll-timeline: unset; scrollbar-color: unset; scrollbar-gutter: unset; scrollbar-width: unset; shape-image-threshold: unset; shape-margin: unset; shape-outside: unset; shape-rendering: unset; size: unset; speak: unset; stop-color: unset; stop-opacity: unset; stroke: unset; stroke-dasharray: unset; stroke-dashoffset: unset; stroke-linecap: unset; stroke-linejoin: unset; stroke-miterlimit: unset; stroke-opacity: unset; stroke-width: unset; tab-size: unset; table-layout: unset; text-align: unset; text-align-last: unset; text-anchor: unset; text-autospace: unset; text-box: unset; text-combine-upright: unset; text-decoration: unset; text-decoration-inset: unset; text-decoration-skip-ink: unset; text-emphasis: unset; text-emphasis-position: unset; text-fit: unset; text-indent: unset; text-justify: unset; text-overflow: unset; text-shadow: unset; text-transform: unset; text-underline-offset: unset; text-underline-position: unset; text-wrap: unset; timeline-scope: unset; timeline-trigger: unset; touch-action: unset; transform: unset; transform-box: unset; transform-origin: unset; transform-style: unset; transition: unset; translate: unset; trigger-scope: unset; user-select: unset; vector-effect: unset; vertical-align: unset; view-timeline: unset; view-transition-class: unset; view-transition-group: unset; view-transition-name: unset; view-transition-scope: unset; visibility: unset; border-spacing: unset; -webkit-box-align: unset; -webkit-box-decoration-break: unset; -webkit-box-direction: unset; -webkit-box-flex: unset; -webkit-box-ordinal-group: unset; -webkit-box-orient: unset; -webkit-box-pack: unset; -webkit-box-reflect: unset; -webkit-line-break: unset; -webkit-line-clamp: unset; -webkit-mask-box-image: unset; -webkit-rtl-ordering: unset; -webkit-ruby-position: unset; -webkit-tap-highlight-color: unset; -webkit-text-combine: unset; -webkit-text-decorations-in-effect: unset; -webkit-text-fill-color: unset; -webkit-text-security: unset; -webkit-text-stroke: unset; -webkit-user-drag: unset; white-space-collapse: unset; widows: unset; will-change: unset; window-drag: unset; word-break: unset; word-spacing: unset; x: unset; y: unset; z-index: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 18px; padding: 16px 20px 16px 24px; cursor: pointer;}
+#dyp .dyt:focus-visible{outline: rgb(18, 128, 88) solid 2px; outline-offset: -3px; border-radius: 16px;}
+#dyp .dyd{flex: 0 0 auto; width: 56px; height: 60px; border-radius: 12px; background: rgb(241, 244, 249); display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgb(11, 37, 69);}
+#dyp .dyd b{font-size: 22px; line-height: 1; font-weight: 800;}
+#dyp .dyd small{font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgb(91, 107, 127); margin-top: 3px;}
+#dyp .dyb{min-width: 0px; flex: 1 1 0%; display: flex; flex-direction: column; gap: 4px;}
+#dyp .dym{display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: rgb(91, 107, 127);}
+#dyp .dym i{font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px;}
+#dyp .dycat{background: rgb(238, 242, 247); color: rgb(11, 37, 69);}
+#dyp .dypin{background: rgb(255, 241, 214); color: rgb(154, 91, 0);}
+#dyp .dynew{background: rgb(200, 16, 46); color: rgb(255, 255, 255);}
+#dyp .dyb strong{font-size: 17px; line-height: 1.3; color: rgb(11, 37, 69); font-weight: 800;}
+#dyp .dys{font-size: 14px; color: rgb(74, 91, 110); line-height: 1.45;}
+#dyp .dych2{flex: 0 0 auto; width: 22px; height: 22px; fill: none; stroke: rgb(91, 107, 127); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s;}
+#dyp .dyc.open .dych2{transform: rotate(180deg);}
+#dyp .dyx{display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s;}
+#dyp .dyc.open .dyx{grid-template-rows: 1fr;}
+#dyp .dyx > div{overflow: hidden;}
+#dyp .dyx > div{opacity: 0; transform: translateY(-10px); transition: opacity 0.3s, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);}
+#dyp .dyc.open .dyx > div{opacity: 1; transform: none; transition-delay: 0.12s;}
+#dyp .dybd{display: flex; align-items: flex-start; gap: 22px; padding: 4px 24px 22px 98px;}
+#dyp .dyx p{margin: 0px; font-size: 15px; line-height: 1.65; color: rgb(43, 58, 77); max-width: 70ch; flex: 1 1 0%;}
+#dyp .dylb{display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; order: 2; margin-left: auto;}
+#dyp .dylg{display: flex; gap: 8px; flex: 0 0 auto; justify-content: flex-end; align-items: center;}
+#dyp .dylp{display: grid; place-items: center; flex: 0 0 auto; height: 44px; width: 116px; padding: 0px; border-radius: 10px; background: rgb(255, 255, 255); border: 1px solid rgb(225, 231, 239); box-sizing: border-box;}
+#dyp .dylp.dk{background: rgb(13, 13, 23); border-color: rgb(13, 13, 23);}
+#dyp .dylp img{display: block; object-fit: contain; max-width: none;}
+#dyp .dylp.big{height: 66px; width: 180px;}
+#dyp .dynew{transition: opacity 0.3s, transform 0.3s;}
+#dyp .dynew.gone{opacity: 0; transform: scale(0.6);}
+#dyp .dyc.new{transition: background 0.5s;}
+#dyp .dyc.new{background: linear-gradient(90deg, rgb(244, 250, 241), rgb(255, 255, 255) 40%);}
+#dyp .dyem{display: flex; flex-direction: column; gap: 4px; padding: 36px; text-align: center; background: rgb(255, 255, 255); border: 1px dashed rgb(200, 210, 223); border-radius: 16px; color: rgb(91, 107, 127);}
+#dyp .dyem b{color: rgb(11, 37, 69);}
+@media (max-width: 700px){#dyp .dylg{display: none;}}
+@media (max-width: 700px){#dyp .dybd{flex-direction: column; padding: 0px 18px 18px;}}
+@media (max-width: 700px){#dyp .dylb{order: 0; flex-direction: row;}}
+@media (max-width: 700px){#dyp .dylp.big{height: 54px; width: 140px;}}
+@media (max-width: 700px){#dyp .dyt{gap: 12px; padding: 14px 14px 14px 18px;}}
+@media (max-width: 700px){#dyp .dyd{width: 46px; height: 52px;}}
+@media (max-width: 700px){#dyp .dyd b{font-size: 19px;}}
+@media (max-width: 700px){#dyp .dyb strong{font-size: 15.5px;}}
+@media (max-width: 700px){#dyp .dys{display: none;}}
+@media (max-width: 700px){#dyp .dyx p{padding: 0px 18px 18px; font-size: 14.5px;}}
+@media (max-width: 700px){#dyp .dysr{width: 100%;}}
+@media (prefers-reduced-motion: reduce){#dyp .dyx, #dyp .dych2{transition: none;}}
+#dyp .dyu{border-color: rgb(200, 16, 46) !important; color: rgb(200, 16, 46) !important;}
+#dyp .dyu em{background: rgb(253, 231, 234) !important; color: rgb(200, 16, 46) !important;}
+#dyp .dyu.on{background: rgb(200, 16, 46) !important; color: rgb(255, 255, 255) !important;}
+#dyp .dyu.on em{background: rgba(255, 255, 255, 0.22) !important; color: rgb(255, 255, 255) !important;}
+#dyp .dysep{width: 1px; height: 24px; background: rgb(215, 222, 232); align-self: center; margin: 0px 2px;}
+#dyp .dyimp{display: flex; align-items: center; gap: 14px; margin: 16px 0px 0px; padding: 12px 14px 12px 16px; border-radius: 14px; background: rgb(255, 241, 242); border: 1px solid rgb(245, 194, 200); color: rgb(122, 10, 26); animation: 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0s 1 normal both running dyin;}
+#dyp .dyiw{flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: rgb(200, 16, 46); display: grid; place-items: center;}
+#dyp .dyiw svg{width: 19px; height: 19px; fill: none; stroke: rgb(255, 255, 255); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;}
+#dyp .dyimp > div{flex: 1 1 0%; min-width: 0px; display: flex; flex-direction: column; gap: 2px;}
+#dyp .dyimp b{font-size: 14px; color: rgb(200, 16, 46);}
+#dyp .dyimp div span{font-size: 14px; color: rgb(90, 16, 32);}
+#dyp .dyimp button{height: 36px; padding: 0px 14px; border: 0px; border-radius: 10px; background: rgb(200, 16, 46); color: rgb(255, 255, 255); font-weight: 800; font-size: 13.5px; cursor: pointer; flex: 0 0 auto;}
+#dyp .dyimp button:hover{background: rgb(160, 13, 37);}
+#dyp .dyimp .dyix{width: 30px; height: 30px; padding: 0px; background: transparent; color: rgb(122, 10, 26); font-size: 20px; line-height: 1;}
+#dyp .dyimp .dyix:hover{background: rgba(200, 16, 46, 0.12);}
+#dyp .dyc.imp{border-color: rgb(240, 182, 189);}
+#dyp .dyc.imp::before{background: rgb(200, 16, 46) !important;}
+#dyp .dyimpc{background: rgb(200, 16, 46); color: rgb(255, 255, 255);}
+#dyp .dybd{align-items: flex-start;}
+#dyp .dytx{flex: 1 1 0%; min-width: 0px; display: flex; flex-direction: column; gap: 14px;}
+#dyp .dyfacts{list-style: none; margin: 0px; padding: 0px; display: flex; flex-wrap: wrap; gap: 10px 28px;}
+#dyp .dyfacts li{display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgb(11, 37, 69); font-weight: 600;}
+#dyp .dyfacts svg{width: 20px; height: 20px; fill: none; stroke: rgb(18, 128, 88); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto;}
+#dyp .dyfacts small{display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(107, 123, 143);}
+#dyp .dyacts{display: flex; gap: 10px; flex-wrap: wrap;}
+#dyp .dycta, #dyp .dyatt{display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0px 16px; border-radius: 11px; font-weight: 800; font-size: 14px; cursor: pointer; transition: background 0.15s, transform 0.15s, box-shadow 0.15s;}
+#dyp .dycta{border: 0px; background: rgb(11, 37, 69); color: rgb(255, 255, 255);}
+#dyp .dycta:hover{background: rgb(18, 128, 88); transform: translateX(2px);}
+#dyp .dycta svg, #dyp .dyatt svg{width: 17px; height: 17px; fill: none; stroke: currentcolor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;}
+#dyp .dyatt{border: 1px solid rgb(200, 210, 223); background: rgb(255, 255, 255); color: rgb(11, 37, 69);}
+#dyp .dyatt:hover{border-color: rgb(11, 37, 69); background: rgb(244, 247, 251);}
+#dyp .dymore{display: flex; justify-content: center; margin: -12px 0px 30px;}
+#dyp .dymore:empty{display: none;}
+#dyp .dymore button{height: 42px; padding: 0px 22px; border-radius: 99px; border: 1px solid rgb(200, 210, 223); background: rgb(255, 255, 255); color: rgb(11, 37, 69); font-weight: 800; font-size: 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center;}
+#dyp .dymore button:hover{border-color: rgb(11, 37, 69);}
+#dyp .dymore em{font-style: normal; background: rgb(238, 242, 247); border-radius: 99px; padding: 1px 8px; font-size: 12.5px;}
+@media (max-width: 700px){#dyp .dyimp{flex-wrap: wrap;}}
+@media (max-width: 700px){#dyp .dyimp > div{flex-basis: calc(100% - 60px);}}
+@media (max-width: 700px){#dyp .dysep{display: none;}}
+@media (max-width: 700px){#dyp .dybd{flex-direction: column;}}
+@media (max-width: 700px){#dyp .dycta, #dyp .dyatt{height: 42px;}}
+@media (prefers-reduced-motion: reduce){#dyp .dyimp{animation: auto ease 0s 1 normal none running none;}}
+.velo-dyall2{display: flex; align-items: center; justify-content: center; gap: 4px; width: calc(100% - 24px); margin: 8px 12px 12px; height: 40px; border: 0px; border-radius: 10px; background: rgb(11, 37, 69); color: rgb(255, 255, 255); font-weight: 800; font-size: 13.5px; cursor: pointer;}
+.velo-dyall2 svg{width: 16px; height: 16px; fill: none; stroke: currentcolor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;}
+.velo-dyall2:hover{background: rgb(18, 128, 88);}
+#dyp .uabc .lk{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:inherit}
+#dyp button{font-family:inherit}
+#dyp .dyt{width:100%;text-align:left;border:0;background:none;font-family:inherit;cursor:pointer}

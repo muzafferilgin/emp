@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Duyurular";
+}
+<div class="velo-wrap mt-3 mb-5">
+    <section class="dypg" id="dyp" aria-label="Duyurular"></section>
+</div>
+
+@section Scripts {
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},sec=$("dyp");if(!sec)return;
+/* ===== DUYURU VERİSİ — yeni duyuru eklemek için bu listeye bir satır ekleyin =====
+ id: benzersiz kod · c: kategori · d: [yıl, ay(0-11), gün] · t: başlık · s: özet · b: tam metin
+ by: yayınlayan birim · imp: 1 = önemli · pin: 1 = sabit · v: geçerlilik metni · end: [yıl,ay,gün] bitiş (kalan gün hesaplanır)
+ lg: logolar (gv, starline, neovelo, marka adı) · cta: {l: buton yazısı, a: eylem} · att: [{n: dosya adı, k: ek türü}] */
+var AY0=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function fmt(d){return d[2]+" "+AY0[d[1]]+" "+d[0]}
+function DD(n){var x=new Date();x.setDate(x.getDate()-n);return [x.getFullYear(),x.getMonth(),x.getDate()]}
+var AN=[
+{id:"d1",c:"Kurumsal",pin:1,by:"Genel Müdürlük",lg:["gv","starline"],d:DD(0),t:"Global Velo, Türkiye’nin ilk ve tek resmi LKQ Emotive Starline distribütörü",s:"Starline ürün gamı artık Global Velo güvencesiyle, resmi distribütör olarak sunuluyor.",b:"Global Velo olarak LKQ Emotive Starline ürünlerini Türkiye’de resmi distribütör sıfatıyla sunmaya başladık. Starline ürünlerinde yetkili tedarik, güvenli satış sonrası destek ve bayilerimize özel fiyatlar sizi bekliyor. Ürün Arama sayfasından Starline filtresiyle tüm gamı görüntüleyebilirsiniz.",cta:{l:"Starline ürünlerini gör",a:"starline"}},
+{id:"d5",c:"Sistem",imp:1,by:"Bilgi Teknolojileri",d:DD(7),v:"Planlı bakım: "+fmt(DD(-3))+", 02:00 – 05:00",t:"Sanal POS bakım çalışması",s:"Planlı bakım sırasında kart ile ödeme kısa süreli kullanılamayabilir.",b:"Planlı bakım çalışması sırasında Sanal POS üzerinden kart ile ödeme kısa süreli kullanılamayabilir. Bu sürede cari bakiyeniz ve havale/EFT ödeme seçenekleri kullanılabilir olacaktır.",cta:{l:"Sanal POS’a git",a:"pos"}},
+{id:"d2",c:"Kampanya",by:"Satış Departmanı",lg:["gv"],d:DD(1),end:DD(-6),t:"Hafta sonu kampanyası: 10 adet ve üzeri alımlarda ek iskonto",s:"Sepette KIS koduyla geçerli. Kampanya "+fmt(DD(-6))+" tarihinde sona eriyor.",b:"10 adet ve üzeri alımlarda sepetteki tüm ürünlerde ek iskonto uygulanır. Kodu sepette girmeniz yeterli: KIS. Kampanya ayrıntıları ve katılan ürünler için Kampanyalar sayfasını ziyaret edebilirsiniz.",cta:{l:"Kampanyalara git",a:"kmp"}},
+{id:"d3",c:"Marka",by:"Ürün Yönetimi",lg:["neovelo"],d:DD(3),v:"Lansman tarihi: çok yakında duyurulacak",t:"Neovelo markası çok yakında stoklarımızda",s:"Kendi markamız Neovelo, yeni ürün gruplarıyla kataloğa ekleniyor.",b:"Global Velo’nun kendi markası Neovelo çok yakında stoklarımızda olacak. Ürün grupları ve lansman fiyatları hazır olduğunda bu sayfadan duyurulacaktır."},
+{id:"d4",c:"Lojistik",by:"Lojistik Departmanı",d:DD(5),v:"Geçerli: yılın son haftası",t:"Yılsonu sevkiyat ve depo çalışma takvimi",s:"Aralık ayı sonunda sevkiyat saatleri değişebilir; siparişlerinizi erken verin.",b:"Yılsonu yoğunluğu nedeniyle Aralık ayının son haftasında sevkiyat saatlerinde değişiklik olabilir. Teslimat gecikmesi yaşamamak için kritik siparişlerinizi mümkün olduğunca erken oluşturmanızı öneririz. Güncel takvim bu sayfada paylaşılacaktır.",cta:{l:"Siparişlerime git",a:"sip"}},
+{id:"d6",c:"Fiyat",by:"Fiyatlandırma",d:DD(13),v:"Yürürlükte: "+fmt(DD(13))+" tarihinden itibaren",t:"Fren sistemi grubunda fiyat listesi güncellendi",s:"Disk, balata ve fren hidroliği ürünlerinde bayi fiyatları yenilendi.",b:"Fren sistemi grubundaki ürünlerde bayi fiyatları güncellenmiştir. Güncel fiyatlar Ürün Arama ve Ürün detayları sayfalarında KDV hariç ve KDV dahil olarak gösterilmektedir.",cta:{l:"Fren ürünlerini gör",a:"fren"},att:[{n:"fren-grubu-fiyat-listesi.csv",k:"fiyat"}]}
+];
+var CATS=["Tümü","Kurumsal","Kampanya","Marka","Lojistik","Sistem","Fiyat"],PS=5,ST={f:"Tümü",q:"",u:false,n:PS,o:{}},KEY="velo_dy_read",DIS="velo_dy_dis",RD={},DS=false;
+try{RD=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){RD={}}
+try{DS=localStorage.getItem(DIS)=="1"}catch(e){}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(RD))}catch(e){}}
+var AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function xe(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function T0(){var x=new Date();x.setHours(0,0,0,0);return x}
+function unread(){return AN.filter(function(a){return !RD[a.id]}).length}
+function badge(){var n=unread();[].forEach.call(document.querySelectorAll(".velo-nav-dyn"),function(b){b.textContent=n;b.hidden=!n;b.style.display=n?"":"none"})}
+function lsrc(k){return k=="gv"?"/img/velo/dy/globalvelo.png":k=="neovelo"?"/img/velo/dy/neovelo.png":k=="starline"?"/img/velo/dy/starline.png":""}
+function lgs(a,big){var l=a.lg||["gv"];return l.map(function(k){var u=lsrc(k);if(!u)return"";return '<span class="dylp'+(k=="starline"?" dk":"")+(big?" big":"")+'"><img src="'+u+'" alt="'+(k=="gv"?"Global Velo":k=="neovelo"?"Neovelo":k.charAt(0).toUpperCase()+k.slice(1))+' logo"></span>'}).join("")}
+function fitLogos(){[].forEach.call(sec.querySelectorAll(".dylp img"),function(im){function f(){if(!im.naturalWidth)return;var big=im.parentNode.classList.contains("big"),M=window.innerWidth<=700,A=big?(M?2100:3000):1700,mw=big?(M?96:130):96,mh=big?(M?34:40):28,ar=im.naturalWidth/im.naturalHeight,w=Math.sqrt(A*ar),h=w/ar;if(h>mh){h=mh;w=h*ar}if(w>mw){w=mw;h=w/ar}im.style.width=Math.round(w)+"px";im.style.height=Math.round(h)+"px"}if(im.complete)f();else im.onload=f})}
+function ago(d){var n=Math.round((T0()-new Date(d[0],d[1],d[2]))/864e5);return n<=0?"Bugün":n==1?"Dün":n+" gün önce"}
+function valid(a){var p=[];if(a.v)p.push(a.v);if(a.end){var n=Math.round((new Date(a.end[0],a.end[1],a.end[2])-T0())/864e5);p.push("Son gün "+fmt(a.end)+(n>0?" · "+n+" gün kaldı":n==0?" · bugün bitiyor":" · sona erdi"))}return p.join(" · ")}
+var IC={cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',usr:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6"/></svg>',dl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>',arr:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',warn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.1"/></svg>'};
+function build(){if(sec.dataset.b)return;sec.dataset.b=1;
+ sec.innerHTML='<div class="uahero xchero"><div class="xchi"><nav class="uabc" aria-label="Sayfa yolu"><button class="lk" id="dyh" type="button">Ana sayfa</button> <span aria-hidden="true">›</span> <span>Duyurular</span></nav><h1 id="dyh1" tabindex="-1">Duyurular</h1><p class="uals">Global Velo’dan şirket duyuruları, kampanya, lojistik ve sistem bilgilendirmeleri tek yerde.</p></div><div class="xcha"><button type="button" class="xchb" id="dyall">Tümünü okundu say</button></div></div>'+
+ '<div id="dyim"></div><div class="dybar"><div class="dych" id="dyf" role="group" aria-label="Duyuru kategorisi"></div><label class="dysr"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="dyq" type="search" placeholder="Duyurularda ara" aria-label="Duyurularda ara" autocomplete="off"></label></div><div class="dylist" id="dyl"></div><div class="dymore" id="dym"></div>';
+ $("dyh").onclick=function(){location.href="/"};$("dyall").onclick=function(){AN.forEach(function(a){RD[a.id]=1});sv();badge();rend()};
+ $("dyq").oninput=function(){ST.q=this.value.trim().toLowerCase();ST.n=PS;rend()};
+ $("dyf").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-u"))ST.u=!ST.u;else ST.f=b.getAttribute("data-c");ST.n=PS;rend()};
+ $("dym").onclick=function(e){if(e.target.closest("button")){ST.n+=PS;rend(true)}};
+ $("dyim").onclick=function(e){var b=e.target.closest("[data-go]");if(b){ST.f="Tümü";ST.u=false;ST.q="";$("dyq").value="";ST.n=99;var id=b.getAttribute("data-go");ST.o[id]=true;rend();var c=sec.querySelector('[data-i="'+id+'"]');if(c){c.closest(".dyc").scrollIntoView({behavior:"smooth",block:"center"});markRead(id,c.closest(".dyc"))}}var x=e.target.closest("[data-x]");if(x){DS=true;try{localStorage.setItem(DIS,"1")}catch(er){}rend()}};
+ $("dyl").onclick=function(e){var cta=e.target.closest("[data-cta]");if(cta){act(cta.getAttribute("data-cta"));return}var at=e.target.closest("[data-att]");if(at){att(at.getAttribute("data-att"));return}
+  var b=e.target.closest(".dyt");if(!b)return;var id=b.getAttribute("data-i"),c=b.closest(".dyc");ST.o[id]=!ST.o[id];c.classList.toggle("open",ST.o[id]);b.setAttribute("aria-expanded",ST.o[id]);if(ST.o[id])markRead(id,c)}}
+function markRead(id,c){if(RD[id])return;RD[id]=1;sv();badge();c.classList.remove("new");var n=c.querySelector(".dynew");if(n){n.classList.add("gone");setTimeout(function(){n.remove()},350)}var u=sec.querySelector("#dyf [data-u] em");if(u)u.textContent=unread()}
+function toastX(m){try{veloToast(m)}catch(e){}}
+function act(a){var M={starline:"/Home/Search?query=starline",fren:"/Home/Search?query=fren",pos:"/Portal/SanalPos",kmp:"/Portal/Kampanyalar",sip:"/Account/Orders"};location.href=M[a]||"/"}
+function dl(name,data){var bl=new Blob([data],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},500)}
+function att(id){var a=AN.filter(function(x){return x.id==id})[0];if(!a||!a.att)return;var f=a.att[0];
+ fetch("/Home/ForYouProducts?tab=populer",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(rows){
+  var r=[["Ürün","Parça no","Marka","KDV hariç fiyat","KDV dahil fiyat"]];(rows||[]).forEach(function(p){r.push([p.title||p.name,p.code,p.brandLabel||p.brand,p.net,p.gross])});
+  dl(f.n,"\ufeff"+r.map(function(x){return x.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n"));toastX("Dosya hazırlandı: "+f.n)})}
+function rend(keep){var cnt={};AN.forEach(function(a){cnt[a.c]=(cnt[a.c]||0)+1});
+ $("dyf").innerHTML='<button type="button" data-u="1" class="dyu '+(ST.u?"on":"")+'" aria-pressed="'+ST.u+'">Okunmamış <em>'+unread()+'</em></button><span class="dysep" aria-hidden="true"></span>'+CATS.map(function(c){var n=c=="Tümü"?AN.length:(cnt[c]||0);if(c!="Tümü"&&!n)return"";return '<button type="button" data-c="'+c+'" class="'+(ST.f==c?"on":"")+'" aria-pressed="'+(ST.f==c)+'">'+c+' <em>'+n+'</em></button>'}).join("");
+ var im=AN.filter(function(a){return a.imp&&!RD[a.id]});$("dyim").innerHTML=(!DS&&im.length)?im.map(function(a){return '<div class="dyimp" role="alert"><span class="dyiw">'+IC.warn+'</span><div><b>Önemli duyuru</b><span>'+xe(a.t)+(a.v?' · '+xe(a.v):'')+'</span></div><button type="button" data-go="'+a.id+'">Duyuruyu oku</button><button type="button" class="dyix" data-x="1" aria-label="Uyarıyı kapat">×</button></div>'}).join(""):"";
+ var l=AN.filter(function(a){return (ST.f=="Tümü"||a.c==ST.f)&&(!ST.u||!RD[a.id])&&(!ST.q||(a.t+" "+a.s+" "+a.b+" "+a.c+" "+(a.by||"")).toLowerCase().indexOf(ST.q)>-1)}).sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||(b.imp?1:0)-(a.imp?1:0)||new Date(b.d[0],b.d[1],b.d[2])-new Date(a.d[0],a.d[1],a.d[2])});
+ var vis=l.slice(0,ST.n);
+ $("dyl").innerHTML=vis.length?vis.map(function(a){var o=!!ST.o[a.id],n=!RD[a.id],v=valid(a);return '<article class="dyc dyc-'+a.c.toLowerCase()+(o?" open":"")+(n?" new":"")+(a.imp?" imp":"")+'"><button type="button" class="dyt" data-i="'+a.id+'" aria-expanded="'+o+'"><span class="dyd"><b>'+a.d[2]+'</b><small>'+AY[a.d[1]].slice(0,3)+'</small></span><span class="dyb"><span class="dym"><i class="dycat">'+a.c+'</i>'+(a.imp?'<i class="dyimpc">Önemli</i>':'')+(a.pin?'<i class="dypin">Sabit</i>':'')+(n?'<i class="dynew">Yeni</i>':'')+'<span>'+fmt(a.d)+' · '+ago(a.d)+'</span></span><strong>'+xe(a.t)+'</strong><span class="dys">'+xe(a.s)+'</span></span><span class="dylg">'+lgs(a)+'</span><svg class="dych2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dyx"><div><div class="dybd"><span class="dylb">'+lgs(a,1)+'</span><div class="dytx"><p>'+xe(a.b)+'</p><ul class="dyfacts">'+(v?'<li>'+IC.cal+'<span><small>Geçerlilik</small>'+xe(v)+'</span></li>':'')+(a.by?'<li>'+IC.usr+'<span><small>Yayınlayan</small>'+xe(a.by)+'</span></li>':'')+'</ul>'+((a.cta||a.att)?'<div class="dyacts">'+(a.cta?'<button type="button" class="dycta" data-cta="'+a.cta.a+'">'+xe(a.cta.l)+IC.arr+'</button>':'')+(a.att?a.att.map(function(f){return '<button type="button" class="dyatt" data-att="'+a.id+'">'+IC.dl+'<span>'+xe(f.n)+'</span></button>'}).join(""):'')+'</div>':'')+'</div></div></div></div></article>'}).join(""):'<div class="dyem"><b>Duyuru bulunamadı</b><span>'+(ST.u&&!ST.q&&ST.f=="Tümü"?"Tüm duyuruları okudunuz.":"Arama veya filtreyi değiştirmeyi deneyin.")+'</span></div>';
+ var rest=l.length-vis.length;$("dym").innerHTML=rest>0?'<button type="button">Daha fazla göster <em>'+rest+'</em></button>':"";fitLogos()}
+build();badge();rend();
+})();
+</script>
+}

@@ -171,31 +171,16 @@
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep">İadeler</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="/Portal/CariEkstre">Cari ekstre</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="/Portal/SanalPos">Sanal POS</a></li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link velo-nav-item" href="#" id="navAnnounce" role="button" data-bs-toggle="dropdown" aria-expanded="false">Duyurular<span class="velo-nav-dyn">3</span></a>
-                    <div class="dropdown-menu p-3" style="width: 310px;">
-                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
-                                <strong style="font-size: 14px;">Duyurular</strong>
-                                <span class="badge" style="background: var(--v-grb); color: var(--v-gr);">Yeni</span>
-                            </div>
-                            <div class="d-flex flex-column gap-2" style="font-size: 13px;">
-                                <div class="p-2 rounded" style="background: var(--v-bg); border-left: 3px solid var(--v-gr);">
-                                    <div class="fw-bold">Kampanya Fırsatları Aktif</div>
-                                    <div class="text-muted small">Özel bayi iskontoları ve stok avantajları sepetinizde uygulanır.</div>
-                                </div>
-                                <div class="p-2 rounded" style="background: var(--v-bg); border-left: 3px solid var(--v-nv);">
-                                    <div class="fw-bold">Yeni Sevkiyat Depoya Giriş Yaptı</div>
-                                    <div class="text-muted small">Güncel stoklar ve yeni araç uyumlulukları kataloğa eklendi.</div>
-                                </div>
-                            </div>
-                        </div>
-                </li>
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Portal" && ViewContext.RouteData.Values["action"]?.ToString() == "Duyurular" ? "active" : "")" href="/Portal/Duyurular" id="navAnnounce">Duyurular<span class="velo-nav-dyn">6</span></a></li>
             </ul>
         </div>
     </div>
 </nav>
 
 <script>
+(function () {
+    try { var rd = JSON.parse(localStorage.getItem('velo_dy_read') || '{}') || {}, un = ['d1','d2','d3','d4','d5','d6'].filter(function (i) { return !rd[i]; }).length; document.querySelectorAll('.velo-nav-dyn').forEach(function (b) { b.textContent = un; b.style.display = un ? '' : 'none'; }); } catch (e) { }
+})();
 (function () {
     var K = 'velo_favs';
     function get() { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return []; } }
