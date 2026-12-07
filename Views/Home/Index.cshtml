@@ -509,7 +509,7 @@
             }
             @foreach (var g in productGroups)
             {
-                <a href="/Home/Search?query=@Uri.EscapeDataString(g.Query)" class="vh-cat" style="background-image:url('/img/velo/groups/@(g.Img).jpg')"><span class="vh-cat-b"><b>@g.Title</b></span></a>
+                <a href="/Home/Search?query=@Uri.EscapeDataString(g.Query)" class="vh-cat @g.Img"><span class="vh-cat-b"><b>@g.Title</b></span></a>
             }
         </div>
     </section>
