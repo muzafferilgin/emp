@@ -9,86 +9,20 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kaydol - EMP</title>
+    <title>Kaydol – Global Velo B2B</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/velo-auth.css" asp-append-version="true" />
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        :root {
-            --bg-color: #0c111d;
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --primary: #7f56d9;
-            --primary-hover: #6941c6;
-            --text-primary: #f9fafb;
-            --text-secondary: #98a2b3;
-            --error: #f04438;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
-
-        body {
-            background-color: var(--bg-color);
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(127, 86, 217, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(0, 134, 201, 0.15) 0px, transparent 50%);
-            display: flex; align-items: center; justify-content: center; min-height: 100vh; color: var(--text-primary); padding: 40px 20px;
-        }
-
-        .login-card {
-            width: 100%; max-width: 800px; background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 24px; padding: 48px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); animation: fadeIn 0.6s ease-out;
-        }
-
-        @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        .header { text-align: center; margin-bottom: 32px; }
-        .logo { font-size: 32px; font-weight: 700; margin-bottom: 20px; background: linear-gradient(135deg, #7f56d9 0%, #0086c9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; justify-content: center; gap: 12px; }
-        h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
-        .subtitle { color: var(--text-secondary); font-size: 14px; }
-
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .form-group { margin-bottom: 20px; }
-        .full-width { grid-column: span 2; }
-        label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
-
-        .input-wrapper { position: relative; }
-        .input-wrapper i { position: absolute; left: 14px; top: 15px; color: var(--text-secondary); }
-
-        input, select, textarea {
-            width: 100%; padding: 12px 14px 12px 42px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 12px; color: white; font-size: 15px; outline: none; transition: all 0.3s ease;
-        }
-        textarea { resize: none; padding-top: 12px; }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 0 4px rgba(127, 86, 217, 0.15); }
-
-        .section-title { font-size: 16px; font-weight: 600; color: var(--primary); margin: 30px 0 15px 0; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
-        
-        .address-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; user-select: none; }
-        .address-toggle input { width: auto; height: auto; padding: 0; }
-
-        .submit-btn { width: 100%; padding: 16px; background-color: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 20px; }
-        .submit-btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
-
-        .footer-links { text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-secondary); }
-        .footer-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
-
-        .validation-error { color: var(--error); font-size: 12px; margin-top: 4px; }
-        .error-summary { background: rgba(240, 68, 56, 0.1); border: 1px solid rgba(240, 68, 56, 0.2); padding: 12px; border-radius: 12px; margin-bottom: 20px; color: var(--error); font-size: 13px; }
-        .error-summary ul { list-style: none; }
-        
-        @@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
-    </style>
+    <script>try{if(localStorage.getItem("velo_theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 </head>
-<body>
-    <div class="login-card">
+<body class="velo-auth">
+    <div class="login-card wide">
+        <div class="brandband"><div class="bb"><img src="/img/velo/logo-velo.png" alt="Global Velo Spare Parts" /><span>B2B</span></div></div>
         <div class="header">
-            <div class="logo">
-                <i class="fas fa-user-plus"></i>
-                <span>EMP Kayıt</span>
-            </div>
             <h1>Yeni Müşteri Oluştur</h1>
             <p class="subtitle">Sisteme hızlıca kaydolun ve avantajlardan yararlanın.</p>
         </div>

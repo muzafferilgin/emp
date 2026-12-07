@@ -15,15 +15,15 @@
 
 @if (Model.HasExceptionDetails)
 {
-    <div class="alert alert-danger" style="margin-top: 20px; border-radius: 4px; padding: 15px; background-color: #f8d7da; border-color: #f5c6cb; color: #721c24;">
+    <div class="alert alert-danger" style="margin-top: 20px; border-radius: 4px; padding: 15px; background-color: color-mix(in srgb, var(--v-rd) 10%, var(--v-sf)); border-color: var(--v-rd); color: var(--v-rd);">
         <h4 style="margin-top: 0; margin-bottom: 10px; font-weight: bold;">Hata Ayrıntısı (Exception Details):</h4>
         <p style="margin-bottom: 5px;"><strong>Mesaj:</strong> @Model.ErrorMessage</p>
         @if (!string.IsNullOrEmpty(Model.InnerExceptionMessage))
         {
             <p style="margin-bottom: 5px;"><strong>İç Hata (Inner Exception):</strong> @Model.InnerExceptionMessage</p>
         }
-        <hr style="border-top-color: #f1b0b7; margin-top: 15px; margin-bottom: 15px;" />
-        <pre style="white-space: pre-wrap; font-family: monospace; font-size: 12px; background-color: #fdf3f4; padding: 10px; border: 1px solid #f5c6cb; border-radius: 4px; max-height: 400px; overflow-y: auto;">@Model.StackTrace</pre>
+        <hr style="border-top-color: var(--v-ln); margin-top: 15px; margin-bottom: 15px;" />
+        <pre style="white-space: pre-wrap; font-family: monospace; font-size: 12px; background-color: var(--v-bg); color: var(--v-ink); padding: 10px; border: 1px solid var(--v-ln); border-radius: 4px; max-height: 400px; overflow-y: auto;">@Model.StackTrace</pre>
     </div>
 }
 

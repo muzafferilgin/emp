@@ -1,0 +1,39 @@
+/* Velo B2B — standalone auth pages (Register, ForgotPassword, ResetPassword) */
+:root{--v-bg:#F1F3F7;--v-sf:#FFFFFF;--v-ink:#0F1B2D;--v-mut:#5B6779;--v-ln:#DDE2EA;--v-nv:#0B2545;--v-gr:#128058;--v-grh:#0D6445;--v-rd:#C8102E;--v-grb:#E2F4EC;--v-inp:#F7F9FC}
+:root[data-theme="dark"]{--v-bg:#0A111C;--v-sf:#111B2A;--v-ink:#E6ECF4;--v-mut:#93A1B5;--v-ln:#223148;--v-nv:#0B2545;--v-gr:#2FA77D;--v-grh:#3BBF91;--v-rd:#FF6B7F;--v-grb:#12302A;--v-inp:#0D1624}
+*{box-sizing:border-box;margin:0;padding:0}
+body.velo-auth{font-family:'Source Sans 3',system-ui,-apple-system,sans-serif;background:var(--v-bg);color:var(--v-ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.velo-auth .login-card{width:100%;max-width:440px;background:var(--v-sf);border:1px solid var(--v-ln);border-radius:18px;box-shadow:0 18px 44px rgba(11,37,69,.14);overflow:hidden}
+.velo-auth .login-card.wide{max-width:820px}
+.velo-auth .login-card>.header,.velo-auth .login-card>form,.velo-auth .login-card>.footer-links,.velo-auth .login-card>.back-link,.velo-auth .login-card>.success-banner{margin-left:clamp(20px,5vw,44px);margin-right:clamp(20px,5vw,44px)}
+.velo-auth .brandband{background:linear-gradient(155deg,#0B2545,#071731);padding:20px clamp(20px,5vw,44px);display:flex;align-items:center;gap:10px}
+.velo-auth .brandband .bb{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:6px 12px}
+.velo-auth .brandband img{height:34px;width:auto;display:block}
+.velo-auth .brandband span{font:800 11px 'Plus Jakarta Sans',sans-serif;background:#0B2545;color:#fff;padding:3px 7px;border-radius:5px;letter-spacing:.06em}
+.velo-auth .header{margin-top:26px;margin-bottom:22px}
+.velo-auth h1{font:800 24px 'Plus Jakarta Sans',sans-serif;color:var(--v-ink);margin-bottom:6px}
+.velo-auth .subtitle{color:var(--v-mut);font-size:15px}
+.velo-auth .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.velo-auth .form-group{margin-bottom:16px}
+.velo-auth label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--v-mut)}
+.velo-auth .input-wrapper{position:relative}
+.velo-auth .input-wrapper i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--v-mut);font-size:14px;pointer-events:none}
+.velo-auth .input-wrapper textarea+i,.velo-auth .input-wrapper i.top{top:15px;transform:none}
+.velo-auth input,.velo-auth select,.velo-auth textarea{width:100%;padding:11px 14px 11px 40px;background:var(--v-inp);border:1px solid var(--v-ln);border-radius:10px;color:var(--v-ink);font:inherit;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
+.velo-auth textarea{resize:vertical}
+.velo-auth input:focus,.velo-auth select:focus,.velo-auth textarea:focus{border-color:var(--v-gr);box-shadow:0 0 0 3px rgba(18,128,88,.16)}
+.velo-auth .section-title{font:700 14px 'Plus Jakarta Sans',sans-serif;color:var(--v-gr);margin:22px 0 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--v-ln);padding-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.velo-auth .address-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--v-mut);font-size:14px;margin-bottom:14px;user-select:none}
+.velo-auth .address-toggle input{width:auto;padding:0}
+.velo-auth .submit-btn{width:100%;padding:13px;background:var(--v-gr);color:#fff;border:0;border-radius:10px;font:700 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-top:8px;transition:background .15s}
+.velo-auth .submit-btn:hover{background:var(--v-grh)}
+.velo-auth .footer-links,.velo-auth .back-link{text-align:center;margin-top:20px;margin-bottom:26px;font-size:14px;color:var(--v-mut)}
+.velo-auth .footer-links a,.velo-auth .back-link a{color:var(--v-gr);text-decoration:none;font-weight:700}
+.velo-auth .validation-error{display:block;color:var(--v-rd);font-size:12px;margin-top:4px}
+.velo-auth .error-summary,.velo-auth .error-message{background:rgba(200,16,46,.08);border:1px solid rgba(200,16,46,.25);padding:10px 12px;border-radius:10px;margin-bottom:16px;color:var(--v-rd);font-size:13px}
+.velo-auth .error-summary ul{list-style:none}
+.velo-auth .success-banner{background:var(--v-grb);border:1px solid rgba(18,128,88,.3);color:var(--v-gr);padding:10px 12px;border-radius:10px;margin-bottom:16px;font-size:14px}
+.velo-auth form{margin-bottom:0}
+@media(max-width:600px){.velo-auth .form-row{grid-template-columns:1fr}}
+.velo-auth .validation-summary-valid,.velo-auth .error-summary:empty,.velo-auth .error-message:empty{display:none}
+.velo-auth select option{background:var(--v-sf);color:var(--v-ink)}

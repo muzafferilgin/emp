@@ -77,6 +77,176 @@ public class HomeController : Controller
         return View();
     }
 
+    /// <summary>
+    /// Anasayfa kartlarındaki parça numaralarını gerçek ürün anahtarına çevirir (sepete ekle için).
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ResolveKeys(string? codes)
+    {
+        var list = (codes ?? "")
+            .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct()
+            .Take(40)
+            .ToList();
+        if (list.Count == 0) return Json(new List<object>());
+
+        var rows = await _context.Products
+            .FromSqlRaw(StorefrontProductsUnionSql)
+            .AsNoTracking()
+            .Where(p => p.ProductNumber != null && list.Contains(p.ProductNumber) && p.ProductKey != null)
+            .Select(p => new { p.ProductNumber, p.ProductKey, p.QuantityInStock })
+            .ToListAsync();
+
+        var result = rows
+            .GroupBy(r => r.ProductNumber)
+            .Select(g => g.OrderByDescending(x => x.QuantityInStock ?? 0).First())
+            .Select(r => new { code = r.ProductNumber, key = r.ProductKey, stock = r.QuantityInStock ?? 0 })
+            .ToList();
+        return Json(result);
+    }
+
+    /// <summary>
+    /// Anasayfa kart şeritleri için gerçek ürünler (tekrar sipariş, fırsatlar, yeni gelenler, popüler, starline).
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ForYouProducts(string? tab)
+    {
+        try
+        {
+            tab = (tab ?? "tekrar").ToLowerInvariant();
+            int userId = int.TryParse(User.FindFirst("UserId")?.Value, out var uid) ? uid : 0;
+            var src = _context.Products.FromSqlRaw(StorefrontProductsUnionSql).AsNoTracking()
+                .Where(p => p.ProductKey != null && p.ProductNumber != null);
+
+            List<Product> picked = new();
+
+            if (tab == "tekrar" && userId > 0)
+            {
+                var keys = await _context.OrderItems.AsNoTracking()
+                    .Where(i => i.ProductKey != null && i.Order != null && i.Order.UserId == userId)
+                    .GroupBy(i => i.ProductKey!)
+                    .OrderByDescending(g => g.Count())
+                    .Select(g => g.Key)
+                    .Take(10)
+                    .ToListAsync();
+                if (keys.Count > 0)
+                    picked = await src.Where(p => keys.Contains(p.ProductKey!)).Take(10).ToListAsync();
+            }
+            else if (tab == "populer")
+            {
+                var since = DateTime.Now.AddDays(-90);
+                var keys = await _context.OrderItems.AsNoTracking()
+                    .Where(i => i.ProductKey != null && i.Order != null && i.Order.OrderDate >= since)
+                    .GroupBy(i => i.ProductKey!)
+                    .OrderByDescending(g => g.Count())
+                    .Select(g => g.Key)
+                    .Take(10)
+                    .ToListAsync();
+                if (keys.Count > 0)
+                    picked = await src.Where(p => keys.Contains(p.ProductKey!)).Take(10).ToListAsync();
+            }
+            else if (tab == "starline")
+            {
+                picked = await src.Where(p => p.BrandName != null && EF.Functions.ILike(p.BrandName, "%starline%") && (p.QuantityInStock ?? 0) > 0)
+                    .OrderByDescending(p => p.QuantityInStock).Take(10).ToListAsync();
+            }
+            else if (tab == "yeni")
+            {
+                picked = await src.Where(p => (p.QuantityInStock ?? 0) > 0)
+                    .OrderByDescending(p => p.CreatedAt).Take(10).ToListAsync();
+            }
+            else if (tab == "firsatlar")
+            {
+                var cand = await src.Where(p => (p.QuantityInStock ?? 0) > 0)
+                    .OrderByDescending(p => p.CreatedAt).Take(60).ToListAsync();
+                foreach (var c in cand)
+                {
+                    var pr = await _priceService.CalculatePriceAsync(c.ProductKey!, userId);
+                    if (pr.BasePrice > 0 && pr.DiscountedPrice < pr.BasePrice) picked.Add(c);
+                    if (picked.Count >= 10) break;
+                }
+            }
+
+            if (picked.Count == 0)
+            {
+                picked = await src.Where(p => (p.QuantityInStock ?? 0) > 0)
+                    .OrderByDescending(p => p.QuantityInStock).Take(10).ToListAsync();
+            }
+
+            var vm = await BuildProductListViewModel(picked, "");
+            var tr = new System.Globalization.CultureInfo("tr-TR");
+            var whList = vm.Warehouses.Take(3).ToList();
+            var since7 = DateTime.Now.AddDays(-7);
+            var pkeys = vm.Products.Select(x => x.ProductKey).Where(k => k != null).ToList();
+            var demand = await _context.OrderItems.AsNoTracking()
+                .Where(i => i.ProductKey != null && pkeys.Contains(i.ProductKey) && i.Order != null && i.Order.OrderDate >= since7)
+                .GroupBy(i => i.ProductKey!)
+                .Select(g => new { Key = g.Key, N = g.Select(x => x.OrderId).Distinct().Count() })
+                .ToListAsync();
+
+            var result = vm.Products.Select(x =>
+            {
+                var cur = (x.Price?.Currency ?? "TRY").ToUpperInvariant();
+                var sym = cur == "TRY" ? "₺" : cur == "EUR" ? "€" : cur == "USD" ? "$" : cur;
+                var baseP = x.Price?.BasePrice ?? 0m;
+                var net = x.Price?.DiscountedPrice ?? 0m;
+                var gross = x.Price?.FinalTotalPrice ?? 0m;
+                var disc = baseP > 0 ? (int)Math.Round((double)((baseP - net) / baseP * 100)) : 0;
+                var wh = whList.Select(w =>
+                {
+                    var q = x.WarehouseStocks.TryGetValue(w.WarehouseId, out var v) ? v : 0;
+                    return q >= 5 ? "ok" : q > 0 ? "low" : "none";
+                }).ToList();
+                var name = x.ProductName ?? "";
+                var up = name.ToUpper(tr);
+                var icon = up.Contains("FİLTRE") ? "filter"
+                    : (up.Contains("FREN") || up.Contains("BALATA") || up.Contains("DİSK")) ? "brake"
+                    : up.Contains("YAĞ") ? "oil"
+                    : (up.Contains("AMORTİSÖR") || up.Contains("SÜSPANSİYON")) ? "susp"
+                    : (up.Contains("RULMAN") || up.Contains("VOLAN") || up.Contains("DEBRİYAJ")) ? "bearing"
+                    : (up.Contains("MOTOR") || up.Contains("TRİGER") || up.Contains("PİSTON")) ? "engine"
+                    : "bolt";
+                var tint = icon == "filter" ? "tint-blue" : icon == "brake" ? "tint-pink" : icon == "oil" ? "tint-amber" : icon == "susp" ? "tint-mint" : "tint-purple";
+                var d = demand.FirstOrDefault(z => z.Key == x.ProductKey);
+                var hasImg = !string.IsNullOrEmpty(x.ImageUrl) && x.ImageUrl != "/images/no-image.png";
+                var badges = new List<string>();
+                if (disc > 0) badges.Add("kampanya");
+                if (tab == "yeni") badges.Add("yeni");
+                var brand = string.IsNullOrWhiteSpace(x.BrandName) ? "LOKAL" : x.BrandName;
+                return new
+                {
+                    key = x.ProductKey,
+                    code = x.ProductNumber,
+                    name = up,
+                    title = name,
+                    brand = brand,
+                    brandLabel = brand,
+                    slug = System.Text.RegularExpressions.Regex.Replace(brand.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-'),
+                    stock = x.QuantityInStock ?? 0,
+                    img = hasImg ? x.ImageUrl : null,
+                    desc = (x.Criteria != null && x.Criteria.Count > 0) ? x.Criteria[0] : "",
+                    badges,
+                    demand = d?.N ?? 0,
+                    wh,
+                    whNames = whList.Select(w => w.WarehouseName).ToList(),
+                    list = baseP.ToString("N2", tr),
+                    disc,
+                    net = net.ToString("N2", tr),
+                    gross = gross.ToString("N2", tr),
+                    cur = sym,
+                    tint,
+                    icon
+                };
+            }).ToList();
+
+            return Json(result);
+        }
+        catch (Exception)
+        {
+            return Json(new List<object>());
+        }
+    }
+
     [HttpGet]
     public async Task<IActionResult> Search(
         string query, 

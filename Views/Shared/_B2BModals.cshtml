@@ -4,19 +4,15 @@
 <div class="modal fade" id="modalCariEkstre" tabindex="-1" aria-labelledby="modalCariEkstreLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center rounded-circle text-white" style="width: 42px; height: 42px; background: rgba(255,255,255,0.14);">
-                        <i class="fas fa-file-invoice-dollar fs-5" style="color: #5CE1A8;"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="modalCariEkstreLabel">Cari Hesap Durumu & Hareket Ekstresi</h5>
-                        <div class="small text-white-50 mt-0.5">Anlık bakiye, kredi limiti ve son finansal hareketleriniz</div>
-                    </div>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>Cari ekstre</div>
+                    <h1 class="vh-pm-t" id="modalCariEkstreLabel">Cari ekstre</h1>
+                    <p class="vh-pm-s">Faturalar, ödemeler ve iadeler bakiyeyle birlikte tek tabloda.</p>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-4 vh-pm-body">
                 <!-- Balance & Limit Summary Cards -->
                 <div class="row g-3 mb-4">
                     <div class="col-md-3 col-6">
@@ -134,19 +130,15 @@
 <div class="modal fade" id="modalSanalPos" tabindex="-1" aria-labelledby="modalSanalPosLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center rounded-circle text-white" style="width: 42px; height: 42px; background: rgba(255,255,255,0.14);">
-                        <i class="fas fa-credit-card fs-5" style="color: #5CE1A8;"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="modalSanalPosLabel">Sanal POS ile Kredi Kartı Ödemesi</h5>
-                        <div class="small text-white-50 mt-0.5">256-Bit SSL ve 3D Secure güvencesiyle anında cari hesabınıza işlenir</div>
-                    </div>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>Sanal POS</div>
+                    <h1 class="vh-pm-t" id="modalSanalPosLabel">Sanal POS</h1>
+                    <p class="vh-pm-s">Faturalarını seç, kartla öde. 3D Secure doğrulamalı, taksit seçenekli.</p>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-4 vh-pm-body">
                 <form id="formSanalPosPayment" onsubmit="handlePosPayment(event)">
                     <div class="row g-3">
                         <!-- Tutar Seçimi -->
@@ -253,19 +245,15 @@
 <div class="modal fade" id="modalBankaIban" tabindex="-1" aria-labelledby="modalBankaIbanLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center rounded-circle text-white" style="width: 42px; height: 42px; background: rgba(255,255,255,0.14);">
-                        <i class="fas fa-university fs-5" style="color: #5CE1A8;"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="modalBankaIbanLabel">Resmi Banka Hesap Numaraları & IBAN</h5>
-                        <div class="small text-white-50 mt-0.5">Havale ve EFT ödemeleriniz için tek tıkla kopyalayabileceğiniz IBAN listesi</div>
-                    </div>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>Banka & IBAN hesapları</div>
+                    <h1 class="vh-pm-t" id="modalBankaIbanLabel">Banka & IBAN hesapları</h1>
+                    <p class="vh-pm-s">Havale ve EFT ödemeleriniz için tek tıkla kopyalayabileceğiniz IBAN listesi</p>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-4 vh-pm-body">
                 <div class="alert alert-info border-0 shadow-xs small mb-3 py-2 d-flex align-items-center gap-2">
                     <i class="fas fa-info-circle fs-5 text-info"></i>
                     <div>Havale ve EFT açıklamasına <strong>Cari Kodunuzu</strong> veya <strong>Firma Ünvanınızı</strong> yazmayı unutmayınız.</div>
@@ -340,19 +328,15 @@
 <div class="modal fade" id="modalParcaTalep" tabindex="-1" aria-labelledby="modalParcaTalepLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center rounded-circle text-white" style="width: 42px; height: 42px; background: rgba(255,255,255,0.14);">
-                        <i class="fas fa-tools fs-5" style="color: #5CE1A8;"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="modalParcaTalepLabel">Yedek Parça Talep Formu</h5>
-                        <div class="small text-white-50 mt-0.5">Sistemde bulamadığınız parçalar için ekibimiz anında fiyat ve stok teklifi versin</div>
-                    </div>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>Yedek parça talep formu</div>
+                    <h1 class="vh-pm-t" id="modalParcaTalepLabel">Yedek parça talep formu</h1>
+                    <p class="vh-pm-s">Sistemde bulamadığınız parçalar için ekibimiz anında fiyat ve stok teklifi versin</p>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-4 vh-pm-body">
                 <form id="formParcaTalep" onsubmit="handleParcaTalep(event)">
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -395,19 +379,15 @@
 <div class="modal fade" id="modalIadeTalep" tabindex="-1" aria-labelledby="modalIadeTalepLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center rounded-circle text-white" style="width: 42px; height: 42px; background: rgba(255,255,255,0.14);">
-                        <i class="fas fa-undo fs-5" style="color: #5CE1A8;"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="modalIadeTalepLabel">İade ve Garanti Başvuru Formu</h5>
-                        <div class="small text-white-50 mt-0.5">Kusurlu, yanlış veya garantili parçaların iade talebi</div>
-                    </div>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>İadeler</div>
+                    <h1 class="vh-pm-t" id="modalIadeTalepLabel">İadeler</h1>
+                    <p class="vh-pm-s">İade talebi oluştur, onay durumunu izle; marka, kategori ve neden bazında iade analizini incele.</p>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-4 vh-pm-body">
                 <form id="formIadeTalep" onsubmit="handleIadeTalep(event)">
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -453,11 +433,15 @@
 <div class="modal fade" id="modalKargoTakip" tabindex="-1" aria-labelledby="modalKargoTakipLabel" aria-hidden="true">
     <div class="modal-dialog modal-md modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <h5 class="modal-title fw-bold mb-0" id="modalKargoTakipLabel"><i class="fas fa-shipping-fast me-2" style="color: #5CE1A8;"></i>Sevkiyat ve Kargo Takibi</h5>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>Sevkiyat / Kargo takip</div>
+                    <h1 class="vh-pm-t" id="modalKargoTakipLabel">Sevkiyat / Kargo takip</h1>
+                    
+                </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-4 vh-pm-body">
                 <div class="mb-3">
                     <label class="form-label small fw-bold">Kargo Takip No veya Sipariş No</label>
                     <div class="input-group">
@@ -485,8 +469,12 @@
 <div class="modal fade" id="modalMutabakat" tabindex="-1" aria-labelledby="modalMutabakatLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 100%);">
-                <h5 class="modal-title fw-bold mb-0" id="modalMutabakatLabel"><i class="fas fa-balance-scale me-2" style="color: #5CE1A8;"></i>Cari Hesap Mutabakat Mektubu</h5>
+            <div class="modal-header vh-pm-hero">
+                <div>
+                    <div class="vh-pm-bc"><a href="/" class="text-decoration-none">Ana sayfa</a><span>›</span>Cari mutabakat mektubu</div>
+                    <h1 class="vh-pm-t" id="modalMutabakatLabel">Cari mutabakat mektubu</h1>
+                    
+                </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
             <div class="modal-body p-4 bg-white">

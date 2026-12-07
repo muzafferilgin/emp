@@ -379,7 +379,7 @@
 </div>
 
 <!-- Global B2B Premium Context Menu -->
-<div id="globalContextMenu" class="dropdown-menu shadow border rounded-2 py-1 position-absolute" style="display: none; z-index: 1050; min-width: 200px; font-size: 0.8rem; border-color: #dee2e6;">
+<div id="globalContextMenu" class="dropdown-menu shadow border rounded-2 py-1 position-absolute" style="display: none; z-index: 1050; min-width: 200px; font-size: 0.8rem; border-color: var(--v-ln);">
     <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="javascript:void(0)" id="menuCopyNumber">
         <i class="far fa-copy text-primary fs-7" style="width: 16px;"></i> Ürün numarasını kopyalayın
     </a>
@@ -534,7 +534,7 @@
                             `,
                             showCloseButton: true,
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     })
                     .fail(function () {
@@ -543,7 +543,7 @@
                             title: brandName,
                             text: 'Bu üreticiye ait adres bilgisi bulunmamaktadır.',
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     });
             });
@@ -594,7 +594,7 @@
                     `,
                     showCloseButton: true,
                     confirmButtonText: 'Kapat',
-                    confirmButtonColor: '#0054A6'
+                    confirmButtonColor: '#128058'
                 });
             });
             
@@ -626,7 +626,7 @@
                             `,
                             showCloseButton: true,
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     })
                     .fail(function () {
@@ -635,7 +635,7 @@
                             title: 'Orijinal Parça Bilgisi',
                             text: 'Bu ürüne ait orijinal parça referans bilgisi bulunamadı.',
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     });
             });
@@ -721,7 +721,7 @@
                 title: 'Talebiniz Alındı',
                 text: 'Fiyat ve sipariş talebiniz müşteri temsilcimize başarıyla iletilmiştir. En kısa sürede geri dönüş yapılacaktır.',
                 confirmButtonText: 'Tamam',
-                confirmButtonColor: '#0d6efd'
+                confirmButtonColor: '#128058'
             }).then(() => {
                 const modalEl = document.getElementById('priceOfferModal');
                 const modal = bootstrap.Modal.getInstance(modalEl);
@@ -758,13 +758,13 @@
         transition: background-color 0.15s ease;
     }
     .article-row:hover {
-        background-color: #f8fafc !important;
+        background-color: var(--v-bg) !important;
     }
     .article-number-link {
         transition: color 0.15s;
     }
     .article-number-link:hover {
-        color: #0b5ed7 !important;
+        color: var(--v-gr) !important;
     }
     .add-to-cart-form input[type=number]::-webkit-inner-spin-button, 
     .add-to-cart-form input[type=number]::-webkit-outer-spin-button { 
@@ -779,7 +779,7 @@
         transition: background-color 0.15s, color 0.15s;
     }
     #globalContextMenu .dropdown-item:hover {
-        background-color: #f1f5f9;
-        color: #0054A6 !important;
+        background-color: var(--v-bg);
+        color: var(--v-gr) !important;
     }
 </style>

@@ -35,7 +35,7 @@
     <!-- VELO B2B HERO HEADER & INTEGRATED SEARCH BAR -->
     <div class="velo-hero">
         <div class="velo-hero-bc">
-            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <a href="/">Ana sayfa</a>
             <span>›</span>
             <span class="text-white">Ürün Arama</span>
             @if (!string.IsNullOrWhiteSpace(Model.Query))
@@ -46,21 +46,17 @@
         </div>
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
             <div>
-                <h1>@(string.IsNullOrWhiteSpace(Model.Query) ? "Parça Kataloğu Arama" : $"\"{Model.Query}\" Arama Sonuçları")</h1>
+                <h1>Ürün Arama</h1>
                 <p class="velo-hero-sub">
-                    OE numarası, üretici kodu, EAN barkodu veya parça tanımı ile tüm global ve lokal katalogda anlık stok ve fiyat sorgulayın.
+                    Parça numarası, OE numarası, ürün adı veya araç bilgisiyle ara. Sonuçları stok, depo ve fiyata göre daralt.
                 </p>
             </div>
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <span class="badge rounded-pill px-3 py-2" style="background: rgba(255,255,255,0.14); color:#fff; font-size: 13px; font-weight: 700;">
-                    <i class="fas fa-layer-group me-1 text-success"></i>@Model.FilteredItems Kayıt Bulundu
-                </span>
-            </div>
+            
         </div>
 
         <form asp-controller="Home" asp-action="Search" method="get" class="velo-hero-search">
             <select name="numberType" id="number-type-select-override" aria-label="Arama Modu">
-                <option value="10" selected>Tüm ürünler</option>
+                <option value="10" selected>Tümünde ara</option>
                 <option value="0">Ürün numarası</option>
                 <option value="3">Karşılaştırma numarası</option>
                 <option value="2">Kullanım numarası</option>
@@ -71,9 +67,10 @@
                 <option value="7">Uygun ürün</option>
                 <option value="8">IAM numarası</option>
             </select>
-            <input type="text" name="query" class="font-monospace" placeholder="OE No, Parça No, Marka veya Tanım girin..." value="@Model.Query" />
+            <input type="text" name="query" class="font-monospace" placeholder="Örnek: 0 986 424 889, balata, Golf 7" value="@Model.Query" />
+            <a href="/Home/Search" class="velo-btn-clear">Temizle</a>
             <button class="velo-btn-go" type="submit">
-                <i class="fas fa-search me-2"></i>Kataloğu Ara
+                Ara
             </button>
         </form>
     </div>
@@ -148,37 +145,25 @@
                 <div class="d-flex align-items-center gap-2">
                     <a href="/" class="velo-btn-detail" style="height:32px; padding:0 10px;" title="Ana Sayfa"><i class="fas fa-arrow-left"></i></a>
                     <span class="fw-bold" style="font-size: 15px; color: var(--v-ink); font-family: 'Plus Jakarta Sans', sans-serif;">
-                        "@Model.Query" <span class="text-muted fw-semibold">(@Model.FilteredItems kayıt)</span>
+                        <b>@Model.FilteredItems</b> <span class="text-muted fw-semibold">ürün bulundu</span>
                     </span>
                 </div>
 
-                <!-- Layout Options switches (Pure JS controllers) -->
-                <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <!-- Görünüm: Liste / Tablo -->
-                    <div class="d-flex align-items-center gap-1">
-                        <span class="small fw-bold text-muted" style="font-size: 12px;">Görünüm:</span>
-                        <div class="join">
-                            <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item"><i class="fas fa-list me-1"></i>Liste</button>
-                            <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item"><i class="fas fa-th me-1"></i>Tablo</button>
-                        </div>
+                <!-- Görünüm anahtarları (portal: KDV hariç/dahil + Kart/Tablo) -->
+                <div class="d-flex align-items-center gap-2 flex-wrap vh-tb-right">
+                    <div class="vh-seg" role="group" aria-label="Fiyat gösterimi">
+                        <button type="button" id="vh-vat-haric">KDV hariç</button>
+                        <button type="button" id="vh-vat-dahil" class="on">KDV dahil</button>
                     </div>
-
-                    <!-- İskonto: Açık / Kapalı -->
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="small fw-bold text-muted" style="font-size: 12px;">İskonto:</span>
-                        <div class="form-check form-switch mb-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-discount-view" checked>
-                            <span class="badge badge-outline badge-xs text-success border-success" id="discount-badge-status-text">Açık</span>
-                        </div>
+                    <div class="vh-seg join" role="group" aria-label="Görünüm">
+                        <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item">Kart</button>
+                        <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item">Tablo</button>
                     </div>
-
-                    <!-- Net Fiyat: KDV Dahil / Hariç -->
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="small fw-bold text-muted" style="font-size: 12px;">Net Fiyat:</span>
-                        <div class="form-check form-switch mb-0 d-flex align-items-center gap-1">
-                            <input class="form-check-input cursor-pointer" type="checkbox" id="toggle-vat-view" checked>
-                            <span class="badge badge-outline badge-xs text-primary border-primary" id="vat-badge-status-text">KDV Dahil</span>
-                        </div>
+                    <div class="d-none">
+                        <input class="form-check-input" type="checkbox" id="toggle-discount-view" checked>
+                        <span id="discount-badge-status-text">Açık</span>
+                        <input class="form-check-input" type="checkbox" id="toggle-vat-view" checked>
+                        <span id="vat-badge-status-text">KDV Dahil</span>
                     </div>
                 </div>
             </div>
@@ -233,7 +218,7 @@
                 else
                 {
                     var noImgSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%23EBF1F8'/%3E%3Ccircle cx='40' cy='40' r='19' fill='none' stroke='%2364748B' stroke-width='3' stroke-dasharray='6 4'/%3E%3Ccircle cx='40' cy='40' r='7' fill='%2394A3B8'/%3E%3C/svg%3E";
-                    <ul class="d-flex flex-column gap-3 list-unstyled p-0" id="product-list-container">
+                    <ul class="vh-prod-grid vh-search-grid list-unstyled p-0 m-0" id="product-list-container">
                         @foreach (var item in Model.Products)
                         {
                             var discountPercent = item.Price.BasePrice > 0
@@ -244,79 +229,104 @@
                             var isStocked = actualStock > 0;
                             var isAvailable = item.Price.BasePrice > 0;
 
-                            <li class="velo-prod-card product-card-list-item" data-brand="@(item.BrandName?.Trim())" data-category="@(item.ProductName?.Trim())">
-                                <div class="row g-0 align-items-stretch velo-prod-grid">
-                                    <!-- Left Section: Image & Part Identity -->
-                                    <div class="col-xl-5 col-md-6 p-3 d-flex gap-3 align-items-center">
-                                        <div class="velo-prod-imgbox">
-                                            @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png")
+                     @{
+                                var pnameU = (item.ProductName ?? "").ToUpperInvariant();
+                                var icoKey = pnameU.Contains("FİLTRE") || pnameU.Contains("FILTRE") ? "filter"
+                                    : (pnameU.Contains("FREN") || pnameU.Contains("BALATA") || pnameU.Contains("DİSK") ? "brake"
+                                    : (pnameU.Contains("YAĞ") ? "oil"
+                                    : (pnameU.Contains("AMORTİSÖR") || pnameU.Contains("SÜSPANSİYON") ? "susp" : "bolt")));
+                                var icoTint = icoKey == "filter" ? "tint-blue" : (icoKey == "brake" ? "tint-pink" : (icoKey == "oil" ? "tint-amber" : (icoKey == "susp" ? "tint-mint" : "tint-purple")));
+                                var icoSvg = icoKey switch {
+                                    "filter" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M10 12h28l-11 14v11l-6-3v-8L10 12z\"/></svg>",
+                                    "brake" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><circle cx=\"24\" cy=\"24\" r=\"14\"/><circle cx=\"24\" cy=\"24\" r=\"5\"/></svg>",
+                                    "oil" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path d=\"M24 10s11 12 11 20a11 11 0 1 1-22 0c0-8 11-20 11-20z\"/></svg>",
+                                    "susp" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M24 8v32M16 15h16M16 21h16M16 27h16M16 33h16\"/></svg>",
+                                    _ => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M26 8L14 26h10l-2 14 12-18H24l2-14z\"/></svg>"
+                                };
+                                var icoPath = icoKey switch {
+                                    "filter" => "<path d=\"M5 8h22l-8 10v8l-6-3v-5z\"/>",
+                                    "brake" => "<path d=\"M6 6l20 20M16 4a12 12 0 100 24 12 12 0 000-24zM16 12a4 4 0 100 8 4 4 0 000-8z\"/>",
+                                    "oil" => "<path d=\"M16 4c5 7 8 10 8 14a8 8 0 01-16 0c0-4 3-7 8-14z\"/>",
+                                    "susp" => "<path d=\"M16 4v24M10 8h12M10 14h12M10 20h12\"/>",
+                                    _ => "<path d=\"M18 3L8 18h7l-2 11 11-16h-7z\"/>"
+                                };
+                                var cardSlug = string.IsNullOrWhiteSpace(item.BrandName) ? "" : System.Text.RegularExpressions.Regex.Replace(item.BrandName.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+                                var hasRealImg = !string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png";
+                            }
+                            <li class="hmc product-card-list-item" data-brand="@(item.BrandName?.Trim())" data-category="@(item.ProductName?.Trim())">
+                                <div class="hmi" style="--h:@(icoKey == "filter" ? 215 : icoKey == "brake" ? 350 : icoKey == "oil" ? 30 : icoKey == "susp" ? 165 : 265)">
+                                    @if (hasRealImg)
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.ProductName" style="max-height:80px;max-width:80%;object-fit:contain;" onerror="this.onerror=null;this.style.display='none';" />
+                                    }
+                                    else
+                                    {
+                                        <svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">@Html.Raw(icoPath)</svg>
+                                    }
+                                    <button type="button" class="fv" data-code="@item.ProductNumber" aria-pressed="false" aria-label="Favori" title="Favori"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button>
+                                    @if (discountPercent > 0)
+                                    {
+                                        <span class="hmtg"><span class="ukg y">Kampanyalı</span></span>
+                                    }
+                                    <span class="hmbr">@(string.IsNullOrWhiteSpace(item.BrandName) ? "LOKAL" : item.BrandName)</span>
+                                </div>
+                                <div class="hmb">
+                                    <div class="hmcd">
+                                        <div class="hmpn">
+                                            <a href="javascript:void(0)" class="global-number-trigger" data-number="@item.ProductNumber" data-key="@item.ProductKey" data-brand="@item.BrandName" data-name="@item.ProductName"><b>@item.ProductNumber</b></a>
+                                            <button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" data-copy="@item.ProductNumber" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(cardSlug))
+                                        {
+                                            <img src="/img/logos/@(cardSlug).png" alt="@item.BrandName" class="hmlg" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='/img/logos/@(cardSlug).svg';}else{this.style.visibility='hidden';}" />
+                                        }
+                                    </div>
+                                    <a class="nm hmnm" href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" title="@item.ProductName">@item.ProductName</a>
+                                    <div class="hmvh" title="@(item.FoundVia)">@(item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? (string.IsNullOrWhiteSpace(item.FoundVia) ? "OE referansı detayda" : item.FoundVia.Replace("Şunun aracılığıyla bulundu ", "")))</div>
+                                    <div class="hmdp" aria-label="Depo stokları"><small>Depo stokları</small>
+                                        @if (Model.Warehouses != null && Model.Warehouses.Any())
+                                        {
+                                            foreach (var wh in Model.Warehouses.Take(3))
                                             {
-                                                <img src="@item.ImageUrl" alt="@item.ProductName" onerror="this.onerror=null;this.src='@noImgSvg';" />
+                                                var stockQty = item.WarehouseStocks.ContainsKey(wh.WarehouseId) ? item.WarehouseStocks[wh.WarehouseId] : 0;
+                                                <div class="@(stockQty >= 5 ? "ok" : stockQty > 0 ? "wn" : "no")"><i></i><span>@wh.WarehouseName</span><b>@(stockQty >= 5 ? "Uygun" : stockQty > 0 ? "Sınırlı" : "Yok")</b></div>
                                             }
-                                            else if (!string.IsNullOrWhiteSpace(item.BrandName))
+                                        }
+                                        else
+                                        {
+                                            <div class="no"><i></i><span>Depo</span><b>Tanımsız</b></div>
+                                        }
+                                    </div>
+                                    <div class="hmpr">
+                                        <div class="hmx"><span>Liste</span>
+                                            @if (discountPercent > 0)
                                             {
-                                                var brandLogoUrl = $"/img/brands/{item.BrandName}.png";
-                                                <img src="@brandLogoUrl" alt="@item.BrandName" style="max-height: 46px; opacity: 0.9;" onerror="this.onerror=null;this.src='@noImgSvg';" />
+                                                <span class="hml"><s class="original-price-field">@item.Price.BasePrice.ToString("N2") @item.Price.Currency</s><em class="hmch discount-badge-field">%@discountPercent</em></span>
                                             }
                                             else
                                             {
-                                                <img src="@noImgSvg" alt="@item.ProductName" style="width: 64px; height: 64px; opacity: 0.85;" />
+                                                <span class="hml">@item.Price.BasePrice.ToString("N2") @item.Price.Currency</span>
                                             }
                                         </div>
-
-                                        <div class="flex-grow-1 min-w-0">
-                                            <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                                                <span class="velo-brand-pill">@(string.IsNullOrWhiteSpace(item.BrandName) ? "LOKAL" : item.BrandName)</span>
-                                                @if (!string.IsNullOrWhiteSpace(item.FoundVia))
-                                                {
-                                                    var compactFoundVia = item.FoundVia.Replace("Şunun aracılığıyla bulundu ", "");
-                                                    <span class="velo-found-pill" title="@item.FoundVia"><i class="fas fa-check-circle" style="font-size:9px;"></i>@compactFoundVia</span>
-                                                }
-                                            </div>
-
-                                            <div class="mb-1">
-                                                <a href="javascript:void(0)"
-                                                   class="text-decoration-none fw-bold hover-underline global-number-trigger font-monospace"
-                                                   style="font-size: 16px; color: var(--v-nv);"
-                                                   data-number="@item.ProductNumber"
-                                                   data-key="@item.ProductKey"
-                                                   data-brand="@item.BrandName"
-                                                   data-name="@item.ProductName">
-                                                    @item.ProductNumber
-                                                    <i class="fas fa-caret-down opacity-50 ms-1" style="font-size: 11px;"></i>
-                                                </a>
-                                            </div>
-
-                                            <div class="fw-semibold text-truncate mb-1" style="font-size: 13.5px; color: var(--v-ink);" title="@item.ProductName">
-                                                @item.ProductName
-                                            </div>
-
-                                            <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 12px;">
-                                                <span class="fw-semibold">OE:</span>
-                                                <span class="font-monospace text-truncate" style="max-width: 170px;">
-                                                    @(item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? "Referans Detayda")
-                                                </span>
-                                            </div>
-                                        </div>
+                                        <div class="hmx hmh"><span>KDV hariç</span><b>@item.Price.DiscountedPrice.ToString("N2") @item.Price.Currency</b></div>
+                                        <div class="hmx hmd2"><span>KDV dahil</span><b>@item.Price.FinalTotalPrice.ToString("N2") @item.Price.Currency</b></div>
                                     </div>
-
-                                    <!-- Middle Section: Warehouse Stocks -->
-                                    <div class="col-xl-3 col-md-6 p-3 d-flex flex-column justify-content-center velo-prod-mid" style="border-left: 1px solid var(--v-ln);">
-                                        <div class="fw-bold mb-2 pb-1 d-flex align-items-center gap-1" style="font-size: 12px; color: var(--v-mut); border-bottom: 1px solid var(--v-ln); text-transform: uppercase; letter-spacing: 0.04em;">
-                                            <i class="fas fa-warehouse" style="color: var(--v-gr);"></i>Şube Stok Durumu
+                                    <div class="ac hmac d-flex">
+                                        <div class="q">
+                                            <button type="button" class="dec-qty" aria-label="Azalt">−</button>
+                                            <input type="number" class="qty-input" value="1" min="1" aria-label="Adet" />
+                                            <button type="button" class="inc-qty" aria-label="Artır">+</button>
                                         </div>
-                                        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-                                            @if (Model.Warehouses != null && Model.Warehouses.Any())
-                                            {
-                                                foreach (var wh in Model.Warehouses)
-                                                {
-                                                    var stockQty = item.WarehouseStocks.ContainsKey(wh.WarehouseId) ? item.WarehouseStocks[wh.WarehouseId] : 0;
-                                                    var hasStock = stockQty > 0;
-                                                    var stockText = hasStock ? $"{stockQty} Adet" : "Stokta Yok";
-                                                    <li class="d-flex align-items-center justify-content-between" style="font-size: 12px;">
-                                                        <span class="fw-semibold" style="color: var(--v-ink);">@wh.WarehouseName.ToUpper()</span>
-                                                        <span class="@(hasStock ? "velo-stock-ok" : "velo-stock-no")">@stockText</span>
-                                                    </li>
+                                        <form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0" style="display:contents;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productKey" value="@item.ProductKey" />
+                                            <input type="hidden" name="quantity" class="form-qty-val" value="1" />
+                                            <button type="submit" class="ad" aria-label="Sepete ekle" @(isAvailable && isStocked ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete ekle" : "Stokta yok")">Sepete ekle</button>
+                                        </form>
+                                        <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="hmd nm" title="Teknik detaylar" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+                                    </div>
+                                </div>
+                            </li>  </li>
                                                 }
                                             }
                                             else
@@ -376,6 +386,168 @@
                             </li>
                         }
                     </ul>
+
+                    <!-- 11-COLUMN B2B TABLE VIEW (Velo Artifact Design) -->
+                    <div id="product-table-container" class="velo-filter-card mb-0 d-none">
+                        <div class="table-responsive">
+                            <table class="vh-b2b-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-3">Görsel</th>
+                                        <th>Marka</th>
+                                        <th>Ürün kodu</th>
+                                        <th>Ürün açıklaması</th>
+                                        <th class="text-center">Birim</th>
+                                        <th>Depo</th>
+                                        <th class="text-center">Para birimi</th>
+                                        <th class="text-end">Liste fiyatı</th>
+                                        <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV hariç</div></th>
+                                        <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV dahil</div></th>
+                                        <th class="text-end pe-3">Sepet</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Products)
+                                    {
+                                        var discountPercent = item.Price.BasePrice > 0
+                                            ? (int)Math.Round((double)((item.Price.BasePrice - item.Price.DiscountedPrice) / item.Price.BasePrice * 100))
+                                            : 0;
+                                        var actualStock = item.QuantityInStock ?? 0;
+                                        var isStocked = actualStock > 0;
+                                        var isAvailable = item.Price.BasePrice > 0;
+                                        var brandSlug = !string.IsNullOrWhiteSpace(item.BrandName)
+                                            ? System.Text.RegularExpressions.Regex.Replace(item.BrandName.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-')
+                                            : "";
+                                        var unitLabel = string.IsNullOrWhiteSpace(item.PackagingUnitText) ? "AD" : item.PackagingUnitText.ToUpperInvariant();
+                                        var currCode = (item.Price.Currency ?? "TRY").ToUpperInvariant();
+                                        var currSymbol = currCode == "EUR" ? "€" : (currCode == "USD" ? "$" : "₺");
+
+                                        <tr data-fvrow="@item.ProductNumber">
+                                            <td class="ps-3">
+                                                <div class="vh-tbl-imgbox tint-blue">
+                                                    @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png")
+                                                    {
+                                                        <img src="@item.ImageUrl" alt="@item.ProductName" onerror="this.onerror=null;this.src='@noImgSvg';" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <img src="@noImgSvg" alt="@item.ProductName" />
+                                                    }
+                                                    <button type="button" class="vh-tbl-fav" onclick="this.classList.toggle('liked')" title="Favori"><i class="fas fa-heart"></i></button>
+                                                </div>
+                                                @if (discountPercent > 0)
+                                                {
+                                                    <div><span class="vh-tag vh-tag-kampanya"><i class="fas fa-tag" style="font-size:9px;"></i>Kampanyalı</span></div>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrWhiteSpace(brandSlug))
+                                                {
+                                                    <img src="/img/logos/@(brandSlug).png" alt="@item.BrandName" class="vh-tbl-blogo" onerror="if(!this.dataset.triedSvg){this.dataset.triedSvg='1';this.src='/img/logos/@(brandSlug).svg';}else{this.style.display='none';}" />
+                                                }
+                                                <div class="small fw-semibold" style="color: var(--v-ink);">@(string.IsNullOrWhiteSpace(item.BrandName) ? "LOKAL" : item.BrandName)</div>
+                                            </td>
+                                            <td>
+                                                <div class="d-inline-flex align-items-center gap-1.5">
+                                                    <a href="javascript:void(0)"
+                                                       class="fw-bold font-monospace text-decoration-none hover-underline global-number-trigger"
+                                                       style="color: var(--v-ink); font-size: 13.5px;"
+                                                       data-number="@item.ProductNumber"
+                                                       data-key="@item.ProductKey"
+                                                       data-brand="@item.BrandName"
+                                                       data-name="@item.ProductName">
+                                                        @item.ProductNumber
+                                                    </a>
+                                                    <button type="button" class="btn btn-link p-0 text-muted" style="font-size:12px;" data-copy="@item.ProductNumber" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy)" title="Kodu kopyala"><i class="far fa-copy"></i></button>
+                                                </div>
+                                                @if (!string.IsNullOrWhiteSpace(item.FoundVia))
+                                                {
+                                                    var compactFound = item.FoundVia.Replace("Şunun aracılığıyla bulundu ", "");
+                                                    <div><span class="vh-prev-pill" title="@item.FoundVia"><i class="fas fa-check" style="font-size:9px;"></i>@compactFound</span></div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="fw-bold text-decoration-none d-block" style="color: var(--v-ink); font-size: 13.5px;">@item.ProductName</a>
+                                                <div class="small text-muted font-monospace">@(item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? "OE Referans Detayda")</div>
+                                            </td>
+                                            <td class="text-center"><span class="vh-unit-pill">@unitLabel</span></td>
+                                            <td>
+                                                <div class="vh-depo-list">
+                                                    @if (Model.Warehouses != null && Model.Warehouses.Any())
+                                                    {
+                                                        foreach (var wh in Model.Warehouses)
+                                                        {
+                                                            var stockQty = item.WarehouseStocks.ContainsKey(wh.WarehouseId) ? item.WarehouseStocks[wh.WarehouseId] : 0;
+                                                            <div class="vh-depo-row">
+                                                                <span class="vh-depo-city">
+                                                                    @if (stockQty > 5)
+                                                                    {
+                                                                        <i class="far fa-check-circle" style="color:#128058;"></i>
+                                                                    }
+                                                                    else if (stockQty > 0)
+                                                                    {
+                                                                        <i class="fas fa-exclamation-triangle" style="color:#D97706;"></i>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <i class="far fa-times-circle" style="color:#C8102E;"></i>
+                                                                    }
+                                                                    @wh.WarehouseName
+                                                                </span>
+                                                                @if (stockQty > 5)
+                                                                {
+                                                                    <span class="vh-wh-pill vh-wh-ok">Uygun (@stockQty)</span>
+                                                                }
+                                                                else if (stockQty > 0)
+                                                                {
+                                                                    <span class="vh-wh-pill vh-wh-low">Sınırlı (@stockQty)</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="vh-wh-pill vh-wh-none">Yok</span>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="text-center"><span class="vh-curr-pill"><i>@currSymbol</i>@(currCode == "TRY" ? "TL" : currCode)</span></td>
+                                            <td class="text-end text-muted text-decoration-line-through text-nowrap original-price-field">
+                                                @item.Price.BasePrice.ToString("N2") @currSymbol
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <div class="fw-bold" style="color: var(--v-ink); font-size: 14px;">@item.Price.DiscountedPrice.ToString("N2") @currSymbol</div>
+                                                @if (discountPercent > 0)
+                                                {
+                                                    <div class="fw-bold discount-badge-field" style="color: #C8102E; font-size: 11px;">%@discountPercent indirim</div>
+                                                }
+                                            </td>
+                                            <td class="text-end fw-bold text-nowrap" style="color: var(--v-ink); font-size: 14px;">
+                                                @item.Price.FinalTotalPrice.ToString("N2") @currSymbol
+                                            </td>
+                                            <td class="text-end pe-3">
+                                                <div class="vh-tbl-cartbox">
+                                                    <div class="velo-qty-join">
+                                                        <button type="button" class="dec-qty" aria-label="Azalt">−</button>
+                                                        <input type="number" class="qty-input" value="1" min="1" aria-label="Adet" />
+                                                        <button type="button" class="inc-qty" aria-label="Artır">+</button>
+                                                    </div>
+                                                    <form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="productKey" value="@item.ProductKey" />
+                                                        <input type="hidden" name="quantity" class="form-qty-val" value="1" />
+                                                        <button type="submit" class="vh-tbl-addbtn" @(isAvailable && isStocked ? "" : "disabled")>
+                                                            @(isAvailable && isStocked ? "Sepete ekle" : "Stokta yok")
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 }
             </div>
         </div>
@@ -383,7 +555,7 @@
 </div>
 
 <!-- Global B2B Premium Context Menu -->
-<div id="globalContextMenu" class="dropdown-menu shadow border rounded-2 py-1 position-absolute" style="display: none; z-index: 1050; min-width: 200px; font-size: 0.8rem; border-color: #dee2e6;">
+<div id="globalContextMenu" class="dropdown-menu shadow border rounded-2 py-1 position-absolute" style="display: none; z-index: 1050; min-width: 200px; font-size: 0.8rem; border-color: var(--v-ln);">
     <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 text-dark" href="javascript:void(0)" id="menuCopyNumber">
         <i class="far fa-copy text-primary fs-7" style="width: 16px;"></i> Ürün numarasını kopyalayın
     </a>
@@ -417,8 +589,8 @@
             right: 24px;
             z-index: 2000;
             max-width: 420px;
-            background-color: #ffc107;
-            color: #1e293b;
+            background-color: var(--v-amb);
+            color: var(--v-ink);
             border-radius: 8px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
             padding: 18px 36px 18px 20px;
@@ -427,12 +599,12 @@
             gap: 16px;
             font-family: 'Inter', sans-serif;
             animation: slideInRight 0.3s ease-out;
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--v-am);
         }
 
         .popup-icon-container {
             font-size: 20px;
-            color: #1e293b;
+            color: var(--v-am);
             margin-top: 2px;
         }
 
@@ -446,7 +618,7 @@
             font-weight: 700;
             font-size: 14px;
             margin: 0;
-            color: #0f172a;
+            color: var(--v-ink);
         }
 
         .popup-text {
@@ -464,7 +636,7 @@
             border: none;
             cursor: pointer;
             font-size: 16px;
-            color: #475569;
+            color: var(--v-mut);
             padding: 0;
             display: flex;
             align-items: center;
@@ -473,7 +645,7 @@
         }
 
         .popup-close-btn:hover {
-            color: #0f172a;
+            color: var(--v-ink);
         }
 
         @@keyframes slideInRight {
@@ -661,7 +833,7 @@
                 $(this).val(val);
                 
                 // Set hidden input value in add to cart form
-                $(this).closest(".d-flex").find(".form-qty-val").val(val);
+                $(this).closest(".d-flex, .vh-tbl-cartbox").find(".form-qty-val").val(val);
             });
 
             // Layout switching controllers
@@ -681,12 +853,15 @@
 
             function applyLayoutMode(mode) {
                 var listContainer = $("#product-list-container");
+                var tableContainer = $("#product-table-container");
                 if (mode === "table") {
-                    listContainer.addClass("view-table-layout");
+                    listContainer.addClass("d-none").removeClass("view-table-layout");
+                    tableContainer.removeClass("d-none");
                     $("#toggle-view-table").addClass("btn-accent").removeClass("btn-outline");
                     $("#toggle-view-list").addClass("btn-outline").removeClass("btn-accent");
                 } else {
-                    listContainer.removeClass("view-table-layout");
+                    tableContainer.addClass("d-none");
+                    listContainer.removeClass("d-none view-table-layout");
                     $("#toggle-view-list").addClass("btn-accent").removeClass("btn-outline");
                     $("#toggle-view-table").addClass("btn-outline").removeClass("btn-accent");
                 }
@@ -705,6 +880,12 @@
             });
 
             // 3. Net Fiyat (KDV Dahil / KDV Hariç) Toggle
+            $("#vh-vat-haric, #vh-vat-dahil").click(function() {
+                var dahil = this.id === "vh-vat-dahil";
+                $("#vh-vat-dahil").toggleClass("on", dahil);
+                $("#vh-vat-haric").toggleClass("on", !dahil);
+                $("#toggle-vat-view").prop("checked", dahil).trigger("change");
+            });
             $("#toggle-vat-view").change(function() {
                 var isChecked = $(this).is(":checked");
                 if (isChecked) {
@@ -853,7 +1034,7 @@
                             `,
                             showCloseButton: true,
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     })
                     .fail(function () {
@@ -862,7 +1043,7 @@
                             title: brandName,
                             text: 'Bu üreticiye ait adres bilgisi bulunmamaktadır.',
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     });
             });
@@ -912,7 +1093,7 @@
                     `,
                     showCloseButton: true,
                     confirmButtonText: 'Kapat',
-                    confirmButtonColor: '#0054A6'
+                    confirmButtonColor: '#128058'
                 });
             });
             
@@ -944,7 +1125,7 @@
                             `,
                             showCloseButton: true,
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     })
                     .fail(function () {
@@ -953,7 +1134,7 @@
                             title: 'Orijinal Parça Bilgisi',
                             text: 'Bu ürüne ait orijinal parça referans bilgisi bulunamadı.',
                             confirmButtonText: 'Kapat',
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                     });
             });
