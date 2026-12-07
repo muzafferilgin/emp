@@ -165,9 +165,9 @@
             <ul class="navbar-nav me-auto align-items-lg-center">
                 <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/">Ana sayfa</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Search" ? "active" : "")" href="/Home/Search">Ürün Arama</a></li>
-                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Details" ? "active" : "")" href="/Home/Search">Ürün detayları</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Portal" && ViewContext.RouteData.Values["action"]?.ToString() == "UrunDetaylari" ? "active" : "")" href="/Portal/UrunDetaylari">Ürün detayları</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "active" : "")" href="/Account/Orders">Siparişlerim</a></li>
-                <li class="nav-item"><a class="nav-link velo-nav-item" href="/Home/Search?query=Kampanya">Kampanyalar</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Portal" && ViewContext.RouteData.Values["action"]?.ToString() == "Kampanyalar" ? "active" : "")" href="/Portal/Kampanyalar">Kampanyalar</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep">İadeler</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre">Cari ekstre</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos">Sanal POS</a></li>

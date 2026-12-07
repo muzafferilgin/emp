@@ -1,0 +1,60 @@
+@model EMP.Controllers.PortalController.CampaignPageVm
+@{
+    ViewData["Title"] = "Kampanyalar";
+    string Slug(string? s) => string.IsNullOrWhiteSpace(s) ? "" : System.Text.RegularExpressions.Regex.Replace(s.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+}
+<div class="velo-wrap mt-3 mb-5">
+    <div class="velo-hero">
+        <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Kampanyalar</span></div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1">Kampanyalar</h1>
+                <p class="velo-hero-sub mb-0">Geçerli kampanyaları, kodları ve indirimli ürünleri tek yerden gör. Sepetine göre ne kadar kaldığını takip et.</p>
+            </div>
+            <a href="/Cart" class="vh-pm-ghost">Sepete git</a>
+        </div>
+    </div>
+
+    <div class="vh-camp-head">
+        <h2>Marka kampanyaları</h2>
+        @if (Model.EndedCount > 0)
+        {
+            <span class="vh-camp-ended">Sona eren kampanyalar (@Model.EndedCount)</span>
+        }
+    </div>
+
+    @if (!Model.Active.Any())
+    {
+        <div class="vh-camp-empty">Şu anda geçerli kampanya bulunmuyor.</div>
+    }
+    else
+    {
+        <div class="vh-camp-grid">
+            @foreach (var c in Model.Active)
+            {
+                var slug = Slug(c.BrandName);
+                <a class="vh-camp-card" href="/Home/Search?query=@Uri.EscapeDataString(string.IsNullOrEmpty(c.BrandName) ? c.Name : c.BrandName)">
+                    <div class="vh-camp-top">
+                        <div class="vh-camp-logo">
+                            @if (!string.IsNullOrEmpty(slug))
+                            {
+                                <img src="/img/logos/@(slug).png" alt="@c.BrandName" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='/img/logos/@(slug).svg';}else{this.style.display='none';}" />
+                            }
+                        </div>
+                        <span class="vh-camp-pill">@c.ValueText</span>
+                    </div>
+                    <h3>@c.Name</h3>
+                    <p>@c.Description</p>
+                    <div class="vh-camp-foot">
+                        <span>
+                            @if (c.MinQuantity.HasValue) { <b>@c.MinQuantity adet</b> <text>ve üzeri</text> }
+                            @if (c.DaysLeft.HasValue) { <text> · @c.DaysLeft gün kaldı</text> }
+                            @if (!c.MinQuantity.HasValue && !c.DaysLeft.HasValue) { <text>Kod: <b>@c.Code</b></text> }
+                        </span>
+                        <span class="vh-camp-go">Ürünleri gör →</span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>
