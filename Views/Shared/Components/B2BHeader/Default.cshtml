@@ -167,7 +167,7 @@
             <ul class="navbar-nav me-auto align-items-lg-center">
                 <li class="nav-item">
                     <a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/">
-                        <i class="fas fa-home me-1"></i> Ana Sayfa
+                        <i class="fas fa-home me-1"></i> Ana sayfa
                     </a>
                 </li>
 
@@ -192,8 +192,20 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link velo-nav-item" href="/Home/Search?query=Kampanya">
+                        <i class="fas fa-tags me-1"></i> Kampanyalar
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep">
+                        <i class="fas fa-undo me-1"></i> İadeler
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre">
-                        <i class="fas fa-file-invoice-dollar me-1"></i> Cari Ekstre
+                        <i class="fas fa-file-invoice-dollar me-1"></i> Cari ekstre
                     </a>
                 </li>
 

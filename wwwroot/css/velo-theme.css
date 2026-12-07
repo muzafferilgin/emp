@@ -2088,3 +2088,29 @@ body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-
 .vh-sec-link { font-weight: 800; }
 .vh-brands-row { scrollbar-width: none; -ms-overflow-style: none; }
 .vh-brands-row::-webkit-scrollbar { display: none; }
+
+/* ===== Faz 10: Üst bar / başlık / menü – portal tasarımıyla eşitleme =====
+   Portalda başlıkta arama çubuğu, B2B rozeti ve bakiye düğmesi yoktur.
+   Geri açmak için aşağıdaki "display:none" satırlarını silin. */
+.velo-hd { box-shadow: none; }
+.velo-hd .velo-wrap { min-height: 74px; }
+.velo-logo img { height: 58px; width: auto; }
+.velo-logo-badge { display: none; }
+.velo-hd .velo-sr { display: none; }
+.velo-hd .velo-bt[title="Cari Bakiye & Ekstre"] { display: none !important; }
+
+.velo-bt { height: 46px; border-radius: 12px; gap: 10px; padding: 0 14px 0 7px; box-shadow: 0 1px 2px rgba(11,37,69,.05); transition: border-color .15s, box-shadow .15s, transform .15s, background .15s; }
+.velo-bt:hover { box-shadow: 0 6px 14px -6px rgba(11,37,69,.28); transform: translateY(-1px); }
+.velo-bt > i.fas { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; flex: none; font-size: 14px; background: rgba(11,37,69,.08); color: var(--v-nv); }
+.velo-bt > i.fa-chevron-down { width: auto; height: auto; background: none; opacity: .6; margin-left: -2px; }
+.velo-bt .velo-badge { top: -7px; right: -7px; min-width: 19px; height: 19px; font-size: 10.5px; border: 0; box-shadow: 0 0 0 2px var(--v-sf), 0 2px 5px rgba(200,16,46,.35); }
+.velo-bt.velo-bt-cart { padding: 0 16px 0 7px; box-shadow: 0 8px 18px -8px rgba(18,128,88,.7); }
+.velo-bt.velo-bt-cart > i.fas { background: rgba(255,255,255,.2); color: #fff; }
+.velo-bt-cart .header-cart-badge { background: rgba(255,255,255,.2) !important; color: #fff !important; border-radius: 99px; padding: 2px 9px; font-size: 12.5px !important; font-weight: 800; }
+:root[data-theme="dark"] .velo-bt > i.fas { background: rgba(255,255,255,.1); color: #dbe6f5; }
+:root[data-theme="dark"] .velo-bt.velo-bt-cart > i.fas { background: rgba(255,255,255,.2); color: #fff; }
+
+.velo-nv { border-bottom: 0; }
+.velo-nv .velo-nav-item > i { display: none; }
+.velo-nv .dropdown-toggle::after { display: none; }
+.velo-nv .navbar-nav { gap: 2px; }
