@@ -229,23 +229,21 @@
                             var isStocked = actualStock > 0;
                             var isAvailable = item.Price.BasePrice > 0;
 
-                     @{
-                                var pnameU = (item.ProductName ?? "").ToUpperInvariant();
-                                var icoKey = pnameU.Contains("FİLTRE") || pnameU.Contains("FILTRE") ? "filter"
-                                    : (pnameU.Contains("FREN") || pnameU.Contains("BALATA") || pnameU.Contains("DİSK") ? "brake"
-                                    : (pnameU.Contains("YAĞ") ? "oil"
-                                    : (pnameU.Contains("AMORTİSÖR") || pnameU.Contains("SÜSPANSİYON") ? "susp" : "bolt")));
-                                var icoTint = icoKey == "filter" ? "tint-blue" : (icoKey == "brake" ? "tint-pink" : (icoKey == "oil" ? "tint-amber" : (icoKey == "susp" ? "tint-mint" : "tint-purple")));
-                                var icoSvg = icoKey switch {
-                                    "filter" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M10 12h28l-11 14v11l-6-3v-8L10 12z\"/></svg>",
-                                    "brake" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><circle cx=\"24\" cy=\"24\" r=\"14\"/><circle cx=\"24\" cy=\"24\" r=\"5\"/></svg>",
-                                    "oil" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path d=\"M24 10s11 12 11 20a11 11 0 1 1-22 0c0-8 11-20 11-20z\"/></svg>",
-                                    "susp" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M24 8v32M16 15h16M16 21h16M16 27h16M16 33h16\"/></svg>",
-                                    _ => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M26 8L14 26h10l-2 14 12-18H24l2-14z\"/></svg>"
-                                };
-                                var cardSlug = string.IsNullOrWhiteSpace(item.BrandName) ? "" : System.Text.RegularExpressions.Regex.Replace(item.BrandName.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
-                                var hasRealImg = !string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png";
-                            }
+                            var pnameU = (item.ProductName ?? "").ToUpperInvariant();
+                            var icoKey = pnameU.Contains("FİLTRE") || pnameU.Contains("FILTRE") ? "filter"
+                                : (pnameU.Contains("FREN") || pnameU.Contains("BALATA") || pnameU.Contains("DİSK") ? "brake"
+                                : (pnameU.Contains("YAĞ") ? "oil"
+                                : (pnameU.Contains("AMORTİSÖR") || pnameU.Contains("SÜSPANSİYON") ? "susp" : "bolt")));
+                            var icoTint = icoKey == "filter" ? "tint-blue" : (icoKey == "brake" ? "tint-pink" : (icoKey == "oil" ? "tint-amber" : (icoKey == "susp" ? "tint-mint" : "tint-purple")));
+                            var icoSvg = icoKey switch {
+                                "filter" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M10 12h28l-11 14v11l-6-3v-8L10 12z\"/></svg>",
+                                "brake" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><circle cx=\"24\" cy=\"24\" r=\"14\"/><circle cx=\"24\" cy=\"24\" r=\"5\"/></svg>",
+                                "oil" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path d=\"M24 10s11 12 11 20a11 11 0 1 1-22 0c0-8 11-20 11-20z\"/></svg>",
+                                "susp" => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M24 8v32M16 15h16M16 21h16M16 27h16M16 33h16\"/></svg>",
+                                _ => "<svg viewBox=\"0 0 48 48\" width=\"38\" height=\"38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M26 8L14 26h10l-2 14 12-18H24l2-14z\"/></svg>"
+                            };
+                            var cardSlug = string.IsNullOrWhiteSpace(item.BrandName) ? "" : System.Text.RegularExpressions.Regex.Replace(item.BrandName.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+                            var hasRealImg = !string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png";
                             <li class="vh-pcard product-card-list-item" data-brand="@(item.BrandName?.Trim())" data-category="@(item.ProductName?.Trim())">
                                 <div class="vh-pcard-top @icoTint">
                                     @if (hasRealImg)
@@ -318,63 +316,6 @@
                                             <button type="submit" class="vh-pcard-cart" @(isAvailable && isStocked ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete Ekle" : "Stokta Yok")"><i class="fas fa-shopping-cart"></i></button>
                                         </form>
                                         <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="vh-pcard-go" title="Teknik Detayları Gör"><i class="fas fa-chevron-right"></i></a>
-                                    </div>
-                                </div>
-                            </li>  </li>
-                                                }
-                                            }
-                                            else
-                                            {
-                                                <li class="text-muted text-center small">Depo tanımlanmamış</li>
-                                            }
-                                        </ul>
-                                    </div>
-
-                                    <!-- Right Section: Price & Actions -->
-                                    <div class="col-xl-4 col-md-12 p-3 d-flex flex-column justify-content-between text-end velo-prod-right" style="border-left: 1px solid var(--v-ln); background: var(--v-bg);">
-                                        <div>
-                                            <div class="d-flex justify-content-end align-items-center gap-2 mb-1">
-                                                @if (discountPercent > 0)
-                                                {
-                                                    <span class="badge rounded-pill discount-badge-field" style="background: rgba(200,16,46,0.12); color: var(--v-rd); font-size: 11px; font-weight: 700;">%@discountPercent İskonto</span>
-                                                    <span class="text-muted text-decoration-line-through original-price-field" style="font-size: 12.5px;">@item.Price.BasePrice.ToString("N2") @item.Price.Currency</span>
-                                                }
-                                            </div>
-
-                                            <!-- Net prices (Dynamic KDV bindings) -->
-                                            <div class="velo-price-main">
-                                                <span class="price-val-display-dahil">@item.Price.FinalTotalPrice.ToString("N2") @item.Price.Currency</span>
-                                                <span class="price-val-display-haric d-none">@item.Price.DiscountedPrice.ToString("N2") @item.Price.Currency</span>
-                                            </div>
-
-                                            <div class="small text-muted vat-subtitle mt-1" style="font-size: 11.5px;">
-                                                <span class="vat-subtitle-dahil">KDV Dahil Net Fiyat</span>
-                                                <span class="vat-subtitle-haric d-none">+ %@item.Price.TaxRate.ToString("N0") KDV Hariç</span>
-                                            </div>
-                                        </div>
-
-                                        <!-- Cart submissions spinner and Add button -->
-                                        <div class="d-flex align-items-center justify-content-end gap-1.5 mt-3 flex-nowrap">
-                                            <div class="velo-qty-join" style="height: 34px;">
-                                                <button type="button" class="dec-qty" style="width: 26px;" aria-label="Azalt">−</button>
-                                                <input type="number" class="qty-input" value="1" min="1" style="width: 34px;" aria-label="Adet" />
-                                                <button type="button" class="inc-qty" style="width: 26px;" aria-label="Artır">+</button>
-                                            </div>
-
-                                            <form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="productKey" value="@item.ProductKey" />
-                                                <input type="hidden" name="quantity" class="form-qty-val" value="1" />
-                                                <button type="submit" class="velo-btn-add" style="height: 34px; padding: 0 11px !important; font-size: 12.5px;" @(isAvailable && isStocked ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete Ekle" : "Stokta Yok")">
-                                                    <i class="fas fa-shopping-cart"></i>
-                                                    <span>Sepete Ekle</span>
-                                                </button>
-                                            </form>
-
-                                            <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="velo-btn-detail" style="height: 34px; padding: 0 10px; font-size: 12.5px;" title="Teknik Detayları Gör">
-                                                <i class="fas fa-info-circle"></i>Detay
-                                            </a>
-                                        </div>
                                     </div>
                                 </div>
                             </li>
