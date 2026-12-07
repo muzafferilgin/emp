@@ -530,16 +530,53 @@
         });
     }
 
+    var heroWrap = document.getElementById('vhHeroWrap');
+    var heroBar = null, heroHover = false, heroBusy = false;
+    if (heroWrap) {
+        heroBar = document.createElement('div');
+        heroBar.className = 'vh-hero-prog';
+        heroWrap.appendChild(heroBar);
+        heroWrap.addEventListener('mouseenter', function () { heroHover = true; heroProg(); });
+        heroWrap.addEventListener('mouseleave', function () { heroHover = false; startHero(); heroProg(); });
+    }
+    function heroProg() {
+        if (!heroBar) return;
+        heroBar.classList.remove('go');
+        heroBar.style.transform = 'scaleX(0)';
+        void heroBar.offsetWidth;
+        heroBar.style.transform = '';
+        if (!heroPaused && !heroHover) heroBar.classList.add('go');
+    }
+
     function goHero(idx) {
         if (!heroSlides.length) return;
-        heroIdx = (idx + heroSlides.length) % heroSlides.length;
+        var n = (idx + heroSlides.length) % heroSlides.length;
+        if (n === heroIdx) { heroProg(); return; }
+        var N = heroSlides.length, o = heroIdx;
+        var fw = ((n - o + N) % N) <= N / 2 ? 1 : -1;
+        var a = heroSlides[n], b = heroSlides[o];
+        heroIdx = n;
+        // gelen slayt kenardan hazırlanır, çıkan slayt ters yöne kayar
+        a.style.transition = 'none';
+        a.style.transform = 'translateX(' + (fw * 100) + '%)';
+        void a.offsetWidth;
+        a.style.transition = '';
+        a.style.transform = '';
+        b.classList.add('out');
+        b.style.transform = 'translateX(' + (-fw * 100) + '%)';
+        setTimeout(function () {
+            b.classList.remove('out');
+            if (!b.classList.contains('active')) b.style.transform = '';
+        }, 800);
         heroSlides.forEach(function (s, i) { s.classList.toggle('active', i === heroIdx); });
-        Array.from(heroBars.children).forEach(function (b, i) { b.classList.toggle('active', i === heroIdx); });
+        Array.from(heroBars.children).forEach(function (bb, i) { bb.classList.toggle('active', i === heroIdx); });
+        startHero();
+        heroProg();
     }
 
     function startHero() {
         clearInterval(heroTimer);
-        heroTimer = setInterval(function () { if (!heroPaused) goHero(heroIdx + 1); }, 5500);
+        heroTimer = setInterval(function () { if (!heroPaused && !heroHover) goHero(heroIdx + 1); }, 5000);
     }
 
     var prevBtn = document.getElementById('vhHeroPrev');
@@ -550,8 +587,10 @@
     if (pauseBtn) pauseBtn.addEventListener('click', function () {
         heroPaused = !heroPaused;
         pauseBtn.innerHTML = heroPaused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>';
+        startHero(); heroProg();
     });
     startHero();
+    heroProg();
 
     // 2. Category SVG Icons
     var ICONS = {
