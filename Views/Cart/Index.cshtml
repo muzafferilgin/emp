@@ -45,11 +45,25 @@
             totalQuantity += item.Quantity ?? 0;
         }
         decimal initialGrandTotal = subTotal + totalTax;
+        decimal listSavings = 0;
+        int stockIssues = 0;
+        foreach (var it in Model)
+        {
+            var bp = it.Product?.BasePrice ?? 0;
+            var up = it.UnitPrice ?? 0;
+            if (bp > up) listSavings += (bp - up) * (it.Quantity ?? 0) * (1 + ((it.TaxRate ?? 0) / 100));
+            var st = it.Product?.QuantityInStock ?? 0;
+            if ((it.Quantity ?? 0) > st) stockIssues++;
+        }
         decimal remainingFreeShipping = Math.Max(0, FreeShippingThreshold - initialGrandTotal);
         int progressPercent = Math.Min(100, (int)((initialGrandTotal / FreeShippingThreshold) * 100));
         <div id="full-cart-container" class="vh-ck-grid">
             <!-- SOL KOLON -->
             <div class="vh-ck-main">
+                @if (stockIssues > 0)
+                {
+                    <div class="vh-ck-warn" role="alert">Sepetindeki bazı ürünlerde stok sorunu var. Devam etmeden önce adetleri düzelt.</div>
+                }
                 <div class="vh-ck-box vh-ck-ship">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
                         <span class="fw-semibold" id="free-shipping-text">
@@ -67,14 +81,19 @@
                     <div class="vh-ck-bar"><div id="free-shipping-progress" role="progressbar" style="width: @progressPercent%;" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100"></div></div>
                 </div>
 
+                <div class="vh-ck-vpt" role="group" aria-label="Fiyat görünümü">
+                    <span>Fiyat görünümü</span>
+                    <button type="button" id="vh-vat-0" class="on" aria-pressed="true">KDV hariç</button>
+                    <button type="button" id="vh-vat-1" aria-pressed="false">KDV dahil</button>
+                </div>
                 <div class="vh-ck-tw">
                     <table id="cart-items-table" class="vh-ck-table">
                         <thead>
                             <tr>
                                 <th>Ürün</th>
-                                <th>Birim fiyat <small>(KDV hariç)</small></th>
+                                <th>Birim fiyat <small class="vh-vl">(KDV hariç)</small></th>
                                 <th>Adet</th>
-                                <th class="text-end">Tutar <small>(KDV dahil)</small></th>
+                                <th class="text-end">Tutar <small class="vh-vl">(KDV hariç)</small></th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -86,7 +105,7 @@
                                 var lineTotal = lineSubtotal + lineTax;
                                 int stock = item.Product?.QuantityInStock ?? 0;
                                 var pname = item.Product?.ProductName ?? "Ürün";
-                                <tr id="cart-row-@item.CartItemId" class="cart-item-row">
+                                <tr id="cart-row-@item.CartItemId" class="cart-item-row" data-id="@item.CartItemId" data-unit="@((item.UnitPrice ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))" data-rate="@((item.TaxRate ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))" data-cur="@(item.Currency ?? "TL")" data-code="@(item.Product?.ProductNumber ?? item.ProductKey)" data-brand="@(item.Product?.BrandName ?? "Genel")" data-name="@pname">
                                     <td class="vh-c1">
                                         <div class="vh-ck-ci">
                                             <span class="vh-ck-th" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10l11-6 11 6v12l-11 6-11-6zM5 10l11 6 11-6M16 16v12"/></svg></span>
@@ -102,13 +121,26 @@
                                                     {
                                                         <span class="vh-ck-bg bad">Tükendi</span>
                                                     }
+                                                    @if ((item.Quantity ?? 0) > stock && stock > 0)
+                                                    {
+                                                        <span class="vh-ck-rw">Stokta @stock adet var.</span>
+                                                    }
                                                 </div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="vh-c2" data-l="Birim fiyat">
-                                        <b>@item.UnitPrice?.ToString("N2") @item.Currency</b>
+                                        @if ((item.Product?.BasePrice ?? 0) > (item.UnitPrice ?? 0))
+                                        {
+                                            var disc = (int)Math.Round((1 - (item.UnitPrice ?? 0) / item.Product!.BasePrice!.Value) * 100);
+                                            <s class="vh-ck-ls">@item.Product!.BasePrice!.Value.ToString("N2") @item.Currency</s>
+                                        }
+                                        <b class="vh-unit">@item.UnitPrice?.ToString("N2") @item.Currency</b>
                                         <span class="vh-ck-alt">%@item.TaxRate?.ToString("N0") KDV</span>
+                                        @if ((item.Product?.BasePrice ?? 0) > (item.UnitPrice ?? 0))
+                                        {
+                                            <span class="vh-ck-dc">%@((int)Math.Round((1 - (item.UnitPrice ?? 0) / item.Product!.BasePrice!.Value) * 100)) iskonto</span>
+                                        }
                                     </td>
                                     <td class="vh-c3">
                                         <div class="velo-qty-join vh-ck-q">
@@ -138,6 +170,9 @@
                 </div>
 
                 <div class="vh-ck-actions">
+                    <button type="button" class="vh-ck-bkx" id="vh-tpl">Örnek şablonu indir</button>
+                    <button type="button" class="vh-ck-bkx" id="vh-quote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg>Teklif PDF</button>
+                    <button type="button" class="vh-ck-bkx" id="vh-xl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Excel olarak indir</button>
                     <button type="button" class="vh-ck-bkx vh-ck-rd" onclick="confirmClearCart()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sepeti temizle
                     </button>
@@ -161,6 +196,10 @@
                         }
                     </span>
                 </div>
+                @if (listSavings > 0)
+                {
+                    <div class="vh-ck-sv">Liste fiyatına göre kazancın: <b>@listSavings.ToString("N2") TL</b></div>
+                }
                 <div class="vh-ck-sr vh-ck-tt"><span>Ödenecek tutar <small>(KDV dahil)</small></span><span id="summary-grand-total">@initialGrandTotal.ToString("N2") TL</span></div>
                 <a href="/Checkout" class="vh-ck-go">Teslimat ve ödemeye geç</a>
                 <a href="/Home/Search" class="vh-ck-go vh-ck-o2">Başka parça ara</a>
@@ -194,6 +233,78 @@
 </div>
 
 @section Scripts {
+    <script>
+        (function () {
+            var vat = 0;
+            function fmt(n) { return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+            function rows() { return Array.prototype.slice.call(document.querySelectorAll('#cart-items-table tbody tr[data-unit]')); }
+            function qtyOf(tr) { var i = tr.querySelector('.cart-qty-input'); return parseInt(i && i.value) || 1; }
+            var busy = false;
+            function render() {
+                if (busy) return; busy = true;
+                rows().forEach(function (tr) {
+                    var u = parseFloat(tr.dataset.unit) || 0, r = parseFloat(tr.dataset.rate) || 0, q = qtyOf(tr), cur = tr.dataset.cur || 'TL';
+                    var k = vat ? 1 + r / 100 : 1;
+                    var ub = tr.querySelector('.vh-unit'), tb = tr.querySelector('[id^="line-total-"]');
+                    var ut = fmt(u * k) + ' ' + cur, tt = fmt(u * q * k) + ' ' + cur;
+                    if (ub && ub.textContent.trim() !== ut) ub.textContent = ut;
+                    if (tb && tb.textContent.trim() !== tt) tb.textContent = tt;
+                });
+                document.querySelectorAll('.vh-vl').forEach(function (e) { e.textContent = vat ? '(KDV dahil)' : '(KDV hariç)'; });
+                busy = false;
+            }
+            function setVat(v) {
+                vat = v;
+                var a = document.getElementById('vh-vat-0'), b = document.getElementById('vh-vat-1');
+                if (!a || !b) return;
+                a.classList.toggle('on', !v); b.classList.toggle('on', !!v);
+                a.setAttribute('aria-pressed', String(!v)); b.setAttribute('aria-pressed', String(!!v));
+                render();
+            }
+            function csvCell(x) { return '"' + String(x).replace(/"/g, '""') + '"'; }
+            function download(name, text) {
+                var blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' });
+                var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            }
+            function lines() {
+                return rows().map(function (tr) {
+                    var u = parseFloat(tr.dataset.unit) || 0, r = parseFloat(tr.dataset.rate) || 0, q = qtyOf(tr);
+                    return { code: tr.dataset.code, name: tr.dataset.name, brand: tr.dataset.brand, q: q, u: u, r: r, net: u * q, gross: u * q * (1 + r / 100), cur: tr.dataset.cur || 'TL' };
+                });
+            }
+            function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+            document.addEventListener('DOMContentLoaded', function () {
+                var a = document.getElementById('vh-vat-0'), b = document.getElementById('vh-vat-1');
+                if (a) a.addEventListener('click', function () { setVat(0); });
+                if (b) b.addEventListener('click', function () { setVat(1); });
+                var tb = document.querySelector('#cart-items-table tbody');
+                if (tb) new MutationObserver(function () { render(); }).observe(tb, { childList: true, subtree: true, characterData: true });
+                var xl = document.getElementById('vh-xl');
+                if (xl) xl.addEventListener('click', function () {
+                    var out = [['Parça no', 'Ürün', 'Marka', 'Adet', 'Birim (KDV hariç)', 'KDV %', 'Tutar (KDV dahil)'].map(csvCell).join(';')];
+                    lines().forEach(function (l) { out.push([l.code, l.name, l.brand, l.q, l.u.toFixed(2).replace('.', ','), l.r, l.gross.toFixed(2).replace('.', ',')].map(csvCell).join(';')); });
+                    download('sepet.csv', out.join('\r\n'));
+                });
+                var tp = document.getElementById('vh-tpl');
+                if (tp) tp.addEventListener('click', function () { download('siparis-sablonu.csv', 'Parça no;Adet;Ürün adı\r\n0 986 424 889;10;Fren balatası'); });
+                var qt = document.getElementById('vh-quote');
+                if (qt) qt.addEventListener('click', function () {
+                    var L = lines(), net = 0, gross = 0;
+                    L.forEach(function (l) { net += l.net; gross += l.gross; });
+                    var w = window.open('', '_blank');
+                    if (!w) return;
+                    var d = new Date().toLocaleDateString('tr-TR');
+                    w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Teklif</title><style>body{font:14px system-ui,sans-serif;margin:32px;color:#0B2545}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}th:nth-child(n+4),td:nth-child(n+4){text-align:right}tfoot td{font-weight:700}</style></head><body><h1>Teklif</h1><div>Tarih: ' + d + '</div><table><thead><tr><th>Parça no</th><th>Ürün</th><th>Marka</th><th>Adet</th><th>Birim (KDV hariç)</th><th>Tutar (KDV dahil)</th></tr></thead><tbody>' +
+                        L.map(function (l) { return '<tr><td>' + esc(l.code) + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.brand) + '</td><td>' + l.q + '</td><td>' + fmt(l.u) + ' ' + esc(l.cur) + '</td><td>' + fmt(l.gross) + ' ' + esc(l.cur) + '</td></tr>'; }).join('') +
+                        '</tbody><tfoot><tr><td colspan="5">Ara toplam (KDV hariç)</td><td>' + fmt(net) + '</td></tr><tr><td colspan="5">Genel toplam (KDV dahil)</td><td>' + fmt(gross) + '</td></tr></tfoot></table><script>window.onload=function(){window.print()}<\/script></body></html>');
+                    w.document.close();
+                });
+                render();
+            });
+        })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         // Anti-Forgery Token
