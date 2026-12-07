@@ -434,7 +434,7 @@
                             icon: 'warning',
                             title: 'Miktar Güncellenemedi',
                             text: res.message,
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                         if (res.currentQuantity) input.val(res.currentQuantity);
                     }
@@ -578,7 +578,7 @@
                 icon: 'info',
                 title: 'Kupon Uygulandı',
                 text: 'Girilen kupon kodu (' + code + ') sipariş aşamasında cari kampanya kurallarına göre değerlendirilecektir.',
-                confirmButtonColor: '#0054A6'
+                confirmButtonColor: '#128058'
             });
         }
     </script>
@@ -588,14 +588,14 @@
     .empty-cart-icon-box {
         width: 100px;
         height: 100px;
-        background-color: #f1f5f9;
+        background-color: var(--v-bg);
         border-radius: 50%;
     }
     .hover-primary:hover {
-        color: #0054A6 !important;
+        color: var(--v-gr) !important;
     }
     .hover-bg-light:hover {
-        background-color: #f8fafc;
+        background-color: var(--v-bg);
     }
     .hover-scale {
         transition: transform 0.15s ease;

@@ -1055,7 +1055,6 @@ footer.velo-footer .velo-footer-logo img {
 .velo-form-card .text-danger{display:block;font-size:12px;color:var(--v-rd)!important;margin-top:4px}
 @media(max-width:700px){.velo-fgrid,.velo-fgrid-3{grid-template-columns:1fr}}
 
-
 /* ==========================================================================
    Velo B2B Storefront Home Page (Artifact-Faithful Layout)
    ========================================================================== */
@@ -2022,3 +2021,37 @@ footer.velo-footer .velo-footer-logo img {
     color: var(--v-mut);
     cursor: not-allowed;
 }
+
+/* ===== Faz 8: Ortak modal / bağlam menüsü / SweetAlert / tablo yüzeyleri (koyu tema uyumlu) ===== */
+body.velo-app .modal-content {
+    background-color: var(--v-sf);
+    color: var(--v-ink);
+    border: 1px solid var(--v-ln);
+    border-radius: var(--v-radius, 12px);
+    box-shadow: var(--v-shadow-md);
+}
+body.velo-app .modal-body { color: var(--v-ink); }
+body.velo-app .modal-footer { border-top-color: var(--v-ln); background: var(--v-sf); }
+body.velo-app .modal .nav-tabs { border-bottom-color: var(--v-ln); }
+body.velo-app .modal .nav-tabs .nav-link { color: var(--v-mut); }
+body.velo-app .modal .nav-tabs .nav-link.active { color: var(--v-gr); background: var(--v-sf); border-color: var(--v-ln) var(--v-ln) var(--v-sf); }
+body.velo-app .modal .form-control,
+body.velo-app .modal .form-select { background-color: var(--v-bg); color: var(--v-ink); border-color: var(--v-ln); }
+body.velo-app .modal .form-control:focus,
+body.velo-app .modal .form-select:focus { border-color: var(--v-gr); box-shadow: 0 0 0 3px var(--v-grb); }
+body.velo-app .modal .table { --bs-table-bg: transparent; --bs-table-color: var(--v-ink); --bs-table-border-color: var(--v-ln); }
+body.velo-app .modal .btn-primary { background: var(--v-gr); border-color: var(--v-gr); }
+body.velo-app .modal .btn-primary:hover { background: var(--v-grh); border-color: var(--v-grh); }
+body.velo-app .modal .text-muted { color: var(--v-mut) !important; }
+:root[data-theme="dark"] body.velo-app .modal .btn-close { filter: invert(1) grayscale(1) brightness(1.6); }
+
+body.velo-app .dropdown-menu { background-color: var(--v-sf); border-color: var(--v-ln); color: var(--v-ink); box-shadow: var(--v-shadow-md); }
+body.velo-app .dropdown-item { color: var(--v-ink); }
+body.velo-app .dropdown-item:hover,
+body.velo-app .dropdown-item:focus { background-color: var(--v-bg); color: var(--v-gr); }
+body.velo-app #globalContextMenu { background-color: var(--v-sf); }
+
+body.velo-app .swal2-popup { background: var(--v-sf); color: var(--v-ink); border-radius: var(--v-radius, 12px); font-family: 'Source Sans 3', sans-serif; }
+body.velo-app .swal2-title, body.velo-app .swal2-html-container { color: var(--v-ink); }
+body.velo-app .swal2-styled.swal2-confirm { background-color: var(--v-gr); }
+body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-grb); }
