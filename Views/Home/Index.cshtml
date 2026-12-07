@@ -324,15 +324,20 @@
                     ("Starline", "starline.png", "Starline")
                 };
             }
-            @foreach (var b in featuredBrands)
+            <div class="vh-brt">
+            @for (int pass = 0; pass < 2; pass++)
             {
-                <a href="/Home/Search?query=@Uri.EscapeDataString(b.Query)" class="vh-brand-tile" title="@b.Name">
-                    <div class="vh-brand-box">
-                        <img src="/img/logos/@b.File" alt="@b.Name" loading="lazy" />
-                    </div>
-                    <span>@b.Name</span>
-                </a>
+                foreach (var b in featuredBrands)
+                {
+                    <a href="/Home/Search?query=@Uri.EscapeDataString(b.Query)" class="vh-brand-tile" title="@b.Name" @(pass == 1 ? "aria-hidden=true tabindex=-1" : "")>
+                        <div class="vh-brand-box">
+                            <img src="/img/logos/@b.File" alt="@(pass == 1 ? "" : b.Name)" loading="lazy" />
+                        </div>
+                        <span>@b.Name</span>
+                    </a>
+                }
             }
+            </div>
         </div>
     </section>
 
