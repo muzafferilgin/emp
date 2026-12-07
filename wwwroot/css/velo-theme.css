@@ -2591,3 +2591,22 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .velo-toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);background:var(--v-ink);color:var(--v-bg);padding:12px 20px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:3100;font-weight:600}
 .velo-toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.cfly{display:none}#header-cart-btn.cpl,.header-cart-badge.cpl{animation:none}}
+
+/* ===== Faz 25: Ürün grupları — fotoğraflı kayan şerit (orijinal) ===== */
+.vh-cats-nav{display:flex;gap:6px;align-items:center}
+.vh-cats-btn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--v-ln);background:var(--v-sf);color:var(--v-ink);font:700 18px/1 'Source Sans 3',sans-serif;cursor:pointer;padding:0;transition:border-color .15s,color .15s,background .15s}
+.vh-cats-btn:hover{border-color:var(--v-gr);color:var(--v-gr);background:var(--v-grb)}
+.vh-cats-btn svg{width:16px;height:16px;fill:var(--v-ink);stroke:var(--v-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vh-cats-btn .p1{fill:none}
+.vh-cats-btn .p2{display:none}
+.vh-cats-btn[aria-pressed="true"] .p1{display:none}
+.vh-cats-btn[aria-pressed="true"] .p2{display:block}
+.vh-cats{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;scroll-behavior:auto}
+.vh-cats::-webkit-scrollbar{display:none}
+.vh-cat{position:relative;flex:0 0 clamp(210px,19vw,260px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;background-color:var(--v-nv);background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(11,37,69,.14);isolation:isolate;display:block;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.vh-cat::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,16,32,.25) 0%,rgba(8,16,32,0) 28%,rgba(8,16,32,.55) 58%,rgba(8,16,32,.94) 100%)}
+.vh-cat:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(11,37,69,.24)}
+.vh-cat:focus-visible{outline:3px solid var(--v-gr);outline-offset:3px}
+.vh-cat-b{position:absolute;left:16px;right:16px;bottom:14px;color:#fff}
+.vh-cat-b b{display:block;font:700 clamp(16px,1.3vw,19px)/1.12 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+@media(max-width:760px){.vh-cat{flex-basis:62vw}.vh-cats-nav .vh-cats-btn:not(#vhCatsPause){display:none}}

@@ -483,34 +483,33 @@
         </div>
     </section>
 
-    <!-- 8. ÜRÜN GRUPLARI KART ŞERİDİ (Görsel 5) -->
-    <section class="mb-2" aria-label="Ürün grupları">
+    <!-- 8. ÜRÜN GRUPLARI (fotoğraflı kartlar, kayan şerit) -->
+    <section class="mb-2 vh-cats-sec" aria-label="Ürün grupları">
         <div class="vh-sec-head">
             <h2 class="vh-sec-title">Ürün grupları</h2>
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="vh-circle-btn" onclick="vhScrollTrack('vhGroupsTrack', -460)" aria-label="Sola kaydır"><i class="fas fa-chevron-left"></i></button>
-                <button type="button" class="vh-circle-btn" onclick="vhScrollTrack('vhGroupsTrack', 460)" aria-label="Sağa kaydır"><i class="fas fa-chevron-right"></i></button>
+            <div class="vh-cats-nav">
+                <button type="button" class="vh-cats-btn" id="vhCatsPause" aria-label="Akışı durdur" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M8 5v14M16 5v14"/><path class="p2" d="M8 5l11 7-11 7z"/></svg></button>
+                <button type="button" class="vh-cats-btn" id="vhCatsPrev" aria-label="Önceki">&#8249;</button>
+                <button type="button" class="vh-cats-btn" id="vhCatsNext" aria-label="Sonraki">&#8250;</button>
             </div>
         </div>
-        <div id="vhGroupsTrack" class="vh-groups-track">
+        <div id="vhGroupsTrack" class="vh-cats">
             @{
-                var productGroups = new (string Title, string Query, string Bg)[] {
-                    ("Egzoz & Yakıt", "Egzoz", "linear-gradient(135deg, #1E293B 0%, #334155 55%, #0F172A 100%)"),
-                    ("Fren Sistemi", "Balata", "linear-gradient(135deg, #27272A 0%, #4C1D28 60%, #18181B 100%)"),
-                    ("Filtreler", "Filtre", "linear-gradient(135deg, #0F2942 0%, #1E4E79 60%, #0B192C 100%)"),
-                    ("Motor Parçaları", "Motor", "linear-gradient(135deg, #1F2937 0%, #374151 60%, #111827 100%)"),
-                    ("Süspansiyon & Sönümleme", "Amortisör", "linear-gradient(135deg, #3B1F0B 0%, #7C2D12 58%, #1C1917 100%)"),
-                    ("Elektrik & Akü", "Akü", "linear-gradient(135deg, #0B3B2E 0%, #128058 60%, #06281E 100%)"),
-                    ("Debriyaj & Aktarma", "Debriyaj", "linear-gradient(135deg, #2E1065 0%, #4C1D95 60%, #1E1B4B 100%)"),
-                    ("Yağ & Sıvılar", "Yağ", "linear-gradient(135deg, #422006 0%, #854D0E 60%, #1C1917 100%)")
+                var productGroups = new (string Title, string Query, string Img)[] {
+                    ("Fren Sistemi", "Balata", "g1"),
+                    ("Filtreler", "Filtre", "g2"),
+                    ("Motor Parçaları", "Motor", "g3"),
+                    ("Süspansiyon & Sönümleme", "Amortisör", "g4"),
+                    ("Kayış & Zincir", "Kayış", "g5"),
+                    ("Elektrik & Aydınlatma", "Akü", "g6"),
+                    ("Soğutma & Isıtma", "Radyatör", "g7"),
+                    ("Debriyaj & Aktarma", "Debriyaj", "g8"),
+                    ("Egzoz & Yakıt", "Egzoz", "g9")
                 };
             }
             @foreach (var g in productGroups)
             {
-                <a href="/Home/Search?query=@Uri.EscapeDataString(g.Query)" class="vh-group-card" style="background: @g.Bg;">
-                    <svg viewBox="0 0 120 120" fill="none" stroke="#FFFFFF" stroke-width="4"><circle cx="60" cy="60" r="42" stroke-dasharray="10 8"/><circle cx="60" cy="60" r="18"/></svg>
-                    <h4>@g.Title</h4>
-                </a>
+                <a href="/Home/Search?query=@Uri.EscapeDataString(g.Query)" class="vh-cat" style="background-image:url('/img/velo/groups/@(g.Img).jpg')"><span class="vh-cat-b"><b>@g.Title</b></span></a>
             }
         </div>
     </section>
@@ -795,6 +794,49 @@
 
     var starEl = document.getElementById('vhStarlineTrack');
     if (starEl) starEl.innerHTML = STARLINE_DATA.map(renderCard).join('');
+
+    // Ürün grupları: kayan şerit (duraklat / önceki / sonraki)
+    (function () {
+        var cs = document.getElementById('vhGroupsTrack');
+        if (!cs) return;
+        var pb = document.getElementById('vhCatsPause'), pv = document.getElementById('vhCatsPrev'), nx = document.getElementById('vhCatsNext');
+        var SP = 34, hold = 0, paused = false, last = 0, acc = 0;
+        var rm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+        Array.prototype.slice.call(cs.children).forEach(function (e) {
+            var c = e.cloneNode(true);
+            c.setAttribute('data-cl', '1'); c.setAttribute('tabindex', '-1'); c.setAttribute('aria-hidden', 'true');
+            cs.appendChild(c);
+        });
+        function stay(ms) { hold = Date.now() + ms; }
+        pb.onclick = function () {
+            paused = !paused;
+            pb.setAttribute('aria-pressed', paused);
+            pb.setAttribute('aria-label', paused ? 'Akışı başlat' : 'Akışı durdur');
+        };
+        pv.onclick = function () { cs.scrollBy({ left: -cs.clientWidth * 0.8, behavior: 'smooth' }); stay(3500); };
+        nx.onclick = function () { cs.scrollBy({ left: cs.clientWidth * 0.8, behavior: 'smooth' }); stay(3500); };
+        ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(function (v) { cs.addEventListener(v, function () { hold = Infinity; }); });
+        ['mouseleave', 'focusout', 'touchend', 'pointerup', 'pointercancel'].forEach(function (v) { cs.addEventListener(v, function () { stay(1200); }); });
+        cs.addEventListener('wheel', function () { stay(2500); }, { passive: true });
+        function loopW() {
+            var c = cs.querySelector('[data-cl]'), f = cs.children[0];
+            return c && f ? c.offsetLeft - f.offsetLeft : 0;
+        }
+        function tick(t) {
+            var dt = Math.min(64, t - (last || t)); last = t;
+            if (!rm && !paused && Date.now() > hold && !document.hidden && cs.offsetParent !== null) {
+                var w = loopW();
+                if (w > 0) {
+                    acc += SP * dt / 1000;
+                    if (acc >= 1) { var d = Math.floor(acc); acc -= d; cs.scrollLeft += d; }
+                    if (cs.scrollLeft >= w) cs.scrollLeft -= w;
+                }
+            }
+            requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        cs.addEventListener('scroll', function () { var w = loopW(); if (w > 0 && cs.scrollLeft >= w) cs.scrollLeft -= w; }, { passive: true });
+    })();
 
     window.vhScrollTrack = function (id, delta) {
         var el = document.getElementById(id);
