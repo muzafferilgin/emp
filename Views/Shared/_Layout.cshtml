@@ -164,6 +164,28 @@
             });
         });
     </script>
+    <script>
+    /* Görsel büyütme kartı (tablo görünümleri) */
+    (function () {
+        var z = null, cur = null;
+        function mk() { if (z) return z; z = document.createElement('div'); z.id = 'uzm'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<span class="ukth"></span><b></b>'; document.body.appendChild(z); return z; }
+        function show(t) {
+            var r = t.getBoundingClientRect(), tr = t.closest('tr'), nm = tr && tr.querySelector('.nm'), el = mk(), big = el.firstChild;
+            cur = t; big.setAttribute('style', t.getAttribute('style') || ''); big.innerHTML = t.innerHTML;
+            el.lastChild.textContent = nm ? nm.textContent : ''; el.classList.add('on');
+            var S = 232, x = r.right + 12, y = r.top + r.height / 2 - S / 2;
+            if (x + S > innerWidth - 8) x = r.left - S - 12; if (x < 8) x = 8;
+            y = Math.max(8, Math.min(innerHeight - S - 44, y)); el.style.left = x + 'px'; el.style.top = y + 'px';
+        }
+        function hide() { cur = null; if (z) z.classList.remove('on'); }
+        document.addEventListener('mouseover', function (e) {
+            var t = e.target.closest && e.target.closest('.vh-otv .utw .ukth');
+            if (t) { if (t !== cur) show(t); } else if (cur && !(e.target.closest && e.target.closest('#uzm'))) hide();
+        });
+        document.addEventListener('scroll', hide, true); window.addEventListener('blur', hide);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 
