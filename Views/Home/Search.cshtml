@@ -57,6 +57,7 @@
                 <option value="7">Uygun ürün</option>
                 <option value="8">IAM numarası</option>
             </select>
+            <input type="hidden" name="stock" value="@ViewBag.FStock" /><input type="hidden" name="warehouse" value="@ViewBag.FWarehouse" /><input type="hidden" name="sort" value="@ViewBag.FSort" />@if (ViewBag.FBought == true) { <input type="hidden" name="bought" value="true" /> }
             <input type="search" name="query" id="vspQuery" autocomplete="off" placeholder="Örnek: 0 986 424 889, balata, Golf 7" aria-label="Ürün ara" value="@Model.Query" />
             <a href="/Home/Search" class="uacx">Temizle</a>
             <button class="ad" type="submit">Ara</button>
@@ -97,6 +98,7 @@
                     }
                 </div>
             </div>
+            <button type="button" class="uadb uabt @(ViewBag.FBought == true ? "on" : "")" id="vspBought" aria-pressed="@(ViewBag.FBought == true ? "true" : "false")" title="Daha önce sipariş ettiğin ürünler"><svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><b>Daha önce aldıklarım</b></button>
             @if (Model.SelectedBrands.Any() || Model.SelectedCategories.Any())
             {
                 <button type="button" id="btn-reset-filters-side" class="uapfb" onclick="window.location.href='/Home/Search?query=' + encodeURIComponent('@Model.Query')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg>Filtreleri temizle</button>
@@ -164,12 +166,34 @@
 
                 <!-- Görünüm anahtarları (portal: KDV hariç/dahil + Kart/Tablo) -->
                 <div class="d-flex align-items-center gap-2 flex-wrap vh-tb-right">
+                    <select id="vspStock" class="vsp-sel" aria-label="Stok durumu">
+                        <option value="" selected="@(string.IsNullOrEmpty((string?)ViewBag.FStock))">Tüm stok</option>
+                        <option value="s" selected="@((string?)ViewBag.FStock == "s")">Stokta</option>
+                        <option value="l" selected="@((string?)ViewBag.FStock == "l")">Son adetler</option>
+                        <option value="t" selected="@((string?)ViewBag.FStock == "t")">Tükenen</option>
+                    </select>
+                    @if (Model.Warehouses != null && Model.Warehouses.Any())
+                    {
+                        <select id="vspWh" class="vsp-sel" aria-label="Depo">
+                            <option value="" selected="@(ViewBag.FWarehouse == null)">Tüm depolar</option>
+                            @foreach (var whOpt in Model.Warehouses)
+                            {
+                                <option value="@whOpt.WarehouseId" selected="@((int?)ViewBag.FWarehouse == whOpt.WarehouseId)">@whOpt.WarehouseName</option>
+                            }
+                        </select>
+                    }
+                    <select id="vspSort" class="vsp-sel" aria-label="Sıralama">
+                        <option value="" selected="@(string.IsNullOrEmpty((string?)ViewBag.FSort))">Önerilen sıra</option>
+                        <option value="a" selected="@((string?)ViewBag.FSort == "a")">Fiyat: artan</option>
+                        <option value="d" selected="@((string?)ViewBag.FSort == "d")">Fiyat: azalan</option>
+                        <option value="s" selected="@((string?)ViewBag.FSort == "s")">Stok: çoktan aza</option>
+                    </select>
                     <div class="vh-seg" role="group" aria-label="Fiyat gösterimi">
                         <button type="button" id="vh-vat-haric">KDV hariç</button>
                         <button type="button" id="vh-vat-dahil" class="on">KDV dahil</button>
                     </div>
                     <div class="vh-seg join" role="group" aria-label="Görünüm">
-                        <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item">Kart</button>
+                        <button type="button" id="toggle-view-list" class="btn btn-accent btn-xs join-item on">Kart</button>
                         <button type="button" id="toggle-view-table" class="btn btn-outline btn-xs join-item">Tablo</button>
                     </div>
                     <div class="d-none">
@@ -713,13 +737,16 @@
 
                 var pageSize = $(".page-size-radio:checked").val() || 12;
                 var page = targetPage || 1;
+                var fStock = $("#vspStock").val() || "", fWh = $("#vspWh").val() || "", fSort = $("#vspSort").val() || "";
+                var fBought = $("#vspBought").hasClass("on") ? "&bought=true" : "";
 
                 var url = "/Home/Search?query=" + encodeURIComponent(query) 
                     + "&numberType=" + type
                     + "&brands=" + encodeURIComponent(checkedBrands.join(","))
                     + "&categories=" + encodeURIComponent(checkedCategories.join(","))
                     + "&page=" + page
-                    + "&pageSize=" + pageSize;
+                    + "&pageSize=" + pageSize
+                    + (fStock ? "&stock=" + fStock : "") + (fWh ? "&warehouse=" + fWh : "") + (fSort ? "&sort=" + fSort : "") + fBought;
 
                 window.location.href = url;
             }
@@ -728,6 +755,9 @@
             $(".filter-brand-checkbox, .filter-category-checkbox, #number-type-select-override").change(function() {
                 submitSearchFilters(1);
             });
+
+            $("#vspStock, #vspWh, #vspSort").change(function() { submitSearchFilters(1); });
+            $("#vspBought").click(function() { $(this).toggleClass("on"); submitSearchFilters(1); });
 
             $(".page-size-radio").change(function() {
                 submitSearchFilters(1);
@@ -802,19 +832,13 @@
             });
 
             function applyLayoutMode(mode) {
-                var listContainer = $("#product-list-container");
-                var tableContainer = $("#product-table-container");
-                if (mode === "table") {
-                    listContainer.addClass("d-none").removeClass("view-table-layout");
-                    tableContainer.removeClass("d-none");
-                    $("#toggle-view-table").addClass("btn-accent").removeClass("btn-outline");
-                    $("#toggle-view-list").addClass("btn-outline").removeClass("btn-accent");
-                } else {
-                    tableContainer.addClass("d-none");
-                    listContainer.removeClass("d-none view-table-layout");
-                    $("#toggle-view-list").addClass("btn-accent").removeClass("btn-outline");
-                    $("#toggle-view-table").addClass("btn-outline").removeClass("btn-accent");
-                }
+                var isTable = mode === "table";
+                var listEl = document.getElementById("product-list-container");
+                var tblEl = document.getElementById("product-table-container");
+                if (listEl) listEl.classList.toggle("d-none", isTable);
+                if (tblEl) tblEl.classList.toggle("d-none", !isTable);
+                $("#toggle-view-table").toggleClass("on btn-accent", isTable).toggleClass("btn-outline", !isTable);
+                $("#toggle-view-list").toggleClass("on btn-accent", !isTable).toggleClass("btn-outline", isTable);
             }
 
             // 2. İskonto Toggle

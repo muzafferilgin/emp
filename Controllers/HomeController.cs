@@ -254,7 +254,11 @@ public class HomeController : Controller
         string? brands = null, 
         string? categories = null, 
         int page = 1, 
-        int pageSize = 12)
+        int pageSize = 12,
+        string? stock = null,
+        int? warehouse = null,
+        string? sort = null,
+        bool bought = false)
     {
         try
         {
@@ -422,7 +426,36 @@ public class HomeController : Controller
         }
 
         baseQuery = baseQuery.Where(p => p.IsActive == true && !p.IsDeleted);
-        if (defaultListing) baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
+        if (defaultListing && !string.Equals((stock ?? "").Trim(), "t", StringComparison.OrdinalIgnoreCase)) baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
+
+        // Portal filtreleri: stok durumu, depo, daha önce alınanlar, sıralama
+        stock = (stock ?? "").Trim().ToLowerInvariant();
+        sort = (sort ?? "").Trim().ToLowerInvariant();
+        if (stock == "s") baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
+        else if (stock == "l") baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0 && (p.QuantityInStock ?? 0) <= 5);
+        else if (stock == "t") baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) <= 0);
+        if (warehouse.HasValue && warehouse.Value > 0)
+        {
+            var whId = warehouse.Value;
+            baseQuery = baseQuery.Where(p => _context.Inventories.Any(i => i.ProductKey == p.ProductKey && i.WarehouseId == whId && (i.StockQuantity ?? 0) > 0));
+        }
+        if (bought)
+        {
+            int boughtUid = int.TryParse(User.FindFirst("UserId")?.Value, out var buid) ? buid : 0;
+            var boughtKeys = boughtUid > 0
+                ? await _context.OrderItems.AsNoTracking()
+                    .Where(i => i.ProductKey != null && i.Order != null && i.Order.UserId == boughtUid)
+                    .Select(i => i.ProductKey!).Distinct().Take(5000).ToListAsync()
+                : new List<string>();
+            baseQuery = baseQuery.Where(p => boughtKeys.Contains(p.ProductKey));
+        }
+        ViewBag.FStock = stock; ViewBag.FWarehouse = warehouse; ViewBag.FSort = sort; ViewBag.FBought = bought;
+
+        IOrderedQueryable<Product> ApplySort(IQueryable<Product> q) =>
+            sort == "a" ? q.OrderBy(p => (p.BasePrice ?? 0m) <= 0m).ThenBy(p => p.BasePrice).ThenBy(p => p.ProductKey)
+            : sort == "d" ? q.OrderBy(p => (p.BasePrice ?? 0m) <= 0m).ThenByDescending(p => p.BasePrice).ThenBy(p => p.ProductKey)
+            : sort == "s" ? q.OrderByDescending(p => p.QuantityInStock ?? 0).ThenBy(p => p.ProductKey)
+            : q.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.IsInTdc).ThenBy(p => p.ProductKey);
         baseQuery = baseQuery.Include(p => p.Manufacturer);
 
         // Step 2: Fallback to RapidAPI search & auto-cache (Self-Healing) (DISABLED for performance and direct DB search)
@@ -671,10 +704,7 @@ public class HomeController : Controller
 
         if (!string.IsNullOrWhiteSpace(query))
         {
-            var allMatchedProducts = await baseQuery
-                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
-                .ThenBy(p => p.IsInTdc)
-                .ThenBy(p => p.ProductKey)
+            var allMatchedProducts = await ApplySort(baseQuery)
                 .Take(2000)
                 .ToListAsync();
 
@@ -763,10 +793,7 @@ public class HomeController : Controller
                 if (page < 1) page = 1;
             }
 
-            products = await matchingQuery
-                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
-                .ThenBy(p => p.IsInTdc)
-                .ThenBy(p => p.ProductKey)
+            products = await ApplySort(matchingQuery)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
