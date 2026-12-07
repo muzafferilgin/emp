@@ -2217,3 +2217,13 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-pd-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--v-nv); color: #fff; margin-bottom: 14px; }
 .vh-pd-card h3 { margin: 0 0 6px; font: 800 14.5px 'Plus Jakarta Sans', sans-serif; color: var(--v-ink); }
 .vh-pd-card p { margin: 0; font-size: 13px; color: var(--v-mut); }
+
+/* Faz 16: Cari ekstre sayfası */
+.vh-ek-kpi{grid-template-columns:repeat(4,1fr)}
+.vh-ek-kpi .vh-pd-card h3{font-size:1.35rem;margin:4px 0 0}
+.vh-ek-tablewrap{background:var(--v-sf);border:1px solid var(--v-ln);border-radius:14px;overflow-x:auto;margin-top:16px}
+.vh-ek-table{width:100%;border-collapse:collapse;font-size:.9rem;color:var(--v-ink)}
+.vh-ek-table th{background:var(--v-bg);color:var(--v-mut);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--v-ln);white-space:nowrap}
+.vh-ek-table th.text-end{text-align:right}
+.vh-ek-table td{padding:10px 14px;border-bottom:1px solid var(--v-ln)}
+@media(max-width:900px){.vh-ek-kpi{grid-template-columns:repeat(2,1fr)}}

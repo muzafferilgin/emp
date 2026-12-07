@@ -1,0 +1,42 @@
+@model EMP.Controllers.PortalController.EkstreVm
+@{
+    ViewData["Title"] = "Cari ekstre";
+    var cur = Model.Currency;
+}
+<div class="velo-wrap mt-3 mb-5">
+    <div class="velo-hero">
+        <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Cari ekstre</span></div>
+        <h1 class="mb-1">Cari ekstre</h1>
+        <p class="velo-hero-sub mb-0">Faturalar, ödemeler ve iadeler bakiyeyle birlikte tek tabloda.</p>
+    </div>
+
+    <div class="vh-pd-cards vh-ek-kpi">
+        <div class="vh-pd-card"><p>Güncel bakiye</p><h3>@Model.Balance.ToString("N2") @cur</h3></div>
+        <div class="vh-pd-card"><p>Kredi limiti</p><h3>@Model.CreditLimit.ToString("N2") @cur</h3></div>
+        <div class="vh-pd-card"><p>Toplam borç</p><h3>@Model.TotalDebit.ToString("N2") @cur</h3></div>
+        <div class="vh-pd-card"><p>Toplam alacak</p><h3>@Model.TotalCredit.ToString("N2") @cur</h3></div>
+    </div>
+
+    <div class="vh-ek-tablewrap">
+        <table class="vh-ek-table">
+            <thead><tr><th>Tarih</th><th>Tür</th><th>Belge no</th><th>Açıklama</th><th class="text-end">Borç</th><th class="text-end">Alacak</th></tr></thead>
+            <tbody>
+            @if (Model.Rows.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center" style="padding:28px;color:var(--v-mut)">Henüz cari hareket bulunmuyor.</td></tr>
+            }
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td>@(r.Date?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td>@r.Type</td>
+                    <td class="font-monospace">@r.DocNo</td>
+                    <td>@r.Description</td>
+                    <td class="text-end">@(r.Debit > 0 ? r.Debit.ToString("N2") : "")</td>
+                    <td class="text-end">@(r.Credit > 0 ? r.Credit.ToString("N2") : "")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

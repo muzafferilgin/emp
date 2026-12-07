@@ -83,4 +83,75 @@ public class PortalController : Controller
 
     [HttpGet]
     public IActionResult UrunDetaylari() => View();
+
+    public class EkstreRowVm
+    {
+        public DateTime? Date { get; set; }
+        public string Type { get; set; } = "";
+        public string DocNo { get; set; } = "";
+        public string Description { get; set; } = "";
+        public decimal Debit { get; set; }
+        public decimal Credit { get; set; }
+    }
+
+    public class EkstreVm
+    {
+        public string CompanyName { get; set; } = "";
+        public string CustomerNo { get; set; } = "";
+        public decimal Balance { get; set; }
+        public decimal CreditLimit { get; set; }
+        public decimal TotalDebit { get; set; }
+        public decimal TotalCredit { get; set; }
+        public string Currency { get; set; } = "₺";
+        public List<EkstreRowVm> Rows { get; set; } = new();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> CariEkstre()
+    {
+        var vm = new EkstreVm();
+        Models.Customer? customer = null;
+        if (int.TryParse(User.FindFirst("CustomerId")?.Value, out int cid))
+        {
+            customer = await _context.Customers.AsNoTracking()
+                .Include(c => c.CustomerAccounts)
+                .FirstOrDefaultAsync(c => c.CustomerId == cid);
+        }
+        if (customer != null)
+        {
+            vm.CompanyName = customer.CompanyName ?? "";
+            vm.CustomerNo = !string.IsNullOrWhiteSpace(customer.CustomerNo) ? customer.CustomerNo : $"S{customer.CustomerId:D6}";
+            vm.Balance = customer.CurrentBalance ?? 0m;
+            vm.CreditLimit = customer.CreditLimit ?? 0m;
+            vm.Currency = string.IsNullOrWhiteSpace(customer.AccountCurrency) ? "₺" : customer.AccountCurrency!;
+            var ids = customer.CustomerAccounts.Select(a => a.AccountId).ToList();
+            if (ids.Count > 0)
+            {
+                var tx = await _context.AccountTransactions.AsNoTracking()
+                    .Where(t => t.AccountId.HasValue && ids.Contains(t.AccountId.Value))
+                    .OrderByDescending(t => t.TransactionDate ?? DateTime.MinValue)
+                    .Take(200).ToListAsync();
+                foreach (var t in tx)
+                {
+                    var ty = t.TransactionType ?? "";
+                    bool debit = ty.Contains("Borc", StringComparison.OrdinalIgnoreCase)
+                              || ty.Contains("Invoice", StringComparison.OrdinalIgnoreCase)
+                              || ty.Contains("Satis", StringComparison.OrdinalIgnoreCase);
+                    vm.Rows.Add(new EkstreRowVm
+                    {
+                        Date = t.TransactionDate,
+                        Type = ty,
+                        DocNo = t.InvoiceId?.ToString() ?? t.PaymentId?.ToString() ?? ("TR-" + t.TransactionId),
+                        Description = t.Description ?? "",
+                        Debit = debit ? t.Amount : 0,
+                        Credit = debit ? 0 : t.Amount
+                    });
+                }
+                vm.TotalDebit = vm.Rows.Sum(r => r.Debit);
+                vm.TotalCredit = vm.Rows.Sum(r => r.Credit);
+            }
+        }
+        return View(vm);
+    }
+
 }
