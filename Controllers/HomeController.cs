@@ -254,16 +254,13 @@ public class HomeController : Controller
         string? brands = null, 
         string? categories = null, 
         int page = 1, 
-        int pageSize = 25)
+        int pageSize = 12)
     {
         try
         {
             query = query ?? "";
-            if (string.IsNullOrWhiteSpace(query) && string.IsNullOrWhiteSpace(brands) && string.IsNullOrWhiteSpace(categories))
-            {
-                ViewBag.NumberType = numberType;
-                return View(new ProductListViewModel());
-            }
+            // Arama/filtre yoksa: portal "Ürün Arama" varsayılan listesi (stoktaki ürünler)
+            bool defaultListing = string.IsNullOrWhiteSpace(query) && string.IsNullOrWhiteSpace(brands) && string.IsNullOrWhiteSpace(categories);
 
         string cleanedQuery = "";
         string term = "";
@@ -425,6 +422,7 @@ public class HomeController : Controller
         }
 
         baseQuery = baseQuery.Where(p => p.IsActive == true && !p.IsDeleted);
+        if (defaultListing) baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
         baseQuery = baseQuery.Include(p => p.Manufacturer);
 
         // Step 2: Fallback to RapidAPI search & auto-cache (Self-Healing) (DISABLED for performance and direct DB search)
@@ -745,6 +743,7 @@ public class HomeController : Controller
                 .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
                 .Select(p => p.ProductName)
                 .Distinct()
+                .Take(defaultListing ? 400 : 100000)
                 .ToListAsync())
                 .Select(c => c!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)

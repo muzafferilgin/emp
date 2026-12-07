@@ -206,7 +206,7 @@
                         <i class="fas fa-sliders-h me-1"></i><span style="font-size: 13px; font-weight: 600;">Sayfa: @Model.PageSize</span>
                     </button>
                     <div class="dropdown-content dropdown-content-end p-2 shadow-lg" style="min-width: 130px;">
-                        @foreach (var s in new[] { 5, 10, 15, 25, 50, 100 })
+                        @foreach (var s in new[] { 12, 24, 48, 96 })
                         {
                             <div class="form-check mb-1">
                                 <input class="form-check-input page-size-radio" type="radio" name="pageSizeVal" id="pageSize-@s" value="@s" @(Model.PageSize == s ? "checked" : "")>
@@ -224,7 +224,7 @@
                     <div class="velo-prod-card p-5 text-center">
                         <div class="mb-3"><i class="fas fa-search fa-3x" style="color: var(--v-mut); opacity: 0.45;"></i></div>
                         <h5 class="fw-bold" style="color: var(--v-ink);">Kriterlerinize uygun ürün bulunamadı.</h5>
-                        <p class="text-muted small">Lütfen başka bir OE/parça numarası deneyin veya sol taraftaki filtreleri temizleyin.</p>
+                        <p class="text-muted small">Lütfen başka bir OE/parça numarası deneyin veya filtreleri temizleyin.</p>
                         <button type="button" id="btn-reset-filters" class="velo-btn-add mx-auto mt-2"><i class="fas fa-sync-alt"></i>Filtreleri Sıfırla</button>
                     </div>
                 }
@@ -493,7 +493,7 @@
                     }
                     <button type="button" class="nav-page-btn @(Model.Page >= Model.TotalPages ? "disabled" : "")" data-page="@(Model.Page + 1)" aria-label="Sonraki sayfa" @(Model.Page >= Model.TotalPages ? "disabled" : "")>›</button>
                     <select id="vspPs" class="vsp-ps" aria-label="Sayfa başına kayıt">
-                        @foreach (var sz in new[] { 5, 10, 15, 25, 50, 100 })
+                        @foreach (var sz in new[] { 12, 24, 48, 96 })
                         {
                             <option value="@sz" selected="@(Model.PageSize == sz)">@sz / sayfa</option>
                         }
@@ -711,7 +711,7 @@
                     checkedCategories.push($(this).val());
                 });
 
-                var pageSize = $(".page-size-radio:checked").val() || 25;
+                var pageSize = $(".page-size-radio:checked").val() || 12;
                 var page = targetPage || 1;
 
                 var url = "/Home/Search?query=" + encodeURIComponent(query) 
