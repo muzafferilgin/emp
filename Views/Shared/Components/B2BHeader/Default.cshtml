@@ -170,7 +170,7 @@
                 <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Portal" && ViewContext.RouteData.Values["action"]?.ToString() == "Kampanyalar" ? "active" : "")" href="/Portal/Kampanyalar">Kampanyalar</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep">İadeler</a></li>
                 <li class="nav-item"><a class="nav-link velo-nav-item" href="/Portal/CariEkstre">Cari ekstre</a></li>
-                <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos">Sanal POS</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item" href="/Portal/SanalPos">Sanal POS</a></li>
                 <li class="nav-item dropdown">
                     <a class="nav-link velo-nav-item" href="#" id="navAnnounce" role="button" data-bs-toggle="dropdown" aria-expanded="false">Duyurular<span class="velo-nav-dyn">3</span></a>
                     <div class="dropdown-menu p-3" style="width: 310px;">
@@ -202,27 +202,88 @@
     function save(a) { try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) { } }
     function paint() {
         var f = get(), n = document.getElementById('veloFavN');
-        if (n) { n.textContent = f.length; n.style.display = f.length ? '' : 'none'; }
+        if (n) {
+            var was = n.textContent;
+            n.textContent = f.length; n.style.display = f.length ? '' : 'none';
+            if (was !== String(f.length) && n.dataset.init) { n.classList.remove('fvbump'); void n.offsetWidth; n.classList.add('fvbump'); }
+            n.dataset.init = '1';
+        }
+        var fbn = document.getElementById('veloFavBtn');
+        if (fbn) {
+            var D = getD(), drop = f.some(function (c) { var d = D[c]; return d && d.p0 > 0 && d.p > 0 && d.p < d.p0 - 0.005; });
+            fbn.classList.toggle('fvalert', drop);
+        }
         document.querySelectorAll('.vh-pcard-fav[data-code], .hmc .fv[data-code]').forEach(function (b) { var on = f.indexOf(b.getAttribute('data-code')) > -1; b.classList.toggle('liked', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }
+    var DK = 'velo_fav_data';
+    function getD() { try { return JSON.parse(localStorage.getItem(DK) || '{}') || {}; } catch (e) { return {}; } }
+    function saveD(m) { try { localStorage.setItem(DK, JSON.stringify(m)); } catch (e) { } }
+    function num(t) {
+        var x = String(t || '').replace(/[^0-9.,]/g, '');
+        if (!x) return 0;
+        var lc = x.lastIndexOf(','), ld = x.lastIndexOf('.');
+        if (lc > -1 && ld > -1) { x = lc > ld ? x.replace(/\./g, '').replace(',', '.') : x.replace(/,/g, ''); }
+        else if (lc > -1) { x = (x.length - lc - 1 <= 2) ? x.replace(',', '.') : x.replace(/,/g, ''); }
+        return parseFloat(x) || 0;
+    }
+    function snapOf(card, code) {
+        if (!card) return null;
+        var q = function (s) { return card.querySelector(s); };
+        var nm = q('.hmnm'), pr = q('.hmh b'), br = q('.hmbr'), im = q('.hmi img');
+        var pk = q('input[name="productKey"]'), ad = q('button.ad');
+        var pt = pr ? pr.textContent.trim() : '', pm = pt.match(/[A-Za-z]{3}\s*$/);
+        return {
+            n: nm ? (nm.getAttribute('title') || nm.textContent).trim() : code,
+            b: br ? br.textContent.trim() : '',
+            k: pk ? pk.value : '',
+            h: nm ? nm.getAttribute('href') || '' : '',
+            p: num(pt), c: pm ? pm[0].trim() : '',
+            s: ad ? !ad.disabled : !!q('.hmdp .ok,.hmdp .wn'),
+            i: im ? im.getAttribute('src') : '',
+            html: card.outerHTML,
+            row: (function () { try { var r = document.querySelector('tr[data-fvrow="' + (window.CSS && CSS.escape ? CSS.escape(code) : code) + '"]'); return r ? r.outerHTML : ''; } catch (e) { return ''; } })()
+        };
+    }
+    function remember(code, card) {
+        var m = getD(), sn = snapOf(card, code);
+        if (!sn) { if (!m[code]) m[code] = { n: code, t: Date.now(), p0: 0, p: 0 }; saveD(m); return; }
+        var o = m[code];
+        if (o) { sn.t = o.t; sn.p0 = o.p0 || sn.p; sn.l = o.l; sn.nt = o.nt; }
+        else { sn.t = Date.now(); sn.p0 = sn.p; }
+        sn.u = Date.now();
+        m[code] = sn; saveD(m);
+    }
+    function refresh() {
+        var f = get(); if (!f.length) return;
+        document.querySelectorAll('.hmc .fv[data-code]').forEach(function (b) {
+            var c = b.getAttribute('data-code');
+            if (f.indexOf(c) > -1) remember(c, b.closest('.hmc'));
+        });
     }
     window.veloFav = {
         has: function (c) { return get().indexOf(c) > -1; },
-        toggle: function (c) { var a = get(), i = a.indexOf(c); if (i > -1) a.splice(i, 1); else a.push(c); save(a); paint(); },
+        toggle: function (c, card) {
+            var a = get(), i = a.indexOf(c);
+            if (i > -1) { a.splice(i, 1); var m = getD(); delete m[c]; saveD(m); }
+            else { a.push(c); remember(c, card); }
+            save(a); paint();
+            document.querySelectorAll('.hmc .fv[data-code]').forEach(function (b) {
+                if (b.getAttribute('data-code') === c && i === -1) { b.classList.remove('fvpop'); void b.offsetWidth; b.classList.add('fvpop'); }
+            });
+            if (window.veloToast) window.veloToast(i > -1 ? c + ' favorilerden çıkarıldı' : c + ' favorilere eklendi');
+        },
+        data: getD, saveData: saveD, list: get, saveList: save,
         paint: paint
     };
     document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('.vh-pcard-fav[data-code], .hmc .fv[data-code]');
-        if (b) { e.preventDefault(); e.stopPropagation(); veloFav.toggle(b.getAttribute('data-code')); }
+        if (b) { e.preventDefault(); e.stopPropagation(); veloFav.toggle(b.getAttribute('data-code'), b.closest('.hmc')); }
     }, true);
     document.addEventListener('DOMContentLoaded', function () {
         paint();
         var fb = document.getElementById('veloFavBtn');
-        if (fb) fb.addEventListener('click', function () {
-            var f = get();
-            var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-            var html = f.length ? '<div style="text-align:left">' + f.map(function (c) { return '<a href="/Home/Search?query=' + encodeURIComponent(c) + '" class="font-monospace" style="display:block;padding:8px 4px;border-bottom:1px solid var(--v-ln);color:var(--v-nv);text-decoration:none">' + esc(c) + '</a>'; }).join('') + '</div>' : 'Henüz favori ürününüz yok. Kartlardaki kalp simgesine dokunarak ekleyin.';
-            if (window.Swal) Swal.fire({ title: 'Favorilerim', html: html, confirmButtonColor: '#128058', confirmButtonText: 'Kapat' });
-        });
+        if (fb) fb.addEventListener('click', function () { window.location.href = '/Portal/Favoriler'; });
+        refresh();
     });
 })();
 </script>

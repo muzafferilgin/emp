@@ -376,22 +376,22 @@
         </div>
 
         <div id="vhForYouContainer" class="vh-prod-grid"></div>
-        <div id="vhForYouTableWrap" class="velo-filter-card d-none">
-            <div class="table-responsive">
-                <table class="vh-b2b-table">
+        <div id="vhForYouTableWrap" class="vh-otv d-none">
+            <div class="tw">
+                <table>
                     <thead>
                         <tr>
-                            <th class="ps-3">Görsel</th>
+                            <th class="utg"><span>Görsel</span></th>
                             <th>Marka</th>
                             <th>Ürün kodu</th>
                             <th>Ürün açıklaması</th>
-                            <th class="text-center">Birim</th>
+                            <th class="utun">Birim</th>
                             <th>Depo</th>
-                            <th class="text-center">Para birimi</th>
-                            <th class="text-end">Liste fiyatı</th>
-                            <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV hariç</div></th>
-                            <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV dahil</div></th>
-                            <th class="text-end pe-3">Sepet</th>
+                            <th class="utcu">Para birimi</th>
+                            <th class="utpr">Liste fiyatı</th>
+                            <th class="utpr">Bayi alış<small>KDV hariç</small></th>
+                            <th class="utpr">Bayi alış<small>KDV dahil</small></th>
+                            <th>Sepet</th>
                         </tr>
                     </thead>
                     <tbody id="vhForYouTableBody"></tbody>
@@ -483,37 +483,37 @@
         </div>
     </section>
 
-    <!-- 8. ÜRÜN GRUPLARI KART ŞERİDİ (Görsel 5) -->
-    <section class="mb-2" aria-label="Ürün grupları">
+    <!-- 8. ÜRÜN GRUPLARI (fotoğraflı kartlar, kayan şerit) -->
+    <section class="mb-2 vh-cats-sec" aria-label="Ürün grupları">
         <div class="vh-sec-head">
             <h2 class="vh-sec-title">Ürün grupları</h2>
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="vh-circle-btn" onclick="vhScrollTrack('vhGroupsTrack', -460)" aria-label="Sola kaydır"><i class="fas fa-chevron-left"></i></button>
-                <button type="button" class="vh-circle-btn" onclick="vhScrollTrack('vhGroupsTrack', 460)" aria-label="Sağa kaydır"><i class="fas fa-chevron-right"></i></button>
+            <div class="vh-cats-nav">
+                <button type="button" class="vh-cats-btn" id="vhCatsPause" aria-label="Akışı durdur" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M8 5v14M16 5v14"/><path class="p2" d="M8 5l11 7-11 7z"/></svg></button>
+                <button type="button" class="vh-cats-btn" id="vhCatsPrev" aria-label="Önceki">&#8249;</button>
+                <button type="button" class="vh-cats-btn" id="vhCatsNext" aria-label="Sonraki">&#8250;</button>
             </div>
         </div>
-        <div id="vhGroupsTrack" class="vh-groups-track">
+        <div id="vhGroupsTrack" class="vh-cats">
             @{
-                var productGroups = new (string Title, string Query, string Bg)[] {
-                    ("Egzoz & Yakıt", "Egzoz", "linear-gradient(135deg, #1E293B 0%, #334155 55%, #0F172A 100%)"),
-                    ("Fren Sistemi", "Balata", "linear-gradient(135deg, #27272A 0%, #4C1D28 60%, #18181B 100%)"),
-                    ("Filtreler", "Filtre", "linear-gradient(135deg, #0F2942 0%, #1E4E79 60%, #0B192C 100%)"),
-                    ("Motor Parçaları", "Motor", "linear-gradient(135deg, #1F2937 0%, #374151 60%, #111827 100%)"),
-                    ("Süspansiyon & Sönümleme", "Amortisör", "linear-gradient(135deg, #3B1F0B 0%, #7C2D12 58%, #1C1917 100%)"),
-                    ("Elektrik & Akü", "Akü", "linear-gradient(135deg, #0B3B2E 0%, #128058 60%, #06281E 100%)"),
-                    ("Debriyaj & Aktarma", "Debriyaj", "linear-gradient(135deg, #2E1065 0%, #4C1D95 60%, #1E1B4B 100%)"),
-                    ("Yağ & Sıvılar", "Yağ", "linear-gradient(135deg, #422006 0%, #854D0E 60%, #1C1917 100%)")
+                var productGroups = new (string Title, string Query, string Img)[] {
+                    ("Fren Sistemi", "Balata", "g1"),
+                    ("Filtreler", "Filtre", "g2"),
+                    ("Motor Parçaları", "Motor", "g3"),
+                    ("Süspansiyon & Sönümleme", "Amortisör", "g4"),
+                    ("Kayış & Zincir", "Kayış", "g5"),
+                    ("Elektrik & Aydınlatma", "Akü", "g6"),
+                    ("Soğutma & Isıtma", "Radyatör", "g7"),
+                    ("Debriyaj & Aktarma", "Debriyaj", "g8"),
+                    ("Egzoz & Yakıt", "Egzoz", "g9")
                 };
             }
             @foreach (var g in productGroups)
             {
-                <a href="/Home/Search?query=@Uri.EscapeDataString(g.Query)" class="vh-group-card" style="background: @g.Bg;">
-                    <svg viewBox="0 0 120 120" fill="none" stroke="#FFFFFF" stroke-width="4"><circle cx="60" cy="60" r="42" stroke-dasharray="10 8"/><circle cx="60" cy="60" r="18"/></svg>
-                    <h4>@g.Title</h4>
-                </a>
+                <a href="/Home/Search?query=@Uri.EscapeDataString(g.Query)" class="vh-cat" style="background-image:url('/img/velo/groups/@(g.Img).jpg')"><span class="vh-cat-b"><b>@g.Title</b></span></a>
             }
         </div>
     </section>
+    <div hidden>@Html.AntiForgeryToken()</div>
 </div>
 
 <script>
@@ -681,6 +681,12 @@
         var txt = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok';
         return '<div class="' + cls + '"><i></i><span>' + label + '</span><b>' + txt + '</b></div>';
     }
+    function hmcWhAll(p) {
+        var names = p.whNames && p.whNames.length ? p.whNames : ['Ankara', 'İstanbul', 'İzmir'];
+        var wh = p.wh || [];
+        if (!wh.length) return '<div class="no"><i></i><span>Depo</span><b>Tanımsız</b></div>';
+        return wh.map(function (st, i) { return hmcWh(names[i] || ('Depo ' + (i + 1)), st); }).join('');
+    }
     function renderCard(p) {
         var q = encodeURIComponent(p.code);
         var code = String(p.code).replace(/"/g, '&quot;');
@@ -688,7 +694,7 @@
         var tag = (p.badges && p.badges.length) ? (p.badges.indexOf('yeni') > -1 ? 'Yeni' : p.badges.indexOf('outlet') > -1 ? 'Outlet' : 'Kampanyalı') : '';
         return '<article class="hmc">'
             + '<div class="hmi" style="--h:' + (HMC_HUE[p.tint] || 215) + '">'
-            + '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + (HMC_ICONS[p.icon] || HMC_ICONS.filter) + '</svg>'
+            + (p.img ? '<img src="' + p.img + '" alt="" style="max-height:80px;max-width:80%;object-fit:contain" onerror="this.onerror=null;this.style.display=\'none\'">' : '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + (HMC_ICONS[p.icon] || HMC_ICONS.filter) + '</svg>')
             + '<button type="button" class="fv' + (liked ? ' on' : '') + '" data-code="' + code + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Favori" title="Favori"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button>'
             + (tag ? '<span class="hmtg"><span class="ukg y">' + tag + '</span></span>' : '')
             + '<span class="hmbr">' + (p.brandLabel || p.brand) + '</span>'
@@ -696,16 +702,16 @@
             + '<div class="hmb">'
             + '<div class="hmcd"><div class="hmpn"><b>' + p.code + '</b>'
             + '<button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(p.code).replace(/'/g, "\\'") + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>'
-            + '<img class="hmlg" src="/img/logos/' + p.logo + '" alt="' + p.brand + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="this.style.visibility=\'hidden\'" /></div>'
+            + '<img class="hmlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="if(!this.dataset.t&&!' + (p.logo ? 'true' : 'false') + '){this.dataset.t=1;this.src=\'/img/logos/' + (p.slug || 'x') + '.svg\';}else{this.style.visibility=\'hidden\'}" /></div>'
             + '<a class="nm hmnm" href="/Home/Search?query=' + q + '">' + (p.title || p.name) + '</a>'
             + '<div class="hmvh" title="' + hmcDesc(p).replace(/"/g, '&quot;') + '">' + hmcDesc(p) + '</div>'
-            + '<div class="hmsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.1 1.6 2.4C10 8.3 10.6 5.5 12 3z"/></svg><span>Bu hafta <b>' + p.demand + '</b> bayi sipariş etti</span></div>'
+            + (p.demand ? '<div class="hmsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.1 1.6 2.4C10 8.3 10.6 5.5 12 3z"/></svg><span>Bu hafta <b>' + p.demand + '</b> bayi sipariş etti</span></div>' : '')
             + '<div class="hmdp" aria-label="Depo stokları"><small>Depo stokları</small>'
-            + hmcWh('Ankara', p.wh[0]) + hmcWh('İstanbul', p.wh[1]) + hmcWh('İzmir', p.wh[2]) + '</div>'
+            + hmcWhAll(p) + '</div>'
             + '<div class="hmpr">'
-            + '<div class="hmx"><span>Liste</span><span class="hml"><s>' + p.list + ' ₺</s><em class="hmch">%' + p.disc + '</em></span></div>'
-            + '<div class="hmx hmh"><span>KDV hariç</span><b>' + p.net + ' ₺</b></div>'
-            + '<div class="hmx hmd2"><span>KDV dahil</span><b>' + p.gross + ' ₺</b></div>'
+            + '<div class="hmx"><span>Liste</span>' + (p.disc > 0 ? '<span class="hml"><s>' + p.list + ' ' + (p.cur || '₺') + '</s><em class="hmch">%' + p.disc + '</em></span>' : '<span class="hml">' + p.list + ' ' + (p.cur || '₺') + '</span>') + '</div>'
+            + '<div class="hmx hmh"><span>KDV hariç</span><b>' + p.net + ' ' + (p.cur || '₺') + '</b></div>'
+            + '<div class="hmx hmd2"><span>KDV dahil</span><b>' + p.gross + ' ' + (p.cur || '₺') + '</b></div>'
             + '</div>'
             + '<div class="ac hmac">'
             + '<div class="q"><button type="button" aria-label="Azalt" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" aria-label="Artır" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
@@ -715,11 +721,78 @@
             + '</div></article>';
     }
 
+    // Kartlardaki "Sepete ekle" bağlantılarını gerçek ürün varsa sepete ekleyen forma çevirir
+    var keyCache = {};
+    function hydrateCart() {
+        var tokEl = document.querySelector('input[name="__RequestVerificationToken"]');
+        if (!tokEl) return;
+        var links = Array.prototype.slice.call(document.querySelectorAll('.hmc a.ad[href], .vh-otv a.ad[href]'));
+        function codeOf(a) { var m = (a.getAttribute('href') || '').match(/query=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+        var need = [];
+        links.forEach(function (a) { var c = codeOf(a); if (c && !(c in keyCache) && need.indexOf(c) < 0) need.push(c); });
+        function apply() {
+            links.forEach(function (a) {
+                var info = keyCache[codeOf(a)];
+                if (!info || !info.key || !a.parentNode) return;
+                var isCard = true;
+                var wrap = a.parentNode;
+                var q = wrap.querySelector(isCard ? '.q' : '.velo-qty-join');
+                var f = document.createElement('form');
+                f.method = 'post'; f.action = '/Cart/AddToCart'; f.className = 'add-to-cart-form m-0'; f.style.display = 'contents';
+                f.innerHTML = '<input type="hidden" name="__RequestVerificationToken" value="' + tokEl.value + '"><input type="hidden" name="productKey" value="' + String(info.key).replace(/"/g, '&quot;') + '">';
+                var inp = q && q.querySelector('input[type=number]');
+                if (inp) inp.name = 'quantity'; else f.insertAdjacentHTML('beforeend', '<input type="hidden" name="quantity" value="1">');
+                var b = document.createElement('button');
+                b.type = 'submit'; b.className = a.className; b.innerHTML = a.innerHTML;
+                b.setAttribute('aria-label', 'Sepete ekle');
+                if (info.stock > 0) b.title = 'Sepete ekle'; else { b.disabled = true; b.title = 'Stokta yok'; }
+                if (q) { q.parentNode.insertBefore(f, q); f.appendChild(q); } else { wrap.insertBefore(f, a); }
+                f.appendChild(b);
+                a.remove();
+            });
+        }
+        if (!need.length) { apply(); return; }
+        fetch('/Home/ResolveKeys?codes=' + encodeURIComponent(need.join('|')), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (rows) {
+                need.forEach(function (c) { keyCache[c] = null; });
+                (rows || []).forEach(function (r) { keyCache[r.code] = r; });
+                apply();
+            })
+            .catch(function () { });
+    }
+
+    var REAL = {}, REQ = {}, DONE = {};
+    function loadReal(tab, done) {
+        if (REQ[tab]) return;
+        REQ[tab] = 1;
+        fetch('/Home/ForYouProducts?tab=' + tab, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (rows) {
+                if (rows && rows.length) {
+                    rows.forEach(function (r) { keyCache[r.code] = { key: r.key, stock: r.stock }; });
+                    REAL[tab] = rows;
+                }
+            })
+            .catch(function () { })
+            .then(function () { DONE[tab] = 1; if (done) done(); });
+    }
+    function strip(elId, tab, demo) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        function draw() { var list = REAL[tab] || demo; el.innerHTML = list.map(renderCard).join(''); hydrateCart(); }
+        el.innerHTML = '<div class="vh-sec-sub" style="padding:18px 4px">Ürünler yükleniyor…</div>';
+        loadReal(tab, draw);
+    }
     var currentTab = 'tekrar';
     var currentMode = 'card';
 
     function renderForYou() {
-        var list = FOR_YOU_DATA[currentTab] || FOR_YOU_DATA.tekrar;
+        var tabNow = currentTab;
+        if (!DONE[tabNow]) {
+            loadReal(tabNow, function () { if (currentTab === tabNow) renderForYou(); });
+        }
+        var list = REAL[tabNow] || (DONE[tabNow] ? (FOR_YOU_DATA[tabNow] || FOR_YOU_DATA.tekrar) : []);
         var grid = document.getElementById('vhForYouContainer');
         var tblWrap = document.getElementById('vhForYouTableWrap');
         var tblBody = document.getElementById('vhForYouTableBody');
@@ -730,44 +803,56 @@
             tblWrap.classList.remove('d-none');
             tblBody.innerHTML = list.map(function (p) {
                 var q = encodeURIComponent(p.code);
-                var tagsHtml = (p.badges || []).map(function (b) {
-                    if (b === 'kampanya') return '<span class="vh-tag vh-tag-kampanya"><i class="fas fa-tag" style="font-size:9px;"></i>Kampanyalı</span>';
-                    if (b === 'yeni') return '<span class="vh-tag vh-tag-yeni">Yeni</span>';
-                    if (b === 'outlet') return '<span class="vh-tag vh-tag-outlet">Outlet</span>';
-                    return '';
-                }).join('');
-                function depoRow(city, st) {
-                    var ico = st === 'ok' ? '<i class="far fa-check-circle" style="color:#128058;"></i>'
-                            : st === 'low' ? '<i class="fas fa-exclamation-triangle" style="color:#D97706;"></i>'
-                            : '<i class="far fa-times-circle" style="color:#C8102E;"></i>';
-                    return '<div class="vh-depo-row"><span class="vh-depo-city">' + ico + city + '</span>' + whPill(st) + '</div>';
-                }
-                return '<tr class="' + (p.prev ? 'vh-row-prev' : '') + '">'
-                    + '<td class="ps-3"><div class="vh-tbl-imgbox ' + p.tint + '">' + (ICONS[p.icon] || ICONS.filter)
-                    + '<button type="button" class="vh-tbl-fav' + (p.liked ? ' liked' : '') + '" onclick="this.classList.toggle(\'liked\')" title="Favori"><i class="fas fa-heart"></i></button></div>'
-                    + (tagsHtml ? '<div class="d-flex flex-column align-items-start gap-1">' + tagsHtml + '</div>' : '') + '</td>'
-                    + '<td><img src="/img/logos/' + p.logo + '" alt="' + p.brand + '" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" loading="lazy"/><div class="small text-muted fw-semibold">' + (p.brandLabel || p.brand) + '</div></td>'
-                    + '<td><div class="d-inline-flex align-items-center gap-1.5"><a href="/Home/Search?query=' + q + '" class="fw-bold font-monospace text-decoration-none" style="color:var(--v-ink);font-size:13.5px;">' + p.code + '</a>'
-                    + '<button type="button" class="btn btn-link p-0 text-muted" style="font-size:12px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + p.code + '\')" title="Kodu kopyala"><i class="far fa-copy"></i></button></div>'
-                    + (p.prev ? '<div><span class="vh-prev-pill"><i class="fas fa-check" style="font-size:9px;"></i>Daha önce alındı</span></div>' : '') + '</td>'
-                    + '<td><div class="fw-bold" style="color:var(--v-ink);font-size:13.5px;">' + (p.title || p.name) + '</div><div class="small text-muted">' + p.desc + '</div></td>'
-                    + '<td class="text-center"><span class="vh-unit-pill">' + (p.unit || 'AD') + '</span></td>'
-                    + '<td><div class="vh-depo-list">' + depoRow('Ankara', p.wh[0]) + depoRow('İstanbul', p.wh[1]) + depoRow('İzmir', p.wh[2]) + '</div></td>'
-                    + '<td class="text-center"><span class="vh-curr-pill"><i>₺</i>TL</span></td>'
-                    + '<td class="text-end text-muted text-decoration-line-through text-nowrap">' + p.list + ' ₺</td>'
-                    + '<td class="text-end text-nowrap"><div class="fw-bold" style="color:var(--v-ink);font-size:14px;">' + p.net + ' ₺</div><div class="fw-bold" style="color:#C8102E;font-size:11px;">%' + p.disc + ' indirim</div></td>'
-                    + '<td class="text-end fw-bold text-nowrap" style="color:var(--v-ink);font-size:14px;">' + p.gross + ' ₺</td>'
-                    + '<td class="text-end pe-3"><div class="vh-tbl-cartbox">'
-                    + '<div class="velo-qty-join"><button type="button" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
-                    + '<a href="/Home/Search?query=' + q + '" class="vh-tbl-addbtn">Sepete ekle</a>'
-                    + '</div></td>'
+                var code = String(p.code).replace(/"/g, '&quot;');
+                var liked = (window.veloFav && veloFav.has(p.code));
+                var cur = p.cur || '₺';
+                var hasB = p.badges && p.badges.length;
+                var tags = '';
+                if (p.badges && p.badges.indexOf('kampanya') > -1) tags += '<button type="button" class="kmsk" title="Kampanyalar sayfasına git" aria-label="Kampanyalı ürün, Kampanyalar sayfasına git" onclick="location.href=\'/Portal/Kampanyalar\'"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Kampanyalı</button>';
+                if (p.badges && p.badges.indexOf('yeni') > -1) tags += '<span class="ukg y">Yeni</span>';
+                if (p.badges && p.badges.indexOf('outlet') > -1) tags += '<span class="ukg o">Outlet</span>';
+                var DI = {
+                    ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+                    low: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+                    no: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'
+                };
+                var names = p.whNames && p.whNames.length ? p.whNames : ['Ankara', 'İstanbul', 'İzmir'];
+                var depo = (p.wh || []).map(function (st, i) {
+                    var c = st === 'ok' ? 'ok' : st === 'low' ? 'wn' : 'bad';
+                    var t = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok';
+                    var nm = names[i] || ('Depo ' + (i + 1));
+                    return '<li class="ukdi ' + c + '" title="' + nm + ' deposu: ' + t + '"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + DI[st === 'ok' ? 'ok' : st === 'low' ? 'low' : 'no'] + '</svg></i><span>' + nm + '</span><em>' + t + '</em></li>';
+                }).join('') || '<li class="ukdi bad"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + DI.no + '</svg></i><span>Depo</span><em>Tanımsız</em></li>';
+                var u = String(p.unit || 'AD').toUpperCase();
+                var uCls = /^(TK|TKM|SET)/.test(u) ? 'tk' : 'ad';
+                var uTitle = uCls === 'tk' ? 'Takım' : 'Adet';
+                var thumb = p.img
+                    ? '<span class="ukth" style="--h:' + (HMC_HUE[p.tint] || 215) + '"><img src="' + p.img + '" alt="" style="max-height:44px;max-width:44px;object-fit:contain" onerror="this.onerror=null;this.style.display=\'none\'"></span>'
+                    : '<span class="ukth" style="--h:' + (HMC_HUE[p.tint] || 215) + '"><svg viewBox="0 0 32 32" aria-hidden="true">' + (HMC_ICONS[p.icon] || HMC_ICONS.filter) + '</svg></span>';
+                return '<tr' + (p.prev ? ' class="pfb"' : '') + '>'
+                    + '<td class="utg"><div class="utgi"><div class="utw">' + thumb
+                    + '<button type="button" class="fv' + (liked ? ' on' : '') + '" data-code="' + code + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Favori" title="Favori"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button></div></div>'
+                    + '<div class="utgt">' + tags + '</div></td>'
+                    + '<td class="utbr"><img class="utlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" onerror="if(!this.dataset.t&&!' + (p.logo ? 'true' : 'false') + '){this.dataset.t=1;this.src=\'/img/logos/' + (p.slug || 'x') + '.svg\';}else{this.style.visibility=\'hidden\'}"><b>' + (p.brandLabel || p.brand) + '</b></td>'
+                    + '<td class="utcd"><div class="ukpn ukrc"><span>' + p.code + '</span><button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(p.code).replace(/'/g, "\\'") + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>'
+                    + (p.prev ? '<span class="uaph"><i>✓</i> Daha önce alındı</span>' : '') + '</td>'
+                    + '<td class="utds"><a class="nm" href="/Home/Search?query=' + q + '">' + (p.title || p.name) + '</a><div class="pn">' + (p.desc || '') + '</div></td>'
+                    + '<td class="utun"><span class="utu ' + uCls + '" title="' + uTitle + '">' + u + '</span></td>'
+                    + '<td class="ukdp utdp"><ul class="ukdv" aria-label="Depo bazlı uygunluk">' + depo + '</ul></td>'
+                    + '<td class="utcu"><span class="ukcu"><i aria-hidden="true">' + cur + '</i>' + (cur === '₺' ? 'TL' : cur === '€' ? 'EUR' : cur === '$' ? 'USD' : '') + '</span></td>'
+                    + '<td class="utpr"><span class="utl">' + p.list + ' ' + cur + '</span></td>'
+                    + '<td class="utpr"><span class="utpv"><b>' + p.net + ' ' + cur + '</b>' + (p.disc > 0 ? '<small class="utd">%' + p.disc + ' indirim</small>' : '') + '</span></td>'
+                    + '<td class="utpr"><b>' + p.gross + ' ' + cur + '</b></td>'
+                    + '<td><div class="ac"><div class="q"><button type="button" aria-label="Azalt" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" aria-label="Artır" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
+                    + '<a class="ad" href="/Home/Search?query=' + q + '" title="Katalogda bul ve sepete ekle" aria-label="Sepete ekle">Sepete ekle</a></div></td>'
                     + '</tr>';
             }).join('');
         } else {
             tblWrap.classList.add('d-none');
             grid.classList.remove('d-none');
-            grid.innerHTML = list.map(renderCard).join('');
+            grid.innerHTML = list.length ? list.map(renderCard).join('') : '<div class="vh-sec-sub" style="padding:18px 4px">Ürünler yükleniyor…</div>';
         }
+        hydrateCart();
     }
 
     document.querySelectorAll('#vhForYouTabs .vh-tab-btn').forEach(function (btn) {
@@ -790,11 +875,51 @@
 
     renderForYou();
 
-    var popEl = document.getElementById('vhPopularTrack');
-    if (popEl) popEl.innerHTML = POPULAR_DATA.map(renderCard).join('');
+    strip('vhPopularTrack', 'populer', POPULAR_DATA);
+    strip('vhStarlineTrack', 'starline', STARLINE_DATA);
 
-    var starEl = document.getElementById('vhStarlineTrack');
-    if (starEl) starEl.innerHTML = STARLINE_DATA.map(renderCard).join('');
+    // Ürün grupları: kayan şerit (duraklat / önceki / sonraki)
+    (function () {
+        var cs = document.getElementById('vhGroupsTrack');
+        if (!cs) return;
+        var pb = document.getElementById('vhCatsPause'), pv = document.getElementById('vhCatsPrev'), nx = document.getElementById('vhCatsNext');
+        var SP = 34, hold = 0, paused = false, last = 0, acc = 0;
+        var rm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+        Array.prototype.slice.call(cs.children).forEach(function (e) {
+            var c = e.cloneNode(true);
+            c.setAttribute('data-cl', '1'); c.setAttribute('tabindex', '-1'); c.setAttribute('aria-hidden', 'true');
+            cs.appendChild(c);
+        });
+        function stay(ms) { hold = Date.now() + ms; }
+        pb.onclick = function () {
+            paused = !paused;
+            pb.setAttribute('aria-pressed', paused);
+            pb.setAttribute('aria-label', paused ? 'Akışı başlat' : 'Akışı durdur');
+        };
+        pv.onclick = function () { cs.scrollBy({ left: -cs.clientWidth * 0.8, behavior: 'smooth' }); stay(3500); };
+        nx.onclick = function () { cs.scrollBy({ left: cs.clientWidth * 0.8, behavior: 'smooth' }); stay(3500); };
+        ['mouseenter', 'focusin', 'touchstart', 'pointerdown'].forEach(function (v) { cs.addEventListener(v, function () { hold = Infinity; }); });
+        ['mouseleave', 'focusout', 'touchend', 'pointerup', 'pointercancel'].forEach(function (v) { cs.addEventListener(v, function () { stay(1200); }); });
+        cs.addEventListener('wheel', function () { stay(2500); }, { passive: true });
+        function loopW() {
+            var c = cs.querySelector('[data-cl]'), f = cs.children[0];
+            return c && f ? c.offsetLeft - f.offsetLeft : 0;
+        }
+        function tick(t) {
+            var dt = Math.min(64, t - (last || t)); last = t;
+            if (!rm && !paused && Date.now() > hold && !document.hidden && cs.offsetParent !== null) {
+                var w = loopW();
+                if (w > 0) {
+                    acc += SP * dt / 1000;
+                    if (acc >= 1) { var d = Math.floor(acc); acc -= d; cs.scrollLeft += d; }
+                    if (cs.scrollLeft >= w) cs.scrollLeft -= w;
+                }
+            }
+            requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        cs.addEventListener('scroll', function () { var w = loopW(); if (w > 0 && cs.scrollLeft >= w) cs.scrollLeft -= w; }, { passive: true });
+    })();
 
     window.vhScrollTrack = function (id, delta) {
         var el = document.getElementById(id);

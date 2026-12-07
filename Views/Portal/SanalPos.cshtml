@@ -1,0 +1,316 @@
+@model EMP.Controllers.PortalController.SanalPosVm
+@{
+    ViewData["Title"] = "Sanal POS";
+}
+<div class="velo-wrap mt-3 mb-5 vh-pos" id="vhPos">
+    <div class="velo-hero">
+        <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Sanal POS</span></div>
+        <h1 class="mb-1">Sanal POS</h1>
+        <p class="velo-hero-sub mb-0">Faturalarını seç, kartla öde. 3D Secure doğrulamalı, taksit seçenekli.</p>
+    </div>
+
+    <div class="xspg">
+        <div>
+            <div class="box">
+                <h2>Cari hesap ödemesi</h2>
+                <div class="xspk" id="spk"></div>
+                <h3 class="xh3">Açık faturalar</h3>
+                <div class="tw"><table class="xpt xiv"><thead><tr><th class="ubc"><input type="checkbox" id="ivall" aria-label="Tüm faturaları seç"></th><th>Fatura no</th><th>Tarih</th><th>Vade</th><th>Tutar</th><th>Durum</th></tr></thead><tbody id="spiv"></tbody></table></div>
+                <div class="xivs" id="spsel"></div>
+                <button type="button" class="xcpv" id="spcd" aria-label="Kart bilgilerini gir"><div class="xcf"><div class="xcd xc-f"><div class="xct"><span class="xcc" aria-hidden="true"></span><span class="xcb">KART</span></div><span class="xcn">•••• •••• •••• ••••</span><div class="xcr"><div><small>KART SAHİBİ</small><span>AD SOYAD</span></div><div><small>SON KULLANMA</small><span>AA/YY</span></div></div></div></div><span class="xcpt">Kart bilgilerini girmek için karta tıkla</span></button>
+                <label class="xpa">Ödenecek tutar (@Model.Currency)<input id="spa" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+                <div class="xpe" id="spe" role="alert"></div>
+                <div class="xpq" id="spq"></div>
+                <button class="go" id="spgo" disabled>Kartla öde</button>
+            </div>
+            <div class="box">
+                <h2>Taksit tablosu</h2>
+                <div class="tw"><table class="xpt"><thead><tr><th>Seçenek</th><th>Vade farkı</th><th>Aylık</th><th>Toplam</th></tr></thead><tbody id="spt"></tbody></table></div>
+                <p class="xprn">Taksit başına en az 100 ₺ olmalı. Oranlar örnektir; bankana göre değişebilir.</p>
+            </div>
+        </div>
+        <aside>
+            <div class="box"><h2>Özet</h2><div class="xspk xsp1" id="spst"></div></div>
+            <div class="box xsec"><h2>Güvenli ödeme</h2><ul><li>Banka tarafında 3D Secure SMS doğrulaması</li><li>Kart bilgin saklanmaz; geçmişte yalnızca kartın son 4 hanesi tutulur</li><li>Bu ekrandaki kart akışı demodur; ödemeler cari bakiyeye işlenmez</li></ul></div>
+        </aside>
+        <div class="box xhis">
+            <div class="xhh"><h2>Ödeme geçmişi</h2><span id="hcn"></span><button type="button" class="uvsv" id="hcsv">CSV indir</button></div>
+            <div class="xhf">
+                <div class="ushp" id="hst" role="group" aria-label="Durum"></div>
+                <div class="ushp" id="hpr" role="group" aria-label="Tarih aralığı"></div>
+                <label class="ushd">Başlangıç<input type="date" id="hf"></label>
+                <label class="ushd">Bitiş<input type="date" id="ht"></label>
+                <input type="search" id="hq" class="ushs" placeholder="İşlem no, fatura ya da kart ara" aria-label="Geçmişte ara">
+                <select id="hso" aria-label="Sıralama"><option value="d">Yeniden eskiye</option><option value="a">Eskiden yeniye</option><option value="h">Tutar: çoktan aza</option><option value="l">Tutar: azdan çoğa</option></select>
+            </div>
+            <div class="tw"><table class="xpt xhist"><thead><tr><th>Tarih</th><th>İşlem no</th><th>Açıklama</th><th>Kart</th><th>Taksit</th><th>Tutar</th><th>Durum</th><th>Dekont</th></tr></thead><tbody id="hbd"></tbody></table></div>
+            <div class="xhm" id="hmo"></div>
+        </div>
+    </div>
+</div>
+<div class="xpm" id="xpm" hidden></div>
+
+<script>
+(function () {
+    var BAL = @Json.Serialize(Model.Balance), TL = @Json.Serialize(Model.CreditLimit), CUR = '@Model.Currency', CO = @Json.Serialize(Model.CompanyName);
+    var RAW = @Json.Serialize(Model.Invoices);
+    var LIM = Math.max(0, TL - BAL);
+    var DAY = 864e5;
+    function $(id) { return document.getElementById(id); }
+    function xe(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function fmt(n) { return (Number(n) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + CUR; }
+    function dd(d) { d = new Date(d); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+    function toast(m) { if (window.veloToast) window.veloToast(m); }
+    function t0() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); }
+    function nz(s) { return String(s || '').toLocaleLowerCase('tr').replace(/[\s\-.\/]/g, ''); }
+    function spFmt(v) { return v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function spNum(v) { var x = String(v).replace(/[^\d,]/g, ''), i = x.indexOf(','); if (i > -1) x = x.slice(0, i) + '.' + x.slice(i + 1).replace(/,/g, ''); var n = parseFloat(x); return isFinite(n) ? n : 0; }
+
+    var INV = RAW.map(function (r) { return { no: r.no, d: new Date(r.issue + 'T00:00:00').getTime(), v: new Date(r.due + 'T00:00:00').getTime(), a: r.amount, rem: r.amount }; });
+    var SPS = {};
+    var TK = [[1, 0, 'Tek çekim'], [2, 0, '2 taksit'], [3, .0349, '3 taksit'], [6, .0699, '6 taksit'], [9, .1049, '9 taksit']];
+    var POSK = 'velo_pos', PH2 = [], PM = null, PMN = 0;
+    try { PH2 = JSON.parse(localStorage.getItem(POSK) || '[]') || []; } catch (e) { PH2 = []; }
+    function pmSave() { try { localStorage.setItem(POSK, JSON.stringify(PH2.slice(0, 60))); } catch (e) { } }
+    PH2.forEach(function (x) { var k = parseInt(String(x.no).replace(/\D/g, '').slice(-4)) || 0; if (k - 4000 > PMN) PMN = k - 4000; });
+
+    var DK = [['4111111111111111', 'Başarılı'], ['4000000000009995', 'Yetersiz limit'], ['4000000000000127', 'CVV hatalı'], ['4000000000000069', 'Süresi dolmuş'], ['4000000000000002', 'Banka reddi'], ['4000000000000119', 'Sistem hatası']];
+    var DEC = {
+        '4000000000009995': { t: 'Yetersiz bakiye ya da limit', m: 'Kartında bu tutar için yeterli bakiye ya da limit yok. Başka bir kart dene ya da tutarı düşür.' },
+        '4000000000000127': { t: 'CVV hatalı', m: 'Kartın arkasındaki güvenlik kodu (CVV) doğrulanamadı. Kodu kontrol edip tekrar dene.', f: 'cv' },
+        '4000000000000069': { t: 'Kartın süresi dolmuş', m: 'Bu kartın son kullanma tarihi geçmiş. Başka bir kart dene.' },
+        '4000000000000002': { t: 'Banka işlemi reddetti', m: 'Bankan bu işleme izin vermedi. Bankanla görüşebilir ya da başka bir kart deneyebilirsin.' },
+        '4000000000000119': { t: 'İşlem tamamlanamadı', m: 'Banka şu an yanıt vermiyor. Birkaç dakika sonra tekrar dene.' }
+    };
+    function luhn(n) { var s = 0, d = false; for (var i = n.length - 1; i >= 0; i--) { var x = +n[i]; if (d) { x *= 2; if (x > 9) x -= 9; } s += x; d = !d; } return n.length >= 13 && s % 10 == 0; }
+    function brand(n) { if (/^4/.test(n)) return 'VISA'; if (/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(n)) return 'MASTERCARD'; if (/^3[47]/.test(n)) return 'AMEX'; if (/^9792/.test(n)) return 'TROY'; return ''; }
+    function pmTotals(a, k) { var r = TK.filter(function (t) { return t[0] == k; })[0] || TK[0], fee = a * r[1]; return { n: r[0], fee: fee, total: a + fee, each: (a + fee) / r[0], rate: r[1] }; }
+
+    /* ---------- fatura yardımcıları ---------- */
+    function ivOpen() { return INV.filter(function (i) { return i.rem > .005; }); }
+    function ivSel() { return INV.filter(function (i) { return SPS[i.no] && i.rem > .005; }); }
+    function ivSum(l) { var t = 0; l.forEach(function (i) { t += i.rem; }); return Math.round(t * 100) / 100; }
+    function ivSt(i) { if (i.rem <= .005) return ['Ödendi', 'ok']; var d = Math.round((i.v - t0()) / DAY); return d < 0 ? ['Gecikmiş · ' + (-d) + ' gün', 'late'] : d <= 7 ? ['Vadesi ' + (d ? d + ' gün sonra' : 'bugün'), 'soon'] : ['Vade ' + dd(i.v), 'open']; }
+    function spPlan(a) {
+        var by = function (x, y) { return x.v - y.v; }, sel = ivSel().sort(by), oth = ivOpen().filter(function (i) { return !SPS[i.no]; }).sort(by), l = a, r = [];
+        sel.concat(oth).forEach(function (i) { if (l <= .005) return; var p = Math.min(i.rem, l), k = Math.round((i.rem - p) * 100) / 100; l -= p; r.push({ t: i.no, sub: 'Vade ' + dd(i.v) + (k > .005 ? ' · kısmi ödeme, kalan ' + fmt(k) : ' · tamamı ödenir'), amt: Math.round(p * 100) / 100 }); });
+        if (l > .005) r.push({ t: 'Faturaya dönüşmemiş bakiye', sub: 'Cari hesap', amt: Math.round(l * 100) / 100 });
+        return r;
+    }
+
+    /* ---------- sayfa ---------- */
+    var HF = { st: '', pre: 'all', f: '', t: '', q: '', so: 'd', n: 8 };
+    var STL = { ok: 'Başarılı', fail: 'Başarısız', cancel: 'İptal' };
+    function spR() {
+        var a = spNum($('spa').value), op = ivOpen(), late = op.filter(function (i) { return i.v < t0(); });
+        $('spk').innerHTML = '<div><span>Cari bakiye</span><b>' + fmt(BAL) + '</b></div><div><span>Kullanılabilir limit</span><b>' + fmt(LIM) + '</b></div><div><span>Vadesi geçen</span><b class="' + (late.length ? 'xlate' : '') + '">' + fmt(ivSum(late)) + '</b></div>';
+        $('spiv').innerHTML = INV.length ? INV.map(function (i) {
+            var st = ivSt(i), dis = i.rem <= .005;
+            return '<tr class="' + (dis ? 'dis' : '') + (SPS[i.no] ? ' ubs' : '') + '"><td class="ubc"><input type="checkbox" data-iv="' + xe(i.no) + '"' + (SPS[i.no] && !dis ? ' checked' : '') + (dis ? ' disabled' : '') + ' aria-label="' + xe(i.no) + ' seç"></td><td><b>' + xe(i.no) + '</b></td><td>' + dd(i.d) + '</td><td>' + dd(i.v) + '</td><td><b>' + fmt(i.rem) + '</b></td><td><span class="xst ' + st[1] + '">' + xe(st[0]) + '</span></td></tr>';
+        }).join('') : '<tr><td colspan="6" class="ushe">Açık faturan bulunmuyor.</td></tr>';
+        var all = $('ivall'), k = ivSel().length;
+        all.checked = op.length > 0 && k == op.length; all.indeterminate = k > 0 && k < op.length; all.disabled = !op.length;
+        $('spiv').querySelectorAll('[data-iv]').forEach(function (c) {
+            c.onchange = function () { if (c.checked) SPS[c.dataset.iv] = 1; else delete SPS[c.dataset.iv]; var t = ivSum(ivSel()); if (t > 0) $('spa').value = spFmt(t); spR(); };
+        });
+        var sl = ivSel();
+        $('spsel').textContent = sl.length ? sl.length + ' fatura seçili · ' + fmt(ivSum(sl)) : (op.length ? 'Ödemek istediğin faturaları işaretle ya da tutarı kendin yaz.' : 'Açık faturan bulunmuyor.');
+        var over = BAL > 0 ? a > BAL + .005 : false, err = over ? 'Tutar cari bakiyeni (' + fmt(BAL) + ') aşamaz.' : (BAL <= 0 && a > 0 ? 'Ödenecek açık bakiyen yok.' : '');
+        $('spe').textContent = err;
+        $('spt').innerHTML = TK.map(function (k) {
+            var q = pmTotals(a, k[0]), dis = a <= 0 || (q.each < 100 && k[0] > 1);
+            return '<tr class="' + (dis ? 'dis' : '') + '"><td><b>' + k[2] + '</b></td><td>' + (k[1] ? '%' + (k[1] * 100).toFixed(2).replace('.', ',') : 'Yok') + '</td><td>' + (a > 0 && !dis ? (k[0] == 1 ? '—' : fmt(q.each)) : '—') + '</td><td><b>' + (a > 0 && !dis ? fmt(q.total) : '—') + '</b></td></tr>';
+        }).join('');
+        $('spgo').disabled = a <= 0 || over || BAL <= 0;
+        hsR();
+        var ok = PH2.filter(function (x) { return x.st == 'ok'; }), m = new Date(), mt = 0;
+        ok.forEach(function (x) { var d = new Date(x.ts); if (d.getMonth() == m.getMonth() && d.getFullYear() == m.getFullYear()) mt += x.a; });
+        $('spst').innerHTML = '<div><span>Bu ay ödenen</span><b>' + fmt(mt) + '</b></div><div><span>Başarılı ödeme</span><b>' + ok.length + '</b></div><div><span>Başarısız / iptal</span><b>' + (PH2.length - ok.length) + '</b></div>';
+    }
+    function hsF() {
+        var T = t0(), f = 0, t = Infinity;
+        if (HF.pre == 't') f = T; else if (HF.pre == '7') f = T - 6 * DAY; else if (HF.pre == '30') f = T - 29 * DAY;
+        else if (HF.pre == 'c') { f = HF.f ? new Date(HF.f + 'T00:00:00').getTime() : 0; t = HF.t ? new Date(HF.t + 'T00:00:00').getTime() + DAY : Infinity; }
+        var q = nz(HF.q), l = PH2.filter(function (x) { return x.ts >= f && x.ts < t && (!HF.st || x.st == HF.st) && (!q || nz(x.no + x.ref + x.last4 + x.br).indexOf(q) > -1); });
+        var so = { d: function (a, b) { return b.ts - a.ts; }, a: function (a, b) { return a.ts - b.ts; }, h: function (a, b) { return b.a - a.a; }, l: function (a, b) { return a.a - b.a; } }[HF.so];
+        return l.sort(so);
+    }
+    function hsR() {
+        var l = hsF(), v = l.slice(0, HF.n), cnt = { '': PH2.length, ok: 0, fail: 0, cancel: 0 };
+        PH2.forEach(function (x) { cnt[x.st]++; });
+        $('hst').innerHTML = [['', 'Tümü'], ['ok', 'Başarılı'], ['fail', 'Başarısız'], ['cancel', 'İptal']].map(function (x) { return '<button type="button" data-hs="' + x[0] + '" class="' + (HF.st == x[0] ? 'on' : '') + '">' + x[1] + ' <small>' + cnt[x[0]] + '</small></button>'; }).join('');
+        $('hpr').innerHTML = [['all', 'Tüm tarihler'], ['t', 'Bugün'], ['7', 'Son 7 gün'], ['30', 'Son 30 gün']].map(function (x) { return '<button type="button" data-hp="' + x[0] + '" class="' + (HF.pre == x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+        $('hcn').textContent = l.length + ' / ' + PH2.length + ' kayıt';
+        $('hbd').innerHTML = v.length ? v.map(function (x) {
+            var d = new Date(x.ts), tm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+            return '<tr><td>' + dd(d) + '<small>' + tm + '</small></td><td class="uvcd">' + xe(x.no) + '</td><td>' + xe(x.ref || 'Cari hesap ödemesi') + (x.why ? '<small class="xwhy">' + xe(x.why) + '</small>' : '') + '</td><td>' + (x.last4 ? xe(x.br || 'Kart') + ' •••• ' + xe(x.last4) : '—') + '</td><td>' + (x.n == 1 ? 'Tek çekim' : x.n + ' taksit') + '</td><td><b>' + fmt(x.st == 'ok' ? x.total : x.a) + '</b>' + (x.st == 'ok' && x.fee ? '<small>vade farkı ' + fmt(x.fee) + '</small>' : '') + '</td><td><span class="xst ' + x.st + '">' + STL[x.st] + '</span></td><td>' + (x.st == 'ok' ? '<button type="button" class="ushgo" data-hd="' + xe(x.no) + '">Dekont</button>' : '<button type="button" class="ushgo" data-hr="' + xe(x.no) + '">Tekrar dene</button>') + '</td></tr>';
+        }).join('') : '<tr><td colspan="8" class="ushe">Bu filtrelerle eşleşen ödeme kaydı yok.</td></tr>';
+        $('hmo').innerHTML = l.length > v.length ? '<button type="button" class="uvsv" id="hmb">Daha fazla göster (' + (l.length - v.length) + ')</button>' : '';
+        var m = $('hmb'); if (m) m.onclick = function () { HF.n += 8; hsR(); };
+        $('hst').querySelectorAll('[data-hs]').forEach(function (b) { b.onclick = function () { HF.st = b.dataset.hs; HF.n = 8; hsR(); }; });
+        $('hpr').querySelectorAll('[data-hp]').forEach(function (b) { b.onclick = function () { HF.pre = b.dataset.hp; HF.f = ''; HF.t = ''; $('hf').value = ''; $('ht').value = ''; HF.n = 8; hsR(); }; });
+        $('hbd').querySelectorAll('[data-hd]').forEach(function (b) { b.onclick = function () { var r = PH2.filter(function (x) { return x.no == b.dataset.hd; })[0]; if (r) dekont(r); }; });
+        $('hbd').querySelectorAll('[data-hr]').forEach(function (b) { b.onclick = function () { retry(b.dataset.hr); }; });
+    }
+    function hsCsv() {
+        var l = hsF(); if (!l.length) { toast('İndirilecek kayıt yok'); return; }
+        var q = function (v) { v = String(v == null ? '' : v).replace(/"/g, '""'); return /[;"\n]/.test(v) ? '"' + v + '"' : v; };
+        var rows = [['İşlem no', 'Tarih', 'Saat', 'Açıklama', 'Kart', 'Taksit', 'Tutar', 'Vade farkı', 'Çekilen tutar', 'Durum', 'Neden']];
+        l.forEach(function (x) { var d = new Date(x.ts); rows.push([x.no, dd(d), ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), x.ref, x.last4 ? (x.br || 'Kart') + ' •••• ' + x.last4 : '', x.n == 1 ? 'Tek çekim' : x.n + ' taksit', String(x.a.toFixed(2)).replace('.', ','), String((x.fee || 0).toFixed(2)).replace('.', ','), x.st == 'ok' ? String(x.total.toFixed(2)).replace('.', ',') : '', STL[x.st], x.why || '']); });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'odeme-gecmisi.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        toast('Ödeme geçmişi CSV olarak indirildi');
+    }
+    function dekont(r) {
+        var d = new Date(r.ts), w = window.open('', '_blank');
+        if (!w) { toast('Açılır pencere engellendi'); return; }
+        var rows = [['İşlem no', r.no], ['Tarih ve saat', dd(d) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2)], ['Müşteri', CO], ['Açıklama', r.ref || 'Cari hesap ödemesi'], ['Ödeme yöntemi', 'Kredi kartı · Sanal POS · 3D Secure'], ['Kart', (r.br || 'Kart') + ' •••• ' + r.last4], ['Taksit', r.n == 1 ? 'Tek çekim' : r.n + ' taksit (' + r.n + ' × ' + fmt(r.total / r.n) + ')'], ['Ödeme tutarı', fmt(r.a)], ['Vade farkı', r.fee ? fmt(r.fee) : 'Yok']];
+        w.document.write('<!doctype html><meta charset="utf-8"><title>Dekont ' + xe(r.no) + '</title><style>body{font-family:Arial,sans-serif;color:#14202E;margin:40px}h1{margin:0 0 4px}.t{background:#0B2545;color:#fff;padding:20px;border-radius:10px;margin:18px 0}.t b{font-size:30px}table{width:100%;border-collapse:collapse}td{padding:10px 0;border-bottom:1px solid #DDE3EA}td:last-child{text-align:right;font-weight:700}small{color:#5B6878}</style><h1>ÖDEME DEKONTU</h1><small>' + xe(r.no) + ' · ' + dd(d) + '</small><div class="t">Çekilen tutar<br><b>' + fmt(r.total) + '</b></div><table>' + rows.map(function (k) { return '<tr><td>' + xe(k[0]) + '</td><td>' + xe(k[1]) + '</td></tr>'; }).join('') + '</table><p><small>Bu belge portalın demo ödeme akışında oluşturulmuştur; gerçek bir tahsilat belgesi değildir. Kart bilgileri saklanmaz.</small></p><script>setTimeout(function(){print()},300)<\/script>');
+        w.document.close();
+    }
+    function retry(no) {
+        var r = PH2.filter(function (x) { return x.no == no; })[0]; if (!r) return;
+        if (BAL <= .005) { toast('Ödenecek açık bakiyen yok'); return; }
+        var a = Math.min(r.a, BAL); $('spa').value = spFmt(a); spR();
+        if (a < r.a) toast('Tutar cari bakiyene göre ' + fmt(a) + ' olarak ayarlandı');
+        startPay(a);
+    }
+    function startPay(a) {
+        var sl = ivSel().map(function (i) { return i.no; });
+        pmOpen({ a: a, lines: spPlan(a), title: 'Cari hesap ödemesi', ref: sl.length ? 'Fatura: ' + sl.join(', ') : 'Cari hesap ödemesi', ok: function () { SPS = {}; $('spa').value = ''; spR(); toast(fmt(a) + ' demo ödeme tamamlandı (cari bakiyeye işlenmedi)'); } });
+    }
+
+    /* ---------- kart ödeme penceresi ---------- */
+    function pmOpen(o) {
+        if (PM && PM.open) return;
+        PM = { open: true, a: o.a, title: o.title || 'Kart ile ödeme', ref: o.ref || '', lines: o.lines || [], ok: o.ok, st: 1, ins: 1, tries: 0, sec: 120, res: null, err: '', last4: '', br: '', foc: document.activeElement };
+        var m = $('xpm'); m.hidden = false; document.body.style.overflow = 'hidden'; pmR();
+    }
+    function pmClose() { if (!PM) return; clearInterval(PM.tm); PM.open = false; var m = $('xpm'); m.hidden = true; m.innerHTML = ''; document.body.style.overflow = ''; var f = PM.foc; PM = null; try { if (f && f.focus) f.focus(); } catch (e) { } }
+    function pmHead() { return '<div class="xph"><div><small>' + xe(PM.title) + '</small><b>' + fmt(PM.a) + '</b></div><button type="button" class="xpx" id="xpx" aria-label="Kapat">×</button></div><div class="xpd"><b>DEMO</b> Gerçek kart bilgisi girme. Bilgiler hiçbir yere gönderilmez ve saklanmaz.</div>'; }
+    function pmSum() {
+        var L = PM && PM.lines; if (!L || !L.length) return '';
+        return '<details class="xsm"' + (L.length <= 5 ? ' open' : '') + '><summary><b>Ödeme özeti</b><span>' + L.length + ' kalem · ' + fmt(PM.a) + '</span></summary><div class="xsl">' + L.map(function (x) { return '<div class="xsr2"><div><b>' + xe(x.t) + '</b>' + (x.sub ? '<small>' + xe(x.sub) + '</small>' : '') + '</div><span>' + fmt(x.amt) + '</span></div>'; }).join('') + '<div class="xsr2 xst2"><div><b>Toplam</b></div><span>' + fmt(PM.a) + '</span></div></div></details>';
+    }
+    function pmLog() {
+        var r = PM.res, rec;
+        if (PM.st == 4) rec = { no: r.no, ts: r.ts, a: r.amount, n: r.n, fee: r.fee, total: r.total, last4: r.last4, br: r.br, st: 'ok', why: '', ref: PM.ref };
+        else rec = { no: 'VPOS-' + new Date().getFullYear().toString().slice(-2) + '-' + (4001 + PMN++), ts: Date.now(), a: PM.a, n: PM.ins, fee: 0, total: PM.a, last4: PM.last4 || '', br: PM.br || '', st: /iptal/i.test(PM.err) ? 'cancel' : 'fail', why: PM.err, ref: PM.ref };
+        PH2.unshift(rec); pmSave(); hsR();
+        var s = $('spst'); if (s) spR();
+    }
+    function pmR() {
+        var m = $('xpm'); if (!m || !PM) return;
+        if ((PM.st == 4 || PM.st == 5) && !PM.logged) { PM.logged = 1; pmLog(); }
+        var h = '<div class="xpb" role="dialog" aria-modal="true" aria-labelledby="xpt">' + pmHead();
+        if (PM.st == 1) {
+            var t = pmTotals(PM.a, PM.ins);
+            h += '<div class="xpc">' + pmSum() + '<div class="xcw" id="xcw"><div class="xcf" id="xcf"><div class="xcd xc-f" id="xcd"><div class="xct"><span class="xcc" aria-hidden="true"></span><span class="xcb" id="xcb">KART</span></div><span class="xcn" id="xcn">•••• •••• •••• ••••</span><div class="xcr"><div><small>KART SAHİBİ</small><span id="xcm">AD SOYAD</span></div><div><small>SON KULLANMA</small><span id="xce">AA/YY</span></div></div></div><div class="xcd xc-b" aria-hidden="true"><div class="xcs"></div><div class="xcg"><span>CVV</span><b id="xcv2">•••</b></div><small class="xcl">Demo kart · gerçek değildir</small></div></div></div>' +
+                '<h3 id="xpt">Kart bilgileri</h3><div class="xpf"><label>Kart üzerindeki isim<input id="xnm" autocomplete="off" placeholder="Ad Soyad" maxlength="40"></label>' +
+                '<label>Kart numarası<input id="xno" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="23"></label>' +
+                '<div class="xpr"><label>Son kullanma<input id="xex" inputmode="numeric" autocomplete="off" placeholder="AA/YY" maxlength="5"></label><label>CVV<input id="xcv" type="password" inputmode="numeric" autocomplete="off" placeholder="•••" maxlength="4"></label></div></div>' +
+                '<h3>Taksit seçenekleri</h3><div class="xpi" role="radiogroup" aria-label="Taksit">' + TK.map(function (k) { var q = pmTotals(PM.a, k[0]), dis = q.each < 100 && k[0] > 1; return '<label class="xpo' + (PM.ins == k[0] ? ' on' : '') + (dis ? ' dis' : '') + '"><input type="radio" name="xin" value="' + k[0] + '"' + (PM.ins == k[0] ? ' checked' : '') + (dis ? ' disabled' : '') + '><span><b>' + k[2] + '</b><small>' + (k[0] == 1 ? 'Vade farkı yok' : k[1] ? 'Vade farkı %' + (k[1] * 100).toFixed(2).replace('.', ',') : 'Vade farkı yok · kampanya') + (dis ? ' · taksit başına en az 100 ₺' : '') + '</small></span><em>' + (k[0] == 1 ? fmt(q.total) : k[0] + ' × ' + fmt(q.each)) + '</em></label>'; }).join('') + '</div>' +
+                '<div class="xps"><div><span>Tutar</span><b>' + fmt(PM.a) + '</b></div><div><span>Vade farkı</span><b id="xfe">' + fmt(t.fee) + '</b></div><div class="xpt2"><span>Kartından çekilecek</span><b id="xto">' + fmt(t.total) + '</b></div></div>' +
+                '<div class="xpe" id="xpe" role="alert">' + xe(PM.err) + '</div><button class="go" id="xpg">Ödemeye geç · 3D Secure</button><div class="xpk">Demo kartları: ' + DK.map(function (k) { return '<button type="button" class="lk" data-xk="' + k[0] + '">' + k[1] + '</button>'; }).join(' · ') + '</div></div>';
+        } else if (PM.st == 2) {
+            h += '<div class="xpc xp3"><div class="xps3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b id="xpt">Banka doğrulaması (3D Secure)</b><small>GlobalVelo Spare Parts · ' + fmt(pmTotals(PM.a, PM.ins).total) + ' · ' + xe(PM.br || 'Kart') + ' •••• ' + xe(PM.last4) + '</small></div></div>' +
+                '<p>Bankanın cep telefonuna gönderdiği 6 haneli kodu gir. <span class="xpl">05•• ••• •• 21</span></p><input class="xotp" id="xot" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="SMS doğrulama kodu">' +
+                '<div class="xpe" id="xpe" role="alert">' + xe(PM.err) + '</div><div class="xpt3" id="xtm"></div><button class="go" id="xpv">Doğrula ve öde</button><button class="go o2" id="xpc">Vazgeç</button><div class="xpk">Demo kodu: <b>123456</b></div></div>';
+        } else if (PM.st == 3) {
+            h += '<div class="xpc xp4"><div class="xsp" aria-hidden="true"></div><b id="xpt">Ödeme işleniyor…</b><small>Bu pencereyi kapatma.</small></div>';
+        } else if (PM.st == 4) {
+            var r = PM.res;
+            h += '<div class="xpc xp4"><div class="xok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><b id="xpt">Ödeme alındı</b><small>İşlem no: ' + xe(r.no) + '</small><div class="xps xps2"><div><span>Ödeme</span><b>' + (r.n == 1 ? 'Tek çekim' : r.n + ' taksit') + '</b></div><div><span>Kart</span><b>' + xe(r.br || 'Kart') + ' •••• ' + xe(r.last4) + '</b></div><div class="xpt2"><span>Çekilen tutar</span><b>' + fmt(r.total) + '</b></div></div><button class="go" id="xpd">Tamam</button></div>';
+        } else {
+            h += '<div class="xpc xp4"><div class="xok no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></div><b id="xpt">' + (PM.dec ? PM.dec.t : 'Ödeme tamamlanamadı') + '</b><small>' + xe(PM.err) + '</small><button class="go" id="xpr">Tekrar dene</button><button class="go o2" id="xpd">Kapat</button></div>';
+        }
+        m.innerHTML = h + '</div>'; pmB();
+        var f = m.querySelector('input:not([disabled]),button.go'); try { f && f.focus({ preventScroll: true }); } catch (e) { }
+    }
+    function pmB() {
+        var m = $('xpm'), x = $('xpx');
+        if (x) x.onclick = function () { if (PM.st == 3) return; pmClose(); };
+        if (PM.st == 1) {
+            var no = $('xno'), nm = $('xnm'), ex = $('xex'), cv = $('xcv');
+            var pv = function () {
+                var d = no.value.replace(/\D/g, ''), br = brand(d), am = br == 'AMEX', L = am ? 15 : 16, xx = (d + (am ? '•••••••••••••••' : '••••••••••••••••')).slice(0, L), f = am ? xx.slice(0, 4) + ' ' + xx.slice(4, 10) + ' ' + xx.slice(10) : xx.replace(/(.{4})/g, '$1 ').trim();
+                $('xcn').textContent = f; $('xcm').textContent = (nm.value || 'AD SOYAD').toUpperCase(); $('xce').textContent = ex.value || 'AA/YY'; $('xcb').textContent = br || 'KART'; $('xcv2').textContent = cv.value ? cv.value.replace(/./g, '•') : '•••';
+                var c = $('xcd'), bk = m.querySelector('.xc-b');[c, bk].forEach(function (e) { if (e) e.className = e.className.replace(/\bxb-\w+/g, '').trim() + (br ? ' xb-' + br.toLowerCase() : ''); });
+            };
+            cv.onfocus = function () { $('xcw').classList.add('flip'); }; cv.onblur = function () { $('xcw').classList.remove('flip'); };
+            no.oninput = function () { var d = this.value.replace(/\D/g, '').slice(0, 19); this.value = d.replace(/(.{4})/g, '$1 ').trim(); pv(); };
+            ex.oninput = function () { var d = this.value.replace(/\D/g, '').slice(0, 4); this.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; pv(); };
+            cv.oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); pv(); }; nm.oninput = pv;
+            m.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', function () { if (PM && PM.err) { PM.err = ''; var xx = $('xpe'); if (xx) xx.textContent = ''; } }); });
+            m.querySelectorAll('[name=xin]').forEach(function (r) { r.onchange = function () { PM.ins = +r.value; m.querySelectorAll('.xpo').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); var t = pmTotals(PM.a, PM.ins); $('xfe').textContent = fmt(t.fee); $('xto').textContent = fmt(t.total); }; });
+            m.querySelectorAll('[data-xk]').forEach(function (b) { b.onclick = function () { no.value = b.dataset.xk.replace(/(.{4})/g, '$1 ').trim(); nm.value = nm.value || 'Demo Kullanıcı'; ex.value = '12/30'; cv.value = '123'; pv(); }; });
+            $('xpg').onclick = function () {
+                var d = no.value.replace(/\D/g, ''), br = brand(d), e = null, mm = +ex.value.slice(0, 2), yy = 2000 + +ex.value.slice(3, 5), now = new Date();
+                if (nm.value.trim().length < 3) e = 'Kart üzerindeki ismi yaz.';
+                else if (!luhn(d)) e = 'Kart numarası geçersiz. Numarayı kontrol et.';
+                else if (!/^\d\d\/\d\d$/.test(ex.value) || mm < 1 || mm > 12) e = 'Son kullanma tarihini AA/YY biçiminde yaz.';
+                else if (yy < now.getFullYear() || (yy == now.getFullYear() && mm < now.getMonth() + 1)) e = 'Kartın son kullanma tarihi geçmiş.';
+                else if (cv.value.length != (br == 'AMEX' ? 4 : 3)) e = 'CVV ' + (br == 'AMEX' ? 4 : 3) + ' haneli olmalı.';
+                if (e) { PM.err = e; $('xpe').textContent = e; return; }
+                PM.last4 = d.slice(-4); PM.br = br; PM.dec = DEC[d] || null; PM.err = ''; PM.tries = 0; PM.sec = 120; PM.st = 2; pmR(); pmTick();
+            };
+        }
+        if (PM.st == 2) {
+            var ot = $('xot'); ot.oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); }; ot.onkeydown = function (e) { if (e.key == 'Enter') $('xpv').click(); };
+            $('xpc').onclick = function () { PM.st = 5; PM.err = 'Ödemeyi iptal ettin. Kartından tutar çekilmedi.'; clearInterval(PM.tm); pmR(); };
+            $('xpv').onclick = function () {
+                if (PM.sec <= 0) { PM.err = 'Kodun süresi doldu. Yeni kod iste.'; $('xpe').textContent = PM.err; return; }
+                if (ot.value.length != 6) { PM.err = '6 haneli kodu gir.'; $('xpe').textContent = PM.err; return; }
+                if (ot.value != '123456') { PM.tries++; if (PM.tries >= 3) { clearInterval(PM.tm); PM.st = 5; PM.err = 'Doğrulama kodu 3 kez hatalı girildi. Kartından tutar çekilmedi.'; pmR(); return; } PM.err = 'Kod hatalı. Kalan hak: ' + (3 - PM.tries); $('xpe').textContent = PM.err; ot.value = ''; ot.focus(); return; }
+                clearInterval(PM.tm); PM.st = 3; pmR(); setTimeout(pmDone, 1500);
+            };
+        }
+        var d = $('xpd'); if (d) d.onclick = function () { var r = PM.st == 4 ? PM.res : null, f = PM.ok; pmClose(); if (r && f) f(r); };
+        var rt = $('xpr'); if (rt) rt.onclick = function () { var f = PM.dec && PM.dec.f; PM.dec = null; PM.logged = 0; PM.st = 1; PM.err = ''; pmR(); if (f == 'cv' && $('xcv')) $('xcv').focus(); };
+    }
+    function pmTick() {
+        clearInterval(PM.tm);
+        PM.tm = setInterval(function () {
+            if (!PM || PM.st != 2) return; PM.sec--; var t = $('xtm'); if (!t) return;
+            if (PM.sec > 0) t.textContent = 'Kod geçerlilik süresi: ' + Math.floor(PM.sec / 60) + ':' + ('0' + PM.sec % 60).slice(-2);
+            else { t.innerHTML = 'Kodun süresi doldu. <button type="button" class="lk" id="xrs">Yeni kod gönder</button>'; var b = $('xrs'); if (b) b.onclick = function () { PM.sec = 120; PM.err = ''; $('xpe').textContent = ''; toast('Yeni kod gönderildi (demo: 123456)'); pmTick(); }; }
+        }, 1000);
+    }
+    function pmDone() {
+        if (!PM) return;
+        if (PM.dec) { PM.st = 5; PM.err = PM.dec.m + ' Kartından tutar çekilmedi.'; pmR(); return; }
+        var t = pmTotals(PM.a, PM.ins);
+        PM.res = { no: 'VPOS-' + new Date().getFullYear().toString().slice(-2) + '-' + (4001 + PMN++), n: PM.ins, fee: t.fee, total: t.total, each: t.each, last4: PM.last4, br: PM.br, amount: PM.a, ts: Date.now(), ref: PM.ref };
+        PM.st = 4; pmR();
+    }
+    document.addEventListener('keydown', function (e) { if (e.key == 'Escape' && PM && PM.open && PM.st != 3) pmClose(); });
+
+    /* ---------- bağlantılar ---------- */
+    var q = [['Seçili faturalar', function () { return ivSum(ivSel()); }], ['Vadesi geçenler', function () { return ivSum(ivOpen().filter(function (i) { return i.v < t0(); })); }], ['Tüm bakiye', function () { return BAL; }], ['5.000 ' + CUR, function () { return 5000; }], ['10.000 ' + CUR, function () { return 10000; }]];
+    $('spq').innerHTML = q.map(function (x, i) { return '<button type="button" data-q="' + i + '">' + x[0] + '</button>'; }).join('');
+    $('spq').onclick = function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var v = q[+b.dataset.q][1](); if (v <= 0) { toast(+b.dataset.q < 3 ? 'Bu seçenekte ödenecek tutar yok' : 'Açık bakiyen yok. Tutarı elle yaz.'); return; }
+        if (BAL > 0 && v > BAL) v = BAL; if (BAL <= 0) { toast('Açık bakiyen yok.'); return; }
+        $('spa').value = spFmt(v); spR();
+    };
+    $('ivall').onchange = function () { var on = this.checked; ivOpen().forEach(function (i) { if (on) SPS[i.no] = 1; else delete SPS[i.no]; }); var t = ivSum(ivSel()); if (on && t > 0) $('spa').value = spFmt(t); spR(); };
+    $('spa').oninput = function () {
+        var el = this, v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, before = v.slice(0, pos).replace(/[^\d,]/g, '').length, raw = v.replace(/[^\d,]/g, ''), ci = raw.indexOf(','), ip = ci > -1 ? raw.slice(0, ci) : raw, dp = ci > -1 ? raw.slice(ci + 1).replace(/,/g, '').slice(0, 2) : null;
+        ip = ip.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); if (ip === '' && dp !== null) ip = '0';
+        var out = dp === null ? ip : ip + ',' + dp; el.value = out;
+        var c = 0, i = 0; for (; i < out.length && c < before; i++) if (/[\d,]/.test(out[i])) c++;
+        try { el.setSelectionRange(i, i); } catch (e) { } spR();
+    };
+    $('spa').onblur = function () { var n = spNum(this.value); if (n > 0) this.value = spFmt(n); spR(); };
+    $('spa').onkeydown = function (e) { if (e.key == 'Enter' && !$('spgo').disabled) $('spgo').click(); };
+    $('spcd').onclick = function () { var a = spNum($('spa').value); if (a <= 0) { toast('Önce ödenecek tutarı yaz ya da fatura seç'); $('spa').focus(); return; } $('spgo').click(); };
+    $('spgo').onclick = function () { var a = spNum($('spa').value); if (a <= 0 || (BAL > 0 && a > BAL + .005)) return; startPay(a); };
+    $('hcsv').onclick = hsCsv;
+    $('hf').onchange = function () { HF.f = this.value; HF.pre = 'c'; HF.n = 8; hsR(); };
+    $('ht').onchange = function () { HF.t = this.value; HF.pre = 'c'; HF.n = 8; hsR(); };
+    $('hq').oninput = function () { HF.q = this.value; HF.n = 8; hsR(); };
+    $('hso').onchange = function () { HF.so = this.value; hsR(); };
+    spR();
+})();
+</script>
