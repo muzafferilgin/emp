@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using EMP.Data;
 using EMP.Models;
 
@@ -7,19 +8,26 @@ namespace EMP.Services;
 public class PriceCalculationService : IPriceCalculationService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IMemoryCache _cache;
 
-    public PriceCalculationService(ApplicationDbContext context)
+    public PriceCalculationService(ApplicationDbContext context, IMemoryCache cache)
     {
         _context = context;
+        _cache = cache;
     }
 
     public async Task<PriceResult> CalculatePriceAsync(string productKey, int userId)
     {
-        var userProfile = await _context.Users
-            .Include(u => u.Customer)
-            .FirstOrDefaultAsync(u => u.IdentityUserId == userId);
-
-        int groupId = userProfile?.Customer?.GroupId ?? 0;
+        var groupCacheKey = $"price_user_grp_{userId}";
+        int groupId = await _cache.GetOrCreateAsync(groupCacheKey, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+            var userProfile = await _context.Users
+                .AsNoTracking()
+                .Include(u => u.Customer)
+                .FirstOrDefaultAsync(u => u.IdentityUserId == userId);
+            return userProfile?.Customer?.GroupId ?? 0;
+        });
 
         return await CalculatePriceForGroupAsync(productKey, groupId);
     }
@@ -27,6 +35,7 @@ public class PriceCalculationService : IPriceCalculationService
     public async Task<PriceResult> CalculatePriceForGroupAsync(string productKey, int groupId)
     {
         var product = await _context.Products
+            .AsNoTracking()
             .Include(p => p.TaxRate)
             .FirstOrDefaultAsync(p => p.ProductKey == productKey);
 
@@ -34,6 +43,7 @@ public class PriceCalculationService : IPriceCalculationService
         {
             product = await _context.Products
                 .FromSqlRaw("SELECT * FROM dbo.\"Products\"")
+                .AsNoTracking()
                 .Include(p => p.TaxRate)
                 .FirstOrDefaultAsync(p => p.ProductKey == productKey);
         }
@@ -46,6 +56,7 @@ public class PriceCalculationService : IPriceCalculationService
 
         // 1. Check Special Group Pricing (Priority 1)
         var specialPrice = await _context.CustomerGroupPricings
+            .AsNoTracking()
             .FirstOrDefaultAsync(p => p.ProductKey == productKey &&
                                      p.GroupId == groupId &&
                                      p.IsActive == true &&
@@ -59,30 +70,38 @@ public class PriceCalculationService : IPriceCalculationService
         }
         else
         {
-            // 2. Check Group Discount Rate (Priority 2)
-            var group = await _context.CustomerGroups.FindAsync(groupId);
+            // 2. Check Group Discount Rate (Cached 2 min)
+            var group = await _cache.GetOrCreateAsync($"price_cust_grp_{groupId}", async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+                return await _context.CustomerGroups.AsNoTracking().FirstOrDefaultAsync(g => g.GroupId == groupId);
+            });
             if (group != null && (group.DiscountRate ?? 0) > 0)
             {
                 discountedPrice = basePrice * (1m - ((group.DiscountRate ?? 0) / 100m));
                 source = $"GroupDiscount ({group.GroupName})";
             }
 
-            // 3. Check Active Campaigns (Discounts - Product, ProductGroup, Category, Brand, CustomerGroup, Global)
+            // 3. Check Active Campaigns (Cached 2 min — avoids 14-25x redundant 3-JOIN queries per search page!)
             try
             {
-                var now = DateTime.Now;
-                var activeCampaigns = await _context.Discounts
-                    .AsNoTracking()
-                    .Include(d => d.DiscountCategories)
-                    .Include(d => d.DiscountBrands)
-                    .Include(d => d.DiscountCustomerGroups)
-                    .Where(d => d.IsActive == true &&
-                                (d.IsAutoApply == null || d.IsAutoApply == true) &&
-                                (d.ValidFrom == null || d.ValidFrom <= now) &&
-                                (d.ValidTo == null || d.ValidTo >= now) &&
-                                (d.UsageLimit == null || (d.UsedCount ?? 0) < d.UsageLimit))
-                    .OrderByDescending(d => d.DiscountPriority)
-                    .ToListAsync();
+                var activeCampaigns = await _cache.GetOrCreateAsync("price_active_campaigns", async entry =>
+                {
+                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+                    var now = DateTime.Now;
+                    return await _context.Discounts
+                        .AsNoTracking()
+                        .Include(d => d.DiscountCategories)
+                        .Include(d => d.DiscountBrands)
+                        .Include(d => d.DiscountCustomerGroups)
+                        .Where(d => d.IsActive == true &&
+                                    (d.IsAutoApply == null || d.IsAutoApply == true) &&
+                                    (d.ValidFrom == null || d.ValidFrom <= now) &&
+                                    (d.ValidTo == null || d.ValidTo >= now) &&
+                                    (d.UsageLimit == null || (d.UsedCount ?? 0) < d.UsageLimit))
+                        .OrderByDescending(d => d.DiscountPriority)
+                        .ToListAsync();
+                }) ?? new List<Discount>();
 
                 foreach (var camp in activeCampaigns)
                 {

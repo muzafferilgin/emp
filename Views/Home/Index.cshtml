@@ -1,5 +1,29 @@
-<div class="container-fluid px-4 mt-3">
-<div class="row g-4">
+<div class="velo-wrap mt-3">
+    <!-- VELO B2B HIZLI ERİŞİM & ÖZET ŞERİDİ -->
+    <section class="velo-kp" aria-label="Hızlı erişim ve özet">
+        <a href="/Home/Search" class="velo-kc text-decoration-none">
+            <small><i class="fas fa-search me-1" style="color: var(--v-gr);"></i>Katalog &amp; OE Arama</small>
+            <b>600.000+ Parça</b>
+            <span>OE, parça no, marka veya şasi ile ara</span>
+        </a>
+        <a href="/Account/Orders" class="velo-kc text-decoration-none">
+            <small><i class="fas fa-box-open me-1" style="color: var(--v-gr);"></i>Siparişlerim</small>
+            <b>Sipariş Takibi</b>
+            <span>Açık siparişler ve kargo durumu</span>
+        </a>
+        <button type="button" class="velo-kc text-start border" data-bs-toggle="modal" data-bs-target="#modalCariEkstre">
+            <small><i class="fas fa-file-invoice-dollar me-1" style="color: var(--v-gr);"></i>Cari Hesap</small>
+            <b>Ekstre &amp; Bakiye</b>
+            <span>Güncel borç, alacak ve mutabakat</span>
+        </button>
+        <button type="button" class="velo-kc velo-kc-accent text-start" data-bs-toggle="modal" data-bs-target="#modalSanalPos">
+            <small><i class="fas fa-credit-card me-1"></i>3D Secure Ödeme</small>
+            <b>Sanal POS</b>
+            <span>Taksitli ve güvenli hızlı tahsilat →</span>
+        </button>
+    </section>
+
+<div class="row g-4 velo-home">
         <!-- LEFT COLUMN (Sidebar) -->
         <div class="col-lg-3 col-12">
             <!-- BREADCRUMB TOOLBAR -->
@@ -18,12 +42,12 @@
                     <ul class="nav nav-tabs td-search-tabs-header">
                         <li class="nav-item">
                             <a class="nav-link active" data-bs-toggle="tab" href="#manualSearchTab">
-                                <i class="fas fa-search"></i>
+                                <i class="fas fa-car me-1"></i> Araç Seç
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" data-bs-toggle="tab" href="#vinSearchTab">
-                                <i class="fas fa-id-card"></i>
+                                <i class="fas fa-fingerprint me-1"></i> Şasi (VIN)
                             </a>
                         </li>
                     </ul>
@@ -145,7 +169,7 @@
                     </div>
                     <div class="card-body text-center pt-2 position-relative">
                         <img id="vdBrandLogo" src="" style="width: 35px; position: absolute; top: 10px; left: 15px;" alt="Brand">
-                        <img id="vdVehicleImage" src="https://placehold.co/200x100?text=Car+Image" class="img-fluid my-2" style="max-height: 80px;" alt="Vehicle">
+                        <img id="vdVehicleImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'%3E%3Crect width='200' height='100' fill='%23eef1f5'/%3E%3Cpath d='M40 62l14-20h66l18 20h10v14H30V62z' fill='none' stroke='%235b6b7f' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='62' cy='76' r='9' fill='%23eef1f5' stroke='%235b6b7f' stroke-width='3'/%3E%3Ccircle cx='138' cy='76' r='9' fill='%23eef1f5' stroke='%235b6b7f' stroke-width='3'/%3E%3C/svg%3E" class="img-fluid my-2" style="max-height: 80px;" alt="Vehicle">
                         <div class="bg-primary text-white p-2.5 text-start small fw-bold d-flex justify-content-between align-items-center mt-2 rounded">
                             <span id="vdVehicleName" class="text-truncate me-2">Araç Adı</span>
                             <i class="fas fa-times cursor-pointer" onclick="resetSearch()" style="cursor: pointer;"></i>
@@ -265,28 +289,36 @@
                                 @if (!dynamicBannerCampaigns.Any())
                                 {
                                 <div class="swiper-slide h-full w-full overflow-hidden">
-                                    <a class="block h-full w-full" href="/Home/Search?query=Balata">
-                                        <img src="https://cdn.globalveloparts.com/globalveloparts-b2b/images/page-contents/sliders/light/B2B-Slider-5.jpg" class="h-full w-full object-cover" alt="Kampanya 1">
+                                    <a href="/Home/Search?query=Balata" class="d-flex align-items-center justify-content-between text-decoration-none text-white h-100 px-4 px-md-5" style="background: linear-gradient(115deg, #0B2545 35%, #1B4B8C);">
+                                        <div style="max-width: 480px; z-index: 1;">
+                                            <div class="text-uppercase fw-bold mb-2" style="font-size: 12px; letter-spacing: .08em; color: #A9C4E8;">Hafta Sonu Kampanyası</div>
+                                            <h2 class="fw-bold mb-2" style="font-size: clamp(22px, 2.4vw, 32px); line-height: 1.15;">10 adet ve üzeri alımlarda ek iskonto</h2>
+                                            <p class="mb-3" style="color: rgba(255,255,255,.85); font-size: 14px;">Sepetindeki tüm ürünlerde geçerli özel bayi fiyatlarını hemen incele.</p>
+                                            <span class="btn btn-light btn-sm fw-bold px-3 py-2" style="color: #0B2545; border-radius: 8px;">Kampanyayı İncele →</span>
+                                        </div>
+                                        <svg class="d-none d-md-block" viewBox="0 0 300 300" fill="none" stroke="#8FB0E0" stroke-width="2" style="height: 220px; width: 220px; opacity: .9;"><circle cx="150" cy="150" r="130"/><circle cx="150" cy="150" r="95" stroke-width="22" opacity=".3"/><circle cx="150" cy="150" r="95" stroke="#fff"/><circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="18" fill="#0B2545"/></svg>
                                     </a>
                                 </div>
                                 <div class="swiper-slide h-full w-full overflow-hidden">
-                                    <a class="block h-full w-full" href="/Home/Search?query=&brands=Bosch">
-                                        <img src="https://cdn.globalveloparts.com/globalveloparts-b2b/images/page-contents/sliders/light/8cd246e8-12e3-45e3-b1d3-fcb240d133ee.jpg" class="h-full w-full object-cover" alt="Kampanya 2">
+                                    <a href="/Home/Search?query=&brands=Bosch" class="d-flex align-items-center justify-content-between text-decoration-none text-white h-100 px-4 px-md-5" style="background: linear-gradient(115deg, #0B4D3A 35%, #17986B);">
+                                        <div style="max-width: 480px; z-index: 1;">
+                                            <div class="text-uppercase fw-bold mb-2" style="font-size: 12px; letter-spacing: .08em; color: #B4F0D9;">Marka Ortağımız · Bosch</div>
+                                            <h2 class="fw-bold mb-2" style="font-size: clamp(22px, 2.4vw, 32px); line-height: 1.15;">Bosch ürünleri stoklarımızda yer almaktadır</h2>
+                                            <p class="mb-3" style="color: rgba(255,255,255,.88); font-size: 14px;">Orijinal parça güvencesi, faturalı ve hızlı sevkiyat avantajıyla Global Velo'da.</p>
+                                            <span class="btn btn-light btn-sm fw-bold px-3 py-2" style="color: #0B4D3A; border-radius: 8px;">Bosch Ürünlerini Gör →</span>
+                                        </div>
+                                        <svg class="d-none d-md-block" viewBox="0 0 240 200" fill="none" stroke="#fff" stroke-width="3" style="height: 190px; width: 220px; opacity: .85;"><path d="M20 140c0-12 6-20 18-24l42-12 28-34h80l34 34 40 10c8 2 14 10 14 26z" fill="rgba(255,255,255,.08)"/><circle cx="80" cy="146" r="22" fill="#0B4D3A"/><circle cx="204" cy="146" r="22" fill="#0B4D3A"/></svg>
                                     </a>
                                 </div>
                                 <div class="swiper-slide h-full w-full overflow-hidden">
-                                    <a class="block h-full w-full" href="/Home/Search?query=&brands=Nissens">
-                                        <img src="https://cdn.globalveloparts.com/globalveloparts-b2b/images/page-contents/sliders/light/nissens-isitma-ve-sogutma.jpg" class="h-full w-full object-cover" alt="Kampanya 3">
-                                    </a>
-                                </div>
-                                <div class="swiper-slide h-full w-full overflow-hidden">
-                                    <a class="block h-full w-full" href="/Home/Search?query=&brands=Elring">
-                                        <img src="https://cdn.globalveloparts.com/globalveloparts-b2b/images/page-contents/sliders/light/elring-motor-grubu.jpg" class="h-full w-full object-cover" alt="Kampanya 4">
-                                    </a>
-                                </div>
-                                <div class="swiper-slide h-full w-full overflow-hidden">
-                                    <a class="block h-full w-full" href="/Home/Search?query=&brands=Monroe">
-                                        <img src="https://cdn.globalveloparts.com/globalveloparts-b2b/images/page-contents/sliders/light/monroe-suspansiyon.jpg" class="h-full w-full object-cover" alt="Kampanya 5">
+                                    <a href="/Home/Search?query=Filtre" class="d-flex align-items-center justify-content-between text-decoration-none text-white h-100 px-4 px-md-5" style="background: linear-gradient(115deg, #1B2430 35%, #5A1B2A);">
+                                        <div style="max-width: 480px; z-index: 1;">
+                                            <div class="text-uppercase fw-bold mb-2" style="font-size: 12px; letter-spacing: .08em; color: #F5B8C4;">Periyodik Bakım &amp; Outlet</div>
+                                            <h2 class="fw-bold mb-2" style="font-size: clamp(22px, 2.4vw, 32px); line-height: 1.15;">Yağ, filtre ve bakım setlerinde stok fırsatı</h2>
+                                            <p class="mb-3" style="color: rgba(255,255,255,.85); font-size: 14px;">Aynı gün kargo avantajıyla tüm bakım gruplarını hemen keşfedin.</p>
+                                            <span class="btn btn-light btn-sm fw-bold px-3 py-2" style="color: #1B2430; border-radius: 8px;">Ürünleri İncele →</span>
+                                        </div>
+                                        <svg class="d-none d-md-block" viewBox="0 0 240 240" fill="none" stroke="#fff" stroke-width="3" style="height: 190px; width: 190px; opacity: .85;"><rect x="65" y="45" width="110" height="150" rx="16" fill="rgba(255,255,255,.08)"/><path d="M65 85h110M90 120h60M90 148h60"/></svg>
                                     </a>
                                 </div>
                                 }
@@ -337,12 +369,15 @@
                             <!-- Tab 1: Günün Parçası -->
                             <div class="tab-pane fade show active" id="gununParcasiTab">
                                 <div class="d-flex flex-column align-items-center">
-                                    <div class="position-relative w-100 bg-white rounded border p-2 text-center" style="max-height: 180px;">
-                                        <span class="badge bg-warning text-dark border-0 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1 position-absolute top-2 start-2" style="border-radius: 20px; font-size: 11px;">
-                                            <i class="far fa-heart text-dark"></i> Size Özel
+                                    <div class="position-relative w-100 rounded border p-3 text-center d-flex align-items-center justify-content-center" style="height: 130px; background: linear-gradient(135deg, var(--v-bg), var(--v-grb));">
+                                        <span class="badge bg-warning text-dark border-0 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1 position-absolute" style="top: 10px; left: 10px; border-radius: 20px; font-size: 11px;">
+                                            <i class="far fa-star text-dark"></i> Size Özel
                                         </span>
-                                        <button class="btn btn-outline btn-circle btn-xs position-absolute top-2 end-2 bg-white"><i class="far fa-star"></i></button>
-                                        <img src="https://cdn.globalveloparts.com/resize/480x320/common/products/images/fe846556-addb-4bd3-859e-fe89406dde12.jpg" class="img-fluid" style="max-height: 140px; object-fit: contain;" alt="Bosch Brake Pad">
+                                        <svg viewBox="0 0 64 64" width="68" height="68" fill="none" stroke="#0B2545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="32" cy="32" r="22"/>
+                                            <circle cx="32" cy="32" r="8"/>
+                                            <path d="M48 16a24 24 0 0 1 0 32" stroke="#128058" stroke-width="4"/>
+                                        </svg>
                                     </div>
 
                                     <div class="d-flex justify-content-between align-items-center w-100 mt-3 border-bottom pb-2">
@@ -350,7 +385,7 @@
                                             <div class="small fw-semibold text-muted font-monospace">A0004207500</div>
                                             <div class="fw-bold text-primary" style="font-size: 0.95rem;">0 986 424 889</div>
                                         </div>
-                                        <img src="https://cdn.globalveloparts.com/common/logos/brands/light/Bosch.png" style="max-height: 25px; max-width: 60px; object-fit: contain;" alt="Bosch">
+                                        <span class="badge fw-bold px-2.5 py-1" style="background: var(--v-nv); color: #fff; font-size: 11px;">BOSCH</span>
                                     </div>
 
                                     <div class="w-100 py-2">
@@ -367,7 +402,7 @@
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="badge border-danger text-danger bg-danger-subtle px-2 py-1" style="font-size: 11px; border-radius: 6px;">%21</span>
-                                            <a href="/Home/Search?query=0986424889" class="btn btn-primary btn-sm px-3" style="background-color: #0054A6; border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
+                                            <a href="/Home/Search?query=0986424889" class="btn btn-primary btn-sm px-3" style="background-color: var(--v-gr); border-color: var(--v-gr); border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
                                         </div>
                                     </div>
                                 </div>
@@ -376,11 +411,14 @@
                             <!-- Tab 2: Fırsat Ürünü -->
                             <div class="tab-pane fade" id="firsatParcasiTab">
                                 <div class="d-flex flex-column align-items-center">
-                                    <div class="position-relative w-100 bg-white rounded border p-2 text-center" style="max-height: 180px;">
-                                        <span class="badge bg-danger text-white border-0 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1 position-absolute top-2 start-2" style="border-radius: 20px; font-size: 11px;">
+                                    <div class="position-relative w-100 rounded border p-3 text-center d-flex align-items-center justify-content-center" style="height: 130px; background: linear-gradient(135deg, var(--v-bg), #E2F4EC);">
+                                        <span class="badge bg-danger text-white border-0 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1 position-absolute" style="top: 10px; left: 10px; border-radius: 20px; font-size: 11px;">
                                             <i class="fas fa-percentage me-1"></i> Süper İndirim
                                         </span>
-                                        <img src="https://cdn.globalveloparts.com/globalveloparts-b2b/images/page-contents/quick-filters/light/Adblue.png" class="img-fluid" style="max-height: 140px; object-fit: contain;" alt="Adblue Shell">
+                                        <svg viewBox="0 0 64 64" width="68" height="68" fill="none" stroke="#128058" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M22 14h20l4 10v26a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V24l4-10z"/>
+                                            <path d="M26 10h12v4H26zM26 32h12M32 26v12"/>
+                                        </svg>
                                     </div>
 
                                     <div class="d-flex justify-content-between align-items-center w-100 mt-3 border-bottom pb-2">
@@ -405,7 +443,7 @@
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="badge border-danger text-danger bg-danger-subtle px-2 py-1" style="font-size: 11px; border-radius: 6px;">%28</span>
-                                            <a href="/Home/Search?query=Adblue" class="btn btn-primary btn-sm px-3" style="background-color: #0054A6; border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
+                                            <a href="/Home/Search?query=Adblue" class="btn btn-primary btn-sm px-3" style="background-color: var(--v-gr); border-color: var(--v-gr); border-radius: 6px; font-size: 12px; font-weight: 600;"><i class="fas fa-shopping-cart me-1"></i> Satın Al</a>
                                         </div>
                                     </div>
                                 </div>
@@ -696,290 +734,204 @@
 @section Styles {
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
-        /* Select2 overrides to match premium B2B stylesheet */
+        /* ===== Velo tema: Ana sayfa ===== */
+
+        /* Select2 -> Velo tokenlari */
         .select2-container--default .select2-selection--single {
-            border: 1px solid var(--color-base-300) !important;
-            border-radius: 8px !important;
+            border: 1px solid var(--v-ln) !important;
+            border-radius: var(--v-radius-sm, 8px) !important;
             height: 42px !important;
             padding: 5px 12px !important;
             font-size: 13px !important;
             display: flex !important;
             align-items: center !important;
-            background-color: var(--color-base-100) !important;
-            transition: border-color 0.2s, box-shadow 0.2s !important;
+            background-color: var(--v-sf) !important;
+            transition: border-color .2s, box-shadow .2s !important;
         }
-        
-        .select2-container--default .select2-selection--single:focus-within {
-            border-color: var(--color-primary) !important;
-            box-shadow: 0 0 0 3px rgba(0, 84, 159, 0.1) !important;
+        .select2-container--default .select2-selection--single:focus-within,
+        .select2-container--default.select2-container--open .select2-selection--single {
+            border-color: var(--v-gr) !important;
+            box-shadow: 0 0 0 3px var(--v-grb) !important;
         }
-
         .select2-container--default .select2-selection--single .select2-selection__rendered {
-            color: var(--color-base-content) !important;
+            color: var(--v-ink) !important;
             padding-left: 0 !important;
             padding-right: 20px !important;
             width: 100% !important;
         }
-
-        .select2-container--default .select2-selection--single .select2-selection__arrow {
-            height: 40px !important;
-            right: 10px !important;
-        }
-
+        .select2-container--default .select2-selection--single .select2-selection__placeholder { color: var(--v-mut) !important; }
+        .select2-container--default .select2-selection--single .select2-selection__arrow { height: 40px !important; right: 10px !important; }
         .select2-container--default .select2-selection--single .select2-selection__arrow b {
-            border-color: var(--color-muted) transparent transparent transparent !important;
+            border-color: var(--v-mut) transparent transparent transparent !important;
         }
-
         .select2-dropdown {
-            border: 1px solid var(--color-base-300) !important;
-            border-radius: 8px !important;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+            border: 1px solid var(--v-ln) !important;
+            border-radius: var(--v-radius-sm, 8px) !important;
+            box-shadow: var(--v-shadow-md) !important;
             z-index: 9999 !important;
-            background-color: var(--color-base-100) !important;
+            background-color: var(--v-sf) !important;
         }
-
-        .select2-results__option {
-            padding: 8px 12px !important;
-            font-size: 13px !important;
-            color: var(--color-base-content) !important;
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            background: var(--v-bg) !important; color: var(--v-ink) !important; border: 1px solid var(--v-ln) !important; border-radius: 6px !important;
         }
-
+        .select2-results__option { padding: 8px 12px !important; font-size: 13px !important; color: var(--v-ink) !important; }
         .select2-container--default .select2-results__option--highlighted,
         .select2-container--default .select2-results__option--highlighted[aria-selected],
         .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
-            background-color: var(--color-primary) !important;
-            color: #ffffff !important;
+            background-color: var(--v-nv) !important;
+            color: #fff !important;
         }
-
         .select2-container--default .select2-results__option[aria-selected="true"] {
-            background-color: var(--color-base-200) !important;
-            color: var(--color-base-content) !important;
+            background-color: var(--v-grb) !important;
+            color: var(--v-ink) !important;
         }
-        
-        .brand-logo-img {
-            transition: transform 0.2s !important;
-        }
-        
-        .select2-results__option--highlighted .brand-logo-img {
-            filter: brightness(0) invert(1) !important;
-        }
-    
-        /* Quick Filter Pill Buttons - Alive & Interactive */
+        .brand-logo-img { transition: transform .2s !important; }
+        .select2-results__option--highlighted .brand-logo-img { filter: brightness(0) invert(1) !important; }
+
+        /* Hizli filtre hapları: tek renk dili, tonlar Velo paletinden */
         .quick-filter-btn {
-            border: 1.5px solid rgba(0, 0, 0, 0.08);
-            background-color: #ffffff;
-            border-radius: 30px;
-            padding: 7px 16px;
-            font-size: 0.82rem;
+            --qf: var(--v-nv);
+            border: 1px solid var(--v-ln);
+            background: var(--v-sf);
+            color: var(--qf);
+            border-radius: 999px;
+            padding: 7px 15px;
+            font-size: .82rem;
             font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             cursor: pointer;
             white-space: nowrap;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s;
+            box-shadow: var(--v-shadow-sm);
             outline: none;
             user-select: none;
             position: relative;
         }
-        .quick-filter-btn i {
-            font-size: 1.05rem;
-            transition: transform 0.25s ease;
-        }
+        .quick-filter-btn[data-filter="secilenler"] { --qf: var(--v-nv); }
+        .quick-filter-btn[data-filter="kampanya"]   { --qf: var(--v-am); }
+        .quick-filter-btn[data-filter="outlet"]     { --qf: var(--v-rd); }
+        .quick-filter-btn[data-filter="coksatan"]   { --qf: var(--v-gr); }
+        .quick-filter-btn[data-filter="yenigelen"]  { --qf: var(--v-grh); }
+        .quick-filter-btn[data-filter="ozel"]       { --qf: var(--v-nv2, var(--v-nv)); }
+        .quick-filter-btn i { font-size: 1rem; transition: transform .2s ease; }
         .quick-filter-btn .filter-badge {
-            font-size: 0.65rem;
-            padding: 2px 7px;
-            border-radius: 20px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            transition: all 0.2s ease;
+            font-size: .65rem; padding: 2px 7px; border-radius: 20px; font-weight: 700; letter-spacing: .3px;
+            background: color-mix(in srgb, var(--qf) 12%, transparent);
+            color: var(--qf);
+            transition: all .2s ease;
         }
+        .quick-filter-btn:hover {
+            border-color: var(--qf);
+            background: color-mix(in srgb, var(--qf) 8%, var(--v-sf));
+            transform: translateY(-1px);
+        }
+        .quick-filter-btn.active {
+            background: var(--qf) !important;
+            border-color: var(--qf) !important;
+            color: #fff !important;
+            box-shadow: var(--v-shadow-md) !important;
+        }
+        .quick-filter-btn.active .filter-badge { background: rgba(255,255,255,.25) !important; color: #fff !important; }
+        .quick-filter-btn:hover i { transform: scale(1.12); }
 
-        /* 1. Sizin İçin Seçtiklerimiz */
-        .quick-filter-btn[data-filter="secilenler"] {
-            color: #1d4ed8;
-            border-color: #bfdbfe;
-            background: #f8faff;
-        }
-        .quick-filter-btn[data-filter="secilenler"] .filter-badge {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-        .quick-filter-btn[data-filter="secilenler"]:hover,
-        .quick-filter-btn[data-filter="secilenler"].active {
-            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%) !important;
-            color: #ffffff !important;
-            border-color: #1d4ed8 !important;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
-            transform: translateY(-2px);
-        }
-        .quick-filter-btn[data-filter="secilenler"].active .filter-badge {
-            background: rgba(255, 255, 255, 0.25) !important;
-            color: #ffffff !important;
-        }
-
-        /* 2. Kampanyalı Ürünler */
-        .quick-filter-btn[data-filter="kampanya"] {
-            color: #7e22ce;
-            border-color: #e9d5ff;
-            background: #faf5ff;
-        }
-        .quick-filter-btn[data-filter="kampanya"] .filter-badge {
-            background: #f3e8ff;
-            color: #6b21a8;
-        }
-        .quick-filter-btn[data-filter="kampanya"]:hover,
-        .quick-filter-btn[data-filter="kampanya"].active {
-            background: linear-gradient(135deg, #7e22ce 0%, #a855f7 100%) !important;
-            color: #ffffff !important;
-            border-color: #7e22ce !important;
-            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35) !important;
-            transform: translateY(-2px);
-        }
-        .quick-filter-btn[data-filter="kampanya"].active .filter-badge {
-            background: rgba(255, 255, 255, 0.25) !important;
-            color: #ffffff !important;
-        }
-
-        /* 3. Outlet Ürünler */
-        .quick-filter-btn[data-filter="outlet"] {
-            color: #c2410c;
-            border-color: #fed7aa;
-            background: #fffaf5;
-        }
-        .quick-filter-btn[data-filter="outlet"] .filter-badge {
-            background: #ffedd5;
-            color: #9a3412;
-        }
-        .quick-filter-btn[data-filter="outlet"]:hover,
-        .quick-filter-btn[data-filter="outlet"].active {
-            background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%) !important;
-            color: #ffffff !important;
-            border-color: #ea580c !important;
-            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35) !important;
-            transform: translateY(-2px);
-        }
-        .quick-filter-btn[data-filter="outlet"].active .filter-badge {
-            background: rgba(255, 255, 255, 0.25) !important;
-            color: #ffffff !important;
-        }
-
-        /* 4. Çok Satanlar */
-        .quick-filter-btn[data-filter="coksatan"] {
-            color: #047857;
-            border-color: #a7f3d0;
-            background: #f0fdf4;
-        }
-        .quick-filter-btn[data-filter="coksatan"] .filter-badge {
-            background: #dcfce7;
-            color: #065f46;
-        }
-        .quick-filter-btn[data-filter="coksatan"]:hover,
-        .quick-filter-btn[data-filter="coksatan"].active {
-            background: linear-gradient(135deg, #059669 0%, #34d399 100%) !important;
-            color: #ffffff !important;
-            border-color: #059669 !important;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
-            transform: translateY(-2px);
-        }
-        .quick-filter-btn[data-filter="coksatan"].active .filter-badge {
-            background: rgba(255, 255, 255, 0.25) !important;
-            color: #ffffff !important;
-        }
-
-        /* 5. Yeni Gelen Ürünler */
-        .quick-filter-btn[data-filter="yenigelen"] {
-            color: #b91c1c;
-            border-color: #fecaca;
-            background: #fef2f2;
-        }
-        .quick-filter-btn[data-filter="yenigelen"] .filter-badge {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-        .quick-filter-btn[data-filter="yenigelen"]:hover,
-        .quick-filter-btn[data-filter="yenigelen"].active {
-            background: linear-gradient(135deg, #dc2626 0%, #f87171 100%) !important;
-            color: #ffffff !important;
-            border-color: #dc2626 !important;
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35) !important;
-            transform: translateY(-2px);
-        }
-        .quick-filter-btn[data-filter="yenigelen"].active .filter-badge {
-            background: rgba(255, 255, 255, 0.25) !important;
-            color: #ffffff !important;
-        }
-
-        /* 6. Özel Ürünler */
-        .quick-filter-btn[data-filter="ozel"] {
-            color: #0369a1;
-            border-color: #bae6fd;
-            background: #f0f9ff;
-        }
-        .quick-filter-btn[data-filter="ozel"] .filter-badge {
-            background: #e0f2fe;
-            color: #075985;
-        }
-        .quick-filter-btn[data-filter="ozel"]:hover,
-        .quick-filter-btn[data-filter="ozel"].active {
-            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%) !important;
-            color: #ffffff !important;
-            border-color: #0284c7 !important;
-            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35) !important;
-            transform: translateY(-2px);
-        }
-        .quick-filter-btn[data-filter="ozel"].active .filter-badge {
-            background: rgba(255, 255, 255, 0.25) !important;
-            color: #ffffff !important;
-        }
-
-        .quick-filter-btn:hover i {
-            transform: scale(1.2) rotate(-6deg);
-        }
-
-        /* Showcase Card Styling */
-        .b2b-showcase-item {
-            transition: all 0.25s ease;
-            border: 1px solid rgba(0, 0, 0, 0.08) !important;
-        }
+        /* Vitrin kartlari */
+        .b2b-showcase-item { transition: all .2s ease; border: 1px solid var(--v-ln) !important; background: var(--v-sf); }
         .b2b-showcase-item:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
-            border-color: rgba(192, 24, 35, 0.25) !important;
+            transform: translateY(-3px);
+            box-shadow: var(--v-shadow-md) !important;
+            border-color: var(--v-gr) !important;
         }
 
+        /* Bootstrap beyaz/açık yüzeyleri Velo yüzeyine çek (koyu tema dahil) */
+        .velo-home .bg-white, .velo-home .card, .velo-home .accordion-item, .velo-home .modal-content { background-color: var(--v-sf) !important; color: var(--v-ink); border-color: var(--v-ln); }
+        .velo-home .bg-light, .velo-home .card-header, .velo-home .accordion-button { background-color: var(--v-bg) !important; color: var(--v-ink) !important; }
+        .velo-home .accordion-button:not(.collapsed) { box-shadow: none; }
+        .velo-home .text-dark { color: var(--v-ink) !important; }
+        .velo-home .text-muted, .velo-home .text-secondary { color: var(--v-mut) !important; }
+        .velo-home .border, .velo-home .border-top, .velo-home .border-bottom { border-color: var(--v-ln) !important; }
+        .velo-home h1, .velo-home h2, .velo-home h3, .velo-home h4, .velo-home h5, .velo-home h6 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--v-ink); }
+        .velo-home .form-control, .velo-home .form-select { background-color: var(--v-sf); color: var(--v-ink); border-color: var(--v-ln); border-radius: var(--v-radius-sm, 8px); }
+        .velo-home .form-control:focus, .velo-home .form-select:focus { border-color: var(--v-gr); box-shadow: 0 0 0 3px var(--v-grb); }
+        .velo-home .btn-primary { background: var(--v-gr); border-color: var(--v-gr); }
+        .velo-home .btn-primary:hover { background: var(--v-grh); border-color: var(--v-grh); }
+        .velo-home .btn-outline-primary { color: var(--v-gr); border-color: var(--v-gr); }
+        .velo-home .btn-outline-primary:hover { background: var(--v-gr); border-color: var(--v-gr); color: #fff; }
+        .velo-home .text-primary { color: var(--v-gr) !important; }
+        .velo-home .td-sidebar-card, .velo-home .td-category-card { background: var(--v-sf); border: 1px solid var(--v-ln); border-radius: var(--v-radius, 12px); box-shadow: var(--v-shadow-sm); }
+        .velo-home .td-category-card:hover { box-shadow: var(--v-shadow-md); border-color: var(--v-gr); }
+        .velo-home .td-category-header { border-bottom: 1px solid var(--v-ln); }
+        .velo-home .td-subcat-link { color: var(--v-mut); }
+        .velo-home .td-subcat-link:hover { color: var(--v-gr); }
+        .velo-home .td-sidebar-veh-types .btn.active { background: var(--v-nv); border-color: var(--v-nv); color: #fff; }
+        .velo-home .featured-tabs .nav-link.active { color: var(--v-gr); border-color: var(--v-gr); }
+        /* Ürün kartı / Satın Al / sayfalama noktaları */
+        .velo-home { --swiper-theme-color: var(--v-gr); --swiper-pagination-color: var(--v-gr); }
+        .velo-home .swiper-pagination-bullet-active { background: var(--v-gr); }
+        .velo-home .btn-danger, .velo-home .btn-showcase-add { background: var(--v-gr); border-color: var(--v-gr); color: #fff; }
+        .velo-home .btn-danger:hover, .velo-home .btn-showcase-add:hover { background: var(--v-grh); border-color: var(--v-grh); color: #fff; }
+        .velo-home .btn-success { background: var(--v-grh); border-color: var(--v-grh); }
+        .velo-home .btn-outline-secondary { color: var(--v-ink); border-color: var(--v-ln); background: var(--v-sf); }
+        .velo-home .btn-outline-secondary:hover { background: var(--v-bg); border-color: var(--v-gr); color: var(--v-gr); }
+        .b2b-showcase-item .fs-5 { color: var(--v-ink) !important; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .b2b-showcase-item .badge.bg-success { background: var(--v-grb) !important; color: var(--v-gr) !important; }
+        .velo-home .bg-danger-subtle { background: color-mix(in srgb, var(--v-rd) 10%, var(--v-sf)) !important; color: var(--v-rd) !important; border-color: color-mix(in srgb, var(--v-rd) 30%, transparent) !important; }
+        .velo-home .featured-tabs .nav-link { color: var(--v-mut); border-radius: 0; }
+        .velo-home .featured-tabs .nav-link.active { background: var(--v-sf); color: var(--v-gr); border-color: var(--v-gr) !important; }
+        .velo-home .text-warning { color: var(--v-am) !important; }
+        /* Marka rozetleri, bağlantılar, kısayol hapları: tek renk dili */
+        .b2b-showcase-item > .d-flex:first-child .badge.px-2 { background: var(--v-nv) !important; color: #fff !important; font-weight: 700; letter-spacing: .3px; }
+        .velo-home #b2bShowcaseBadge { background: var(--v-grb) !important; color: var(--v-gr) !important; }
+        .velo-home .btn-outline-danger { color: var(--v-gr); border-color: var(--v-gr); background: transparent; }
+        .velo-home .btn-outline-danger:hover { background: var(--v-gr); border-color: var(--v-gr); color: #fff; }
+        #shortcutsSection .bg-white { background: var(--v-sf) !important; color: var(--v-ink) !important; border-color: var(--v-ln) !important; border-radius: 10px; box-shadow: var(--v-shadow-sm); transition: border-color .2s, box-shadow .2s, transform .2s; }
+        #shortcutsSection .bg-white i { color: var(--v-gr) !important; }
+        #shortcutsSection a:hover .bg-white { border-color: var(--v-gr) !important; box-shadow: var(--v-shadow-md); transform: translateY(-1px); }
+        .velo-home .font-monospace { font-variant-numeric: tabular-nums; }
     </style>
 }
 
 @section Scripts {
+    <script>
+        // Yerel SVG yer tutucu (harici placeholder servisi kullanilmaz)
+        window.veloPh = function (t) {
+            var x = String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            var s = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="140"><rect width="240" height="140" fill="#eef1f5"/><text x="120" y="76" font-family="sans-serif" font-size="13" font-weight="600" fill="#5b6b7f" text-anchor="middle">' + x + '</text></svg>';
+            return 'data:image/svg+xml,' + encodeURIComponent(s);
+        };
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         $(document).ready(function () {
             let currentVehicleTypeId = 1;
 
-            // Initialize Swiper Sliders
-            new Swiper('.swiper-top-filters', {
-                slidesPerView: 'auto',
-                spaceBetween: 8,
-                freeMode: true
-            });
-            new Swiper('.swiper-campaigns', {
-                loop: true,
-                autoplay: {
-                    delay: 4000,
-                    disableOnInteraction: false,
-                },
-                pagination: {
-                    el: '.swiper-pagination',
-                    clickable: true,
-                }
-            });
-            new Swiper('.swiper-group-shortcuts', {
-                slidesPerView: 'auto',
-                spaceBetween: 8,
-                freeMode: true
-            });
+            // Initialize Swiper Sliders (Safe guard in case CDN is blocked/offline)
+            if (typeof Swiper !== 'undefined') {
+                try {
+                    new Swiper('.swiper-top-filters', {
+                        slidesPerView: 'auto',
+                        spaceBetween: 8,
+                        freeMode: true
+                    });
+                    new Swiper('.swiper-campaigns', {
+                        loop: true,
+                        autoplay: {
+                            delay: 4000,
+                            disableOnInteraction: false,
+                        },
+                        pagination: {
+                            el: '.swiper-pagination',
+                            clickable: true,
+                        }
+                    });
+                    new Swiper('.swiper-group-shortcuts', {
+                        slidesPerView: 'auto',
+                        spaceBetween: 8,
+                        freeMode: true
+                    });
+                } catch (e) { console.warn('Swiper init skipped:', e); }
+            }
 
             // Marka logolu select2 (Açık dropdown listesi için)
             function formatState (state) {
@@ -995,32 +947,37 @@
                 return $('<div class="d-flex align-items-center brand-row-selection" style="height: 22px; line-height: 22px;"><img src="' + logoUrl + '" class="brand-logo-img me-2" style="max-height: 16px; max-width: 35px; margin-right: 8px; object-fit: contain; vertical-align: middle;" onerror="this.remove();" alt=""><span class="brand-label" style="font-weight: 500;">' + state.text + '</span></div>');
             };
 
-            $('#brandSelect').select2({
-                templateResult: formatState,
-                templateSelection: formatSelection,
-                placeholder: "Üretici",
-                allowClear: true,
-                dropdownParent: $('#manualSearchTab')
-            });
+            // Safe guard for Select2 so brand/model/engine loading NEVER stops if CDN is unavailable
+            if ($.fn && $.fn.select2) {
+                try {
+                    $('#brandSelect').select2({
+                        templateResult: formatState,
+                        templateSelection: formatSelection,
+                        placeholder: "Üretici",
+                        allowClear: true,
+                        dropdownParent: $('#manualSearchTab')
+                    });
 
-            $('#modelSelect, #engineSelect').select2({
-                dropdownParent: $('#manualSearchTab'),
-                width: '100%'
-            });
+                    $('#modelSelect, #engineSelect').select2({
+                        dropdownParent: $('#manualSearchTab'),
+                        width: '100%'
+                    });
 
-            $('#supplierFilterSelect').select2({
-                dropdownParent: $('#manualSearchTab'),
-                placeholder: "Marka Seçin",
-                allowClear: true,
-                width: '100%'
-            });
+                    $('#supplierFilterSelect').select2({
+                        dropdownParent: $('#manualSearchTab'),
+                        placeholder: "Marka Seçin",
+                        allowClear: true,
+                        width: '100%'
+                    });
 
-            $('#productGroupFilterSelect').select2({
-                dropdownParent: $('#manualSearchTab'),
-                placeholder: "Ürün Grubu Seçin",
-                allowClear: true,
-                width: '100%'
-            });
+                    $('#productGroupFilterSelect').select2({
+                        dropdownParent: $('#manualSearchTab'),
+                        placeholder: "Ürün Grubu Seçin",
+                        allowClear: true,
+                        width: '100%'
+                    });
+                } catch (e) { console.warn('Select2 init skipped:', e); }
+            }
 
             // Load Suppliers
             $.getJSON('/Home/GetAllSuppliers', function(data) {
@@ -1629,7 +1586,7 @@
                         price: '1.866,97 ₺',
                         discount: '%24',
                         stock: 'Stokta Var',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Bosch+Fren+Balatasi'
+                        image: veloPh('Bosch Fren Balatasi')
                     },
                     {
                         code: '624353000',
@@ -1642,7 +1599,7 @@
                         price: '4.490,00 ₺',
                         discount: '%23',
                         stock: 'Aynı Gün Kargo',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=LuK+Debriyaj+Seti'
+                        image: veloPh('LuK Debriyaj Seti')
                     },
                     {
                         code: '313565',
@@ -1655,7 +1612,7 @@
                         price: '2.480,00 ₺',
                         discount: '%22',
                         stock: 'Stokta Var',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Sachs+Amortisor'
+                        image: veloPh('Sachs Amortisor')
                     },
                     {
                         code: 'VF371',
@@ -1668,7 +1625,7 @@
                         price: '720,00 ₺',
                         discount: '%24',
                         stock: 'Hızlı Teslimat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Valeo+Silecek'
+                        image: veloPh('Valeo Silecek')
                     },
                     {
                         code: 'HU7020z',
@@ -1681,7 +1638,7 @@
                         price: '1.450,00 ₺',
                         discount: '%26',
                         stock: 'Depoda Mevcut',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Mann+Filtre'
+                        image: veloPh('Mann Filtre')
                     },
                     {
                         code: 'KP15678XS',
@@ -1694,13 +1651,13 @@
                         price: '2.890,00 ₺',
                         discount: '%24',
                         stock: 'Aynı Gün Kargo',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Gates+Triger+Seti'
+                        image: veloPh('Gates Triger Seti')
                     }
                 ]
             },
             kampanya: {
                 title: '<i class="fas fa-tags text-purple"></i> Kampanyalı Ürünler',
-                subtitle: 'B2B Bayilerimize özel %40'a varan toptan iskonto fırsatları',
+                subtitle: 'B2B Bayilerimize özel %40\'a varan toptan iskonto fırsatları',
                 badge: 'Fırsat İndirimi',
                 viewAllUrl: '/Home/Search?query=Kampanya',
                 products: [
@@ -1715,7 +1672,7 @@
                         price: '5.785,00 ₺',
                         discount: '%35',
                         stock: 'Kampanyalı Stok',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Hitachi+Yakit+Pompasi'
+                        image: veloPh('Hitachi Yakit Pompasi')
                     },
                     {
                         code: 'G1168',
@@ -1728,7 +1685,7 @@
                         price: '1.860,00 ₺',
                         discount: '%40',
                         stock: 'Süper Fırsat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Monroe+Amortisor'
+                        image: veloPh('Monroe Amortisor')
                     },
                     {
                         code: '432180',
@@ -1741,7 +1698,7 @@
                         price: '3.220,00 ₺',
                         discount: '%30',
                         stock: 'Stokta Var',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Elring+Conta+Takimi'
+                        image: veloPh('Elring Conta Takimi')
                     },
                     {
                         code: '0997721X',
@@ -1754,20 +1711,20 @@
                         price: '3.024,00 ₺',
                         discount: '%28',
                         stock: 'Performans Parçası',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Brembo+Delikli+Disk'
+                        image: veloPh('Brembo Delikli Disk')
                     },
                     {
                         code: '0242145537',
                         displayCode: 'BOSCH 0242145537',
                         brand: 'BOSCH',
                         brandBadge: 'bg-danger text-white',
-                        title: 'Çift İridyum Buji 4'lü Paket',
+                        title: 'Çift İridyum Buji 4\'lü Paket',
                         desc: 'Toyota Corolla / Auris 1.33 & 1.6 Dual VVT-i',
                         oldPrice: '1.600,00 ₺',
                         price: '1.200,00 ₺',
                         discount: '%25',
                         stock: 'Orijinal İridyum',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Bosch+Iridyum+Buji'
+                        image: veloPh('Bosch Iridyum Buji')
                     },
                     {
                         code: 'Castrol',
@@ -1780,7 +1737,7 @@
                         price: '1.387,50 ₺',
                         discount: '%25',
                         stock: 'Hemen Kargoda',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Castrol+Edge+5W30'
+                        image: veloPh('Castrol Edge 5W30')
                     }
                 ]
             },
@@ -1801,7 +1758,7 @@
                         price: '3.100,00 ₺',
                         discount: '%50 OUTLET',
                         stock: 'Son 3 Adet',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Valeo+Alternator'
+                        image: veloPh('Valeo Alternator')
                     },
                     {
                         code: 'EMBR00301D',
@@ -1814,7 +1771,7 @@
                         price: '4.125,00 ₺',
                         discount: '%45 OUTLET',
                         stock: 'Son 4 Adet',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Delphi+Enjektor'
+                        image: veloPh('Delphi Enjektor')
                     },
                     {
                         code: 'FDB1470',
@@ -1827,7 +1784,7 @@
                         price: '489,50 ₺',
                         discount: '%45 OUTLET',
                         stock: 'Son 5 Adet',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Ferodo+Balata'
+                        image: veloPh('Ferodo Balata')
                     },
                     {
                         code: 'KPV046',
@@ -1840,7 +1797,7 @@
                         price: '840,00 ₺',
                         discount: '%40 OUTLET',
                         stock: 'Son 2 Adet',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Dayco+V-Kayis'
+                        image: veloPh('Dayco V-Kayis')
                     },
                     {
                         code: 'TI1688',
@@ -1853,7 +1810,7 @@
                         price: '1.680,00 ₺',
                         discount: '%40 OUTLET',
                         stock: 'Son 3 Adet',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Mahle+Termostat'
+                        image: veloPh('Mahle Termostat')
                     },
                     {
                         code: '828012',
@@ -1866,7 +1823,7 @@
                         price: '460,00 ₺',
                         discount: '%50 OUTLET',
                         stock: 'Son 6 Adet',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Valeo+Debriyaj+Catali'
+                        image: veloPh('Valeo Debriyaj Catali')
                     }
                 ]
             },
@@ -1887,7 +1844,7 @@
                         price: '2.028,98 ₺',
                         discount: '%17',
                         stock: 'Sürekli Stok',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Aks+Mili+Egea'
+                        image: veloPh('Aks Mili Egea')
                     },
                     {
                         code: '59C3203',
@@ -1900,7 +1857,7 @@
                         price: '2.206,00 ₺',
                         discount: '%18',
                         stock: 'Sürekli Stok',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Zincir+Seti+Transit'
+                        image: veloPh('Zincir Seti Transit')
                     },
                     {
                         code: '5231110',
@@ -1913,7 +1870,7 @@
                         price: '639,76 ₺',
                         discount: '%22',
                         stock: 'Depoda Mevcut',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Devirdaim+Transit'
+                        image: veloPh('Devirdaim Transit')
                     },
                     {
                         code: '8932127',
@@ -1926,7 +1883,7 @@
                         price: '3.225,01 ₺',
                         discount: '%21',
                         stock: 'Depoda Mevcut',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Kulbutor+Kapagi'
+                        image: veloPh('Kulbutor Kapagi')
                     },
                     {
                         code: '2699006',
@@ -1939,7 +1896,7 @@
                         price: '8.576,18 ₺',
                         discount: '%13',
                         stock: 'Depoda Mevcut',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Direksiyon+Kutusu'
+                        image: veloPh('Direksiyon Kutusu')
                     },
                     {
                         code: '50046608',
@@ -1952,7 +1909,7 @@
                         price: '322,14 ₺',
                         discount: '%23',
                         stock: 'Sürekli Stok',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Zincir+Hyundai'
+                        image: veloPh('Zincir Hyundai')
                     }
                 ]
             },
@@ -1973,7 +1930,7 @@
                         price: '5.200,00 ₺',
                         discount: '%20',
                         stock: 'Yeni Sevkiyat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Tesla+Salincak+Kolu'
+                        image: veloPh('Tesla Salincak Kolu')
                     },
                     {
                         code: 'BYD-BALATA',
@@ -1986,7 +1943,7 @@
                         price: '1.680,00 ₺',
                         discount: '%20',
                         stock: 'Yeni Sevkiyat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=BYD+Seramik+Balata'
+                        image: veloPh('BYD Seramik Balata')
                     },
                     {
                         code: 'CHERY-AM01',
@@ -1999,7 +1956,7 @@
                         price: '3.840,00 ₺',
                         discount: '%20',
                         stock: 'Yeni Sevkiyat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Chery+Amortisor'
+                        image: veloPh('Chery Amortisor')
                     },
                     {
                         code: '08C12311',
@@ -2012,7 +1969,7 @@
                         price: '3.120,00 ₺',
                         discount: '%20',
                         stock: 'Yeni Sevkiyat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=MG4+Fren+Diski'
+                        image: veloPh('MG4 Fren Diski')
                     },
                     {
                         code: 'G904048020',
@@ -2025,7 +1982,7 @@
                         price: '4.320,00 ₺',
                         discount: '%20',
                         stock: 'Yeni Sevkiyat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Toyota+Hybrid+Pompa'
+                        image: veloPh('Toyota Hybrid Pompa')
                     },
                     {
                         code: '30452',
@@ -2038,7 +1995,7 @@
                         price: '5.440,00 ₺',
                         discount: '%20',
                         stock: 'Yeni Sevkiyat',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Tucson+Intercooler'
+                        image: veloPh('Tucson Intercooler')
                     }
                 ]
             },
@@ -2059,7 +2016,7 @@
                         price: '7.840,00 ₺',
                         discount: '%20 V.I.P',
                         stock: 'Özel Sipariş',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=ZF+8HP+Bakim+Seti'
+                        image: veloPh('ZF 8HP Bakim Seti')
                     },
                     {
                         code: '9024620A',
@@ -2072,7 +2029,7 @@
                         price: '32.725,00 ₺',
                         discount: '%15 V.I.P',
                         stock: 'Garantili Ürün',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Webasto+Isitici'
+                        image: veloPh('Webasto Isitici')
                     },
                     {
                         code: '797000',
@@ -2085,7 +2042,7 @@
                         price: '6.080,00 ₺',
                         discount: '%20 V.I.P',
                         stock: 'Özel Stok',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Garrett+Turbo+Aktuator'
+                        image: veloPh('Garrett Turbo Aktuator')
                     },
                     {
                         code: '0265800422',
@@ -2098,7 +2055,7 @@
                         price: '19.200,00 ₺',
                         discount: '%20 V.I.P',
                         stock: 'Yetkili Servis',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Bosch+ABS+Beyni'
+                        image: veloPh('Bosch ABS Beyni')
                     },
                     {
                         code: 'DCP02020',
@@ -2111,7 +2068,7 @@
                         price: '11.600,00 ₺',
                         discount: '%20 V.I.P',
                         stock: 'Orijinal Denso',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Denso+Kompresor'
+                        image: veloPh('Denso Kompresor')
                     },
                     {
                         code: '290141',
@@ -2124,7 +2081,7 @@
                         price: '6.560,00 ₺',
                         discount: '%20 V.I.P',
                         stock: 'Stokta Var',
-                        image: 'https://placehold.co/240x140/f8fafc/1e293b?text=Continental+Air+Spring'
+                        image: veloPh('Continental Air Spring')
                     }
                 ]
             }
@@ -2156,7 +2113,7 @@
                                 </div>
                                 <div class="text-center py-2 position-relative" style="height: 140px; display: flex; align-items: center; justify-content: center;">
                                     <span class="badge bg-danger position-absolute top-0 start-0 px-2 py-1 shadow-xs" style="font-size: 10px; border-radius: 6px;">${p.discount}</span>
-                                    <img src="${p.image}" class="img-fluid" style="max-height: 120px; object-fit: contain;" alt="${p.title}" onerror="this.src='https://placehold.co/240x140/f8fafc/64748b?text=' + encodeURIComponent('${p.brand}');">
+                                    <img src="${p.image}" class="img-fluid" style="max-height: 120px; object-fit: contain;" alt="${p.title}" onerror="this.onerror=null;this.src=veloPh(this.alt);">
                                 </div>
                                 <h6 class="fw-bold text-dark text-truncate mt-2 mb-1" title="${p.title}">${p.title}</h6>
                                 <div class="small text-muted text-truncate mb-2" style="font-size: 12px;">${p.desc}</div>

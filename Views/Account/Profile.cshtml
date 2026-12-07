@@ -3,14 +3,36 @@
     ViewData["Title"] = "Profilim";
 }
 
-<div class="container mt-5">
+<div class="velo-wrap mt-3 mb-5">
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <span class="text-white fw-semibold">Profilim</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1"><i class="fas fa-user-circle me-2" style="color: #5CE1A8;"></i>Profil Bilgilerim</h1>
+                <p class="velo-hero-sub mb-0">B2B hesap bilgilerinizi, iletişim numaranızı ve şifre ayarlarınızı yönetin.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a asp-action="Orders" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
+                    <i class="fas fa-boxes me-1.5"></i> Siparişlerim
+                </a>
+                <a href="/Address" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
+                    <i class="fas fa-map-marker-alt me-1.5"></i> Adreslerim
+                </a>
+            </div>
+        </div>
+    </div>
+
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-dark text-white py-3">
-                    <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i> Profil Bilgilerim</h5>
+            <div class="velo-filter-card mb-0">
+                <div class="velo-filter-head">
+                    <span><i class="fas fa-id-card me-2" style="color: var(--v-gr);"></i>Hesap & Firma Bilgileri</span>
                 </div>
-                <div class="card-body p-4">
+                <div class="p-4">
                     @if (TempData["SuccessMessage"] != null)
                     {
                         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -23,42 +45,42 @@
                         @Html.AntiForgeryToken()
                         <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
-                        <div class="row mb-3">
+                        <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label asp-for="FirstName" class="form-label small fw-bold"></label>
+                                <label asp-for="FirstName" class="form-label small fw-bold" style="color: var(--v-ink);"></label>
                                 <input asp-for="FirstName" class="form-control" />
                                 <span asp-validation-for="FirstName" class="text-danger small"></span>
                             </div>
                             <div class="col-md-6">
-                                <label asp-for="LastName" class="form-label small fw-bold"></label>
+                                <label asp-for="LastName" class="form-label small fw-bold" style="color: var(--v-ink);"></label>
                                 <input asp-for="LastName" class="form-control" />
                                 <span asp-validation-for="LastName" class="text-danger small"></span>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label small fw-bold"></label>
-                            <input asp-for="Email" class="form-control bg-light" readonly />
+                            <label asp-for="Email" class="form-label small fw-bold" style="color: var(--v-ink);"></label>
+                            <input asp-for="Email" class="form-control" style="background: var(--v-bg);" readonly />
                             <small class="text-muted">E-posta adresi değiştirilemez.</small>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="PhoneNumber" class="form-label small fw-bold"></label>
+                            <label asp-for="PhoneNumber" class="form-label small fw-bold" style="color: var(--v-ink);"></label>
                             <input asp-for="PhoneNumber" class="form-control" placeholder="Örn: 0555 000 00 00" />
                             <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-4">
-                            <label asp-for="CompanyName" class="form-label small fw-bold"></label>
-                            <input asp-for="CompanyName" class="form-control bg-light" readonly />
+                            <label asp-for="CompanyName" class="form-label small fw-bold" style="color: var(--v-ink);"></label>
+                            <input asp-for="CompanyName" class="form-control" style="background: var(--v-bg);" readonly />
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center border-top pt-4">
-                            <a asp-action="ChangePassword" class="btn btn-outline-secondary">
-                                <i class="fas fa-key me-2"></i> Şifre Değiştir
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3" style="border-top: 1px solid var(--v-ln);">
+                            <a asp-action="ChangePassword" class="velo-btn-detail" style="height: 40px;">
+                                <i class="fas fa-key"></i> Şifre Değiştir
                             </a>
-                            <button type="submit" class="btn btn-primary px-4">
-                                <i class="fas fa-save me-2"></i> Değişiklikleri Kaydet
+                            <button type="submit" class="velo-btn-add px-4" style="height: 40px;">
+                                <i class="fas fa-save"></i> Değişiklikleri Kaydet
                             </button>
                         </div>
                     </form>

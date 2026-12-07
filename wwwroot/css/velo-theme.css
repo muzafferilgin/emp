@@ -1,0 +1,1090 @@
+/* ==========================================================================
+   Velo B2B Design System — Adapted for EMP ASP.NET Core 9 MVC
+   Pure CSS Tokens & Components (Zero SPA conflict, Bootstrap 5 compatible)
+   ========================================================================== */
+
+:root {
+    --v-bg: #F1F3F7;
+    --v-sf: #FFFFFF;
+    --v-ink: #0F1B2D;
+    --v-mut: #5B6779;
+    --v-ln: #DDE2EA;
+    --v-nv: #0B2545;
+    --v-nv2: #13315C;
+    --v-gr: #128058;
+    --v-grh: #0D6445;
+    --v-rd: #C8102E;
+    --v-am: #8A5A0B;
+    --v-amb: #FBF0D9;
+    --v-grb: #E2F4EC;
+    --v-shadow-sm: 0 2px 8px rgba(11, 37, 69, 0.06);
+    --v-shadow-md: 0 10px 28px rgba(11, 37, 69, 0.12);
+    --v-radius: 14px;
+    --v-radius-sm: 10px;
+}
+
+:root[data-theme="dark"] {
+    --v-bg: #0A111C;
+    --v-sf: #111B2A;
+    --v-ink: #E6ECF4;
+    --v-mut: #93A1B5;
+    --v-ln: #223149;
+    --v-nv: #06101F;
+    --v-nv2: #0F2442;
+    --v-gr: #2FA77D;
+    --v-grh: #4CC79A;
+    --v-amb: #3A2D0E;
+    --v-grb: #0F3426;
+    --v-am: #E9B85A;
+    --v-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --v-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+body.velo-app {
+    background-color: var(--v-bg);
+    color: var(--v-ink);
+    font-family: 'Source Sans 3', 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+body.velo-app h1,
+body.velo-app h2,
+body.velo-app h3,
+body.velo-app h4,
+body.velo-app h5,
+body.velo-app .velo-heading {
+    font-family: 'Plus Jakarta Sans', 'Source Sans 3', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+}
+
+.velo-wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* --- 1. Top Utility Bar --- */
+.velo-ub {
+    background: var(--v-nv);
+    color: #AFC0D6;
+    font-size: 13px;
+}
+
+.velo-ub .velo-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 36px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.velo-ub b {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.velo-ub .ub-group {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.velo-ub .ub-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- 2. Main Sticky Header --- */
+.velo-hd {
+    background: var(--v-sf);
+    border-bottom: 1px solid var(--v-ln);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    box-shadow: var(--v-shadow-sm);
+}
+
+.velo-hd .velo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 74px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.velo-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.velo-logo img {
+    height: 46px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+
+:root[data-theme="dark"] .velo-logo {
+    background: #FFFFFF;
+    padding: 4px 10px;
+    border-radius: 10px;
+}
+
+.velo-logo-badge {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--v-nv);
+    color: #FFFFFF;
+    padding: 3px 7px;
+    border-radius: 5px;
+    letter-spacing: 0.04em;
+}
+
+/* Header Search Bar */
+.velo-sr {
+    flex: 1;
+    max-width: 620px;
+    min-width: 220px;
+    border: 2px solid var(--v-nv);
+    border-radius: 12px;
+    background: var(--v-sf);
+    display: flex;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+:root[data-theme="dark"] .velo-sr {
+    border-color: var(--v-gr);
+}
+
+.velo-sr:focus-within {
+    border-color: var(--v-gr);
+    box-shadow: 0 0 0 3px rgba(18, 128, 88, 0.16);
+}
+
+.velo-sr input {
+    flex: 1;
+    border: 0;
+    padding: 0 16px;
+    height: 44px;
+    background: transparent;
+    color: var(--v-ink);
+    font-size: 14.5px;
+    outline: none;
+    min-width: 0;
+}
+
+.velo-sr input::placeholder {
+    color: var(--v-mut);
+}
+
+.velo-sr button {
+    border: 0;
+    background: var(--v-nv);
+    color: #FFFFFF;
+    padding: 0 22px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.velo-sr button:hover {
+    background: var(--v-gr);
+}
+
+/* Header Right Action Buttons */
+.velo-ic {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.velo-bt {
+    position: relative;
+    border: 1px solid var(--v-ln);
+    border-radius: 10px;
+    height: 44px;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    background: var(--v-sf);
+    color: var(--v-ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, color 0.18s;
+    white-space: nowrap;
+}
+
+.velo-bt:hover {
+    border-color: var(--v-gr);
+    color: var(--v-gr);
+}
+
+.velo-bt .velo-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--v-rd);
+    color: #FFFFFF;
+    font-size: 11px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    border: 2px solid var(--v-sf);
+}
+
+.velo-bt-cart {
+    background: var(--v-gr) !important;
+    color: #FFFFFF !important;
+    border: 0 !important;
+}
+
+.velo-bt-cart:hover {
+    background: var(--v-grh) !important;
+    color: #FFFFFF !important;
+}
+
+.velo-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--v-nv);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-grid;
+    place-items: center;
+}
+
+/* --- 3. Corporate Navy Navigation Bar --- */
+.velo-nv {
+    background: var(--v-nv2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.velo-nv .navbar-nav {
+    gap: 2px;
+}
+
+.velo-nv .nav-link.velo-nav-item {
+    color: #C9D6E8 !important;
+    padding: 12px 15px !important;
+    font-weight: 600;
+    font-size: 14px;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    white-space: nowrap;
+}
+
+.velo-nv .nav-link.velo-nav-item:hover,
+.velo-nv .nav-link.velo-nav-item.active,
+.velo-nv .nav-link.velo-nav-item.show {
+    color: #FFFFFF !important;
+    border-bottom-color: var(--v-gr);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.velo-nv .nav-link.velo-nav-admin {
+    color: #FEF08A !important;
+    background: rgba(0, 0, 0, 0.22);
+    border-bottom-color: #FACC15;
+}
+
+/* Dropdowns in Velo theme */
+body.velo-app .dropdown-menu {
+    background: var(--v-sf);
+    border: 1px solid var(--v-ln);
+    border-radius: 12px;
+    box-shadow: var(--v-shadow-md);
+    color: var(--v-ink);
+}
+
+body.velo-app .dropdown-item {
+    color: var(--v-ink);
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+body.velo-app .dropdown-item:hover {
+    background: var(--v-bg);
+    color: var(--v-gr);
+}
+
+/* Theme Segmented Switch inside Profile Menu */
+.velo-theme-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--v-bg);
+    padding: 3px;
+    border-radius: 8px;
+}
+
+.velo-theme-seg button {
+    border: 0;
+    background: transparent;
+    color: var(--v-mut);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.velo-theme-seg button.active {
+    background: var(--v-sf);
+    color: var(--v-ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* --- 4. KPI Summary Strip (Home Page) --- */
+.velo-kp {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+@media (max-width: 991.98px) {
+    .velo-kp {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .velo-kp {
+        grid-template-columns: 1fr;
+    }
+}
+
+.velo-kc {
+    background: var(--v-sf);
+    border: 1px solid var(--v-ln);
+    border-radius: var(--v-radius);
+    padding: 14px 18px;
+    box-shadow: var(--v-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: border-color 0.2s, transform 0.15s;
+}
+
+.velo-kc:hover {
+    border-color: var(--v-gr);
+    transform: translateY(-1px);
+}
+
+.velo-kc small {
+    color: var(--v-mut);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.velo-kc b {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--v-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.velo-kc span {
+    font-size: 12.5px;
+    color: var(--v-mut);
+}
+
+.velo-kc.velo-kc-accent {
+    background: linear-gradient(115deg, var(--v-nv), #1B4B8C);
+    border-color: transparent;
+    color: #FFFFFF;
+}
+
+.velo-kc.velo-kc-accent small,
+.velo-kc.velo-kc-accent span {
+    color: #B9CCE5;
+}
+
+.velo-kc.velo-kc-accent b {
+    color: #FFFFFF;
+}
+
+/* --- 5. Left Search Panel (Preserving ALL EMP Search Controls with Velo Look) --- */
+body.velo-app .td-sidebar-card {
+    background: var(--v-sf) !important;
+    border: 1px solid var(--v-ln) !important;
+    border-radius: var(--v-radius) !important;
+    box-shadow: var(--v-shadow-sm) !important;
+    overflow: hidden;
+}
+
+body.velo-app .td-search-tabs-header {
+    background: var(--v-nv) !important;
+    border-bottom: 0 !important;
+    padding: 6px 8px 0 !important;
+    gap: 4px;
+}
+
+body.velo-app .td-search-tabs-header .nav-link {
+    color: #AFC0D6 !important;
+    border: 0 !important;
+    border-radius: 8px 8px 0 0 !important;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 9px 14px !important;
+}
+
+body.velo-app .td-search-tabs-header .nav-link.active {
+    background: var(--v-sf) !important;
+    color: var(--v-nv) !important;
+}
+
+:root[data-theme="dark"] body.velo-app .td-search-tabs-header .nav-link.active {
+    color: var(--v-gr) !important;
+}
+
+body.velo-app .td-sidebar-veh-types {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+}
+
+body.velo-app .td-sidebar-veh-types .btn {
+    border-color: var(--v-ln) !important;
+    color: var(--v-mut) !important;
+    background: var(--v-bg) !important;
+    border-radius: 8px !important;
+    margin: 0 !important;
+    padding: 7px 2px;
+    min-width: 0;
+    transition: all 0.15s;
+}
+
+body.velo-app .td-sidebar-veh-types .btn:hover {
+    border-color: var(--v-gr) !important;
+    color: var(--v-gr) !important;
+}
+
+body.velo-app .td-sidebar-veh-types .btn.active {
+    background: var(--v-nv) !important;
+    border-color: var(--v-nv) !important;
+    color: #FFFFFF !important;
+}
+
+body.velo-app .td-select,
+body.velo-app .select2-container--default .select2-selection--single {
+    border: 1px solid var(--v-ln) !important;
+    border-radius: 9px !important;
+    background-color: var(--v-bg) !important;
+    color: var(--v-ink) !important;
+    min-height: 40px;
+}
+
+body.velo-app .td-btn-search {
+    background: var(--v-gr) !important;
+    border-color: var(--v-gr) !important;
+    color: #FFFFFF !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    padding: 10px 14px !important;
+}
+
+body.velo-app .td-btn-search:hover:not(:disabled) {
+    background: var(--v-grh) !important;
+    border-color: var(--v-grh) !important;
+}
+
+body.velo-app .td-btn-clear {
+    background: var(--v-bg) !important;
+    border: 1px solid var(--v-ln) !important;
+    color: var(--v-mut) !important;
+    border-radius: 10px !important;
+}
+
+body.velo-app .td-btn-clear:hover {
+    border-color: var(--v-rd) !important;
+    color: var(--v-rd) !important;
+}
+
+/* Accordion & Cards in Velo Theme */
+body.velo-app .card,
+body.velo-app .accordion-item {
+    background-color: var(--v-sf);
+    border: 1px solid var(--v-ln) !important;
+    border-radius: var(--v-radius) !important;
+    box-shadow: var(--v-shadow-sm);
+}
+
+body.velo-app .card-header,
+body.velo-app .accordion-button {
+    background-color: var(--v-sf) !important;
+    color: var(--v-ink) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body.velo-app .list-group-item {
+    background-color: var(--v-sf);
+    color: var(--v-ink);
+    border-color: var(--v-ln);
+}
+
+/* Quick Filter Pills */
+body.velo-app .quick-filter-btn {
+    background: var(--v-sf) !important;
+    border: 1px solid var(--v-ln) !important;
+    color: var(--v-ink) !important;
+    border-radius: 999px !important;
+    padding: 8px 16px !important;
+    font-weight: 600 !important;
+    font-size: 13.5px !important;
+    box-shadow: var(--v-shadow-sm) !important;
+    transition: all 0.18s !important;
+}
+
+body.velo-app .quick-filter-btn:hover {
+    border-color: var(--v-gr) !important;
+    color: var(--v-gr) !important;
+}
+
+body.velo-app .quick-filter-btn.active {
+    background: var(--v-nv) !important;
+    border-color: var(--v-nv) !important;
+    color: #FFFFFF !important;
+}
+
+body.velo-app .quick-filter-btn.active .filter-badge {
+    background: var(--v-gr) !important;
+    color: #FFFFFF !important;
+}
+
+/* Brand Strip */
+body.velo-app .b2b-brand-strip a {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+}
+
+body.velo-app .b2b-brand-strip a:hover {
+    background: var(--v-bg);
+    border-color: var(--v-ln);
+}
+
+/* --- 6. Footer --- */
+footer.velo-footer {
+    background: var(--v-nv);
+    color: #9FB2CA;
+    margin-top: 48px;
+    padding: 40px 0 24px;
+    font-size: 13.5px;
+}
+
+footer.velo-footer h6 {
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+}
+
+footer.velo-footer a {
+    color: #B9C8DC;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+footer.velo-footer a:hover {
+    color: #FFFFFF;
+}
+
+footer.velo-footer .velo-footer-logo {
+    background: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+footer.velo-footer .velo-footer-logo img {
+    height: 36px;
+    width: auto;
+    display: block;
+}
+
+/* Dark Mode Bootstrap Utility Overrides */
+:root[data-theme="dark"] body.velo-app .bg-white,
+:root[data-theme="dark"] body.velo-app .bg-light {
+    background-color: var(--v-sf) !important;
+    color: var(--v-ink) !important;
+}
+
+:root[data-theme="dark"] body.velo-app .text-dark {
+    color: var(--v-ink) !important;
+}
+
+:root[data-theme="dark"] body.velo-app .text-muted {
+    color: var(--v-mut) !important;
+}
+
+:root[data-theme="dark"] body.velo-app .table {
+    --bs-table-bg: var(--v-sf);
+    --bs-table-color: var(--v-ink);
+    --bs-table-border-color: var(--v-ln);
+}
+
+:root[data-theme="dark"] body.velo-app .form-control,
+:root[data-theme="dark"] body.velo-app .form-select {
+    background-color: var(--v-bg);
+    border-color: var(--v-ln);
+    color: var(--v-ink);
+}
+
+/* ==========================================================================
+   Velo B2B Inner Pages (Search, Details, Cart, Orders)
+   Matching VeloB2B .uahero, .uap, .uaf, .ukc, .xchero aesthetics
+   ========================================================================== */
+
+.velo-hero {
+    position: relative;
+    border-radius: 16px;
+    background: linear-gradient(120deg, var(--v-nv) 0%, #143A6B 65%, #1A4E8A 100%);
+    color: #FFFFFF;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--v-shadow-md);
+}
+
+.velo-hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 28px solid rgba(255, 255, 255, 0.05);
+    pointer-events: none;
+}
+
+.velo-hero-bc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #A9C4E8;
+    margin-bottom: 8px;
+}
+
+.velo-hero-bc a {
+    color: #A9C4E8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.velo-hero-bc a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.velo-hero h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    margin: 0 0 6px;
+    color: #FFFFFF;
+}
+
+.velo-hero-sub {
+    color: #C9D9EE;
+    font-size: 14.5px;
+    margin: 0 0 18px;
+    max-width: 68ch;
+}
+
+/* Integrated Velo Search Pill inside Hero */
+.velo-hero-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--v-sf);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    max-width: 920px;
+    position: relative;
+    z-index: 2;
+}
+
+@media (max-width: 767.98px) {
+    .velo-hero-search {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.velo-hero-search select {
+    border: 1px solid var(--v-ln);
+    background: var(--v-bg);
+    color: var(--v-ink);
+    border-radius: 8px;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 185px;
+    outline: none;
+}
+
+.velo-hero-search input {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--v-ink);
+    height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    min-width: 0;
+}
+
+.velo-hero-search input:focus {
+    border-color: var(--v-gr);
+    border-radius: 8px;
+}
+
+.velo-hero-search .velo-btn-go {
+    height: 44px;
+    padding: 0 24px;
+    border-radius: 9px;
+    border: 0;
+    background: var(--v-gr);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: background 0.18s;
+    white-space: nowrap;
+}
+
+.velo-hero-search .velo-btn-go:hover {
+    background: var(--v-grh);
+}
+
+/* Left Filter Sidebar Cards */
+.velo-filter-card {
+    background: var(--v-sf);
+    border: 1px solid var(--v-ln);
+    border-radius: var(--v-radius);
+    box-shadow: var(--v-shadow-sm);
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.velo-filter-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--v-ln);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--v-ink);
+}
+
+.velo-filter-body {
+    padding: 12px 16px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.velo-filter-body .form-check-input:checked {
+    background-color: var(--v-gr);
+    border-color: var(--v-gr);
+}
+
+/* Results Toolbar */
+.velo-toolbar {
+    background: var(--v-sf);
+    border: 1px solid var(--v-ln);
+    border-radius: var(--v-radius);
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--v-shadow-sm);
+}
+
+.velo-pager-bar {
+    background: var(--v-nv);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* Velo Product Row Card */
+.velo-prod-card {
+    background: var(--v-sf);
+    border: 1px solid var(--v-ln);
+    border-radius: var(--v-radius);
+    box-shadow: var(--v-shadow-sm);
+    transition: border-color 0.18s, box-shadow 0.18s, transform 0.15s;
+    overflow: hidden;
+}
+
+.velo-prod-card:hover {
+    border-color: var(--v-gr);
+    box-shadow: var(--v-shadow-md);
+}
+
+.velo-prod-imgbox {
+    width: 108px;
+    height: 108px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--v-bg), #E9EEF5);
+    border: 1px solid var(--v-ln);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.velo-prod-imgbox img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.velo-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--v-nv);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.velo-found-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--v-grb);
+    color: var(--v-gr);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+
+.velo-stock-ok {
+    background: var(--v-grb) !important;
+    color: var(--v-gr) !important;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+}
+
+.velo-stock-no {
+    background: rgba(200, 16, 46, 0.10) !important;
+    color: var(--v-rd) !important;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+}
+
+.velo-price-main {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--v-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.velo-btn-add {
+    background: var(--v-gr) !important;
+    color: #FFFFFF !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+    padding: 6px 14px !important;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.18s;
+}
+
+.velo-btn-add:hover:not(:disabled) {
+    background: var(--v-grh) !important;
+}
+
+.velo-btn-add:disabled {
+    background: var(--v-ln) !important;
+    color: var(--v-mut) !important;
+    cursor: not-allowed;
+}
+
+.velo-btn-detail {
+    background: var(--v-bg);
+    color: var(--v-ink);
+    border: 1px solid var(--v-ln);
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13px;
+    height: 36px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.velo-btn-detail:hover {
+    border-color: var(--v-gr);
+    color: var(--v-gr);
+}
+
+.velo-qty-join {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--v-ln);
+    border-radius: 9px;
+    overflow: hidden;
+    height: 36px;
+    background: var(--v-sf);
+}
+
+.velo-qty-join button {
+    width: 30px;
+    height: 100%;
+    border: 0;
+    background: var(--v-bg);
+    color: var(--v-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.velo-qty-join button:hover {
+    background: var(--v-ln);
+}
+
+.velo-qty-join input {
+    width: 38px;
+    height: 100%;
+    border: 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13.5px;
+    background: transparent;
+    color: var(--v-ink);
+    outline: none;
+}
+
+/* ==========================================================================
+   Velo form card (Address Create/Edit, Privacy) — token-based, dark-mode safe
+   ========================================================================== */
+.velo-form-card{max-width:860px;margin:0 auto;background:var(--v-sf);border:1px solid var(--v-ln);border-radius:var(--v-radius);box-shadow:var(--v-shadow-sm);padding:clamp(18px,4vw,34px)}
+.velo-form-card h2{font:800 20px 'Plus Jakarta Sans',sans-serif;color:var(--v-ink);margin-bottom:4px}
+.velo-form-card .subtitle{color:var(--v-mut);font-size:14px}
+.velo-fsec{font:700 13px 'Plus Jakarta Sans',sans-serif;color:var(--v-gr);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--v-ln)}
+.velo-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.velo-fgrid-3{grid-template-columns:1fr 1fr 1fr}
+.velo-form-card .form-group{margin-bottom:16px}
+.velo-form-card label{display:block;margin-bottom:6px;color:var(--v-mut);font-size:13px;font-weight:600}
+.velo-form-card input:not([type=checkbox]),.velo-form-card select,.velo-form-card textarea{width:100%;padding:10px 14px;background:var(--v-bg);border:1px solid var(--v-ln);border-radius:var(--v-radius-sm);color:var(--v-ink);font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.velo-form-card input:focus,.velo-form-card select:focus,.velo-form-card textarea:focus{border-color:var(--v-gr);box-shadow:0 0 0 3px rgba(18,128,88,.16)}
+.velo-form-card .checkbox-group{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--v-ink);font-weight:500}
+.velo-form-card .text-danger{display:block;font-size:12px;color:var(--v-rd)!important;margin-top:4px}
+@media(max-width:700px){.velo-fgrid,.velo-fgrid-3{grid-template-columns:1fr}}
+
+/* ===== Faz 8: Ortak modal / bağlam menüsü / SweetAlert / tablo yüzeyleri (koyu tema uyumlu) ===== */
+body.velo-app .modal-content {
+    background-color: var(--v-sf);
+    color: var(--v-ink);
+    border: 1px solid var(--v-ln);
+    border-radius: var(--v-radius, 12px);
+    box-shadow: var(--v-shadow-md);
+}
+body.velo-app .modal-body { color: var(--v-ink); }
+body.velo-app .modal-footer { border-top-color: var(--v-ln); background: var(--v-sf); }
+body.velo-app .modal .nav-tabs { border-bottom-color: var(--v-ln); }
+body.velo-app .modal .nav-tabs .nav-link { color: var(--v-mut); }
+body.velo-app .modal .nav-tabs .nav-link.active { color: var(--v-gr); background: var(--v-sf); border-color: var(--v-ln) var(--v-ln) var(--v-sf); }
+body.velo-app .modal .form-control,
+body.velo-app .modal .form-select { background-color: var(--v-bg); color: var(--v-ink); border-color: var(--v-ln); }
+body.velo-app .modal .form-control:focus,
+body.velo-app .modal .form-select:focus { border-color: var(--v-gr); box-shadow: 0 0 0 3px var(--v-grb); }
+body.velo-app .modal .table { --bs-table-bg: transparent; --bs-table-color: var(--v-ink); --bs-table-border-color: var(--v-ln); }
+body.velo-app .modal .btn-primary { background: var(--v-gr); border-color: var(--v-gr); }
+body.velo-app .modal .btn-primary:hover { background: var(--v-grh); border-color: var(--v-grh); }
+body.velo-app .modal .text-muted { color: var(--v-mut) !important; }
+:root[data-theme="dark"] body.velo-app .modal .btn-close { filter: invert(1) grayscale(1) brightness(1.6); }
+
+body.velo-app .dropdown-menu { background-color: var(--v-sf); border-color: var(--v-ln); color: var(--v-ink); box-shadow: var(--v-shadow-md); }
+body.velo-app .dropdown-item { color: var(--v-ink); }
+body.velo-app .dropdown-item:hover,
+body.velo-app .dropdown-item:focus { background-color: var(--v-bg); color: var(--v-gr); }
+body.velo-app #globalContextMenu { background-color: var(--v-sf); }
+
+body.velo-app .swal2-popup { background: var(--v-sf); color: var(--v-ink); border-radius: var(--v-radius, 12px); font-family: 'Source Sans 3', sans-serif; }
+body.velo-app .swal2-title, body.velo-app .swal2-html-container { color: var(--v-ink); }
+body.velo-app .swal2-styled.swal2-confirm { background-color: var(--v-gr); }
+body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-grb); }

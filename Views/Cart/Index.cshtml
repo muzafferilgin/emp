@@ -7,53 +7,55 @@
     const decimal FreeShippingThreshold = 1500m;
 }
 
-<div class="container my-4">
-    <!-- Breadcrumb & Başlık -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-1 text-xs">
-                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>Ana Sayfa</a></li>
-                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Sepetim</li>
-                </ol>
-            </nav>
-            <h1 class="h3 fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                <i class="fas fa-shopping-bag text-primary"></i> Alışveriş Sepetim
-                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle fs-6 py-1 px-2.5" id="cart-item-badge">
-                    @Model.Sum(i => i.Quantity ?? 0) Ürün
-                </span>
-            </h1>
+<div class="velo-wrap mt-3 mb-5">
+    <!-- VELO B2B HERO HEADER -->
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <span class="text-white fw-semibold">Sepetim</span>
         </div>
-        @if (Model.Any())
-        {
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="confirmClearCart()">
-                    <i class="fas fa-trash-alt me-1.5"></i> Sepeti Temizle
-                </button>
-                <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                    <i class="fas fa-arrow-left me-1.5"></i> Alışverişe Devam Et
-                </a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="mb-0"><i class="fas fa-shopping-bag me-2" style="color: #5CE1A8;"></i>Alışveriş Sepetim</h1>
+                    <span class="badge rounded-pill px-3 py-1.5" style="background: rgba(255,255,255,0.16); color: #fff; font-size: 13px; font-weight: 700;" id="cart-item-badge">
+                        @Model.Sum(i => i.Quantity ?? 0) Ürün
+                    </span>
+                </div>
+                <p class="velo-hero-sub mb-0">B2B iskonto oranlarınız ve güncel depo stokları otomatik olarak hesaplanır.</p>
             </div>
-        }
+            @if (Model.Any())
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(200,16,46,0.22); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;" onclick="confirmClearCart()">
+                        <i class="fas fa-trash-alt me-1.5"></i> Sepeti Temizle
+                    </button>
+                    <a href="/" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
+                        <i class="fas fa-arrow-left me-1.5"></i> Alışverişe Devam Et
+                    </a>
+                </div>
+            }
+        </div>
     </div>
 
     <!-- BOŞ SEPET GÖRÜNÜMÜ -->
     <div id="empty-cart-container" class="@(Model.Any() ? "d-none" : "")">
-        <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-3">
+        <div class="velo-filter-card text-center py-5 px-3">
             <div class="py-4">
-                <div class="empty-cart-icon-box mx-auto mb-4 d-flex align-items-center justify-content-center">
-                    <i class="fas fa-shopping-cart fa-3x text-muted opacity-50"></i>
+                <div class="empty-cart-icon-box mx-auto mb-4 d-flex align-items-center justify-content-center" style="width: 84px; height: 84px; border-radius: 50%; background: var(--v-bg); border: 1px solid var(--v-ln);">
+                    <i class="fas fa-shopping-cart fa-2x" style="color: var(--v-mut);"></i>
                 </div>
-                <h3 class="fw-bold text-dark mb-2">Sepetinizde Ürün Bulunmuyor</h3>
-                <p class="text-muted max-w-md mx-auto mb-4" style="max-width: 480px;">
+                <h3 class="fw-bold mb-2" style="color: var(--v-ink);">Sepetinizde Ürün Bulunmuyor</h3>
+                <p class="text-muted mx-auto mb-4" style="max-width: 480px;">
                     Aradığınız yedek parçayı OE numarası, parça kodu veya araç markanıza göre anında bulup sepetinize ekleyebilirsiniz.
                 </p>
                 <div class="d-flex justify-content-center flex-wrap gap-2">
-                    <a href="/" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
-                        <i class="fas fa-search me-2"></i> Parça Aramaya Başla
+                    <a href="/" class="velo-btn-add text-decoration-none px-4" style="height: 42px;">
+                        <i class="fas fa-search"></i> Parça Aramaya Başla
                     </a>
-                    <a href="/Admin/CatalogSearch" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
-                        <i class="fas fa-th-large me-2"></i> Global Kataloğunu İncele
+                    <a href="/Home/Search?query=" class="velo-btn-detail px-4" style="height: 42px;">
+                        <i class="fas fa-th-large"></i> Kataloğu İncele
                     </a>
                 </div>
             </div>
@@ -81,51 +83,51 @@
                     int progressPercent = Math.Min(100, (int)((initialGrandTotal / FreeShippingThreshold) * 100));
                 }
 
-                <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1 text-sm">
-                        <span class="fw-semibold text-dark d-flex align-items-center gap-1.5">
-                            <i class="fas fa-truck text-success"></i>
+                <div class="velo-filter-card p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2 text-sm">
+                        <span class="fw-semibold d-flex align-items-center gap-2" style="color: var(--v-ink);">
+                            <i class="fas fa-truck" style="color: var(--v-gr);"></i>
                             <span id="free-shipping-text">
                                 @if (initialGrandTotal >= FreeShippingThreshold)
                                 {
-                                    <span class="text-success fw-bold">Tebrikler! Siparişinizde Kargo ÜCRETSİZ!</span>
+                                    <span class="fw-bold" style="color: var(--v-gr);">Tebrikler! Siparişinizde Kargo ÜCRETSİZ!</span>
                                 }
                                 else
                                 {
-                                    <span>Ücretsiz kargo fırsatına kalan: <strong class="text-primary" id="free-shipping-remaining">@remainingFreeShipping.ToString("N2") TL</strong></span>
+                                    <span>Ücretsiz kargo fırsatına kalan: <strong style="color: var(--v-gr);" id="free-shipping-remaining">@remainingFreeShipping.ToString("N2") TL</strong></span>
                                 }
                             </span>
                         </span>
                         <span class="small text-muted" id="free-shipping-threshold-info">1.500 TL üzeri kargo bedava</span>
                     </div>
-                    <div class="progress" style="height: 8px; border-radius: 999px;">
-                        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
-                             id="free-shipping-progress" 
-                             role="progressbar" 
-                             style="width: @progressPercent%;" 
-                             aria-valuenow="@progressPercent" 
-                             aria-valuemin="0" 
+                    <div class="progress" style="height: 8px; border-radius: 999px; background: var(--v-bg);">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             id="free-shipping-progress"
+                             role="progressbar"
+                             style="width: @progressPercent%; background-color: var(--v-gr);"
+                             aria-valuenow="@progressPercent"
+                             aria-valuemin="0"
                              aria-valuemax="100"></div>
                     </div>
                 </div>
 
-                <!-- Sepet Tablosu / Kart Listesi -->
-                <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
-                        <span class="fw-bold text-dark">Sepetteki Parçalar (<span id="cart-item-count-text">@Model.Count()</span> Kalem)</span>
-                        <span class="text-xs text-muted">Birim Fiyatlara B2B İndirimleri Dahildir</span>
+                <!-- Sepet Tablosu -->
+                <div class="velo-filter-card mb-3">
+                    <div class="velo-filter-head">
+                        <span><i class="fas fa-boxes me-2" style="color: var(--v-gr);"></i>Sepetteki Parçalar (<span id="cart-item-count-text">@Model.Count()</span> Kalem)</span>
+                        <span class="small text-muted fw-normal">Birim Fiyatlara B2B İndirimleri Dahildir</span>
                     </div>
 
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0" id="cart-items-table">
-                            <thead class="table-light text-secondary text-xs uppercase">
-                                <tr>
-                                    <th scope="col" style="min-width: 250px;">Ürün Bilgisi</th>
-                                    <th scope="col" class="text-center" style="width: 140px;">Miktar</th>
-                                    <th scope="col" class="text-end" style="width: 120px;">Birim (Net)</th>
-                                    <th scope="col" class="text-end" style="width: 80px;">KDV</th>
-                                    <th scope="col" class="text-end" style="width: 130px;">Toplam (KDV'li)</th>
-                                    <th scope="col" class="text-center" style="width: 50px;"></th>
+                            <thead style="background: var(--v-bg); font-size: 12px; text-transform: uppercase;">
+                                <tr class="text-muted">
+                                    <th scope="col" class="ps-3 py-2.5" style="min-width: 250px;">Ürün Bilgisi</th>
+                                    <th scope="col" class="text-center py-2.5" style="width: 140px;">Miktar</th>
+                                    <th scope="col" class="text-end py-2.5" style="width: 120px;">Birim (Net)</th>
+                                    <th scope="col" class="text-end py-2.5" style="width: 80px;">KDV</th>
+                                    <th scope="col" class="text-end py-2.5" style="width: 130px;">Toplam</th>
+                                    <th scope="col" class="text-center py-2.5" style="width: 50px;"></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -138,30 +140,27 @@
 
                                     <tr id="cart-row-@item.CartItemId" class="cart-item-row position-relative">
                                         <!-- Ürün Bilgisi -->
-                                        <td>
-                                            <div class="d-flex align-items-start gap-3 py-1">
-                                                <div class="product-thumb-placeholder bg-light rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; border: 1px solid #e2e8f0;">
-                                                    <i class="fas fa-cogs text-secondary fs-5"></i>
+                                        <td class="ps-3 py-3">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: var(--v-bg); border: 1px solid var(--v-ln);">
+                                                    <i class="fas fa-cogs" style="color: var(--v-mut); font-size: 18px;"></i>
                                                 </div>
                                                 <div>
-                                                    <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="text-dark fw-bold text-decoration-none hover-primary mb-1 d-block lh-sm" style="font-size: 0.925rem;">
+                                                    <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="fw-bold text-decoration-none mb-1 d-block lh-sm" style="font-size: 14px; color: var(--v-ink);">
                                                         @(item.Product?.ProductName ?? "Ürün Adı Belirtilmemiş")
                                                     </a>
-                                                    <div class="d-flex flex-wrap align-items-center gap-2 text-xs text-muted mb-1">
-                                                        <span class="badge bg-light text-dark border">
-                                                            <i class="fas fa-tag me-1 text-primary"></i>@(item.Product?.BrandName ?? "Genel")
-                                                        </span>
-                                                        <span>Ref: <strong class="text-secondary font-monospace">@(item.Product?.ProductNumber ?? item.ProductKey)</strong></span>
+                                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1" style="font-size: 12px;">
+                                                        <span class="velo-brand-pill" style="font-size: 10px;">@(item.Product?.BrandName ?? "Genel")</span>
+                                                        <span class="text-muted">Ref: <strong class="font-monospace" style="color: var(--v-ink);">@(item.Product?.ProductNumber ?? item.ProductKey)</strong></span>
                                                     </div>
-                                                    <!-- Stok Durumu -->
-                                                    <div class="text-xs">
+                                                    <div style="font-size: 11.5px;">
                                                         @if (stock > 0)
                                                         {
-                                                            <span class="text-success"><i class="fas fa-check-circle me-1"></i>Stokta var (@stock adet)</span>
+                                                            <span class="velo-stock-ok"><i class="fas fa-check-circle me-1"></i>Stokta var (@stock adet)</span>
                                                         }
                                                         else
                                                         {
-                                                            <span class="text-danger fw-semibold"><i class="fas fa-times-circle me-1"></i>Tükendi</span>
+                                                            <span class="velo-stock-no"><i class="fas fa-times-circle me-1"></i>Tükendi</span>
                                                         }
                                                     </div>
                                                 </div>
@@ -170,34 +169,32 @@
 
                                         <!-- Miktar Stepper -->
                                         <td class="text-center">
-                                            <div class="d-inline-flex align-items-center border rounded-3 bg-white shadow-2xs overflow-hidden" style="height: 34px;">
-                                                <button type="button" 
-                                                        class="btn btn-link text-secondary p-0 px-2.5 text-decoration-none border-0 hover-bg-light btn-cart-dec" 
-                                                        onclick="updateCartItemQty(@item.CartItemId, -1)" 
-                                                        title="1 Azalt"
-                                                        style="height: 100%;">
-                                                    <i class="fas fa-minus small"></i>
+                                            <div class="velo-qty-join" style="height: 34px;">
+                                                <button type="button"
+                                                        class="btn-cart-dec"
+                                                        onclick="updateCartItemQty(@item.CartItemId, -1)"
+                                                        title="1 Azalt">
+                                                    −
                                                 </button>
-                                                <input type="number" 
+                                                <input type="number"
                                                        id="qty-input-@item.CartItemId"
-                                                       value="@item.Quantity" 
-                                                       min="1" 
-                                                       max="@(stock > 0 ? stock : 999)" 
-                                                       class="form-control form-control-sm text-center border-0 p-0 fw-bold text-dark cart-qty-input" 
-                                                       style="width: 44px; height: 100%; box-shadow: none;"
+                                                       value="@item.Quantity"
+                                                       min="1"
+                                                       max="@(stock > 0 ? stock : 999)"
+                                                       class="cart-qty-input"
+                                                       style="width: 44px;"
                                                        onchange="onQtyDirectChange(@item.CartItemId, this.value, @stock)" />
-                                                <button type="button" 
-                                                        class="btn btn-link text-secondary p-0 px-2.5 text-decoration-none border-0 hover-bg-light btn-cart-inc" 
-                                                        onclick="updateCartItemQty(@item.CartItemId, 1)" 
-                                                        title="1 Arttır"
-                                                        style="height: 100%;">
-                                                    <i class="fas fa-plus small"></i>
+                                                <button type="button"
+                                                        class="btn-cart-inc"
+                                                        onclick="updateCartItemQty(@item.CartItemId, 1)"
+                                                        title="1 Arttır">
+                                                    +
                                                 </button>
                                             </div>
                                         </td>
 
                                         <!-- Net Birim Fiyat -->
-                                        <td class="text-end fw-semibold text-secondary" style="font-size: 0.9rem;">
+                                        <td class="text-end fw-semibold text-muted" style="font-size: 13.5px;">
                                             @item.UnitPrice?.ToString("N2") @item.Currency
                                         </td>
 
@@ -207,15 +204,15 @@
                                         </td>
 
                                         <!-- Satır Toplamı (KDV Dahil) -->
-                                        <td class="text-end fw-bold text-primary" style="font-size: 0.975rem;" id="line-total-@item.CartItemId">
+                                        <td class="text-end fw-bold" style="font-size: 14.5px; color: var(--v-gr);" id="line-total-@item.CartItemId">
                                             @lineTotal.ToString("N2") @item.Currency
                                         </td>
 
                                         <!-- Sil Butonu -->
                                         <td class="text-center">
-                                            <button type="button" 
-                                                    class="btn btn-link text-danger p-1 text-decoration-none hover-scale border-0" 
-                                                    onclick="removeCartItem(@item.CartItemId, '@(item.Product?.ProductName ?? "Ürün")')" 
+                                            <button type="button"
+                                                    class="btn btn-link text-danger p-1 text-decoration-none border-0"
+                                                    onclick="removeCartItem(@item.CartItemId, '@(item.Product?.ProductName ?? "Ürün")')"
                                                     title="Ürünü Sepetten Kaldır">
                                                 <i class="far fa-trash-alt"></i>
                                             </button>
@@ -228,31 +225,31 @@
                 </div>
 
                 <!-- Güven ve Teslimat Notları -->
-                <div class="row g-3 mt-2">
+                <div class="row g-3 mt-1">
                     <div class="col-sm-4">
-                        <div class="p-3 bg-white rounded-3 border d-flex align-items-center gap-3">
-                            <i class="fas fa-shield-alt fa-2x text-primary"></i>
+                        <div class="velo-filter-card p-3 mb-0 d-flex align-items-center gap-3">
+                            <i class="fas fa-shield-alt fa-lg" style="color: var(--v-nv);"></i>
                             <div>
-                                <div class="fw-bold small text-dark">256-Bit SSL Güvenlik</div>
-                                <div class="text-xs text-muted">Ödemeleriniz şifrelenir</div>
+                                <div class="fw-bold small" style="color: var(--v-ink);">256-Bit SSL Güvenlik</div>
+                                <div class="text-muted" style="font-size: 12px;">Ödemeleriniz şifrelenir</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="p-3 bg-white rounded-3 border d-flex align-items-center gap-3">
-                            <i class="fas fa-truck-fast fa-2x text-success"></i>
+                        <div class="velo-filter-card p-3 mb-0 d-flex align-items-center gap-3">
+                            <i class="fas fa-truck-fast fa-lg" style="color: var(--v-gr);"></i>
                             <div>
-                                <div class="fw-bold small text-dark">Hızlı Sevkiyat</div>
-                                <div class="text-xs text-muted">Aynı gün kargoya teslim</div>
+                                <div class="fw-bold small" style="color: var(--v-ink);">Hızlı Sevkiyat</div>
+                                <div class="text-muted" style="font-size: 12px;">Aynı gün kargoya teslim</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-4">
-                        <div class="p-3 bg-white rounded-3 border d-flex align-items-center gap-3">
-                            <i class="fas fa-check-circle fa-2x text-info"></i>
+                        <div class="velo-filter-card p-3 mb-0 d-flex align-items-center gap-3">
+                            <i class="fas fa-check-circle fa-lg" style="color: var(--v-gr);"></i>
                             <div>
-                                <div class="fw-bold small text-dark">%100 Orijinal / Garantili</div>
-                                <div class="text-xs text-muted">B2B Distribütör güvencesi</div>
+                                <div class="fw-bold small" style="color: var(--v-ink);">%100 Orijinal / Garantili</div>
+                                <div class="text-muted" style="font-size: 12px;">B2B Distribütör güvencesi</div>
                             </div>
                         </div>
                     </div>
@@ -261,32 +258,30 @@
 
             <!-- SAĞ KOLON: SİPARİŞ ÖZETİ (STICKY) -->
             <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 85px;">
-                    <div class="card-header bg-white py-3 border-bottom">
-                        <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-                            <i class="fas fa-receipt text-primary"></i> Sipariş Özeti
-                        </h5>
+                <div class="velo-filter-card sticky-top mb-0" style="top: 85px;">
+                    <div class="velo-filter-head" style="background: var(--v-nv); color: #fff; border-bottom: 0;">
+                        <span><i class="fas fa-receipt me-2" style="color: #5CE1A8;"></i>Sipariş Özeti</span>
                     </div>
-                    <div class="card-body p-4">
+                    <div class="p-4">
                         <!-- Ara Toplam -->
-                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-secondary">
+                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-muted">
                             <span>Ara Toplam (Net):</span>
-                            <span class="fw-semibold text-dark" id="summary-subtotal">@subTotal.ToString("N2") TL</span>
+                            <span class="fw-semibold" style="color: var(--v-ink);" id="summary-subtotal">@subTotal.ToString("N2") TL</span>
                         </div>
 
                         <!-- KDV -->
-                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-secondary">
+                        <div class="d-flex justify-content-between align-items-center mb-2.5 text-muted">
                             <span>KDV Toplamı:</span>
-                            <span class="fw-semibold text-dark" id="summary-tax">@totalTax.ToString("N2") TL</span>
+                            <span class="fw-semibold" style="color: var(--v-ink);" id="summary-tax">@totalTax.ToString("N2") TL</span>
                         </div>
 
                         <!-- Kargo Bedeli -->
-                        <div class="d-flex justify-content-between align-items-center mb-3 text-secondary">
+                        <div class="d-flex justify-content-between align-items-center mb-3 text-muted">
                             <span>Kargo:</span>
                             <span id="summary-shipping">
                                 @if (initialGrandTotal >= FreeShippingThreshold)
                                 {
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">ÜCRETSİZ</span>
+                                    <span class="velo-stock-ok">ÜCRETSİZ</span>
                                 }
                                 else
                                 {
@@ -297,38 +292,38 @@
 
                         <!-- Kupon Kodu Alanı -->
                         <div class="input-group mb-3">
-                            <input type="text" id="coupon-input" class="form-control form-control-sm" placeholder="İndirim / Kupon Kodu" style="border-radius: 6px 0 0 6px;" />
-                            <button class="btn btn-outline-secondary btn-sm" type="button" onclick="applyCoupon()" style="border-radius: 0 6px 6px 0;">
+                            <input type="text" id="coupon-input" class="form-control form-control-sm" placeholder="İndirim / Kupon Kodu" />
+                            <button class="btn btn-sm fw-semibold" style="background: var(--v-nv); color: #fff;" type="button" onclick="applyCoupon()">
                                 Uygula
                             </button>
                         </div>
 
-                        <hr class="my-3 text-secondary-subtle">
+                        <hr style="border-color: var(--v-ln);">
 
                         <!-- GENEL TOPLAM -->
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div>
-                                <span class="h6 fw-bold text-dark d-block m-0">Ödenecek Tutar</span>
-                                <span class="text-xs text-muted">(KDV Dahil)</span>
+                                <span class="fw-bold d-block m-0" style="color: var(--v-ink); font-size: 15px;">Ödenecek Tutar</span>
+                                <span class="text-muted" style="font-size: 12px;">(KDV Dahil)</span>
                             </div>
-                            <span class="h4 fw-bolder text-primary m-0" id="summary-grand-total">
+                            <span class="velo-price-main" style="font-size: 24px; color: var(--v-gr);" id="summary-grand-total">
                                 @initialGrandTotal.ToString("N2") TL
                             </span>
                         </div>
 
                         <!-- AKSİYON BUTONLARI -->
-                        <div class="d-grid gap-2.5">
-                            <a href="/Checkout" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm hover-elevate">
+                        <div class="d-grid gap-2">
+                            <a href="/Checkout" class="velo-btn-add justify-content-center text-decoration-none" style="height: 46px; font-size: 15px;">
                                 <i class="fas fa-credit-card"></i> Siparişi Tamamla
                             </a>
-                            <a href="/" class="btn btn-outline-secondary rounded-pill py-2.5 fw-semibold text-xs">
-                                <i class="fas fa-search me-1.5"></i> Başka Parça Ara
+                            <a href="/" class="velo-btn-detail justify-content-center" style="height: 40px;">
+                                <i class="fas fa-search"></i> Başka Parça Ara
                             </a>
                         </div>
                     </div>
-                    <div class="card-footer bg-light py-3 text-center border-top">
-                        <span class="text-xs text-muted d-flex align-items-center justify-content-center gap-1.5">
-                            <i class="fas fa-lock text-success"></i> Güvenli SSL ödeme altyapısıyla korunmaktadır.
+                    <div class="py-3 text-center" style="background: var(--v-bg); border-top: 1px solid var(--v-ln);">
+                        <span class="text-muted small d-flex align-items-center justify-content-center gap-1.5">
+                            <i class="fas fa-lock" style="color: var(--v-gr);"></i> Güvenli SSL ödeme altyapısıyla korunmaktadır.
                         </span>
                     </div>
                 </div>
@@ -439,7 +434,7 @@
                             icon: 'warning',
                             title: 'Miktar Güncellenemedi',
                             text: res.message,
-                            confirmButtonColor: '#0054A6'
+                            confirmButtonColor: '#128058'
                         });
                         if (res.currentQuantity) input.val(res.currentQuantity);
                     }
@@ -583,7 +578,7 @@
                 icon: 'info',
                 title: 'Kupon Uygulandı',
                 text: 'Girilen kupon kodu (' + code + ') sipariş aşamasında cari kampanya kurallarına göre değerlendirilecektir.',
-                confirmButtonColor: '#0054A6'
+                confirmButtonColor: '#128058'
             });
         }
     </script>
@@ -593,14 +588,14 @@
     .empty-cart-icon-box {
         width: 100px;
         height: 100px;
-        background-color: #f1f5f9;
+        background-color: var(--v-bg);
         border-radius: 50%;
     }
     .hover-primary:hover {
-        color: #0054A6 !important;
+        color: var(--v-gr) !important;
     }
     .hover-bg-light:hover {
-        background-color: #f8fafc;
+        background-color: var(--v-bg);
     }
     .hover-scale {
         transition: transform 0.15s ease;

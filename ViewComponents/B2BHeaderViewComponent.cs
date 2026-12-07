@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using EMP.Data;
 using EMP.Models;
 using EMP.Services;
@@ -52,11 +53,13 @@ public class B2BHeaderViewComponent : ViewComponent
 {
     private readonly ApplicationDbContext _context;
     private readonly ITenantService _tenantService;
+    private readonly IMemoryCache _cache;
 
-    public B2BHeaderViewComponent(ApplicationDbContext context, ITenantService tenantService)
+    public B2BHeaderViewComponent(ApplicationDbContext context, ITenantService tenantService, IMemoryCache cache)
     {
         _context = context;
         _tenantService = tenantService;
+        _cache = cache;
     }
 
     public async Task<IViewComponentResult> InvokeAsync()
@@ -70,20 +73,30 @@ public class B2BHeaderViewComponent : ViewComponent
             model.TenantName = tenant.Name;
         }
 
-        // 2. Active Exchange Rates
+        // 2. Active Exchange Rates (Cached 15 min per tenant to reduce DB load)
         try
         {
-            var rates = await _context.ExchangeRates
-                .AsNoTracking()
-                .Where(r => r.IsActive != false)
-                .OrderByDescending(r => r.RateDate)
-                .ToListAsync();
+            var rateCacheKey = $"b2b_fx_rates_{tenant?.TenantId ?? "default"}";
+            var cachedRates = await _cache.GetOrCreateAsync(rateCacheKey, async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15);
+                var rates = await _context.ExchangeRates
+                    .AsNoTracking()
+                    .Where(r => r.IsActive != false)
+                    .OrderByDescending(r => r.RateDate)
+                    .Select(r => new { r.CurrencyCode, r.RateValue })
+                    .Take(20)
+                    .ToListAsync();
 
-            var usd = rates.FirstOrDefault(r => r.CurrencyCode != null && r.CurrencyCode.Equals("USD", StringComparison.OrdinalIgnoreCase));
-            var eur = rates.FirstOrDefault(r => r.CurrencyCode != null && r.CurrencyCode.Equals("EUR", StringComparison.OrdinalIgnoreCase));
+                var usd = rates.FirstOrDefault(r => r.CurrencyCode != null && r.CurrencyCode.Equals("USD", StringComparison.OrdinalIgnoreCase));
+                var eur = rates.FirstOrDefault(r => r.CurrencyCode != null && r.CurrencyCode.Equals("EUR", StringComparison.OrdinalIgnoreCase));
 
-            if (usd != null && usd.RateValue > 0) model.UsdRate = usd.RateValue;
-            if (eur != null && eur.RateValue > 0) model.EurRate = eur.RateValue;
+                return (Usd: usd != null && usd.RateValue > 0 ? usd.RateValue : 34.35m,
+                        Eur: eur != null && eur.RateValue > 0 ? eur.RateValue : 37.45m);
+            });
+
+            model.UsdRate = cachedRates.Usd;
+            model.EurRate = cachedRates.Eur;
         }
         catch
         {

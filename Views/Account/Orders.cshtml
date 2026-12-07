@@ -5,120 +5,127 @@
     string currentSearch = ViewBag.CurrentSearch as string ?? "";
 }
 
-<div class="container my-4">
-    <!-- Breadcrumb & Başlık -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-1 text-xs">
-                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted"><i class="fas fa-home me-1"></i>Ana Sayfa</a></li>
-                    <li class="breadcrumb-item"><a href="/Account/Profile" class="text-decoration-none text-muted">Hesabım</a></li>
-                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Siparişlerim</li>
-                </ol>
-            </nav>
-            <h1 class="h3 fw-bold text-dark m-0 d-flex align-items-center gap-2">
-                <i class="fas fa-boxes-packing text-primary"></i> Sipariş Geçmişim
-            </h1>
+<div class="velo-wrap mt-3 mb-5">
+    <!-- VELO B2B HERO HEADER -->
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <a href="/Account/Profile">Hesabım</a>
+            <span>›</span>
+            <span class="text-white fw-semibold">Siparişlerim</span>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <a href="/" class="btn btn-primary btn-sm rounded-pill px-3 shadow-2xs">
-                <i class="fas fa-search me-1.5"></i> Yeni Parça Siparişi Ver
-            </a>
-            <a href="/Account/Profile" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                <i class="fas fa-user me-1.5"></i> Profilim
-            </a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1"><i class="fas fa-boxes-packing me-2" style="color: #5CE1A8;"></i>Sipariş Geçmişim</h1>
+                <p class="velo-hero-sub mb-0">Açık siparişlerinizi, kargo takip numaralarını ve geçmiş B2B alımlarınızı tek ekrandan yönetin.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="/" class="velo-btn-add text-decoration-none" style="height: 38px;">
+                    <i class="fas fa-search"></i> Yeni Parça Siparişi Ver
+                </a>
+                <a href="/Account/Profile" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
+                    <i class="fas fa-user me-1.5"></i> Profilim
+                </a>
+            </div>
         </div>
     </div>
 
     <!-- 1. KPI İSTATİSTİK KARTLARI -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+            <div class="velo-filter-card p-3 mb-0 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="text-xs text-muted text-uppercase fw-bold">Toplam Sipariş</span>
-                    <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle p-1 px-2">
+                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Toplam Sipariş</span>
+                    <span class="badge rounded-pill px-2 py-1" style="background: var(--v-bg); color: var(--v-nv);">
                         <i class="fas fa-shopping-bag"></i>
                     </span>
                 </div>
-                <div class="h3 fw-bolder text-dark mb-0">@(ViewBag.TotalOrdersCount ?? 0)</div>
-                <div class="text-xs text-muted mt-1">Tüm sipariş kayıtlarınız</div>
+                <div class="velo-price-main" style="font-size: 26px;">@(ViewBag.TotalOrdersCount ?? 0)</div>
+                <div class="text-muted mt-1" style="font-size: 12px;">Tüm sipariş kayıtlarınız</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+            <div class="velo-filter-card p-3 mb-0 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="text-xs text-muted text-uppercase fw-bold">Aktif Süreçte</span>
-                    <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle p-1 px-2">
+                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Aktif Süreçte</span>
+                    <span class="badge rounded-pill bg-warning-subtle text-warning px-2 py-1">
                         <i class="fas fa-clock"></i>
                     </span>
                 </div>
-                <div class="h3 fw-bolder text-warning mb-0">@(ViewBag.ActiveOrdersCount ?? 0)</div>
-                <div class="text-xs text-muted mt-1">Hazırlanan ve yoldaki siparişler</div>
+                <div class="velo-price-main text-warning" style="font-size: 26px;">@(ViewBag.ActiveOrdersCount ?? 0)</div>
+                <div class="text-muted mt-1" style="font-size: 12px;">Hazırlanan ve yoldaki siparişler</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+            <div class="velo-filter-card p-3 mb-0 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="text-xs text-muted text-uppercase fw-bold">Teslim Edilen</span>
-                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle p-1 px-2">
+                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Teslim Edilen</span>
+                    <span class="badge rounded-pill px-2 py-1" style="background: var(--v-grb); color: var(--v-gr);">
                         <i class="fas fa-check-double"></i>
                     </span>
                 </div>
-                <div class="h3 fw-bolder text-success mb-0">@(ViewBag.DeliveredOrdersCount ?? 0)</div>
-                <div class="text-xs text-muted mt-1">Başarıyla ulaştırıldı</div>
+                <div class="velo-price-main" style="font-size: 26px; color: var(--v-gr);">@(ViewBag.DeliveredOrdersCount ?? 0)</div>
+                <div class="text-muted mt-1" style="font-size: 12px;">Başarıyla ulaştırıldı</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+            <div class="velo-filter-card p-3 mb-0 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="text-xs text-muted text-uppercase fw-bold">Toplam Ciro</span>
-                    <span class="badge rounded-pill bg-info-subtle text-info border border-info-subtle p-1 px-2">
+                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Toplam Ciro</span>
+                    <span class="badge rounded-pill px-2 py-1" style="background: var(--v-bg); color: var(--v-nv);">
                         <i class="fas fa-coins"></i>
                     </span>
                 </div>
-                <div class="h4 fw-bolder text-dark mb-0">@(((decimal)(ViewBag.TotalSpentAmount ?? 0m)).ToString("N2")) TL</div>
-                <div class="text-xs text-muted mt-1">İptaller hariç alışveriş tutarı</div>
+                <div class="velo-price-main" style="font-size: 22px;">@(((decimal)(ViewBag.TotalSpentAmount ?? 0m)).ToString("N2")) TL</div>
+                <div class="text-muted mt-1" style="font-size: 12px;">İptaller hariç alışveriş tutarı</div>
             </div>
         </div>
     </div>
 
     <!-- 2. FİLTRE VE ARAMA FORMU -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white p-3">
-        <form method="get" asp-action="Orders" class="row g-2 align-items-center">
+    <div class="velo-toolbar mb-4">
+        <form method="get" asp-action="Orders" class="row g-2 align-items-center w-100 m-0">
             <!-- Durum Butonları (Pills) -->
-            <div class="col-lg-8 d-flex flex-wrap gap-1.5">
-                <a asp-action="Orders" asp-route-status="" asp-route-search="@currentSearch" 
-                   class="btn btn-sm rounded-pill px-3 @(string.IsNullOrEmpty(currentStatus) ? "btn-primary fw-bold" : "btn-light border text-muted")">
+            <div class="col-lg-8 d-flex flex-wrap gap-1.5 px-0">
+                <a asp-action="Orders" asp-route-status="" asp-route-search="@currentSearch"
+                   class="btn btn-sm rounded-pill px-3 @(string.IsNullOrEmpty(currentStatus) ? "text-white fw-bold" : "border text-muted")"
+                   style="@(string.IsNullOrEmpty(currentStatus) ? "background: var(--v-nv);" : "background: var(--v-bg);")">
                     Hepsi
                 </a>
-                <a asp-action="Orders" asp-route-status="Pending" asp-route-search="@currentSearch" 
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Pending" ? "btn-warning text-dark fw-bold" : "btn-light border text-muted")">
+                <a asp-action="Orders" asp-route-status="Pending" asp-route-search="@currentSearch"
+                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Pending" ? "btn-warning text-dark fw-bold" : "border text-muted")"
+                   style="@(currentStatus == "Pending" ? "" : "background: var(--v-bg);")">
                     <i class="fas fa-hourglass-half me-1"></i> Onay Bekleyenler
                 </a>
-                <a asp-action="Orders" asp-route-status="Confirmed" asp-route-search="@currentSearch" 
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Confirmed" ? "btn-info text-dark fw-bold" : "btn-light border text-muted")">
+                <a asp-action="Orders" asp-route-status="Confirmed" asp-route-search="@currentSearch"
+                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Confirmed" ? "btn-info text-dark fw-bold" : "border text-muted")"
+                   style="@(currentStatus == "Confirmed" ? "" : "background: var(--v-bg);")">
                     <i class="fas fa-check me-1"></i> Onaylananlar
                 </a>
-                <a asp-action="Orders" asp-route-status="Shipped" asp-route-search="@currentSearch" 
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Shipped" ? "btn-primary fw-bold" : "btn-light border text-muted")">
+                <a asp-action="Orders" asp-route-status="Shipped" asp-route-search="@currentSearch"
+                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Shipped" ? "text-white fw-bold" : "border text-muted")"
+                   style="@(currentStatus == "Shipped" ? "background: var(--v-nv);" : "background: var(--v-bg);")">
                     <i class="fas fa-truck me-1"></i> Kargodakiler
                 </a>
-                <a asp-action="Orders" asp-route-status="Delivered" asp-route-search="@currentSearch" 
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Delivered" ? "btn-success fw-bold" : "btn-light border text-muted")">
+                <a asp-action="Orders" asp-route-status="Delivered" asp-route-search="@currentSearch"
+                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Delivered" ? "text-white fw-bold" : "border text-muted")"
+                   style="@(currentStatus == "Delivered" ? "background: var(--v-gr);" : "background: var(--v-bg);")">
                     <i class="fas fa-box-open me-1"></i> Teslim Edilenler
                 </a>
-                <a asp-action="Orders" asp-route-status="Cancelled" asp-route-search="@currentSearch" 
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Cancelled" ? "btn-danger fw-bold" : "btn-light border text-muted")">
+                <a asp-action="Orders" asp-route-status="Cancelled" asp-route-search="@currentSearch"
+                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Cancelled" ? "btn-danger fw-bold" : "border text-muted")"
+                   style="@(currentStatus == "Cancelled" ? "" : "background: var(--v-bg);")">
                     <i class="fas fa-ban me-1"></i> İptal Edilenler
                 </a>
             </div>
 
             <!-- Arama Kutusu -->
-            <div class="col-lg-4">
+            <div class="col-lg-4 px-0">
                 <div class="input-group input-group-sm">
                     <input type="hidden" name="status" value="@currentStatus" />
                     <input type="text" name="search" value="@currentSearch" class="form-control rounded-start-pill ps-3" placeholder="Sipariş no (#1024) veya ürün ara..." />
-                    <button class="btn btn-outline-primary rounded-end-pill px-3" type="submit">
+                    <button class="btn rounded-end-pill px-3 text-white" style="background: var(--v-gr);" type="submit">
                         <i class="fas fa-search"></i>
                     </button>
                     @if (!string.IsNullOrEmpty(currentSearch))
@@ -135,45 +142,45 @@
     <!-- 3. SİPARİŞ LİSTESİ -->
     @if (!Model.Any())
     {
-        <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-3 bg-white">
-            <div class="empty-icon-box mx-auto mb-3 d-flex align-items-center justify-content-center bg-light rounded-circle" style="width: 80px; height: 80px;">
-                <i class="fas fa-receipt fa-2x text-muted opacity-50"></i>
+        <div class="velo-filter-card text-center py-5 px-3">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: var(--v-bg); border: 1px solid var(--v-ln);">
+                <i class="fas fa-receipt fa-2x" style="color: var(--v-mut);"></i>
             </div>
-            <h4 class="fw-bold text-dark mb-1">
+            <h4 class="fw-bold mb-1" style="color: var(--v-ink);">
                 @(string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(currentSearch) ? "Henüz Bir Siparişiniz Bulunmuyor" : "Filtreye Uygun Sipariş Bulunamadı")
             </h4>
-            <p class="text-muted small max-w-sm mx-auto mb-4" style="max-width: 420px;">
-                @(string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(currentSearch) 
-                    ? "İhtiyacınız olan otomobil yedek parçalarını hemen arayabilir ve sepetinize ekleyerek sipariş verebilirsiniz." 
+            <p class="text-muted small mx-auto mb-4" style="max-width: 420px;">
+                @(string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(currentSearch)
+                    ? "İhtiyacınız olan otomobil yedek parçalarını hemen arayabilir ve sepetinize ekleyerek sipariş verebilirsiniz."
                     : "Arama veya filtre kriterlerinizi temizleyerek tüm siparişlerinizi görüntüleyebilirsiniz.")
             </p>
             <div class="d-flex justify-content-center gap-2">
                 @if (!string.IsNullOrEmpty(currentStatus) || !string.IsNullOrEmpty(currentSearch))
                 {
-                    <a asp-action="Orders" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
-                        <i class="fas fa-filter-circle-xmark me-1"></i> Filtreleri Temizle
+                    <a asp-action="Orders" class="velo-btn-detail">
+                        <i class="fas fa-filter-circle-xmark"></i> Filtreleri Temizle
                     </a>
                 }
-                <a href="/" class="btn btn-primary rounded-pill px-4 btn-sm">
-                    <i class="fas fa-search me-1"></i> Parça Aramaya Başla
+                <a href="/" class="velo-btn-add text-decoration-none">
+                    <i class="fas fa-search"></i> Parça Aramaya Başla
                 </a>
             </div>
         </div>
     }
     else
     {
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="velo-filter-card mb-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light text-secondary text-xs text-uppercase border-bottom">
-                        <tr>
-                            <th scope="col" class="ps-3" style="width: 140px;">Sipariş No</th>
-                            <th scope="col" style="width: 130px;">Tarih</th>
-                            <th scope="col">Ürünler & Kalemler</th>
-                            <th scope="col" style="width: 130px;">Ödeme</th>
-                            <th scope="col" class="text-end" style="width: 130px;">Toplam Tutar</th>
-                            <th scope="col" class="text-center" style="width: 140px;">Durum</th>
-                            <th scope="col" class="text-end pe-3" style="width: 170px;">İşlemler</th>
+                    <thead style="background: var(--v-bg); font-size: 12px; text-transform: uppercase;">
+                        <tr class="text-muted">
+                            <th scope="col" class="ps-3 py-3" style="width: 140px;">Sipariş No</th>
+                            <th scope="col" class="py-3" style="width: 130px;">Tarih</th>
+                            <th scope="col" class="py-3">Ürünler & Kalemler</th>
+                            <th scope="col" class="py-3" style="width: 130px;">Ödeme</th>
+                            <th scope="col" class="text-end py-3" style="width: 130px;">Toplam Tutar</th>
+                            <th scope="col" class="text-center py-3" style="width: 140px;">Durum</th>
+                            <th scope="col" class="text-end pe-3 py-3" style="width: 170px;">İşlemler</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -185,38 +192,38 @@
 
                             <tr class="order-table-row">
                                 <!-- Sipariş No -->
-                                <td class="ps-3">
-                                    <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="fw-bold text-primary text-decoration-none hover-underline fs-6">
+                                <td class="ps-3 py-3">
+                                    <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="fw-bold text-decoration-none hover-underline font-monospace" style="color: var(--v-nv); font-size: 15px;">
                                         #@order.OrderId
                                     </a>
-                                    <div class="text-xs text-muted">@order.SalesChannel Kanalı</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">@order.SalesChannel Kanalı</div>
                                 </td>
 
                                 <!-- Tarih -->
                                 <td>
-                                    <div class="small fw-semibold text-dark">@order.OrderDate?.ToString("dd.MM.yyyy")</div>
-                                    <div class="text-xs text-muted">@order.OrderDate?.ToString("HH:mm")</div>
+                                    <div class="small fw-semibold" style="color: var(--v-ink);">@order.OrderDate?.ToString("dd.MM.yyyy")</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">@order.OrderDate?.ToString("HH:mm")</div>
                                 </td>
 
                                 <!-- Ürünler & Kalemler Önizlemesi -->
                                 <td>
                                     <div class="d-flex flex-column gap-1">
-                                        <div class="small text-dark fw-semibold text-truncate" style="max-width: 320px;">
+                                        <div class="small fw-semibold text-truncate" style="max-width: 320px; color: var(--v-ink);">
                                             @if (order.OrderItems.Any())
                                             {
                                                 var firstItem = order.OrderItems.First();
                                                 <span>@(firstItem.Product?.ProductName ?? firstItem.ProductKey)</span>
                                                 @if (order.OrderItems.Count > 1)
                                                 {
-                                                    <span class="badge bg-light text-secondary border ms-1">+@(order.OrderItems.Count - 1) diğer</span>
+                                                    <span class="badge border ms-1" style="background: var(--v-bg); color: var(--v-mut);">+@(order.OrderItems.Count - 1) diğer</span>
                                                 }
                                             }
                                         </div>
-                                        <div class="text-xs text-muted d-flex align-items-center gap-2">
+                                        <div class="text-muted d-flex align-items-center gap-2" style="font-size: 11.5px;">
                                             <span><i class="fas fa-boxes-stacked me-1"></i>@order.OrderItems.Count kalem (@itemCount adet)</span>
                                             @if (shipment != null && !string.IsNullOrEmpty(shipment.TrackingNumber))
                                             {
-                                                <span class="text-success fw-semibold">
+                                                <span class="fw-semibold" style="color: var(--v-gr);">
                                                     <i class="fas fa-truck me-1"></i>@shipment.ShippingCompany: @shipment.TrackingNumber
                                                 </span>
                                             }
@@ -226,7 +233,7 @@
 
                                 <!-- Ödeme -->
                                 <td>
-                                    <span class="badge bg-light text-dark border text-capitalize py-1 px-2">
+                                    <span class="badge border py-1 px-2" style="background: var(--v-bg); color: var(--v-ink);">
                                         <i class="fas @(payment?.PaymentMethod == "kredi_karti" ? "fa-credit-card text-success" : payment?.PaymentMethod == "cari" ? "fa-file-invoice text-primary" : "fa-university text-warning") me-1"></i>
                                         @(payment?.PaymentMethod == "cari" ? "Cari Hesap" : payment?.PaymentMethod == "kredi_karti" ? "Kredi Kartı" : "Havale / EFT")
                                     </span>
@@ -234,10 +241,10 @@
 
                                 <!-- Toplam Tutar -->
                                 <td class="text-end">
-                                    <span class="fw-bold text-dark fs-6">
+                                    <span class="fw-bold" style="color: var(--v-ink); font-size: 15px;">
                                         @order.TotalAmount.ToString("N2") @order.Currency
                                     </span>
-                                    <div class="text-xs text-muted">KDV Dahil</div>
+                                    <div class="text-muted" style="font-size: 11px;">KDV Dahil</div>
                                 </td>
 
                                 <!-- Durum Rozeti -->
@@ -260,12 +267,12 @@
                                             </span>
                                             break;
                                         case "Delivered":
-                                            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle py-1.5 px-3">
+                                            <span class="velo-stock-ok py-1.5 px-3">
                                                 <i class="fas fa-circle-check me-1"></i> Teslim Edildi
                                             </span>
                                             break;
                                         case "Cancelled":
-                                            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle py-1.5 px-3">
+                                            <span class="velo-stock-no py-1.5 px-3">
                                                 <i class="fas fa-ban me-1"></i> İptal Edildi
                                             </span>
                                             break;
@@ -278,22 +285,22 @@
                                 <!-- İşlemler -->
                                 <td class="text-end pe-3">
                                     <div class="d-inline-flex align-items-center gap-1.5">
-                                        <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 text-xs fw-semibold" title="Sipariş Detayı">
-                                            <i class="fas fa-eye me-1"></i> Detay
+                                        <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="velo-btn-detail" style="height: 30px; font-size: 12px;" title="Sipariş Detayı">
+                                            <i class="fas fa-eye"></i> Detay
                                         </a>
 
                                         <!-- Hızlı Tekrar Sipariş Formu -->
                                         <form asp-action="Reorder" method="post" class="d-inline m-0">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="orderId" value="@order.OrderId" />
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2 py-1 text-xs text-secondary hover-primary" title="Siparişteki Ürünleri Tekrar Sepete Ekle">
+                                            <button type="submit" class="velo-btn-detail" style="height: 30px; padding: 0 9px; font-size: 12px;" title="Siparişteki Ürünleri Tekrar Sepete Ekle">
                                                 <i class="fas fa-redo-alt"></i>
                                             </button>
                                         </form>
 
                                         @if (order.Status == "Pending")
                                         {
-                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 text-xs" 
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-2 px-2 py-1" style="height: 30px; font-size: 12px;"
                                                     onclick="openCancelOrderModal(@order.OrderId)" title="Siparişi İptal Et">
                                                 <i class="fas fa-times"></i>
                                             </button>

@@ -3,80 +3,99 @@
     ViewData["Title"] = "Adreslerim";
 }
 
-<header class="top-bar">
-    <div class="search-box">
-        <i class="fas fa-search"></i>
-        <input type="text" id="addressSearch" placeholder="Adres başlığı ara...">
+<div class="velo-wrap mt-3 mb-5">
+    <!-- VELO B2B HERO HEADER -->
+    <div class="velo-hero">
+        <div class="velo-hero-bc">
+            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
+            <span>›</span>
+            <a href="/Account/Profile">Hesabım</a>
+            <span>›</span>
+            <span class="text-white fw-semibold">Adreslerim</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1"><i class="fas fa-map-marked-alt me-2" style="color: #5CE1A8;"></i>Adres Yönetimi</h1>
+                <p class="velo-hero-sub mb-0">Kayıtlı teslimat ve fatura adreslerinizi buradan yönetebilirsiniz.</p>
+            </div>
+            <a asp-action="Create" class="velo-btn-add text-decoration-none px-4" style="height: 40px;">
+                <i class="fas fa-plus-circle"></i> Yeni Adres Ekle
+            </a>
+        </div>
     </div>
-    <div class="top-actions">
-        <a asp-action="Create" class="primary-btn text-decoration-none">
-            <i class="fas fa-plus-circle"></i> Yeni Adres Ekle
-        </a>
-    </div>
-</header>
 
-<div class="scroll-area">
-    <div class="welcome-box">
-        <h1>Adres Yönetimi</h1>
-        <p>Kayıtlı teslimat ve fatura adreslerinizi buradan yönetebilirsiniz.</p>
-    </div>
+    @if (Model.Any())
+    {
+        <div class="velo-toolbar mb-4">
+            <div class="input-group" style="max-width: 380px;">
+                <span class="input-group-text" style="background: var(--v-bg); border-color: var(--v-ln); color: var(--v-mut);"><i class="fas fa-search"></i></span>
+                <input type="text" id="addressSearch" class="form-control" style="font-size: 13.5px;" placeholder="Adres başlığı, şehir veya kişi ara..." />
+            </div>
+            <span class="small text-muted fw-semibold">Toplam @Model.Count() Kayıtlı Adres</span>
+        </div>
+    }
 
     @if (!Model.Any())
     {
-        <div class="empty-state-card">
-            <i class="fas fa-map-marked-alt fa-3x mb-3"></i>
-            <p>Henüz kayıtlı bir adresiniz bulunmamaktadır.</p>
-            <a asp-action="Create" class="secondary-btn text-decoration-none" style="width:auto; display:inline-block; margin-top:10px;">
-                İlk Adresinizi Ekleyin
+        <div class="velo-filter-card text-center py-5 px-3">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: var(--v-bg); border: 1px solid var(--v-ln);">
+                <i class="fas fa-map-marked-alt fa-2x" style="color: var(--v-mut);"></i>
+            </div>
+            <h4 class="fw-bold mb-1" style="color: var(--v-ink);">Henüz Kayıtlı Adresiniz Bulunmuyor</h4>
+            <p class="text-muted small mb-4">Siparişlerinizi hızlıca tamamlamak için teslimat ve fatura adresinizi ekleyin.</p>
+            <a asp-action="Create" class="velo-btn-add text-decoration-none px-4" style="height: 40px;">
+                <i class="fas fa-plus-circle"></i> İlk Adresinizi Ekleyin
             </a>
         </div>
     }
     else
     {
-        <div class="address-grid">
+        <div class="row g-3" id="addressGrid">
             @foreach (var item in Model)
             {
-                <div class="address-card @(item.IsDefault == true ? "is-default" : "")">
-                    <div class="address-header">
-                        <div class="title-wrap">
-                            <span class="type-icon">
-                                <i class="fas @(item.AddressType == "billing" ? "fa-file-invoice" : (item.AddressType == "shipping" ? "fa-truck" : "fa-map-marker-alt"))"></i>
+                <div class="col-lg-4 col-md-6 address-col" data-search="@($"{item.AddressName} {item.FullName} {item.City} {item.District}".ToLowerInvariant())">
+                    <div class="velo-filter-card h-100 mb-0 d-flex flex-column" style="@(item.IsDefault == true ? "border-color: var(--v-gr);" : "")">
+                        <div class="velo-filter-head">
+                            <span class="d-flex align-items-center gap-2">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-2" style="width: 30px; height: 30px; background: var(--v-grb); color: var(--v-gr);">
+                                    <i class="fas @(item.AddressType == "billing" ? "fa-file-invoice" : (item.AddressType == "shipping" ? "fa-truck" : "fa-map-marker-alt"))"></i>
+                                </span>
+                                <span>@item.AddressName</span>
                             </span>
-                            <h3>@item.AddressName</h3>
-                        </div>
-                        @if (item.IsDefault == true)
-                        {
-                            <span class="default-badge">VARSAYILAN</span>
-                        }
-                    </div>
-                    
-                    <div class="address-body">
-                        <div class="full-name">@item.FullName</div>
-                        <p class="lines">
-                            @item.AddressLine1<br />
-                            @if (!string.IsNullOrEmpty(item.AddressLine2))
+                            @if (item.IsDefault == true)
                             {
-                                @item.AddressLine2<br />
+                                <span class="velo-stock-ok">VARSAYILAN</span>
                             }
-                            <span class="location">@item.District / @item.City @item.PostalCode</span>
-                        </p>
-                        
-                        <div class="contact-info">
-                            <div class="info-item"><i class="fas fa-phone-alt"></i> @item.CellPhone</div>
-                            <div class="info-item"><i class="fas fa-tag"></i> @(item.AddressType == "both" ? "Fatura & Teslimat" : (item.AddressType == "billing" ? "Sadece Fatura" : "Sadece Teslimat"))</div>
                         </div>
-                    </div>
-                    
-                    <div class="address-footer">
-                        <a asp-action="Edit" asp-route-id="@item.AddressId" class="edit-link">
-                            <i class="fas fa-edit"></i> Düzenle
-                        </a>
-                        <form asp-action="Delete" asp-route-id="@item.AddressId" method="post" onsubmit="return confirm('Bu adresi silmek istediğinize emin misiniz?');">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="delete-btn">
-                                <i class="fas fa-trash-alt"></i> Sil
-                            </button>
-                        </form>
+
+                        <div class="p-3 flex-grow-1" style="font-size: 13.5px;">
+                            <div class="fw-bold mb-1" style="color: var(--v-ink);">@item.FullName</div>
+                            <p class="text-muted mb-2" style="line-height: 1.55;">
+                                @item.AddressLine1<br />
+                                @if (!string.IsNullOrEmpty(item.AddressLine2))
+                                {
+                                    @item.AddressLine2<br />
+                                }
+                                <strong style="color: var(--v-ink);">@item.District / @item.City @item.PostalCode</strong>
+                            </p>
+
+                            <div class="pt-2 mt-2 d-flex flex-column gap-1 small text-muted" style="border-top: 1px solid var(--v-ln);">
+                                <div><i class="fas fa-phone-alt me-2" style="color: var(--v-gr); width: 14px;"></i>@item.CellPhone</div>
+                                <div><i class="fas fa-tag me-2" style="color: var(--v-gr); width: 14px;"></i>@(item.AddressType == "both" ? "Fatura & Teslimat" : (item.AddressType == "billing" ? "Sadece Fatura" : "Sadece Teslimat"))</div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 d-flex gap-2" style="background: var(--v-bg); border-top: 1px solid var(--v-ln);">
+                            <a asp-action="Edit" asp-route-id="@item.AddressId" class="velo-btn-detail flex-fill justify-content-center" style="height: 36px;">
+                                <i class="fas fa-edit"></i> Düzenle
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.AddressId" method="post" class="flex-fill m-0" onsubmit="return confirm('Bu adresi silmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger w-100 fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="height: 36px; border-radius: 9px; font-size: 13px;">
+                                    <i class="fas fa-trash-alt"></i> Sil
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             }
@@ -84,166 +103,18 @@
     }
 </div>
 
-@section Styles {
-    <style>
-        .address-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 24px;
-            margin-top: 20px;
-        }
-        
-        .address-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 24px;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .address-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        
-        .address-card.is-default {
-            border-color: var(--primary);
-            background: rgba(127, 86, 217, 0.05);
-        }
-        
-        .address-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        
-        .title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        
-        .type-icon {
-            width: 36px;
-            height: 36px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-        }
-        
-        .address-header h3 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 600;
-            color: white;
-        }
-        
-        .default-badge {
-            font-size: 10px;
-            font-weight: 700;
-            background: var(--primary);
-            color: white;
-            padding: 4px 8px;
-            border-radius: 6px;
-        }
-        
-        .address-body {
-            color: var(--text-secondary);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        
-        .full-name {
-            color: white;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        
-        .location {
-            display: block;
-            margin-top: 4px;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-        
-        .contact-info {
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        
-        .info-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-        }
-        
-        .info-item i {
-            width: 16px;
-            color: var(--primary);
-        }
-        
-        .address-footer {
-            margin-top: 24px;
-            display: flex;
-            gap: 16px;
-        }
-        
-        .edit-link, .delete-btn {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 500;
-            transition: 0.3s;
-            text-decoration: none;
-        }
-        
-        .edit-link {
-            background: rgba(255,255,255,0.05);
-            color: white;
-            border: 1px solid var(--border-color);
-        }
-        
-        .edit-link:hover {
-            background: var(--primary);
-            border-color: var(--primary);
-        }
-        
-        .delete-btn {
-            background: rgba(240, 68, 56, 0.1);
-            color: #f04438;
-            border: 1px solid rgba(240, 68, 56, 0.2);
-            cursor: pointer;
-        }
-        
-        .delete-btn:hover {
-            background: #f04438;
-            color: white;
-        }
-        
-        .empty-state-card {
-            background: var(--card-bg);
-            border: 2px dashed var(--border-color);
-            border-radius: 24px;
-            padding: 60px;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-    </style>
+@section Scripts {
+    <script>
+        (function () {
+            var input = document.getElementById('addressSearch');
+            if (!input) return;
+            input.addEventListener('input', function () {
+                var q = (this.value || '').toLowerCase().trim();
+                document.querySelectorAll('.address-col').forEach(function (col) {
+                    var text = col.getAttribute('data-search') || '';
+                    col.style.display = (!q || text.indexOf(q) !== -1) ? '' : 'none';
+                });
+            });
+        })();
+    </script>
 }
