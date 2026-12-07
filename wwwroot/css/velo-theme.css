@@ -2180,3 +2180,6 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-pm-body { background: var(--v-bg) !important; padding: 18px 4px 4px !important; }
 .vh-pm-body .bg-white, .vh-pm-body .card { background: var(--v-sf) !important; border: 1px solid var(--v-ln) !important; border-radius: 16px !important; box-shadow: none !important; }
 .modal-content:has(> .vh-pm-hero) .modal-footer { background: transparent !important; border: 0 !important; }
+
+/* Portal hero: başlıkta ve breadcrumb'ta simge yok */
+.velo-hero h1 > i, .velo-hero-bc i { display: none; }
