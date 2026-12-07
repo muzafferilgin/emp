@@ -112,34 +112,43 @@
     </div>
 
     @{
-        var bannerBrands = new List<string>();
-        if (ViewBag.UniqueBrands != null) { foreach (var bb in ViewBag.UniqueBrands) { if (bannerBrands.Count < 8) bannerBrands.Add((string)bb); } }
-        var bannerCols = new[] { "#8DC63F", "#E20015", "#E2231A", "#0060A9", "#F5A623", "#7B4FD1", "#128058", "#D62839" };
+        // Ana sayfadaki marka slaytlarıyla aynı marka/logo seti
+        var bannerSlides = new (string Name, string Logo, string Color, bool Dark)[] {
+            ("Neovelo", "neovelo.png", "#8DC63F", false),
+            ("Bosch", "bosch.png", "#E20015", false),
+            ("TRW", "trw.png", "#E2231A", false),
+            ("Brembo", "brembo.png", "#D6001C", false),
+            ("Valeo", "valeo.svg", "#1B8A3C", false),
+            ("Starline", "starline.png", "#FFEE00", true),
+            ("LuK", "luk.png", "#0E5A8A", false),
+            ("INA", "ina.png", "#00A150", false)
+        };
     }
-    @if (true)
-    {
-        <section id="uabn" class="uabn" role="region" aria-roledescription="carousel" aria-label="Markalar">
-            <div class="uas on" style="--ac:#8DC63F" aria-hidden="false">
-                <div class="uasp"><img src="/img/velo/dy/neovelo.png" alt="Neovelo logo" style="width:190px;height:auto;max-height:64px;object-fit:contain" /></div>
-                <div class="uatx"><small>Çok yakında</small><h3><b>Neovelo</b> markası yakında stoklarımızda olacaktır</h3><span class="bsoon">Çok yakında</span></div>
-            </div>
-            @for (var bi = 0; bi < bannerBrands.Count; bi++)
-            {
-                var bn = bannerBrands[bi];
-                var bslug = System.Text.RegularExpressions.Regex.Replace(bn.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
-                <div class="uas" style="--ac:@bannerCols[bi % bannerCols.Length]" aria-hidden="true">
-                    <div class="uasp"><img src="/img/logos/@(bslug).png" alt="@bn logo" style="max-width:170px;max-height:46px;object-fit:contain" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt.replace(' logo','')}))"></div>
-                    <div class="uatx">
-                        <small>Marka</small>
-                        <h3><b>@bn</b> ürünleri stoklarımızda yer almaktadır</h3>
-                        <a class="uacta" href="/Home/Search?query=@Uri.EscapeDataString(bn)">@bn ürünlerini gör<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
-                    </div>
+    <section id="uabn" class="uabn" role="region" aria-roledescription="carousel" aria-label="Markalar">
+        @for (var bi = 0; bi < bannerSlides.Length; bi++)
+        {
+            var bs = bannerSlides[bi];
+            var isNeoSlide = bs.Name == "Neovelo";
+            <div class="uas @(bi == 0 ? "on" : "")" style="--ac:@bs.Color" aria-hidden="@(bi == 0 ? "false" : "true")">
+                <div class="uasp @(bs.Dark ? "dk" : "")"><img src="/img/logos/@bs.Logo" alt="@bs.Name logo" style="width:190px;height:auto;max-height:64px;object-fit:contain" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt.replace(' logo',''),style:'font:800 30px Plus Jakarta Sans,sans-serif;color:#0B2545'}))" /></div>
+                <div class="uatx">
+                    <small>@(isNeoSlide ? "Çok yakında" : "Marka")</small>
+                    @if (isNeoSlide)
+                    {
+                        <h3><b>Neovelo</b> markası yakında stoklarımızda olacaktır</h3>
+                        <span class="bsoon">Çok yakında</span>
+                    }
+                    else
+                    {
+                        <h3><b>@bs.Name</b> ürünleri stoklarımızda yer almaktadır</h3>
+                        <a class="uacta" href="/Home/Search?query=&brands=@Uri.EscapeDataString(bs.Name)">@bs.Name ürünlerini gör<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+                    }
                 </div>
-            }
-            <button type="button" class="uapz" id="vspPause" aria-label="Geçişi durdur" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 5v14M15 5v14"/><path class="b" d="M8 5l11 7-11 7z"/></svg></button>
-            <div class="uadt"></div><div class="uapb"></div>
-        </section>
-    }
+            </div>
+        }
+        <button type="button" class="uapz" id="vspPause" aria-label="Geçişi durdur" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M9 5v14M15 5v14"/><path class="b" d="M8 5l11 7-11 7z"/></svg></button>
+        <div class="uadt"></div><div class="uapb"></div>
+    </section>
 
     <div class="row g-3">
         <!-- RIGHT RESULT COLUMN -->

@@ -3848,3 +3848,4 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-brand-neo .vh-brand-box{width:200px;padding:8px 14px;border:2px solid var(--v-gr);box-shadow:0 8px 22px -10px rgba(18,128,88,.55)}
 .vh-brand-neo span{color:var(--v-gr);font-weight:800;letter-spacing:.02em}
 .vh-brand-box,.vh-brand-box *{box-sizing:border-box}
+#vsp .uacta,#vsp .uacta:hover{text-decoration:none}
