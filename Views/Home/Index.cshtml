@@ -376,22 +376,22 @@
         </div>
 
         <div id="vhForYouContainer" class="vh-prod-grid"></div>
-        <div id="vhForYouTableWrap" class="velo-filter-card d-none">
-            <div class="table-responsive">
-                <table class="vh-b2b-table">
+        <div id="vhForYouTableWrap" class="vh-otv d-none">
+            <div class="tw">
+                <table>
                     <thead>
                         <tr>
-                            <th class="ps-3">Görsel</th>
+                            <th class="utg"><span>Görsel</span></th>
                             <th>Marka</th>
                             <th>Ürün kodu</th>
                             <th>Ürün açıklaması</th>
-                            <th class="text-center">Birim</th>
+                            <th class="utun">Birim</th>
                             <th>Depo</th>
-                            <th class="text-center">Para birimi</th>
-                            <th class="text-end">Liste fiyatı</th>
-                            <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV hariç</div></th>
-                            <th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500;">KDV dahil</div></th>
-                            <th class="text-end pe-3">Sepet</th>
+                            <th class="utcu">Para birimi</th>
+                            <th class="utpr">Liste fiyatı</th>
+                            <th class="utpr">Bayi alış<small>KDV hariç</small></th>
+                            <th class="utpr">Bayi alış<small>KDV dahil</small></th>
+                            <th>Sepet</th>
                         </tr>
                     </thead>
                     <tbody id="vhForYouTableBody"></tbody>
@@ -726,7 +726,7 @@
     function hydrateCart() {
         var tokEl = document.querySelector('input[name="__RequestVerificationToken"]');
         if (!tokEl) return;
-        var links = Array.prototype.slice.call(document.querySelectorAll('.hmc a.ad[href], a.vh-tbl-addbtn[href]'));
+        var links = Array.prototype.slice.call(document.querySelectorAll('.hmc a.ad[href], .vh-otv a.ad[href]'));
         function codeOf(a) { var m = (a.getAttribute('href') || '').match(/query=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; }
         var need = [];
         links.forEach(function (a) { var c = codeOf(a); if (c && !(c in keyCache) && need.indexOf(c) < 0) need.push(c); });
@@ -734,7 +734,7 @@
             links.forEach(function (a) {
                 var info = keyCache[codeOf(a)];
                 if (!info || !info.key || !a.parentNode) return;
-                var isCard = a.classList.contains('ad');
+                var isCard = true;
                 var wrap = a.parentNode;
                 var q = wrap.querySelector(isCard ? '.q' : '.velo-qty-join');
                 var f = document.createElement('form');
@@ -803,37 +803,48 @@
             tblWrap.classList.remove('d-none');
             tblBody.innerHTML = list.map(function (p) {
                 var q = encodeURIComponent(p.code);
-                var tagsHtml = (p.badges || []).map(function (b) {
-                    if (b === 'kampanya') return '<span class="vh-tag vh-tag-kampanya"><i class="fas fa-tag" style="font-size:9px;"></i>Kampanyalı</span>';
-                    if (b === 'yeni') return '<span class="vh-tag vh-tag-yeni">Yeni</span>';
-                    if (b === 'outlet') return '<span class="vh-tag vh-tag-outlet">Outlet</span>';
-                    return '';
-                }).join('');
-                function depoRow(city, st) {
-                    var ico = st === 'ok' ? '<i class="far fa-check-circle" style="color:#128058;"></i>'
-                            : st === 'low' ? '<i class="fas fa-exclamation-triangle" style="color:#D97706;"></i>'
-                            : '<i class="far fa-times-circle" style="color:#C8102E;"></i>';
-                    return '<div class="vh-depo-row"><span class="vh-depo-city">' + ico + city + '</span>' + whPill(st) + '</div>';
-                }
-                return '<tr class="' + (p.prev ? 'vh-row-prev' : '') + '">'
-                    + '<td class="ps-3"><div class="vh-tbl-imgbox ' + p.tint + '">' + (p.img ? '<img src="' + p.img + '" alt="" style="max-height:48px;max-width:48px;object-fit:contain" onerror="this.style.display=\'none\'">' : (ICONS[p.icon] || ICONS.filter))
-                    + '<button type="button" class="vh-tbl-fav' + (p.liked ? ' liked' : '') + '" onclick="this.classList.toggle(\'liked\')" title="Favori"><i class="fas fa-heart"></i></button></div>'
-                    + (tagsHtml ? '<div class="d-flex flex-column align-items-start gap-1">' + tagsHtml + '</div>' : '') + '</td>'
-                    + '<td><img src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" style="height:22px;max-width:74px;object-fit:contain;display:block;margin-bottom:3px;" loading="lazy"/><div class="small text-muted fw-semibold">' + (p.brandLabel || p.brand) + '</div></td>'
-                    + '<td><div class="d-inline-flex align-items-center gap-1.5"><a href="/Home/Search?query=' + q + '" class="fw-bold font-monospace text-decoration-none" style="color:var(--v-ink);font-size:13.5px;">' + p.code + '</a>'
-                    + '<button type="button" class="btn btn-link p-0 text-muted" style="font-size:12px;" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + p.code + '\')" title="Kodu kopyala"><i class="far fa-copy"></i></button></div>'
-                    + (p.prev ? '<div><span class="vh-prev-pill"><i class="fas fa-check" style="font-size:9px;"></i>Daha önce alındı</span></div>' : '') + '</td>'
-                    + '<td><div class="fw-bold" style="color:var(--v-ink);font-size:13.5px;">' + (p.title || p.name) + '</div><div class="small text-muted">' + p.desc + '</div></td>'
-                    + '<td class="text-center"><span class="vh-unit-pill">' + (p.unit || 'AD') + '</span></td>'
-                    + '<td><div class="vh-depo-list">' + depoRow('Ankara', p.wh[0]) + depoRow('İstanbul', p.wh[1]) + depoRow('İzmir', p.wh[2]) + '</div></td>'
-                    + '<td class="text-center"><span class="vh-curr-pill"><i>₺</i>TL</span></td>'
-                    + '<td class="text-end text-muted text-decoration-line-through text-nowrap">' + p.list + ' ₺</td>'
-                    + '<td class="text-end text-nowrap"><div class="fw-bold" style="color:var(--v-ink);font-size:14px;">' + p.net + ' ₺</div><div class="fw-bold" style="color:#C8102E;font-size:11px;">%' + p.disc + ' indirim</div></td>'
-                    + '<td class="text-end fw-bold text-nowrap" style="color:var(--v-ink);font-size:14px;">' + p.gross + ' ₺</td>'
-                    + '<td class="text-end pe-3"><div class="vh-tbl-cartbox">'
-                    + '<div class="velo-qty-join"><button type="button" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
-                    + '<a href="/Home/Search?query=' + q + '" class="vh-tbl-addbtn">Sepete ekle</a>'
-                    + '</div></td>'
+                var code = String(p.code).replace(/"/g, '&quot;');
+                var liked = (window.veloFav && veloFav.has(p.code));
+                var cur = p.cur || '₺';
+                var hasB = p.badges && p.badges.length;
+                var tags = '';
+                if (p.badges && p.badges.indexOf('kampanya') > -1) tags += '<button type="button" class="kmsk" title="Kampanyalar sayfasına git" aria-label="Kampanyalı ürün, Kampanyalar sayfasına git" onclick="location.href=\'/Portal/Kampanyalar\'"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Kampanyalı</button>';
+                if (p.badges && p.badges.indexOf('yeni') > -1) tags += '<span class="ukg y">Yeni</span>';
+                if (p.badges && p.badges.indexOf('outlet') > -1) tags += '<span class="ukg o">Outlet</span>';
+                var DI = {
+                    ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+                    low: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+                    no: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'
+                };
+                var names = p.whNames && p.whNames.length ? p.whNames : ['Ankara', 'İstanbul', 'İzmir'];
+                var depo = (p.wh || []).map(function (st, i) {
+                    var c = st === 'ok' ? 'ok' : st === 'low' ? 'wn' : 'bad';
+                    var t = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok';
+                    var nm = names[i] || ('Depo ' + (i + 1));
+                    return '<li class="ukdi ' + c + '" title="' + nm + ' deposu: ' + t + '"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + DI[st === 'ok' ? 'ok' : st === 'low' ? 'low' : 'no'] + '</svg></i><span>' + nm + '</span><em>' + t + '</em></li>';
+                }).join('') || '<li class="ukdi bad"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + DI.no + '</svg></i><span>Depo</span><em>Tanımsız</em></li>';
+                var u = String(p.unit || 'AD').toUpperCase();
+                var uCls = /^(TK|TKM|SET)/.test(u) ? 'tk' : 'ad';
+                var uTitle = uCls === 'tk' ? 'Takım' : 'Adet';
+                var thumb = p.img
+                    ? '<span class="ukth" style="--h:' + (HMC_HUE[p.tint] || 215) + '"><img src="' + p.img + '" alt="" style="max-height:44px;max-width:44px;object-fit:contain" onerror="this.onerror=null;this.style.display=\'none\'"></span>'
+                    : '<span class="ukth" style="--h:' + (HMC_HUE[p.tint] || 215) + '"><svg viewBox="0 0 32 32" aria-hidden="true">' + (HMC_ICONS[p.icon] || HMC_ICONS.filter) + '</svg></span>';
+                return '<tr' + (p.prev ? ' class="pfb"' : '') + '>'
+                    + '<td class="utg"><div class="utgi"><div class="utw">' + thumb
+                    + '<button type="button" class="fv' + (liked ? ' on' : '') + '" data-code="' + code + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Favori" title="Favori"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button></div></div>'
+                    + '<div class="utgt">' + tags + '</div></td>'
+                    + '<td class="utbr"><img class="utlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" onerror="if(!this.dataset.t&&!' + (p.logo ? 'true' : 'false') + '){this.dataset.t=1;this.src=\'/img/logos/' + (p.slug || 'x') + '.svg\';}else{this.style.visibility=\'hidden\'}"><b>' + (p.brandLabel || p.brand) + '</b></td>'
+                    + '<td class="utcd"><div class="ukpn ukrc"><span>' + p.code + '</span><button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(p.code).replace(/'/g, "\\'") + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>'
+                    + (p.prev ? '<span class="uaph"><i>✓</i> Daha önce alındı</span>' : '') + '</td>'
+                    + '<td class="utds"><a class="nm" href="/Home/Search?query=' + q + '">' + (p.title || p.name) + '</a><div class="pn">' + (p.desc || '') + '</div></td>'
+                    + '<td class="utun"><span class="utu ' + uCls + '" title="' + uTitle + '">' + u + '</span></td>'
+                    + '<td class="ukdp utdp"><ul class="ukdv" aria-label="Depo bazlı uygunluk">' + depo + '</ul></td>'
+                    + '<td class="utcu"><span class="ukcu"><i aria-hidden="true">' + cur + '</i>' + (cur === '₺' ? 'TL' : cur === '€' ? 'EUR' : cur === '$' ? 'USD' : '') + '</span></td>'
+                    + '<td class="utpr"><span class="utl">' + p.list + ' ' + cur + '</span></td>'
+                    + '<td class="utpr"><span class="utpv"><b>' + p.net + ' ' + cur + '</b>' + (p.disc > 0 ? '<small class="utd">%' + p.disc + ' indirim</small>' : '') + '</span></td>'
+                    + '<td class="utpr"><b>' + p.gross + ' ' + cur + '</b></td>'
+                    + '<td><div class="ac"><div class="q"><button type="button" aria-label="Azalt" onclick="var i=this.nextElementSibling;i.value=Math.max(1,(+i.value||1)-1);">−</button><input type="number" value="1" min="1" aria-label="Adet"/><button type="button" aria-label="Artır" onclick="var i=this.previousElementSibling;i.value=(+i.value||1)+1;">+</button></div>'
+                    + '<a class="ad" href="/Home/Search?query=' + q + '" title="Katalogda bul ve sepete ekle" aria-label="Sepete ekle">Sepete ekle</a></div></td>'
                     + '</tr>';
             }).join('');
         } else {
