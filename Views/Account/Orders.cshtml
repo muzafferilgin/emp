@@ -34,9 +34,10 @@
         <div class="vh-or-hh"><h2>Sipariş listesi</h2><span id="vh-or-cnt">@Model.Count() sipariş</span></div>
         <div class="vh-or-hf">
             <div class="vh-or-pills">
+                @{ var counts = ViewBag.StatusCounts as Dictionary<string, int> ?? new Dictionary<string, int>(); }
                 @foreach (var st in new[] { ("", "Tümü"), ("Pending", "Onay bekleyen"), ("Confirmed", "Hazırlanan"), ("Shipped", "Kargoda"), ("Delivered", "Teslim edildi"), ("Cancelled", "İptal edildi") })
                 {
-                    <a asp-action="Orders" asp-route-status="@st.Item1" asp-route-search="@currentSearch" class="@(currentStatus == st.Item1 ? "on" : "")">@st.Item2</a>
+                    <a asp-action="Orders" asp-route-status="@st.Item1" asp-route-search="@currentSearch" class="@(currentStatus == st.Item1 ? "on" : "")">@st.Item2 <em>@(st.Item1 == "" ? counts.Values.Sum() : counts.GetValueOrDefault(st.Item1))</em></a>
                 }
             </div>
         </div>
@@ -116,9 +117,11 @@
                     </ol>
                 }
                 <p class="vh-or-i">@string.Join(", ", names)@(order.OrderItems.Count > 3 ? " +" + (order.OrderItems.Count - 3) + " kalem daha" : "")</p>
-                <p class="vh-or-i">Fatura: @(order.InvoiceId != null ? "kesildi · cari ekstrene işlendi" : "teslimattan sonra kesilir ve cari ekstrene işlenir")</p>
+                @{ var inv = order.Invoices.FirstOrDefault(); }
+                <p class="vh-or-i">Fatura: @(inv != null ? inv.InvoiceNumber + " · cari ekstrene işlendi" : order.InvoiceId != null ? "kesildi · cari ekstrene işlendi" : "teslimattan sonra kesilir ve cari ekstrene işlenir")</p>
                 <div class="vh-or-a">
                     <button type="button" class="vh-or-b vh-or-det" aria-expanded="false">Detay</button>
+                    <button type="button" class="vh-or-b vh-or-pdf">PDF</button>
                     @if (!canc)
                     {
                         <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="vh-or-b">Takip et</a>
@@ -246,6 +249,15 @@
                 var b = e.target.closest('.vh-or-det'); if (!b) return;
                 var d = b.closest('.vh-or-card').querySelector('.vh-or-d');
                 d.hidden = !d.hidden; b.textContent = d.hidden ? 'Detay' : 'Detayı gizle'; b.setAttribute('aria-expanded', String(!d.hidden));
+            });
+            list.addEventListener('click', function (e) {
+                var b = e.target.closest('.vh-or-pdf'); if (!b) return;
+                var c = b.closest('.vh-or-card').cloneNode(true);
+                c.querySelectorAll('.vh-or-a, .vh-or-stx').forEach(function (x) { x.remove(); });
+                var d = c.querySelector('.vh-or-d'); if (d) d.hidden = false;
+                var w = window.open('', '_blank'); if (!w) return;
+                w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Sipariş ' + c.dataset.no + '</title><style>body{font:14px system-ui,sans-serif;margin:32px;color:#0B2545}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}.text-end{text-align:right}.vh-or-h{display:flex;justify-content:space-between}.vh-or-n{font-size:20px;font-weight:800;color:#0B2545;text-decoration:none}.vh-or-t b{display:block;font-size:18px}.vh-or-sum div{display:flex;justify-content:space-between;padding:3px 0}.vh-or-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.vh-or-meta dt{font-size:11px;color:#667}.vh-or-meta dd{margin:0 0 6px;font-weight:700}small{display:block;color:#667}</style></head><body><h2>Global Velo Parts · Sipariş özeti</h2>' + c.outerHTML + '<script>window.onload=function(){window.print()}<\/script></body></html>');
+                w.document.close();
             });
             var csv = document.getElementById('vh-or-csv');
             if (csv) csv.addEventListener('click', function () {

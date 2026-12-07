@@ -201,6 +201,16 @@
                     <div class="vh-ck-sv">Liste fiyatına göre kazancın: <b>@listSavings.ToString("N2") TL</b></div>
                 }
                 <div class="vh-ck-sr vh-ck-tt"><span>Ödenecek tutar <small>(KDV dahil)</small></span><span id="summary-grand-total">@initialGrandTotal.ToString("N2") TL</span></div>
+                @if (ViewBag.CreditLimit != null)
+                {
+                    decimal creditLimit = (decimal)ViewBag.CreditLimit;
+                    decimal usable = creditLimit - (decimal)(ViewBag.CurrentBalance ?? 0m);
+                    decimal afterOrder = usable - initialGrandTotal;
+                    <div class="vh-ck-lim">
+                        <div class="vh-ck-sr"><span>Kullanılabilir limit</span><span>@usable.ToString("N2") TL</span></div>
+                        <div class="vh-ck-sr"><span>Sipariş sonrası kalan</span><span style="@(afterOrder < 0 ? "color:var(--v-rd);font-weight:700" : "font-weight:700")">@afterOrder.ToString("N2") TL</span></div>
+                    </div>
+                }
                 <a href="/Checkout" class="vh-ck-go">Teslimat ve ödemeye geç</a>
                 <a href="/Home/Search" class="vh-ck-go vh-ck-o2">Başka parça ara</a>
                 <ul class="vh-ck-trust">

@@ -498,6 +498,7 @@ public class AccountController : Controller
             .Include(o => o.OrderItems).ThenInclude(i => i.Product)
             .Include(o => o.Shipments)
             .Include(o => o.Payments)
+            .Include(o => o.Invoices)
             .Where(o => o.UserId == userProfile.UserId)
             .AsQueryable();
 
@@ -531,6 +532,7 @@ public class AccountController : Controller
         ViewBag.ActiveOrdersCount = allUserOrders.Count(o => o.Status == "Pending" || o.Status == "Confirmed" || o.Status == "Shipped");
         ViewBag.DeliveredOrdersCount = allUserOrders.Count(o => o.Status == "Delivered");
         ViewBag.TotalSpentAmount = allUserOrders.Where(o => o.Status != "Cancelled").Sum(o => o.TotalAmount);
+        ViewBag.StatusCounts = allUserOrders.GroupBy(o => o.Status ?? "").ToDictionary(g => g.Key, g => g.Count());
         ViewBag.CurrentStatusFilter = status ?? "";
         ViewBag.CurrentSearch = search ?? "";
 
