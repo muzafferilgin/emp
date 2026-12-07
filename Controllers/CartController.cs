@@ -42,6 +42,22 @@ public class CartController : Controller
         }
         await _context.SaveChangesAsync();
 
+        // Portal tasarımı: kredi limiti bilgisi (salt okunur, hata durumunda gösterilmez)
+        try
+        {
+            if (int.TryParse(User.FindFirst("CustomerId")?.Value, out int portalCustId))
+            {
+                var portalCust = await _context.Customers.AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.CustomerId == portalCustId);
+                if (portalCust != null && (portalCust.CreditLimit ?? 0m) > 0m)
+                {
+                    ViewBag.CreditLimit = portalCust.CreditLimit;
+                    ViewBag.CurrentBalance = portalCust.CurrentBalance ?? 0m;
+                }
+            }
+        }
+        catch { }
+
         return View(cartItems);
     }
 

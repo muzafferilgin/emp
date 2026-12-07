@@ -6,314 +6,172 @@
 }
 
 <div class="velo-wrap mt-3 mb-5">
-    <!-- VELO B2B HERO HEADER -->
-    <div class="velo-hero">
-        <div class="velo-hero-bc">
-            <a href="/"><i class="fas fa-home me-1"></i>Ana Sayfa</a>
-            <span>›</span>
-            <a href="/Account/Profile">Hesabım</a>
-            <span>›</span>
-            <span class="text-white fw-semibold">Siparişlerim</span>
+    <div class="velo-hero vh-or-hero">
+        <div>
+            <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Siparişlerim</span></div>
+            <h1 class="mb-1">Siparişlerim</h1>
+            <p class="velo-hero-sub mb-0">Siparişlerini takip et, detayını gör, tek tıkla yeniden sepete ekle.</p>
         </div>
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <h1 class="mb-1"><i class="fas fa-boxes-packing me-2" style="color: #5CE1A8;"></i>Sipariş Geçmişim</h1>
-                <p class="velo-hero-sub mb-0">Açık siparişlerinizi, kargo takip numaralarını ve geçmiş B2B alımlarınızı tek ekrandan yönetin.</p>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <a href="/" class="velo-btn-add text-decoration-none" style="height: 38px;">
-                    <i class="fas fa-search"></i> Yeni Parça Siparişi Ver
-                </a>
-                <a href="/Account/Profile" class="btn btn-sm px-3 py-2 fw-semibold" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;">
-                    <i class="fas fa-user me-1.5"></i> Profilim
-                </a>
-            </div>
-        </div>
+        <button type="button" class="vh-pm-ghost" id="vh-or-csv" title="Excel ile açılan CSV dosyası indirir">CSV indir</button>
     </div>
 
-    <!-- 1. KPI İSTATİSTİK KARTLARI -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="velo-filter-card p-3 mb-0 h-100">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Toplam Sipariş</span>
-                    <span class="badge rounded-pill px-2 py-1" style="background: var(--v-bg); color: var(--v-nv);">
-                        <i class="fas fa-shopping-bag"></i>
-                    </span>
-                </div>
-                <div class="velo-price-main" style="font-size: 26px;">@(ViewBag.TotalOrdersCount ?? 0)</div>
-                <div class="text-muted mt-1" style="font-size: 12px;">Tüm sipariş kayıtlarınız</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="velo-filter-card p-3 mb-0 h-100">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Aktif Süreçte</span>
-                    <span class="badge rounded-pill bg-warning-subtle text-warning px-2 py-1">
-                        <i class="fas fa-clock"></i>
-                    </span>
-                </div>
-                <div class="velo-price-main text-warning" style="font-size: 26px;">@(ViewBag.ActiveOrdersCount ?? 0)</div>
-                <div class="text-muted mt-1" style="font-size: 12px;">Hazırlanan ve yoldaki siparişler</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="velo-filter-card p-3 mb-0 h-100">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Teslim Edilen</span>
-                    <span class="badge rounded-pill px-2 py-1" style="background: var(--v-grb); color: var(--v-gr);">
-                        <i class="fas fa-check-double"></i>
-                    </span>
-                </div>
-                <div class="velo-price-main" style="font-size: 26px; color: var(--v-gr);">@(ViewBag.DeliveredOrdersCount ?? 0)</div>
-                <div class="text-muted mt-1" style="font-size: 12px;">Başarıyla ulaştırıldı</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="velo-filter-card p-3 mb-0 h-100">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                    <span class="small text-muted text-uppercase fw-bold" style="font-size: 11px;">Toplam Ciro</span>
-                    <span class="badge rounded-pill px-2 py-1" style="background: var(--v-bg); color: var(--v-nv);">
-                        <i class="fas fa-coins"></i>
-                    </span>
-                </div>
-                <div class="velo-price-main" style="font-size: 22px;">@(((decimal)(ViewBag.TotalSpentAmount ?? 0m)).ToString("N2")) TL</div>
-                <div class="text-muted mt-1" style="font-size: 12px;">İptaller hariç alışveriş tutarı</div>
-            </div>
-        </div>
+    @{
+        var open = Model.Where(o => o.Status == "Pending" || o.Status == "Confirmed" || o.Status == "Shipped").ToList();
+        var inWh = open.Count(o => o.Status != "Shipped");
+        var inCargo = open.Count - inWh;
+        var nextEta = open.SelectMany(o => o.Shipments).Where(sh => sh.EstimatedDeliveryDate != null)
+                          .Select(sh => sh.EstimatedDeliveryDate!.Value).OrderBy(x => x).Cast<DateTime?>().FirstOrDefault();
+        int? nextDays = nextEta == null ? null : (int)Math.Round((nextEta.Value.Date - DateTime.Today).TotalDays);
+    }
+    <div class="vh-or-kpi">
+        <div class="vh-or-k pri"><span>Açık sipariş</span><b>@(ViewBag.ActiveOrdersCount ?? 0) adet</b><small>@inWh depoda · @inCargo kargoda</small></div>
+        <div class="vh-or-k @(nextDays < 0 ? "bad" : "")"><span>En yakın teslimat</span><b>@(nextEta == null ? "—" : nextDays < 0 ? "Gecikti" : nextDays == 0 ? "Bugün" : nextDays == 1 ? "Yarın" : nextEta.Value.ToString("dd.MM.yyyy"))</b><small>@(nextEta == null ? "Açık siparişin yok" : "Tahmini teslim")</small></div>
+        <div class="vh-or-k good"><span>Teslim edilen</span><b>@(ViewBag.DeliveredOrdersCount ?? 0) sipariş</b><small>Tüm zamanlar</small></div>
+        <div class="vh-or-k"><span>Sipariş tutarı</span><b>@(((decimal)(ViewBag.TotalSpentAmount ?? 0m)).ToString("N2")) ₺</b><small>İptaller hariç · KDV dahil</small></div>
     </div>
 
-    <!-- 2. FİLTRE VE ARAMA FORMU -->
-    <div class="velo-toolbar mb-4">
-        <form method="get" asp-action="Orders" class="row g-2 align-items-center w-100 m-0">
-            <!-- Durum Butonları (Pills) -->
-            <div class="col-lg-8 d-flex flex-wrap gap-1.5 px-0">
-                <a asp-action="Orders" asp-route-status="" asp-route-search="@currentSearch"
-                   class="btn btn-sm rounded-pill px-3 @(string.IsNullOrEmpty(currentStatus) ? "text-white fw-bold" : "border text-muted")"
-                   style="@(string.IsNullOrEmpty(currentStatus) ? "background: var(--v-nv);" : "background: var(--v-bg);")">
-                    Hepsi
-                </a>
-                <a asp-action="Orders" asp-route-status="Pending" asp-route-search="@currentSearch"
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Pending" ? "btn-warning text-dark fw-bold" : "border text-muted")"
-                   style="@(currentStatus == "Pending" ? "" : "background: var(--v-bg);")">
-                    <i class="fas fa-hourglass-half me-1"></i> Onay Bekleyenler
-                </a>
-                <a asp-action="Orders" asp-route-status="Confirmed" asp-route-search="@currentSearch"
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Confirmed" ? "btn-info text-dark fw-bold" : "border text-muted")"
-                   style="@(currentStatus == "Confirmed" ? "" : "background: var(--v-bg);")">
-                    <i class="fas fa-check me-1"></i> Onaylananlar
-                </a>
-                <a asp-action="Orders" asp-route-status="Shipped" asp-route-search="@currentSearch"
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Shipped" ? "text-white fw-bold" : "border text-muted")"
-                   style="@(currentStatus == "Shipped" ? "background: var(--v-nv);" : "background: var(--v-bg);")">
-                    <i class="fas fa-truck me-1"></i> Kargodakiler
-                </a>
-                <a asp-action="Orders" asp-route-status="Delivered" asp-route-search="@currentSearch"
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Delivered" ? "text-white fw-bold" : "border text-muted")"
-                   style="@(currentStatus == "Delivered" ? "background: var(--v-gr);" : "background: var(--v-bg);")">
-                    <i class="fas fa-box-open me-1"></i> Teslim Edilenler
-                </a>
-                <a asp-action="Orders" asp-route-status="Cancelled" asp-route-search="@currentSearch"
-                   class="btn btn-sm rounded-pill px-3 @(currentStatus == "Cancelled" ? "btn-danger fw-bold" : "border text-muted")"
-                   style="@(currentStatus == "Cancelled" ? "" : "background: var(--v-bg);")">
-                    <i class="fas fa-ban me-1"></i> İptal Edilenler
-                </a>
+    <div class="vh-or-box">
+        <div class="vh-or-hh"><h2>Sipariş listesi</h2><span id="vh-or-cnt">@Model.Count() sipariş</span></div>
+        <div class="vh-or-hf">
+            <div class="vh-or-pills">
+                @{ var counts = ViewBag.StatusCounts as Dictionary<string, int> ?? new Dictionary<string, int>(); }
+                @foreach (var st in new[] { ("", "Tümü"), ("Pending", "Onay bekleyen"), ("Confirmed", "Hazırlanan"), ("Shipped", "Kargoda"), ("Delivered", "Teslim edildi"), ("Cancelled", "İptal edildi") })
+                {
+                    <a asp-action="Orders" asp-route-status="@st.Item1" asp-route-search="@currentSearch" class="@(currentStatus == st.Item1 ? "on" : "")">@st.Item2 <em>@(st.Item1 == "" ? counts.Values.Sum() : counts.GetValueOrDefault(st.Item1))</em></a>
+                }
             </div>
+        </div>
+        <div class="vh-or-hf">
+            <div class="vh-or-pills" id="vh-or-per">
+                <button type="button" data-p="30">Son 30 gün</button>
+                <button type="button" data-p="90">Son 90 gün</button>
+                <button type="button" data-p="0" class="on">Tümü</button>
+            </div>
+            <form method="get" asp-action="Orders" class="vh-or-sf">
+                <input type="hidden" name="status" value="@currentStatus" />
+                <input type="search" name="search" value="@currentSearch" placeholder="Sipariş no veya ürün adı ara" aria-label="Siparişlerde ara" />
+            </form>
+            <select id="vh-or-sort" aria-label="Sıralama">
+                <option value="d">Yeniden eskiye</option>
+                <option value="a">Eskiden yeniye</option>
+                <option value="v">Tutar: çoktan aza</option>
+            </select>
+        </div>
+        <div class="vh-or-note"><b>Fatura:</b> sipariş teslim edildikten sonra kesilir ve cari ekstrene işlenir. <b>İptal:</b> sipariş onaylanana kadar yapılabilir.</div>
 
-            <!-- Arama Kutusu -->
-            <div class="col-lg-4 px-0">
-                <div class="input-group input-group-sm">
-                    <input type="hidden" name="status" value="@currentStatus" />
-                    <input type="text" name="search" value="@currentSearch" class="form-control rounded-start-pill ps-3" placeholder="Sipariş no (#1024) veya ürün ara..." />
-                    <button class="btn rounded-end-pill px-3 text-white" style="background: var(--v-gr);" type="submit">
-                        <i class="fas fa-search"></i>
-                    </button>
-                    @if (!string.IsNullOrEmpty(currentSearch))
-                    {
-                        <a asp-action="Orders" asp-route-status="@currentStatus" class="btn btn-link text-muted btn-sm text-decoration-none">
-                            <i class="fas fa-times"></i>
-                        </a>
-                    }
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- 3. SİPARİŞ LİSTESİ -->
-    @if (!Model.Any())
-    {
-        <div class="velo-filter-card text-center py-5 px-3">
-            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: var(--v-bg); border: 1px solid var(--v-ln);">
-                <i class="fas fa-receipt fa-2x" style="color: var(--v-mut);"></i>
-            </div>
-            <h4 class="fw-bold mb-1" style="color: var(--v-ink);">
-                @(string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(currentSearch) ? "Henüz Bir Siparişiniz Bulunmuyor" : "Filtreye Uygun Sipariş Bulunamadı")
-            </h4>
-            <p class="text-muted small mx-auto mb-4" style="max-width: 420px;">
-                @(string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(currentSearch)
-                    ? "İhtiyacınız olan otomobil yedek parçalarını hemen arayabilir ve sepetinize ekleyerek sipariş verebilirsiniz."
-                    : "Arama veya filtre kriterlerinizi temizleyerek tüm siparişlerinizi görüntüleyebilirsiniz.")
-            </p>
-            <div class="d-flex justify-content-center gap-2">
+        @if (!Model.Any())
+        {
+            <div class="vh-or-card text-center">
+                <p class="mb-3" style="color:var(--v-mut)">@(string.IsNullOrEmpty(currentStatus) && string.IsNullOrEmpty(currentSearch) ? "Henüz siparişin yok." : "Bu filtrelerle eşleşen sipariş yok.")</p>
                 @if (!string.IsNullOrEmpty(currentStatus) || !string.IsNullOrEmpty(currentSearch))
                 {
-                    <a asp-action="Orders" class="velo-btn-detail">
-                        <i class="fas fa-filter-circle-xmark"></i> Filtreleri Temizle
-                    </a>
+                    <a asp-action="Orders" class="vh-ck-go vh-ck-o2 vh-ck-inline">Filtreleri temizle</a>
                 }
-                <a href="/" class="velo-btn-add text-decoration-none">
-                    <i class="fas fa-search"></i> Parça Aramaya Başla
-                </a>
+                else
+                {
+                    <a href="/Home/Search" class="vh-ck-go vh-ck-inline">Ürün aramaya başla</a>
+                }
             </div>
-        </div>
-    }
-    else
-    {
-        <div class="velo-filter-card mb-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead style="background: var(--v-bg); font-size: 12px; text-transform: uppercase;">
-                        <tr class="text-muted">
-                            <th scope="col" class="ps-3 py-3" style="width: 140px;">Sipariş No</th>
-                            <th scope="col" class="py-3" style="width: 130px;">Tarih</th>
-                            <th scope="col" class="py-3">Ürünler & Kalemler</th>
-                            <th scope="col" class="py-3" style="width: 130px;">Ödeme</th>
-                            <th scope="col" class="text-end py-3" style="width: 130px;">Toplam Tutar</th>
-                            <th scope="col" class="text-center py-3" style="width: 140px;">Durum</th>
-                            <th scope="col" class="text-end pe-3 py-3" style="width: 170px;">İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var order in Model)
+        }
+        <div id="vh-or-list">
+        @foreach (var order in Model)
+        {
+            var shipment = order.Shipments.FirstOrDefault();
+            var payment = order.Payments.FirstOrDefault();
+            int itemCount = order.OrderItems.Sum(i => i.Quantity ?? 0);
+            int step = order.Status switch { "Pending" => 0, "Confirmed" => 1, "Shipped" => 2, "Delivered" => 4, _ => 0 };
+            bool canc = order.Status == "Cancelled";
+            string lbl = order.Status switch { "Pending" => "Onay bekliyor", "Confirmed" => "Hazırlanıyor", "Shipped" => "Kargoda", "Delivered" => "Teslim edildi", "Cancelled" => "İptal edildi", _ => order.Status ?? "" };
+            string cls = order.Status switch { "Pending" => "open", "Confirmed" => "soon", "Shipped" => "fa", "Delivered" => "ok", "Cancelled" => "late", _ => "open" };
+            var eta = shipment?.EstimatedDeliveryDate;
+            var names = order.OrderItems.Take(3).Select(i => (i.Product?.ProductNumber ?? i.ProductKey) + " ×" + (i.Quantity ?? 0));
+            string payTxt = payment?.PaymentMethod == "cari" ? "Cari hesap" : payment?.PaymentMethod == "kredi_karti" ? "Kredi kartı" : "Havale / EFT";
+            string[] stepNames = { "Sipariş alındı", "Hazırlanıyor", "Kargoya verildi", "Yolda", "Teslim edildi" };
+            <article class="vh-or-card @(canc ? "canc" : "")" data-ts="@(new DateTimeOffset(order.OrderDate ?? new DateTime(2000, 1, 1)).ToUnixTimeMilliseconds())" data-total="@order.TotalAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-no="#@order.OrderId" data-date="@order.OrderDate?.ToString("dd.MM.yyyy")" data-status="@lbl" data-items="@order.OrderItems.Count" data-qty="@itemCount" data-pay="@payTxt">
+                <div class="vh-or-h">
+                    <div>
+                        <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="vh-or-n">#@order.OrderId</a>
+                        <span class="vh-or-st @cls">@lbl</span>
+                        @if (!canc && order.Status != "Delivered" && eta != null && eta.Value.Date < DateTime.Today)
                         {
-                            var shipment = order.Shipments.FirstOrDefault();
-                            var payment = order.Payments.FirstOrDefault();
-                            int itemCount = order.OrderItems.Sum(i => i.Quantity ?? 0);
-
-                            <tr class="order-table-row">
-                                <!-- Sipariş No -->
-                                <td class="ps-3 py-3">
-                                    <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="fw-bold text-decoration-none hover-underline font-monospace" style="color: var(--v-nv); font-size: 15px;">
-                                        #@order.OrderId
-                                    </a>
-                                    <div class="text-muted" style="font-size: 11.5px;">@order.SalesChannel Kanalı</div>
-                                </td>
-
-                                <!-- Tarih -->
-                                <td>
-                                    <div class="small fw-semibold" style="color: var(--v-ink);">@order.OrderDate?.ToString("dd.MM.yyyy")</div>
-                                    <div class="text-muted" style="font-size: 11.5px;">@order.OrderDate?.ToString("HH:mm")</div>
-                                </td>
-
-                                <!-- Ürünler & Kalemler Önizlemesi -->
-                                <td>
-                                    <div class="d-flex flex-column gap-1">
-                                        <div class="small fw-semibold text-truncate" style="max-width: 320px; color: var(--v-ink);">
-                                            @if (order.OrderItems.Any())
-                                            {
-                                                var firstItem = order.OrderItems.First();
-                                                <span>@(firstItem.Product?.ProductName ?? firstItem.ProductKey)</span>
-                                                @if (order.OrderItems.Count > 1)
-                                                {
-                                                    <span class="badge border ms-1" style="background: var(--v-bg); color: var(--v-mut);">+@(order.OrderItems.Count - 1) diğer</span>
-                                                }
-                                            }
-                                        </div>
-                                        <div class="text-muted d-flex align-items-center gap-2" style="font-size: 11.5px;">
-                                            <span><i class="fas fa-boxes-stacked me-1"></i>@order.OrderItems.Count kalem (@itemCount adet)</span>
-                                            @if (shipment != null && !string.IsNullOrEmpty(shipment.TrackingNumber))
-                                            {
-                                                <span class="fw-semibold" style="color: var(--v-gr);">
-                                                    <i class="fas fa-truck me-1"></i>@shipment.ShippingCompany: @shipment.TrackingNumber
-                                                </span>
-                                            }
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <!-- Ödeme -->
-                                <td>
-                                    <span class="badge border py-1 px-2" style="background: var(--v-bg); color: var(--v-ink);">
-                                        <i class="fas @(payment?.PaymentMethod == "kredi_karti" ? "fa-credit-card text-success" : payment?.PaymentMethod == "cari" ? "fa-file-invoice text-primary" : "fa-university text-warning") me-1"></i>
-                                        @(payment?.PaymentMethod == "cari" ? "Cari Hesap" : payment?.PaymentMethod == "kredi_karti" ? "Kredi Kartı" : "Havale / EFT")
-                                    </span>
-                                </td>
-
-                                <!-- Toplam Tutar -->
-                                <td class="text-end">
-                                    <span class="fw-bold" style="color: var(--v-ink); font-size: 15px;">
-                                        @order.TotalAmount.ToString("N2") @order.Currency
-                                    </span>
-                                    <div class="text-muted" style="font-size: 11px;">KDV Dahil</div>
-                                </td>
-
-                                <!-- Durum Rozeti -->
-                                <td class="text-center">
-                                    @switch (order.Status)
-                                    {
-                                        case "Pending":
-                                            <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle py-1.5 px-3">
-                                                <i class="fas fa-hourglass-half me-1"></i> Onay Bekliyor
-                                            </span>
-                                            break;
-                                        case "Confirmed":
-                                            <span class="badge rounded-pill bg-info-subtle text-info border border-info-subtle py-1.5 px-3">
-                                                <i class="fas fa-check-circle me-1"></i> Onaylandı
-                                            </span>
-                                            break;
-                                        case "Shipped":
-                                            <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle py-1.5 px-3">
-                                                <i class="fas fa-truck-fast me-1"></i> Kargoya Verildi
-                                            </span>
-                                            break;
-                                        case "Delivered":
-                                            <span class="velo-stock-ok py-1.5 px-3">
-                                                <i class="fas fa-circle-check me-1"></i> Teslim Edildi
-                                            </span>
-                                            break;
-                                        case "Cancelled":
-                                            <span class="velo-stock-no py-1.5 px-3">
-                                                <i class="fas fa-ban me-1"></i> İptal Edildi
-                                            </span>
-                                            break;
-                                        default:
-                                            <span class="badge rounded-pill bg-secondary-subtle text-secondary py-1.5 px-3">@order.Status</span>
-                                            break;
-                                    }
-                                </td>
-
-                                <!-- İşlemler -->
-                                <td class="text-end pe-3">
-                                    <div class="d-inline-flex align-items-center gap-1.5">
-                                        <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="velo-btn-detail" style="height: 30px; font-size: 12px;" title="Sipariş Detayı">
-                                            <i class="fas fa-eye"></i> Detay
-                                        </a>
-
-                                        <!-- Hızlı Tekrar Sipariş Formu -->
-                                        <form asp-action="Reorder" method="post" class="d-inline m-0">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="orderId" value="@order.OrderId" />
-                                            <button type="submit" class="velo-btn-detail" style="height: 30px; padding: 0 9px; font-size: 12px;" title="Siparişteki Ürünleri Tekrar Sepete Ekle">
-                                                <i class="fas fa-redo-alt"></i>
-                                            </button>
-                                        </form>
-
-                                        @if (order.Status == "Pending")
-                                        {
-                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-2 px-2 py-1" style="height: 30px; font-size: 12px;"
-                                                    onclick="openCancelOrderModal(@order.OrderId)" title="Siparişi İptal Et">
-                                                <i class="fas fa-times"></i>
-                                            </button>
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
+                            <span class="vh-or-st late">Teslimat gecikti</span>
                         }
-                    </tbody>
-                </table>
-            </div>
+                    </div>
+                    <div class="vh-or-t"><b>@order.TotalAmount.ToString("N2") @order.Currency</b><small>@order.OrderItems.Count kalem · @order.OrderDate?.ToString("dd.MM.yyyy")</small></div>
+                </div>
+                @if (canc)
+                {
+                    <p class="vh-or-c">Bu sipariş iptal edildi.</p>
+                }
+                else if (order.Status == "Delivered")
+                {
+                    <p class="vh-or-c vh-or-ok">✓ Teslim edildi@(shipment?.ActualDeliveryDate != null ? " · " + shipment.ActualDeliveryDate.Value.ToString("dd.MM.yyyy") : "")@(!string.IsNullOrEmpty(shipment?.TrackingNumber) ? " · " + shipment!.ShippingCompany + " · Takip no " + shipment.TrackingNumber : "")</p>
+                }
+                else
+                {
+                    <ol class="vh-or-stx">
+                        @for (int i = 0; i < stepNames.Length; i++)
+                        {
+                            <li class="@(i < step ? "ok" : i == step ? "cu" : "")"><i>@(i < step ? "✓" : (i + 1).ToString())</i><span>@stepNames[i]</span></li>
+                        }
+                    </ol>
+                }
+                <p class="vh-or-i">@string.Join(", ", names)@(order.OrderItems.Count > 3 ? " +" + (order.OrderItems.Count - 3) + " kalem daha" : "")</p>
+                @{ var inv = order.Invoices.FirstOrDefault(); }
+                <p class="vh-or-i">Fatura: @(inv != null ? inv.InvoiceNumber + " · cari ekstrene işlendi" : order.InvoiceId != null ? "kesildi · cari ekstrene işlendi" : "teslimattan sonra kesilir ve cari ekstrene işlenir")</p>
+                <div class="vh-or-a">
+                    <button type="button" class="vh-or-b vh-or-det" aria-expanded="false">Detay</button>
+                    <button type="button" class="vh-or-b vh-or-pdf">PDF</button>
+                    @if (!canc)
+                    {
+                        <a asp-action="OrderDetail" asp-route-id="@order.OrderId" class="vh-or-b">Takip et</a>
+                    }
+                    <form asp-action="Reorder" method="post" class="d-inline m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@order.OrderId" />
+                        <button type="submit" class="vh-or-b pay">Tekrar sipariş ver</button>
+                    </form>
+                    @if (order.Status == "Pending")
+                    {
+                        <button type="button" class="vh-or-b del" onclick="openCancelOrderModal(@order.OrderId)">İptal et</button>
+                    }
+                </div>
+                <div class="vh-or-d" hidden>
+                    <div class="vh-ck-tw">
+                        <table class="vh-ck-table vh-or-tbl">
+                            <thead><tr><th>Ürün</th><th class="text-end">Adet</th><th class="text-end">Birim</th><th class="text-end">Tutar</th></tr></thead>
+                            <tbody>
+                            @foreach (var it in order.OrderItems)
+                            {
+                                <tr>
+                                    <td><b>@(it.Product?.ProductNumber ?? it.ProductKey)</b><small class="d-block" style="color:var(--v-mut)">@(it.Product?.ProductName) @(it.Product?.BrandName != null ? "· " + it.Product.BrandName : "")</small></td>
+                                    <td class="text-end">@it.Quantity</td>
+                                    <td class="text-end">@it.UnitPrice?.ToString("N2")</td>
+                                    <td class="text-end">@it.TotalPrice?.ToString("N2")</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vh-or-sum">
+                        <div><span>Ürün toplamı</span><b>@order.SubtotalAmount.ToString("N2")</b></div>
+                        @if ((order.TotalDiscount ?? 0) > 0) { <div><span>İndirim</span><b>−@order.TotalDiscount!.Value.ToString("N2")</b></div> }
+                        <div><span>KDV</span><b>@order.TaxAmount.ToString("N2")</b></div>
+                        <div class="g"><span>Genel toplam</span><b>@order.TotalAmount.ToString("N2") @order.Currency</b></div>
+                    </div>
+                    <dl class="vh-or-meta">
+                        <div><dt>Ödeme</dt><dd>@payTxt</dd></div>
+                        <div><dt>Kanal</dt><dd>@(order.SalesChannel ?? "Web")</dd></div>
+                        <div><dt>@(order.Status == "Delivered" ? "Teslim tarihi" : "Tahmini teslim")</dt><dd>@(canc ? "İptal edildi" : (order.Status == "Delivered" ? shipment?.ActualDeliveryDate : eta)?.ToString("dd.MM.yyyy") ?? "—")</dd></div>
+                        @if (!string.IsNullOrEmpty(shipment?.TrackingNumber)) { <div><dt>Kargo</dt><dd>@shipment!.ShippingCompany · @shipment.TrackingNumber</dd></div> }
+                        @if (!string.IsNullOrEmpty(order.Notes)) { <div><dt>Not</dt><dd>@order.Notes</dd></div> }
+                    </dl>
+                </div>
+            </article>
+        }
         </div>
-    }
+        <div class="text-center mt-2"><button type="button" class="vh-or-b" id="vh-or-more" hidden></button></div>
+    </div>
 </div>
 
 <!-- Müşteri Sipariş İptal Modalı -->
@@ -358,19 +216,59 @@
             var modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
             modal.show();
         }
+        (function () {
+            var list = document.getElementById('vh-or-list');
+            if (!list) return;
+            var cards = Array.prototype.slice.call(list.querySelectorAll('.vh-or-card'));
+            var st = { p: 0, so: 'd', n: 6 };
+            var more = document.getElementById('vh-or-more'), cnt = document.getElementById('vh-or-cnt');
+            function visible() {
+                var from = st.p ? Date.now() - st.p * 864e5 : 0;
+                var v = cards.filter(function (c) { return +c.dataset.ts >= from; });
+                v.sort(function (a, b) { return st.so === 'a' ? a.dataset.ts - b.dataset.ts : st.so === 'v' ? b.dataset.total - a.dataset.total : b.dataset.ts - a.dataset.ts; });
+                return v;
+            }
+            function render() {
+                var v = visible();
+                cards.forEach(function (c) { c.hidden = true; });
+                v.slice(0, st.n).forEach(function (c) { c.hidden = false; list.appendChild(c); });
+                if (cnt) cnt.textContent = v.length + ' sipariş';
+                if (more) { more.hidden = v.length <= st.n; more.textContent = 'Daha fazla göster (' + (v.length - st.n) + ')'; }
+            }
+            document.querySelectorAll('#vh-or-per button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    st.p = +b.dataset.p; st.n = 6;
+                    document.querySelectorAll('#vh-or-per button').forEach(function (x) { x.classList.toggle('on', x === b); });
+                    render();
+                });
+            });
+            var so = document.getElementById('vh-or-sort');
+            if (so) so.addEventListener('change', function () { st.so = so.value; st.n = 6; render(); });
+            if (more) more.addEventListener('click', function () { st.n += 6; render(); });
+            list.addEventListener('click', function (e) {
+                var b = e.target.closest('.vh-or-det'); if (!b) return;
+                var d = b.closest('.vh-or-card').querySelector('.vh-or-d');
+                d.hidden = !d.hidden; b.textContent = d.hidden ? 'Detay' : 'Detayı gizle'; b.setAttribute('aria-expanded', String(!d.hidden));
+            });
+            list.addEventListener('click', function (e) {
+                var b = e.target.closest('.vh-or-pdf'); if (!b) return;
+                var c = b.closest('.vh-or-card').cloneNode(true);
+                c.querySelectorAll('.vh-or-a, .vh-or-stx').forEach(function (x) { x.remove(); });
+                var d = c.querySelector('.vh-or-d'); if (d) d.hidden = false;
+                var w = window.open('', '_blank'); if (!w) return;
+                w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Sipariş ' + c.dataset.no + '</title><style>body{font:14px system-ui,sans-serif;margin:32px;color:#0B2545}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}.text-end{text-align:right}.vh-or-h{display:flex;justify-content:space-between}.vh-or-n{font-size:20px;font-weight:800;color:#0B2545;text-decoration:none}.vh-or-t b{display:block;font-size:18px}.vh-or-sum div{display:flex;justify-content:space-between;padding:3px 0}.vh-or-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.vh-or-meta dt{font-size:11px;color:#667}.vh-or-meta dd{margin:0 0 6px;font-weight:700}small{display:block;color:#667}</style></head><body><h2>Global Velo Parts · Sipariş özeti</h2>' + c.outerHTML + '<script>window.onload=function(){window.print()}<\/script></body></html>');
+                w.document.close();
+            });
+            var csv = document.getElementById('vh-or-csv');
+            if (csv) csv.addEventListener('click', function () {
+                var q = function (v) { v = String(v == null ? '' : v).replace(/"/g, '""'); return /[;"\n]/.test(v) ? '"' + v + '"' : v; };
+                var rows = [['Sipariş no', 'Tarih', 'Durum', 'Kalem', 'Adet', 'Tutar (KDV dahil)', 'Ödeme']];
+                visible().forEach(function (c) { rows.push([c.dataset.no, c.dataset.date, c.dataset.status, c.dataset.items, c.dataset.qty, (+c.dataset.total).toFixed(2).replace('.', ','), c.dataset.pay]); });
+                var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+                var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'siparislerim.csv';
+                document.body.appendChild(a); a.click(); a.remove();
+            });
+            render();
+        })();
     </script>
 }
-
-<style>
-    .hover-underline:hover {
-        text-decoration: underline !important;
-    }
-    .hover-primary:hover {
-        color: #0054A6 !important;
-        border-color: #0054A6 !important;
-    }
-    .order-table-row:hover {
-        background-color: #f8fafc;
-    }
-</style>
-

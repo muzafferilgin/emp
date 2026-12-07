@@ -16,7 +16,10 @@ $(document).ready(function () {
         var quantity = parseInt(qtyInput.val()) || 1;
         
         // Disable button temporarily to prevent double submission
-        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+        // (portal kart butonu .ad ikon gösterir; içeriği değiştirilmez)
+        var isCardBtn = submitBtn.hasClass('ad');
+        submitBtn.prop('disabled', true);
+        if (!isCardBtn) submitBtn.html('<i class="fas fa-spinner fa-spin"></i>');
 
         $.ajax({
             url: form.attr('action') || '/Cart/AddToCart',
@@ -26,20 +29,28 @@ $(document).ready(function () {
                 'X-Requested-With': 'XMLHttpRequest'
             },
             success: function (res) {
-                submitBtn.prop('disabled', false).html(originalBtnHtml);
+                submitBtn.prop('disabled', false);
+                if (!isCardBtn) submitBtn.html(originalBtnHtml);
 
                 if (res && res.success) {
                     // Update Header Cart Badge & Total
                     updateHeaderCart(res.cartItemCount, res.cartTotal);
 
-                    // Quick success animation on button
-                    submitBtn.addClass('btn-success').removeClass('btn-primary btn-accent');
-                    setTimeout(function () {
-                        submitBtn.removeClass('btn-success').addClass('btn-primary btn-accent');
-                    }, 1200);
+                    // Portal animasyonu: sepete uçan ürün + sepet zıplaması + alt toast
+                    if (window.veloCartFly) { window.veloCartFly(submitBtn[0]); }
 
-                    // SweetAlert2 Toast with direct "Sepete Git" action
-                    if (typeof Swal !== 'undefined') {
+                    if (window.veloToast) {
+                        window.veloToast(quantity + ' adet ' + (res.productNumber || 'ürün') + ' sepete eklendi');
+                    } else {
+                        // Quick success animation on button
+                        submitBtn.addClass('btn-success').removeClass('btn-primary btn-accent');
+                        setTimeout(function () {
+                            submitBtn.removeClass('btn-success').addClass('btn-primary btn-accent');
+                        }, 1200);
+                    }
+
+                    // SweetAlert2 Toast with direct "Sepete Git" action (portal toast yoksa)
+                    if (!window.veloToast && typeof Swal !== 'undefined') {
                         Swal.fire({
                             toast: true,
                             position: 'top-end',
@@ -73,7 +84,8 @@ $(document).ready(function () {
                 }
             },
             error: function (xhr) {
-                submitBtn.prop('disabled', false).html(originalBtnHtml);
+                submitBtn.prop('disabled', false);
+                if (!isCardBtn) submitBtn.html(originalBtnHtml);
 
                 if (xhr.status === 401) {
                     // Not logged in
