@@ -3,7 +3,7 @@
 }
 <div class="velo-wrap mt-3 mb-5 fvpg" id="vhFav">
     @Html.AntiForgeryToken()
-    <div class="velo-hero vh-or-hero">
+    <div class="velo-hero vh-fv-hero">
         <div>
             <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Favorilerim</span></div>
             <h1 class="mb-1">Favorilerim</h1>
@@ -88,29 +88,54 @@
         if (!x.d.k) return '<a class="ad" style="text-decoration:none;display:inline-grid;place-items:center" href="/Home/Search?query=' + encodeURIComponent(x.c) + '">Ürünü ara</a>';
         return '<form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0" style="display:contents"><input type="hidden" name="__RequestVerificationToken" value="' + xe(tok) + '"><input type="hidden" name="productKey" value="' + xe(x.d.k) + '"><input type="hidden" name="quantity" class="form-qty-val" value="1"><button type="submit" class="ad" aria-label="Sepete ekle"' + (inStock(x) ? '' : ' disabled title="Stokta yok"') + '>Sepete ekle</button></form>';
     }
-    function cardX(x) {
+    function tpl(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+    function fixForms(el, x) {
+        var tok = (root.querySelector('input[name="__RequestVerificationToken"]') || {}).value || '';
+        el.querySelectorAll('input[name="__RequestVerificationToken"]').forEach(function (i) { i.value = tok; });
+        el.querySelectorAll('[data-code]').forEach(function (n) { n.removeAttribute('data-code'); });
+        el.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    }
+    function extraBlock(x) {
+        return '<div class="fvx"><div class="fvx1">' + selB(x) + '<div class="fvd">' + IC.cal + '<span>Eklendi: <b>' + fd(x.t) + '</b> · ' + ago(x.t) + '</span></div></div>' + dropB(x) +
+            '<label class="fvlb"><span>Liste</span><select class="fvsl" data-fvsl="' + xe(x.c) + '" aria-label="Liste">' + listOpts(x.ls) + '</select></label>' + noteB(x) +
+            '<button type="button" class="fvrm" data-fvr="' + xe(x.c) + '">' + IC.x + 'Favoriden çıkar</button></div>';
+    }
+    function simpleCard(x) {
         var d = x.d, href = d.h || ('/Home/Search?query=' + encodeURIComponent(x.c));
         var img = d.i ? '<img src="' + xe(d.i) + '" alt="" style="max-height:80px;max-width:80%;object-fit:contain" onerror="this.style.display=\'none\'">' : '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + IC.part + '</svg>';
-        return '<li class="hmc"><div class="hmi" style="--h:215">' + img +
-            '<button type="button" class="fv on" data-fvr="' + xe(x.c) + '" aria-label="Favoriden çıkar" title="Favoriden çıkar"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button>' +
-            '<span class="hmbr">' + xe(d.b || 'LOKAL') + '</span></div><div class="hmb">' +
-            '<div class="hmcd"><div class="hmpn"><a href="/Home/Search?query=' + encodeURIComponent(x.c) + '"><b>' + xe(x.c) + '</b></a></div></div>' +
-            '<a class="nm hmnm" href="' + xe(href) + '" title="' + xe(d.n) + '">' + xe(d.n) + '</a>' +
+        return '<li class="hmc"><div class="hmi" style="--h:215">' + img + '<button type="button" class="fv on"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button><span class="hmbr">' + xe(d.b || 'LOKAL') + '</span></div><div class="hmb">' +
+            '<div class="hmcd"><div class="hmpn"><a href="/Home/Search?query=' + encodeURIComponent(x.c) + '"><b>' + xe(x.c) + '</b></a></div></div><a class="nm hmnm" href="' + xe(href) + '">' + xe(d.n) + '</a>' +
             '<div class="hmpr"><div class="hmx hmh"><span>KDV hariç</span><b>' + (d.p ? fmt(d.p, d.c) : '—') + '</b></div><div class="hmx hmd2"><span>KDV dahil</span><b>' + (d.p ? fmt(d.p * 1.2, d.c) : '—') + '</b></div></div>' +
-            '<div class="ac hmac d-flex">' + cartForm(x) + '<a href="' + xe(href) + '" class="hmd nm" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>' +
-            '<div class="fvx"><div class="fvx1">' + selB(x) + '<div class="fvd">' + IC.cal + '<span>Eklendi: <b>' + fd(x.t) + '</b> · ' + ago(x.t) + '</span></div></div>' + dropB(x) +
-            '<label class="fvlb"><span>Liste</span><select class="fvsl" data-fvsl="' + xe(x.c) + '" aria-label="Liste">' + listOpts(x.ls) + '</select></label>' + noteB(x) +
-            '<button type="button" class="fvrm" data-fvr="' + xe(x.c) + '">' + IC.x + 'Favoriden çıkar</button></div></div></li>';
+            '<div class="ac hmac d-flex">' + cartForm(x) + '</div></div></li>';
+    }
+    function cardX(x) {
+        var el = tpl(x.d.html || simpleCard(x));
+        if (!el) return '';
+        fixForms(el, x);
+        var fv = el.querySelector('.fv');
+        if (fv) { fv.classList.add('on'); fv.setAttribute('data-fvr', x.c); fv.setAttribute('aria-label', 'Favoriden çıkar'); fv.setAttribute('title', 'Favoriden çıkar'); fv.setAttribute('aria-pressed', 'true'); }
+        var hb = el.querySelector('.hmb') || el;
+        hb.insertAdjacentHTML('beforeend', extraBlock(x));
+        el.classList.add('vh-fv-card');
+        return el.outerHTML;
     }
     function rowX(x) {
-        var d = x.d, href = d.h || ('/Home/Search?query=' + encodeURIComponent(x.c));
-        return '<tr><td class="fvtd">' + selB(x, false) + '</td><td><a class="font-monospace fw-bold" href="/Home/Search?query=' + encodeURIComponent(x.c) + '">' + xe(x.c) + '</a></td><td><a href="' + xe(href) + '">' + xe(d.n) + '</a></td><td>' + xe(d.b) + '</td>' +
-            '<td class="fvtd text-end">' + (d.p ? fmt(d.p, d.c) : '—') + '</td><td class="fvtd">' + (inStock(x) ? '<span class="velo-stock-ok">Stokta</span>' : '<span class="velo-stock-no">Yok</span>') + '</td>' +
-            '<td class="fvtd">' + fd(x.t) + '<div style="color:var(--v-mut);font-size:12px">' + ago(x.t) + '</div></td>' +
-            '<td class="fvtd">' + (x.dr ? dropB(x) : '<span style="color:var(--v-mut)">Değişim yok</span>') + '</td>' +
-            '<td class="fvtd fvtl"><select class="fvsl" data-fvsl="' + xe(x.c) + '" aria-label="Liste">' + listOpts(x.ls) + '</select>' + noteB(x) + '</td>' +
-            '<td class="fvtd"><span class="vh-fv-rowac">' + cartForm(x) + '</span></td>' +
-            '<td><button type="button" class="fvrm" data-fvr="' + xe(x.c) + '">' + IC.x + 'Çıkar</button></td></tr>';
+        var d = x.d, tr = d.row ? tpl('<table><tbody>' + d.row + '</tbody></table>') : null;
+        tr = tr && tr.querySelector ? tr.querySelector('tr') || tr : null;
+        var selTd = '<td class="fvtd ps-3">' + selB(x, false) + '</td>';
+        var tail = '<td class="fvtd">' + fd(x.t) + '<div style="color:var(--v-mut);font-size:12px">' + ago(x.t) + '</div></td><td class="fvtd">' + (x.dr ? dropB(x) : '<span style="color:var(--v-mut)">Değişim yok</span>') + '</td>' +
+            '<td class="fvtd fvtl"><select class="fvsl" data-fvsl="' + xe(x.c) + '" aria-label="Liste">' + listOpts(x.ls) + '</select>' + noteB(x) + '<button type="button" class="fvrm" data-fvr="' + xe(x.c) + '" style="margin-top:6px;width:100%">' + IC.x + 'Çıkar</button></td>';
+        if (!tr) {
+            var href = d.h || ('/Home/Search?query=' + encodeURIComponent(x.c));
+            return '<tr>' + selTd + '<td></td><td>' + xe(d.b) + '</td><td><b class="font-monospace">' + xe(x.c) + '</b></td><td><a href="' + xe(href) + '">' + xe(d.n) + '</a></td><td></td><td></td><td></td><td class="text-end">—</td><td class="text-end fw-bold">' + (d.p ? fmt(d.p, d.c) : '—') + '</td><td class="text-end">' + (d.p ? fmt(d.p * 1.2, d.c) : '—') + '</td><td class="text-end pe-3"><span class="vh-fv-rowac">' + cartForm(x) + '</span></td>' + tail + '</tr>';
+        }
+        fixForms(tr, x);
+        var fb = tr.querySelector('.vh-tbl-fav');
+        if (fb) { fb.removeAttribute('onclick'); fb.classList.add('liked'); fb.setAttribute('data-fvr', x.c); fb.setAttribute('title', 'Favoriden çıkar'); }
+        tr.removeAttribute('data-fvrow');
+        tr.insertAdjacentHTML('afterbegin', selTd);
+        tr.insertAdjacentHTML('beforeend', tail);
+        return tr.outerHTML;
     }
     function view() {
         var all = items(), q = norm(ST.q);
@@ -156,7 +181,7 @@
         gid('fvw').innerHTML = '<button type="button" data-fvv="c" class="' + (ST.vw == 'c' ? 'on' : '') + '">Kart</button><button type="button" data-fvv="t" class="' + (ST.vw == 't' ? 'on' : '') + '">Liste</button>';
         gid('fvl').innerHTML = !all.length ? '<div class="fvem"><b>Henüz favori ürünün yok</b>Ürün kartlarındaki kalp simgesine dokunarak parçaları buraya ekleyebilirsin.<br><a class="vh-fv-go" href="/">Ürünlere göz at</a></div>' :
             !fl.length ? '<div class="fvem"><b>Bu filtreye uyan ürün yok</b>Aramayı, listeyi veya filtreyi değiştirmeyi dene.</div>' :
-            ST.vw == 't' ? '<div class="vh-ek-tablewrap"><table class="vh-ek-table"><thead><tr><th></th><th>Parça no</th><th>Ürün</th><th>Marka</th><th class="text-end">KDV hariç</th><th>Stok</th><th>Eklenme</th><th>Fiyat değişimi</th><th>Liste ve not</th><th></th><th></th></tr></thead><tbody>' + fl.map(rowX).join('') + '</tbody></table></div>' :
+            ST.vw == 't' ? '<div class="vh-fv-tw"><table class="vh-b2b-table"><thead><tr><th class="ps-3"></th><th>Görsel</th><th>Marka</th><th>Ürün kodu</th><th>Ürün açıklaması</th><th class="text-center">Birim</th><th>Depo</th><th class="text-center">Para birimi</th><th class="text-end">Liste fiyatı</th><th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500">KDV hariç</div></th><th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500">KDV dahil</div></th><th class="text-end">Sepet</th><th>Eklenme tarihi</th><th>Fiyat değişimi</th><th>Liste ve not</th></tr></thead><tbody>' + fl.map(rowX).join('') + '</tbody></table></div>' :
             '<ul class="vh-prod-grid vh-search-grid list-unstyled p-0 m-0">' + fl.map(cardX).join('') + '</ul>';
     }
 
@@ -258,6 +283,22 @@
         if (e.target.id == 'fvnli' && e.key == 'Escape') { ST.nl = false; rend(); }
         if (e.target.id == 'fvnt' && e.key == 'Escape') { ST.ed = ''; rend(); }
         if (e.target.id == 'fvnt' && e.key == 'Enter') { var b = root.querySelector('[data-fvns]'); if (b) b.click(); }
+    });
+    function qtyOf(el) { return el.closest('.hmac, .vh-tbl-cartbox'); }
+    function setQty(box, v) {
+        v = Math.max(1, parseInt(v) || 1);
+        var i = box.querySelector('.qty-input'), h = box.querySelector('.form-qty-val');
+        if (i) i.value = v; if (h) h.value = v;
+    }
+    root.addEventListener('click', function (e) {
+        var inc = e.target.closest('.inc-qty'), dec = e.target.closest('.dec-qty');
+        if (!inc && !dec) return;
+        var box = qtyOf(e.target); if (!box) return;
+        var i = box.querySelector('.qty-input');
+        setQty(box, (parseInt(i && i.value) || 1) + (inc ? 1 : -1));
+    });
+    root.addEventListener('input', function (e) {
+        if (e.target.matches && e.target.matches('.qty-input')) { var box = qtyOf(e.target); var h = box && box.querySelector('.form-qty-val'); if (h) h.value = Math.max(1, parseInt(e.target.value) || 1); }
     });
     rend();
 })();

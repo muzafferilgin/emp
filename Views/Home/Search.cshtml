@@ -422,7 +422,7 @@
                                         var currCode = (item.Price.Currency ?? "TRY").ToUpperInvariant();
                                         var currSymbol = currCode == "EUR" ? "€" : (currCode == "USD" ? "$" : "₺");
 
-                                        <tr>
+                                        <tr data-fvrow="@item.ProductNumber">
                                             <td class="ps-3">
                                                 <div class="vh-tbl-imgbox tint-blue">
                                                     @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "/images/no-image.png")

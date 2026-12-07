@@ -202,7 +202,17 @@
     function save(a) { try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) { } }
     function paint() {
         var f = get(), n = document.getElementById('veloFavN');
-        if (n) { n.textContent = f.length; n.style.display = f.length ? '' : 'none'; }
+        if (n) {
+            var was = n.textContent;
+            n.textContent = f.length; n.style.display = f.length ? '' : 'none';
+            if (was !== String(f.length) && n.dataset.init) { n.classList.remove('fvbump'); void n.offsetWidth; n.classList.add('fvbump'); }
+            n.dataset.init = '1';
+        }
+        var fbn = document.getElementById('veloFavBtn');
+        if (fbn) {
+            var D = getD(), drop = f.some(function (c) { var d = D[c]; return d && d.p0 > 0 && d.p > 0 && d.p < d.p0 - 0.005; });
+            fbn.classList.toggle('fvalert', drop);
+        }
         document.querySelectorAll('.vh-pcard-fav[data-code], .hmc .fv[data-code]').forEach(function (b) { var on = f.indexOf(b.getAttribute('data-code')) > -1; b.classList.toggle('liked', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     var DK = 'velo_fav_data';
@@ -229,7 +239,9 @@
             h: nm ? nm.getAttribute('href') || '' : '',
             p: num(pt), c: pm ? pm[0].trim() : '',
             s: ad ? !ad.disabled : !!q('.hmdp .ok,.hmdp .wn'),
-            i: im ? im.getAttribute('src') : ''
+            i: im ? im.getAttribute('src') : '',
+            html: card.outerHTML,
+            row: (function () { try { var r = document.querySelector('tr[data-fvrow="' + (window.CSS && CSS.escape ? CSS.escape(code) : code) + '"]'); return r ? r.outerHTML : ''; } catch (e) { return ''; } })()
         };
     }
     function remember(code, card) {
@@ -255,6 +267,9 @@
             if (i > -1) { a.splice(i, 1); var m = getD(); delete m[c]; saveD(m); }
             else { a.push(c); remember(c, card); }
             save(a); paint();
+            document.querySelectorAll('.hmc .fv[data-code]').forEach(function (b) {
+                if (b.getAttribute('data-code') === c && i === -1) { b.classList.remove('fvpop'); void b.offsetWidth; b.classList.add('fvpop'); }
+            });
             if (window.veloToast) window.veloToast(i > -1 ? c + ' favorilerden çıkarıldı' : c + ' favorilere eklendi');
         },
         data: getD, saveData: saveD, list: get, saveList: save,

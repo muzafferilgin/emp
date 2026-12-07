@@ -2809,3 +2809,24 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .hmc .fvna{border:1px dashed var(--v-ln);background:transparent;color:var(--v-mut);border-radius:8px;padding:6px 9px}
 .hmc .fvna:hover{border-color:var(--v-gr);color:var(--v-gr)}
 .hmc .fvnt button{border:0;background:transparent;color:#8a6d00}
+
+/* Faz 27: Favoriler — orijinal kart/tablo, hero, animasyonlar */
+.vh-fv-hero{padding:16px 24px 18px!important}
+.vh-fv-hero h1{font-size:26px!important;margin-top:4px!important}
+.vh-fv-tw{overflow-x:auto;border:1px solid var(--v-ln);border-radius:14px;background:var(--v-sf)}
+.vh-fv-tw .vh-b2b-table{min-width:1500px;margin:0}
+.vh-fv-tw td.fvtl{min-width:190px;white-space:normal}
+.vh-fv-tw td.fvtl .fvsl{width:100%;margin-bottom:6px}
+.vh-fv-card .hmb{display:flex;flex-direction:column}
+.fv.fvpop svg{animation:fvpop .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fvpop{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.velo-badge.fvbump{animation:fvbmp .4s ease-out}
+@keyframes fvbmp{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes fvnb{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes fvic{0%,100%{box-shadow:0 0 0 0 rgba(18,128,88,0)}50%{box-shadow:0 0 0 7px rgba(18,128,88,.3)}}
+#veloFavBtn.fvalert{position:relative}
+#veloFavBtn.fvalert i{animation:fvic 1s ease-in-out infinite;color:var(--v-gr)}
+#veloFavBtn.fvalert .velo-badge{animation:fvnb 1s ease-in-out infinite;background:var(--v-gr)}
+#veloFavBtn.fvalert:after{content:"↓";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--v-gr);color:#fff;font:800 13px/20px system-ui;text-align:center;pointer-events:none;z-index:5;box-shadow:0 0 0 2px var(--v-sf);animation:fvnb 1s ease-in-out infinite}
+.vh-fv-card{animation:fvin .35s both}
+@media(prefers-reduced-motion:reduce){.fv.fvpop svg,.velo-badge.fvbump,#veloFavBtn.fvalert i,#veloFavBtn.fvalert .velo-badge,#veloFavBtn.fvalert:after,.vh-fv-card{animation:none}}
