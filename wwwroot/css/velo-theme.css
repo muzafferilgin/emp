@@ -3868,3 +3868,7 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 #vsp .uabt.on{background:rgba(141,198,63,.22);border-color:#8DC63F}
 #vsp .uabt svg{opacity:.85}
 @media(max-width:700px){#vsp .vsp-sel{max-width:46vw}}
+
+/* Faz 44: Kart/Tablo görünümleri birbirini kesin gizlesin (Bootstrap yüklenmese de) */
+.d-none{display:none!important}
+#product-list-container.d-none,#product-table-container.d-none{display:none!important}
