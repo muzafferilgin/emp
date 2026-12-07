@@ -40,6 +40,10 @@ public class PortalController : Controller
         public int EndedCount { get; set; }
     }
 
+    /// <summary>Favorilerim sayfası: veriler tarayıcıda (localStorage) tutulur, sayfa istemci tarafında çizilir.</summary>
+    [HttpGet]
+    public IActionResult Favoriler() => View();
+
     [HttpGet]
     public async Task<IActionResult> Kampanyalar()
     {
