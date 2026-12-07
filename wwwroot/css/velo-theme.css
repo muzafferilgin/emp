@@ -2830,3 +2830,7 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 #veloFavBtn.fvalert:after{content:"↓";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--v-gr);color:#fff;font:800 13px/20px system-ui;text-align:center;pointer-events:none;z-index:5;box-shadow:0 0 0 2px var(--v-sf);animation:fvnb 1s ease-in-out infinite}
 .vh-fv-card{animation:fvin .35s both}
 @media(prefers-reduced-motion:reduce){.fv.fvpop svg,.velo-badge.fvbump,#veloFavBtn.fvalert i,#veloFavBtn.fvalert .velo-badge,#veloFavBtn.fvalert:after,.vh-fv-card{animation:none}}
+
+/* Faz 28: Sizin için — orijinal gibi 5 sütun */
+@media (min-width: 1200px) { #vhForYouContainer.vh-prod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1100px) and (max-width: 1199.98px) { #vhForYouContainer.vh-prod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
