@@ -203,7 +203,7 @@
     function paint() {
         var f = get(), n = document.getElementById('veloFavN');
         if (n) { n.textContent = f.length; n.style.display = f.length ? '' : 'none'; }
-        document.querySelectorAll('.vh-pcard-fav[data-code]').forEach(function (b) { b.classList.toggle('liked', f.indexOf(b.getAttribute('data-code')) > -1); });
+        document.querySelectorAll('.vh-pcard-fav[data-code], .hmc .fv[data-code]').forEach(function (b) { var on = f.indexOf(b.getAttribute('data-code')) > -1; b.classList.toggle('liked', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     window.veloFav = {
         has: function (c) { return get().indexOf(c) > -1; },
@@ -211,7 +211,7 @@
         paint: paint
     };
     document.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('.vh-pcard-fav[data-code]');
+        var b = e.target.closest && e.target.closest('.vh-pcard-fav[data-code], .hmc .fv[data-code]');
         if (b) { e.preventDefault(); e.stopPropagation(); veloFav.toggle(b.getAttribute('data-code')); }
     }, true);
     document.addEventListener('DOMContentLoaded', function () {

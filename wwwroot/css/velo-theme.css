@@ -2391,3 +2391,193 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vh-brands-row:hover .vh-brt, .vh-brands-row:focus-within .vh-brt { animation-play-state: paused; }
 @keyframes vhbrmq { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .vh-brt { animation: none; } .vh-brands-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } }
+
+/* Faz 23: Ürün kartı - orijinal portal kartı (hmc) birebir */
+.hmc button{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer}
+.hmc a{text-decoration:none;color:inherit}
+.hmc{--sf-x:1}
+.hmc .ac{display: flex; gap: 8px; margin-top: 6px;}
+.hmc .q{display: inline-flex; border: 1px solid var(--v-ln); border-radius: 8px; overflow: hidden;}
+.hmc .q button{width: 30px; height: 38px; background: var(--v-bg); font-weight: 700;}
+.hmc .q span{width: 36px; text-align: center; line-height: 38px; font-weight: 600;}
+.hmc .ad{flex: 1 1 0%; background: var(--v-nv); color: rgb(255, 255, 255); border-radius: 8px; font-weight: 700;}
+.hmc .ad:hover{background: var(--v-gr);}
+.hmc .nm{background: none; font-weight: 700; text-align: left; color: var(--v-ink); padding: 0px;}
+.hmc .nm:hover{color: var(--v-gr); text-decoration: underline;}
+.hmc .fv{display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--v-mut); vertical-align: middle;}
+.hmc .fv:hover{background: var(--v-bg); color: var(--v-rd);}
+.hmc .fv svg{width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linejoin: round;}
+.hmc .ukg{position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; background: var(--v-nv); color: rgb(255, 255, 255);}
+.hmc .ukg.y{background: var(--v-gr);}
+.hmc .ukcp{width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; color: var(--v-mut); cursor: pointer; background: none;}
+.hmc .ukcp:hover{background: var(--v-bg); color: var(--v-gr);}
+.hmc .ukcp svg{width: 15px; height: 15px; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+.hmc{position: relative; display: flex; flex-direction: column; background: var(--v-sf,#fff); border: 1px solid var(--v-ln,#E1E7EF); border-radius: 14px; overflow: hidden; transition: box-shadow 0.2s, transform 0.2s;}
+.hmc:hover{box-shadow: rgba(11, 37, 69, 0.35) 0px 10px 26px -14px; transform: translateY(-2px);}
+.hmc .hmi{position: relative; height: 132px; background: linear-gradient(160deg,hsl(var(--h,210) 70% 96%),hsl(var(--h,210) 60% 90%)); display: grid; place-items: center;}
+.hmc .hmic{width: 58px; height: 58px; fill: none; stroke: hsl(var(--h,210) 45% 38%); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;}
+.hmc .hmi .fv{position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; background: rgb(255, 255, 255); border: 1px solid var(--v-ln,#DDE3EC); display: grid; place-items: center; cursor: pointer;}
+.hmc .hmi .fv svg{width: 18px; height: 18px; fill: none; stroke: rgb(51, 51, 68); stroke-width: 1.8;}
+.hmc .hmtg{position: absolute; top: 10px; left: 10px;}
+.hmc .hmbr{position: absolute; left: 0px; bottom: 0px; background: rgb(233, 237, 243); color: rgb(27, 36, 48); font-weight: 600; font-size: 13px; letter-spacing: 0.01em; padding: 5px 12px; border-radius: 0px 12px 0px 0px; text-transform: uppercase;}
+.hmc .hmb{display: flex; flex-direction: column; gap: 6px; padding: 12px;}
+.hmc .hmcd{display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px;}
+.hmc .hmpn{display: flex; align-items: center; gap: 4px; min-width: 0px;}
+.hmc .hmpn b{font-size: 13.5px; font-weight: 700; color: var(--v-ink,#0B2545); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.hmc .hmlg{height: 22px; max-width: 64px; object-fit: contain; flex: 0 0 auto;}
+.hmc .hmnm{color-scheme: unset; forced-color-adjust: unset; math-depth: unset; position: unset; position-anchor: unset; text-size-adjust: unset; appearance: unset; font-family: unset; font-feature-settings: unset; font-kerning: unset; font-language-override: unset; font-optical-sizing: unset; font-palette: unset; font-size-adjust: unset; font-stretch: unset; font-style: unset; font-synthesis: unset; font-variant: unset; font-variation-settings: unset; font-weight: unset; position-area: unset; text-orientation: unset; text-rendering: unset; text-spacing-trim: unset; -webkit-font-smoothing: unset; -webkit-locale: unset; -webkit-text-orientation: unset; -webkit-writing-mode: unset; writing-mode: unset; zoom: unset; accent-color: unset; place-content: unset; place-items: unset; place-self: unset; alignment-baseline: unset; anchor-name: unset; anchor-scope: unset; animation-composition: unset; animation: unset; animation-trigger: unset; app-region: unset; aspect-ratio: unset; backdrop-filter: unset; backface-visibility: unset; background: unset; background-blend-mode: unset; baseline-shift: unset; baseline-source: unset; block-size: unset; border-block: unset; border: unset; border-radius: unset; border-collapse: unset; border-end-end-radius: unset; border-end-start-radius: unset; border-inline: unset; border-shape: unset; border-start-end-radius: unset; border-start-start-radius: unset; inset: unset; box-decoration-break: unset; box-shadow: unset; box-sizing: unset; break-after: unset; break-before: unset; break-inside: unset; buffered-rendering: unset; caption-side: unset; caret-animation: unset; caret-color: unset; caret-shape: unset; clear: unset; clip: unset; clip-path: unset; clip-rule: unset; color-interpolation: unset; color-interpolation-filters: unset; color-rendering: unset; columns: unset; column-fill: unset; gap: unset; rule-break: unset; rule: unset; rule-inset: unset; rule-visibility-items: unset; column-span: unset; contain: unset; contain-intrinsic-block-size: unset; contain-intrinsic-size: unset; contain-intrinsic-inline-size: unset; container: unset; content: unset; content-visibility: unset; corner-shape: unset; corner-block-end-shape: unset; corner-block-start-shape: unset; counter-increment: unset; counter-reset: unset; counter-set: unset; cx: unset; cy: unset; d: unset; dominant-baseline: unset; dynamic-range-limit: unset; empty-cells: unset; field-sizing: unset; fill: unset; fill-opacity: unset; fill-rule: unset; filter: unset; flex: unset; flex-flow: unset; flex-line-count: unset; float: unset; flood-color: unset; flood-opacity: unset; frame-sizing: unset; grid: unset; grid-area: unset; height: unset; hyphenate-character: unset; hyphenate-limit-chars: unset; hyphens: unset; image-orientation: unset; image-rendering: unset; initial-letter: unset; inline-size: unset; inset-block: unset; inset-inline: unset; interactivity: unset; interest-delay: unset; interpolate-size: unset; isolation: unset; letter-spacing: unset; lighting-color: unset; line-break: unset; list-style: unset; margin-block: unset; margin: unset; margin-inline: unset; margin-trim: unset; marker: unset; mask: unset; mask-type: unset; math-shift: unset; math-style: unset; max-block-size: unset; max-height: unset; max-inline-size: unset; max-width: unset; min-block-size: unset; min-inline-size: unset; min-width: unset; mix-blend-mode: unset; object-fit: unset; object-position: unset; object-view-box: unset; offset: unset; opacity: unset; order: unset; orphans: unset; outline: unset; outline-offset: unset; overflow-anchor: unset; overflow-block: unset; overflow-clip-margin: unset; overflow-inline: unset; overflow-wrap: unset; overlay: unset; overscroll-behavior-block: unset; overscroll-behavior-inline: unset; overscroll-behavior: unset; padding-block: unset; padding: unset; padding-inline: unset; page: unset; page-margin-safety: unset; page-orientation: unset; paint-order: unset; perspective: unset; perspective-origin: unset; pointer-events: unset; position-try: unset; position-visibility: unset; print-color-adjust: unset; quotes: unset; r: unset; reading-flow: unset; reading-order: unset; resize: unset; rotate: unset; ruby-align: unset; ruby-overhang: unset; ruby-position: unset; rule-overlap: unset; rx: unset; ry: unset; scale: unset; scroll-axis-lock: unset; scroll-behavior: unset; scroll-initial-target: unset; scroll-margin-block: unset; scroll-margin: unset; scroll-margin-inline: unset; scroll-marker-group: unset; scroll-padding-block: unset; scroll-padding: unset; scroll-padding-inline: unset; scroll-snap-align: unset; scroll-snap-stop: unset; scroll-snap-type: unset; scroll-target-group: unset; scroll-timeline: unset; scrollbar-color: unset; scrollbar-gutter: unset; scrollbar-width: unset; shape-image-threshold: unset; shape-margin: unset; shape-outside: unset; shape-rendering: unset; size: unset; speak: unset; stop-color: unset; stop-opacity: unset; stroke: unset; stroke-dasharray: unset; stroke-dashoffset: unset; stroke-linecap: unset; stroke-linejoin: unset; stroke-miterlimit: unset; stroke-opacity: unset; stroke-width: unset; tab-size: unset; table-layout: unset; text-align: unset; text-align-last: unset; text-anchor: unset; text-autospace: unset; text-box: unset; text-combine-upright: unset; text-decoration: unset; text-decoration-inset: unset; text-decoration-skip-ink: unset; text-emphasis: unset; text-emphasis-position: unset; text-fit: unset; text-indent: unset; text-justify: unset; text-overflow: unset; text-shadow: unset; text-underline-offset: unset; text-underline-position: unset; text-wrap: unset; timeline-scope: unset; timeline-trigger: unset; touch-action: unset; transform: unset; transform-box: unset; transform-origin: unset; transform-style: unset; transition: unset; translate: unset; trigger-scope: unset; user-select: unset; vector-effect: unset; vertical-align: unset; view-timeline: unset; view-transition-class: unset; view-transition-group: unset; view-transition-name: unset; view-transition-scope: unset; visibility: unset; border-spacing: unset; -webkit-box-align: unset; -webkit-box-decoration-break: unset; -webkit-box-direction: unset; -webkit-box-flex: unset; -webkit-box-ordinal-group: unset; -webkit-box-pack: unset; -webkit-box-reflect: unset; -webkit-line-break: unset; -webkit-mask-box-image: unset; -webkit-rtl-ordering: unset; -webkit-ruby-position: unset; -webkit-tap-highlight-color: unset; -webkit-text-combine: unset; -webkit-text-decorations-in-effect: unset; -webkit-text-fill-color: unset; -webkit-text-security: unset; -webkit-text-stroke: unset; -webkit-user-drag: unset; white-space-collapse: unset; widows: unset; width: unset; will-change: unset; window-drag: unset; word-break: unset; word-spacing: unset; x: unset; y: unset; z-index: unset; cursor: pointer; font-size: 13px; line-height: 1.35; color: rgb(42, 52, 66); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 35px; text-transform: uppercase;}
+.hmc .hmnm:hover{color: var(--v-gr,#128058);}
+.hmc .hmvh{font-size: 12px; color: var(--v-mut,#6b7686); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.hmc .hmdp{display: flex; gap: 6px; flex-wrap: wrap;}
+.hmc .hmdp span{display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: rgb(74, 85, 102); background: var(--v-bg,#F1F4F8); border-radius: 99px; padding: 2px 8px 2px 6px;}
+.hmc .hmdp i{width: 7px; height: 7px; border-radius: 50%; background: rgb(30, 158, 106);}
+.hmc .hmdp .wn i{background: rgb(230, 161, 0);}
+.hmc .hmpr{margin-top: 2px; border-top: 1px dashed var(--v-ln,#DDE3EC); padding-top: 8px;}
+.hmc .hmch{border: 1px solid rgb(214, 41, 62); color: rgb(214, 41, 62); border-radius: 99px; font-size: 12px; font-weight: 700; padding: 0px 8px;}
+.hmc .hmac{align-items: stretch; margin-top: 4px; display: flex !important; gap: 6px !important;}
+.hmc .hmac .q{display: flex; align-items: stretch; border: 1px solid var(--v-ln,#DDE3EC); border-radius: 8px; overflow: hidden; flex: 0 0 auto;}
+.hmc .hmac .q button{width: 26px; border: 0px; background: rgb(75, 90, 107); color: rgb(255, 255, 255); font-size: 16px; cursor: pointer;}
+.hmc .hmac .q span{min-width: 28px; display: grid; place-items: center; font-weight: 600; font-size: 14px; background: rgb(255, 255, 255);}
+.hmc .hmac .ad{flex: 1 1 0%; min-width: 0px; border: 0px; border-radius: 8px; background: rgb(141, 198, 63); color: rgb(11, 37, 69); font-size: 0px; font-weight: 800; cursor: pointer; display: grid; place-items: center; height: 36px;}
+.hmc .hmac .ad:not(.nf){background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2545' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.4'/%3E%3Ccircle cx='18' cy='20' r='1.4'/%3E%3Cpath d='M3 4h2l2.4 11h11l2-8H6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center center; background-size: 22px auto;}
+.hmc .hmac .ad:hover{filter: brightness(1.05);}
+.hmc .hmd{flex: 0 0 34px; border: 0px; border-radius: 8px; background: rgb(68, 82, 224); cursor: pointer; display: grid; place-items: center;}
+.hmc .hmd svg{width: 18px; height: 18px; fill: none; stroke: rgb(255, 255, 255); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;}
+.hmc .hmdp{background: var(--v-bg,#F1F4F8); border-radius: 10px; padding: 7px 10px; display: block !important;}
+.hmc .hmdp small{display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(107, 118, 134); margin-bottom: 3px;}
+.hmc .hmdp div{display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.7;}
+.hmc .hmdp div span{flex: 1 1 0%; color: rgb(42, 52, 66); background: none; padding: 0px;}
+.hmc .hmdp div b{font-variant-numeric: tabular-nums; color: rgb(11, 37, 69); font-size: 13px;}
+.hmc .hmdp div.wn b{color: rgb(183, 121, 0);}
+.hmc .hmdp div.ok b{color: rgb(15, 122, 82);}
+.hmc .hmdp div i{width: 7px; height: 7px; border-radius: 50%; background: rgb(30, 158, 106);}
+.hmc .hmdp div.wn i{background: rgb(230, 161, 0);}
+.hmc .hmac{align-items: stretch; gap: 8px !important;}
+.hmc .hmac .q{background: rgb(255, 255, 255); overflow: hidden; box-shadow: rgba(255, 255, 255, 0.8) 0px 1px 0px inset; border: 1px solid rgb(215, 222, 232) !important; border-radius: 11px !important;}
+.hmc .hmac .q button{font-weight: 600; transition: background 0.15s, color 0.15s; width: 28px !important; background: transparent !important; color: rgb(11, 37, 69) !important; font-size: 17px !important;}
+.hmc .hmac .q button:hover{background: rgb(234, 244, 239) !important; color: rgb(18, 128, 88) !important;}
+.hmc .hmac .q span{color: rgb(11, 37, 69); min-width: 26px !important; background: transparent !important; font-weight: 700 !important;}
+.hmc .hmac .ad:not(.nf){box-shadow: rgba(15, 122, 82, 0.9) 0px 6px 14px -8px; transition: transform 0.15s, box-shadow 0.15s, filter 0.15s; background-color: rgb(18, 128, 88) !important; background-image: linear-gradient(rgb(22, 154, 99), rgb(15, 122, 82)) !important; color: rgb(255, 255, 255) !important; border-radius: 11px !important; height: 40px !important;}
+.hmc .hmac .ad:not(.nf){background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.4'/%3E%3Ccircle cx='18' cy='20' r='1.4'/%3E%3Cpath d='M3 4h2l2.4 11h11l2-8H6'/%3E%3C/svg%3E"), linear-gradient(rgb(22, 154, 99), rgb(15, 122, 82)) !important; background-repeat: no-repeat, no-repeat !important; background-position: center center, center center !important; background-size: 21px auto, 100% 100% !important;}
+.hmc .hmac .ad:not(.nf):hover{transform: translateY(-1px); box-shadow: rgba(15, 122, 82, 0.9) 0px 10px 18px -8px; filter: none;}
+.hmc .hmac .ad:not(.nf):active{transform: none;}
+.hmc .hmd{transition: border-color 0.15s, background 0.15s; flex: 0 0 40px !important; border-radius: 11px !important; background: rgb(255, 255, 255) !important; border: 1px solid rgb(215, 222, 232) !important;}
+.hmc .hmd svg{stroke: rgb(11, 37, 69) !important; width: 17px !important; height: 17px !important;}
+.hmc .hmd:hover{border-color: rgb(18, 128, 88) !important; background: rgb(234, 244, 239) !important;}
+.hmc .hmd:hover svg{stroke: rgb(18, 128, 88) !important;}
+.hmc{box-shadow: rgba(11, 37, 69, 0.04) 0px 1px 2px; border-radius: 16px !important;}
+.hmc:hover{box-shadow: rgba(11, 37, 69, 0.4) 0px 14px 30px -16px !important;}
+.hmc .hmpr{border-top: 1px solid rgb(237, 241, 246) !important;}
+.hmc .hmbr{font-size: 12px !important; letter-spacing: 0.04em !important; font-weight: 700 !important;}
+.hmc .hmac{gap: 6px !important;}
+.hmc .hmac .q button{width: 23px !important;}
+.hmc .hmac .q span{min-width: 22px !important; font-size: 13.5px;}
+.hmc .hmd{flex: 0 0 36px !important;}
+.hmc .hmac .ad{min-width: 40px !important;}
+.hmc .hmac{min-width: 0px;}
+.hmc .hmac .q{flex: 0 0 auto;}
+.hmc .hmac .ad:not(.nf){position: relative; overflow: hidden;}
+.hmc .hmac .ad:not(.nf)::after{content: "+ Ekle"; position: absolute; inset: 0px; display: grid; place-items: center; font-size: 13px; font-weight: 800; letter-spacing: 0.01em; color: rgb(11, 37, 69); background: rgb(141, 198, 63); transform: translateY(100%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);}
+.hmc .hmac .ad:not(.nf):hover::after,.hmc .hmac .ad:not(.nf):focus-visible::after{transform: none;}
+.hmc .hmac .ad:not(.nf):hover{box-shadow: rgba(141, 198, 63, 0.9) 0px 10px 18px -8px !important;}
+.hmc .hmac .ad:not(.nf):active::after{background: rgb(123, 179, 47);}
+.hmc .hmdp div b{padding: 1px 9px; border-radius: 99px; background: rgba(30, 158, 106, 0.12); font-size: 11.5px !important; font-weight: 700 !important;}
+.hmc .hmdp div.wn b{background: rgba(230, 161, 0, 0.16);}
+.hmc .hmpr{display: flex; flex-direction: column; gap: 2px; padding-top: 8px !important;}
+.hmc .hmx{display: flex; align-items: baseline; justify-content: space-between; gap: 8px;}
+.hmc .hmx span{font-size: 12px; color: rgb(107, 118, 134); font-weight: 600;}
+.hmc .hmx s{font-size: 13px; font-weight: 600; color: rgb(107, 118, 134);}
+.hmc .hmx.hmh{align-items: center; padding: 3px 0px;}
+.hmc .hmx.hmh span{color: rgb(42, 52, 66);}
+.hmc .hmx.hmh b{font-size: 19px; font-weight: 800; color: rgb(11, 37, 69); font-variant-numeric: tabular-nums;}
+.hmc .hmx.hmd2{align-items: center; border-top: 1px dashed rgb(227, 232, 239); margin-top: 4px; padding-top: 5px;}
+.hmc .hmx.hmd2 span{color: rgb(42, 52, 66);}
+.hmc .hmx.hmd2 b{font-size: 15px; font-weight: 700; color: rgb(11, 37, 69); font-variant-numeric: tabular-nums;}
+.hmc .hmi{height: 84px !important;}
+.hmc .hmic{width: 40px !important; height: 40px !important;}
+.hmc .hmbr{font-size: 11px !important; padding: 3px 10px !important;}
+.hmc .hmb{gap: 5px !important; padding: 10px 12px 12px !important;}
+.hmc .hmcd{min-height: 22px !important;}
+.hmc .hmnm{-webkit-line-clamp: 2; min-height: 0px !important; font-size: 12.5px !important; line-height: 1.3 !important;}
+.hmc .hmvh{font-size: 11.5px !important;}
+.hmc .hmdp{grid-template-columns: repeat(3, 1fr); display: grid !important; gap: 4px !important; padding: 6px !important;}
+.hmc .hmdp small{display: none !important;}
+.hmc .hmdp div{flex-direction: column; padding: 2px 4px; align-items: flex-start !important; gap: 2px !important; line-height: 1.15 !important;}
+.hmc .hmdp div i{display: none;}
+.hmc .hmdp div span{font-weight: 600; flex: 0 0 auto !important; font-size: 11px !important; color: rgb(107, 118, 134) !important;}
+.hmc .hmdp div b{font-size: 10.5px !important; padding: 1px 7px !important;}
+.hmc .hmpr{padding-top: 6px !important; gap: 1px !important;}
+.hmc .hmx span{font-size: 11.5px !important;}
+.hmc .hml{align-items: center; gap: 6px; display: inline-flex !important; font-size: inherit !important;}
+.hmc .hml s{font-size: 12px !important;}
+.hmc .hml .hmch{font-size: 11px; padding: 0px 6px; font-style: normal; color: rgb(214, 41, 62); border: 1px solid rgb(214, 41, 62); border-radius: 99px; font-weight: 700;}
+.hmc .hmx.hmh b{font-size: 17px !important;}
+.hmc .hmx.hmh{padding: 1px 0px !important;}
+.hmc .hmx.hmd2{margin-top: 2px !important; padding-top: 3px !important;}
+.hmc .hmx.hmd2 b{font-size: 13.5px !important;}
+.hmc .hmac{margin-top: 2px !important;}
+.hmc .hmac .q,.hmc .hmac .ad,.hmc .hmd{height: 36px;}
+.hmc .hmdp{gap: 2px !important; padding: 5px 4px !important;}
+.hmc .hmdp div{min-width: 0px; padding: 2px 3px !important;}
+.hmc .hmdp div b{white-space: nowrap; font-size: 10px !important; padding: 1px 5px !important;}
+.hmc .hmdp div span{white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 10.5px !important;}
+.hmc .hml{white-space: nowrap;}
+.hmc .hmdp div span{line-height: 1.4 !important; overflow: visible !important; text-overflow: clip !important; font-size: 10px !important;}
+.hmc .hmi{height: 108px !important;}
+.hmc .hmic{width: 50px !important; height: 50px !important;}
+.hmc .hmbr{font-size: 12px !important; padding: 4px 11px !important;}
+.hmc .hmb{gap: 7px !important; padding: 12px 13px 14px !important;}
+.hmc .hmcd{min-height: 26px !important;}
+.hmc .hmpn b{font-size: 14px !important;}
+.hmc .hmnm{font-size: 13.5px !important; line-height: 1.35 !important; min-height: 36px !important;}
+.hmc .hmvh{font-size: 12.5px !important;}
+.hmc .hmdp{gap: 3px !important; padding: 7px 6px !important;}
+.hmc .hmdp div span{font-size: 11px !important;}
+.hmc .hmdp div b{font-size: 10.5px !important; padding: 2px 7px !important;}
+.hmc .hmpr{padding-top: 8px !important; gap: 3px !important;}
+.hmc .hmx span{font-size: 12.5px !important;}
+.hmc .hml s{font-size: 13px !important;}
+.hmc .hml .hmch{font-size: 11.5px !important; padding: 0px 7px !important;}
+.hmc .hmx.hmh{padding: 3px 0px !important;}
+.hmc .hmx.hmh b{font-size: 20px !important;}
+.hmc .hmx.hmd2{margin-top: 4px !important; padding-top: 5px !important;}
+.hmc .hmx.hmd2 b{font-size: 15px !important;}
+.hmc .hmac{margin-top: 4px !important;}
+.hmc .hmac .q,.hmc .hmac .ad,.hmc .hmd{height: 40px !important;}
+.hmc .hmsp{display: flex; align-items: center; gap: 6px; margin: 2px 0px 8px; padding: 5px 9px; border-radius: 8px; background: rgb(234, 246, 239); border: 1px solid rgb(207, 232, 218); font-size: 11.5px; color: rgb(74, 91, 110); line-height: 1.2; white-space: nowrap; overflow: hidden;}
+.hmc .hmsp svg{width: 13px; height: 13px; fill: rgb(232, 89, 12); flex: 0 0 auto;}
+.hmc .hmsp span{overflow: hidden; text-overflow: ellipsis;}
+.hmc .hmsp b{color: rgb(11, 37, 69); font-weight: 800;}
+.hmc{cursor: pointer; user-select: none;}
+.hmc .ac,.hmc button{cursor: auto;}
+.hmc button{cursor: pointer;}
+.hmc:hover{box-shadow: rgba(11, 37, 69, 0.38) 0px 10px 26px -14px;}
+.hmc .hmlg{flex: 0 0 auto;}
+.hmc .hmcd{min-height: 30px !important;}
+@keyframes ukin { 
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dpp { 
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.5); }
+}
+@keyframes fvbl { 
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.15); }
+}
+@keyframes fvpop { 
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.hmc .hmac .q input{min-width:26px;width:30px;text-align:center;border:0;background:transparent;color:var(--v-ink);font-weight:700;font-size:14px;padding:0;-moz-appearance:textfield;appearance:textfield}
+.hmc .hmac .q input::-webkit-outer-spin-button,.hmc .hmac .q input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hmc .hmac .ad:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.5)}
+.hmc .fv.on svg{fill:#C8102E;stroke:#C8102E}
+.hmc{min-width:0}
+.hmc .hmnm{display:block;max-width:100%}
+.vh-search-grid > li.hmc{list-style:none}
+.vh-search-grid .hmb{flex:1}
+.vh-search-grid .hmac{margin-top:auto}
