@@ -2055,3 +2055,36 @@ body.velo-app .swal2-popup { background: var(--v-sf); color: var(--v-ink); borde
 body.velo-app .swal2-title, body.velo-app .swal2-html-container { color: var(--v-ink); }
 body.velo-app .swal2-styled.swal2-confirm { background-color: var(--v-gr); }
 body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-grb); }
+
+/* ===== Faz 9: Portal tasarımı (artifact) ölçüleriyle ana sayfa eşitleme ===== */
+.vh-hero-wrap { height: 300px; border-radius: 16px; margin-bottom: 18px; box-shadow: none; }
+.vh-hero-slide { padding: 0 72px; }
+.vh-hero-kicker { font-size: 13px; font-weight: 700; letter-spacing: .07em; color: rgba(255,255,255,.8); margin: 0; }
+.vh-hero-title {
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: clamp(24px, 2.7vw, 36px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -.02em;
+    margin: 8px 0 10px;
+    max-width: 18em;
+}
+.vh-hero-desc { color: rgba(255,255,255,.85); font-size: 15px; max-width: 44ch; margin: 0 0 18px; }
+.vh-hero-nav { width: 40px; height: 40px; border: 0; background: rgba(255,255,255,.16); backdrop-filter: none; font-size: 14px; }
+.vh-hero-nav:hover { background: rgba(255,255,255,.3); }
+.vh-hero-bars { left: 72px; bottom: 16px; gap: 8px; }
+.vh-hero-bar { width: 26px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.35); }
+.vh-hero-bar.active { width: 42px; background: #fff; }
+.vh-hero-pause { right: 18px; bottom: 12px; width: 28px; height: 28px; background: rgba(255,255,255,.18); border: 0; }
+.vh-hero-pause:hover { background: rgba(255,255,255,.3); }
+@media (max-width: 700px) {
+    .vh-hero-wrap { height: 290px; }
+    .vh-hero-slide { padding: 0 24px; }
+    .vh-hero-bars { left: 24px; }
+    .vh-hero-nav { display: none; }
+}
+
+.vh-sec-title { font-size: 21px; letter-spacing: -.015em; }
+.vh-sec-link { font-weight: 800; }
+.vh-brands-row { scrollbar-width: none; -ms-overflow-style: none; }
+.vh-brands-row::-webkit-scrollbar { display: none; }
