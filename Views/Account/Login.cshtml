@@ -3,402 +3,682 @@
     ViewData["Title"] = "Bayi Portalı Girişi";
     Layout = null;
 }
-
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="lg-on">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Global Velo – Bayi Portalı Girişi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --lp: #FFFFFF;
-            --li: #0F1B2D;
-            --lm: #5B6779;
-            --ll: #DDE2EA;
-            --lf: #F7F9FC;
-            --lg: #128058;
-            --lgh: #0D6445;
-            --nv: #0B2545;
-            --rd: #C8102E;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            background: var(--lp);
-            color: var(--li);
-            overflow-x: hidden;
-        }
-        .lg-side {
-            position: relative;
-            flex: 0 0 clamp(420px, 46vw, 660px);
-            background: linear-gradient(155deg, #0B2545 0%, #0A1F3C 55%, #071731 100%);
-            color: #E6ECF4;
-            padding: clamp(28px, 5.5vh, 56px) clamp(32px, 4vw, 64px);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-        .lg-side::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(850px 480px at 10% -10%, rgba(47, 167, 125, 0.24), transparent 60%),
-                radial-gradient(700px 500px at 100% 110%, rgba(46, 100, 190, 0.28), transparent 60%);
-            pointer-events: none;
-        }
-        .lg-side::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-            background-size: 48px 48px;
-            pointer-events: none;
-        }
-        .lg-brand-box {
-            position: relative;
-            z-index: 1;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: #FFFFFF;
-            padding: 8px 16px;
-            border-radius: 12px;
-            width: max-content;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-        }
-        .lg-brand-box img { height: 42px; width: auto; display: block; }
-        .lg-brand-box span {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 11px;
-            font-weight: 800;
-            background: var(--nv);
-            color: #fff;
-            padding: 3px 7px;
-            border-radius: 5px;
-        }
-        .lg-mid { position: relative; z-index: 1; margin: 32px 0; }
-        .lg-eyebrow {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: #6FD6AE;
-            margin-bottom: 12px;
-        }
-        .lg-mid h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(28px, 3.6vw, 40px);
-            line-height: 1.12;
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.02em;
-            max-width: 14ch;
-        }
-        .lg-mid p {
-            margin-top: 14px;
-            font-size: 15.5px;
-            line-height: 1.6;
-            color: #A9B8D0;
-            max-width: 44ch;
-        }
-        .lg-features {
-            list-style: none;
-            margin-top: 28px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .lg-features li {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 15px;
-            color: #D5DEEC;
-        }
-        .lg-features i {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #6FD6AE;
-            flex: none;
-        }
-        .lg-sup {
-            position: relative;
-            z-index: 1;
-            font-size: 13.5px;
-            color: #8FA3C2;
-        }
-        .lg-sup b { color: #FFFFFF; font-weight: 600; }
+        :root { --nv: #0B2545; }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; height: 100%; background: #0B2545; }
+        body { font-family: 'Inter', 'Source Sans 3', system-ui, sans-serif; }
+        #lgx .lg_lang, #lgx .lg_top { display: none !important; }
+        #lgx .lg_hd { justify-content: flex-start; }
+/* ===== Giriş ekranı ===== */
+#lgx{--lp:#fff;--li:#0F1B2D;--lm:#5B6779;--ll:#DDE2EA;--lf:#F7F9FC;--lg:#128058;--lgh:#0D6445;--fh:clamp(44px,6vh,52px);position:fixed;inset:0;z-index:3000;display:none;color:var(--li);font-family:'Source Sans 3',system-ui,sans-serif;background:transparent;overflow:hidden}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx{--lp:#0F1824;--li:#E6ECF4;--lm:#93A1B5;--ll:#223149;--lf:#0B1320;--lg:#2FA77D;--lgh:#4CC79A}}
+:root[data-theme="dark"] #lgx{--lp:#0F1824;--li:#E6ECF4;--lm:#93A1B5;--ll:#223149;--lf:#0B1320;--lg:#2FA77D;--lgh:#4CC79A}
+html.lg-on #lgx{display:flex}
+#lgx.lg_out{opacity:0;visibility:hidden;pointer-events:none}
+#lgx *{box-sizing:border-box}
+#lgx button,#lgx input{font-family:inherit}
+/* sol marka paneli */
+#lgx .lg_side{position:relative;flex:0 0 clamp(420px,46vw,660px);overflow:hidden;color:#E6ECF4;background:linear-gradient(155deg,#0B2545 0%,#0A1F3C 55%,#071731 100%);padding:clamp(24px,5.5vh,56px) clamp(32px,4vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,3vh,32px)}
+#lgx .lg_side::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 10% -10%,rgba(47,167,125,.22),transparent 60%),radial-gradient(700px 500px at 100% 110%,rgba(46,100,190,.28),transparent 60%);animation:lgbreath 14s ease-in-out infinite alternate}
+@@keyframes lgbreath{to{opacity:.65;transform:scale(1.06)}}
+#lgx .lg_side::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+#lgx .lg_art{position:absolute;right:-230px;bottom:-250px;width:760px;height:760px;pointer-events:none;opacity:.95;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+#lgx .lg_art svg{width:100%;height:100%;display:block}
+#lgx .lg_art .rt{transform-origin:380px 380px;animation:lgrot 180s linear infinite}
+@@keyframes lgrot{to{transform:rotate(360deg)}}
+#lgx .lg_art .arc{stroke-dasharray:420 1500;opacity:0;animation:lgarc 9s linear 2.6s infinite,lgfi 1s ease 2.6s forwards}
+@@keyframes lgfi{to{opacity:1}}
+#lgx .lg_art .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:lgdraw var(--t,1.4s) cubic-bezier(.5,0,.2,1) var(--d,0s) forwards}
+@@keyframes lgdraw{to{stroke-dashoffset:0}}
+#lgx .lg_art .fd{fill:rgba(255,255,255,.35);stroke:none;opacity:0;animation:lgfi .6s ease var(--d,2s) forwards}
+#lgx .lg_scan{position:absolute;left:0;right:0;top:-160px;height:160px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(76,199,154,.09) 80%,rgba(120,230,190,.2));border-bottom:1px solid rgba(140,235,200,.45);box-shadow:0 1px 14px rgba(76,199,154,.35);opacity:0;animation:lgscan 11s cubic-bezier(.45,.05,.55,.95) 3s infinite;z-index:0}
+@@keyframes lgscan{0%{transform:translateY(0);opacity:0}8%{opacity:1}55%{opacity:1}70%,100%{transform:translateY(calc(100vh + 160px));opacity:0}}
+#lgx .lg_ft li i{animation:lghl 12s ease-in-out infinite;animation-delay:calc(var(--n)*3s + 1.2s)}
+@@keyframes lghl{0%,24%{background:rgba(76,199,154,.16);border-color:rgba(76,199,154,.55);box-shadow:0 0 0 5px rgba(76,199,154,.08);color:#9BE3C5}30%,100%{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);box-shadow:none;color:#6FD6AE}}
+@@keyframes lgarc{to{stroke-dashoffset:-1920}}
+#lgx .lg_in1{position:relative;z-index:1}
+#lgx .lg_side,#lgx .lg_main{transition:transform .9s cubic-bezier(.77,0,.18,1)}
+#lgx.lg_open .lg_side{transform:translateX(-102%)}#lgx.lg_open .lg_main{transform:translateX(102%)}
+#lgx .lg_bar{position:absolute;left:0;bottom:0;height:3px;width:100%;overflow:hidden;background:rgba(255,255,255,.2)}#lgx .lg_bar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:rgba(255,255,255,.85);animation:lgbar 1s cubic-bezier(.5,0,.5,1) infinite}
+@@keyframes lgbar{from{left:-40%}to{left:100%}}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_bar::after{background:rgba(4,20,14,.7)}}:root[data-theme="dark"] #lgx .lg_bar::after{background:rgba(4,20,14,.7)}
+html.lg-rev body>header.hd,html.lg-rev body>nav.nv,html.lg-rev #bs{animation:lgpr .8s cubic-bezier(.2,.7,.2,1) .25s both}
+@@keyframes lgpr{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#lgx .lg_sl{display:block;height:clamp(42px,6.2vh,56px);width:auto}
+#lgx .lg_mid{position:relative;z-index:1}
+#lgx .lg_mid h2{margin:0;font:800 clamp(24px,3.5vh,34px)/1.2 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em;color:#fff;max-width:440px}
+#lgx .lg_mid p{margin:clamp(8px,1.4vh,14px) 0 0;font-size:clamp(14px,1.9vh,16px);line-height:1.55;color:#A9B8D0;max-width:420px}
+#lgx .lg_ft{list-style:none;margin:clamp(16px,3.4vh,34px) 0 0;padding:0;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px)}
+#lgx .lg_ft li{display:flex;align-items:center;gap:14px;font-size:clamp(14px,1.9vh,15.5px);color:#D5DEEC}
+#lgx .lg_ft i{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#6FD6AE}
+#lgx .lg_ft svg{width:19px;height:19px}
+#lgx .lg_sup{position:relative;z-index:1;font-size:13.5px;color:#8FA3C2}
+#lgx .lg_sup b{color:#D5DEEC;font-weight:600}
+/* sağ form paneli */
+#lgx .lg_main{position:relative;flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(18px,4vh,40px) 24px;background:var(--lp)}
+#lgx .lg_card{width:100%;max-width:400px;margin:auto 0}
+#lgx .lg_mlogo{display:none!important;margin:0 auto clamp(14px,3vh,26px);height:46px;width:auto}
+#lgx .lg_eb{font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lg)}
+#lgx h1{margin:10px 0 0;font:800 clamp(24px,3.6vh,30px)/1.15 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em;color:var(--li)}
+#lgx .lg_sub{margin:8px 0 0;font-size:15px;color:var(--lm)}
+#lgx .lg_form{margin-top:clamp(16px,3.4vh,30px);display:flex;flex-direction:column;gap:clamp(12px,2.1vh,18px)}
+#lgx .lg_fld label{display:block;margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--li)}
+#lgx .lg_iw{position:relative}
+#lgx .lg_iw input{width:100%;height:var(--fh);padding:0 14px 0 44px;font-size:15.5px;color:var(--li);background:var(--lf);border:1px solid var(--ll);border-radius:10px;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+#lgx .lg_iw input::placeholder{color:#8A96A8}
+#lgx .lg_iw input:hover{border-color:#B9C3D2}
+#lgx .lg_iw input:focus{border-color:var(--lg);background:var(--lp);box-shadow:0 0 0 4px color-mix(in srgb,var(--lg) 20%,transparent)}
+#lgx .lg_ico{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:#8A96A8;transition:color .18s}
+#lgx .lg_iw:focus-within .lg_ico{color:var(--lg)}
+#lgx .lg_fld.lg_bad input{border-color:#C8102E;box-shadow:0 0 0 4px rgba(200,16,46,.12)}
+#lgx .lg_eye{position:absolute;right:4px;top:50%;margin-top:-18px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8A96A8;cursor:pointer;transition:color .15s,background .15s}
+#lgx .lg_eye:hover{color:var(--li);background:color-mix(in srgb,var(--li) 8%,transparent)}
+#lgx .lg_eye:focus-visible,#lgx .lg_lnk:focus-visible,#lgx .lg_go:focus-visible{outline:2px solid var(--lg);outline-offset:2px}
+#lgx .lg_msg{margin:0;padding:10px 12px;border-radius:10px;background:rgba(200,16,46,.08);color:#C8102E;font-size:13.5px;border:1px solid rgba(200,16,46,.2)}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_msg{color:#FF8FA1;background:rgba(240,100,122,.1);border-color:rgba(240,100,122,.28)}}
+:root[data-theme="dark"] #lgx .lg_msg{color:#FF8FA1;background:rgba(240,100,122,.1);border-color:rgba(240,100,122,.28)}
+#lgx .lg_info{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--lg) 12%,transparent);color:var(--li);font-size:13.5px;border:1px solid color-mix(in srgb,var(--lg) 30%,transparent)}
+#lgx .lg_row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#lgx .lg_chk{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14.5px;color:var(--lm);user-select:none;position:relative}
+#lgx .lg_chk input{position:absolute;opacity:0;width:0;height:0}
+#lgx .lg_box{width:18px;height:18px;border-radius:5px;border:1.5px solid #B9C3D2;background:var(--lp);display:grid;place-items:center;transition:background .15s,border-color .15s}
+#lgx .lg_box svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .2s ease}
+#lgx .lg_chk input:checked + .lg_box{background:var(--lg);border-color:var(--lg)}#lgx .lg_chk input:checked + .lg_box svg{stroke-dashoffset:0}
+#lgx .lg_chk input:focus-visible + .lg_box{outline:2px solid var(--lg);outline-offset:2px}
+#lgx .lg_lnk{color:var(--lg);font-weight:600;background:none;border:0;padding:2px 0;cursor:pointer;font-size:14.5px}
+#lgx .lg_lnk:hover{text-decoration:underline;text-underline-offset:3px}
+#lgx .lg_go{position:relative;width:100%;height:var(--fh);border:0;border-radius:10px;font:700 15.5px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;cursor:pointer;overflow:hidden;background:var(--lg);box-shadow:0 1px 2px rgba(11,37,69,.18),0 8px 18px -8px color-mix(in srgb,var(--lg) 70%,transparent);transition:background .18s,transform .12s,box-shadow .18s}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_go{color:#04140E}}
+:root[data-theme="dark"] #lgx .lg_go{color:#04140E}
+#lgx .lg_go::before{content:"";position:absolute;top:0;bottom:0;width:70px;left:-100px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg)}
+#lgx .lg_go:hover:not(:disabled){background:var(--lgh)}#lgx .lg_go:hover:not(:disabled)::before{animation:lgsp .7s ease}@@keyframes lgsp{to{left:115%}}
+#lgx .lg_go:active:not(:disabled){transform:scale(.99)}#lgx .lg_go:disabled{cursor:default}
+#lgx .lg_go .lg_inn{display:inline-flex;align-items:center;justify-content:center;gap:10px;animation:lgfade .3s ease both}
+@@keyframes lgfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#lgx .lg_spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:lgrot .7s linear infinite}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_spin{border-color:rgba(4,20,14,.3);border-top-color:#04140E}}
+:root[data-theme="dark"] #lgx .lg_spin{border-color:rgba(4,20,14,.3);border-top-color:#04140E}
+#lgx .lg_tick path{stroke-dasharray:26;stroke-dashoffset:26;animation:lgdr .4s ease .05s forwards}@@keyframes lgdr{to{stroke-dashoffset:0}}
+#lgx .lg_reg{margin:clamp(14px,2.6vh,24px) 0 0;text-align:center;font-size:14.5px;color:var(--lm)}
+#lgx .lg_cp{margin-top:clamp(12px,2.4vh,22px);font-size:12.5px;color:#8A96A8;text-align:center}
+#lgx .lg_shake{animation:lgsk .42s cubic-bezier(.36,.07,.19,.97)}
+@@keyframes lgsk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+#lgx .lg_sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* giriş animasyonları */
+#lgx .lg_a{animation:lgin .7s cubic-bezier(.2,.7,.2,1) both}
+@@keyframes lgin{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#lgx .lg_s{animation:lgsl .8s cubic-bezier(.2,.7,.2,1) both}
+@@keyframes lgsl{from{opacity:0;transform:translateX(-18px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 
-        .lg-main {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 36px 24px;
-            background: var(--lp);
-        }
-        .lg-card { width: 100%; max-width: 410px; }
-        .lg-mobile-logo { display: none; margin-bottom: 24px; }
-        .lg-eb {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--lg);
-        }
-        .lg-card h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 28px;
-            font-weight: 800;
-            margin-top: 8px;
-            letter-spacing: -0.02em;
-            color: var(--li);
-        }
-        .lg-sub { margin-top: 6px; font-size: 15px; color: var(--lm); }
-        .lg-form { margin-top: 26px; display: flex; flex-direction: column; gap: 16px; }
-        .lg-fld label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--li);
-        }
-        .lg-iw { position: relative; }
-        .lg-iw input {
-            width: 100%;
-            height: 48px;
-            padding: 0 14px 0 42px;
-            font-size: 15px;
-            color: var(--li);
-            background: var(--lf);
-            border: 1px solid var(--ll);
-            border-radius: 10px;
-            outline: none;
-            transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
-        }
-        .lg-iw input:focus {
-            border-color: var(--lg);
-            background: #FFFFFF;
-            box-shadow: 0 0 0 4px rgba(18, 128, 88, 0.15);
-        }
-        .lg-ico {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #8A96A8;
-            font-size: 15px;
-        }
-        .lg-iw:focus-within .lg-ico { color: var(--lg); }
-        .lg-eye {
-            position: absolute;
-            right: 6px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 36px;
-            height: 36px;
-            border: 0;
-            background: transparent;
-            color: #8A96A8;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        .lg-eye:hover { color: var(--li); background: rgba(15, 27, 45, 0.06); }
-        .lg-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 14px;
-        }
-        .lg-chk {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            color: var(--lm);
-        }
-        .lg-chk input { width: 16px; height: 16px; accent-color: var(--lg); }
-        .lg-lnk {
-            color: var(--lg);
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .lg-lnk:hover { text-decoration: underline; }
-        .lg-go {
-            width: 100%;
-            height: 48px;
-            border: 0;
-            border-radius: 10px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 15.5px;
-            font-weight: 700;
-            color: #FFFFFF;
-            background: var(--lg);
-            cursor: pointer;
-            box-shadow: 0 8px 18px -8px rgba(18, 128, 88, 0.65);
-            transition: background 0.18s, transform 0.12s;
-        }
-        .lg-go:hover { background: var(--lgh); }
-        .lg-go:active { transform: scale(0.99); }
-        .lg-err {
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: rgba(200, 16, 46, 0.08);
-            border: 1px solid rgba(200, 16, 46, 0.22);
-            color: var(--rd);
-            font-size: 13.5px;
-        }
-        .lg-err ul { list-style: none; }
-        .lg-ok {
-            padding: 12px 14px;
-            border-radius: 10px;
-            background: #E2F4EC;
-            border: 1px solid rgba(18, 128, 88, 0.25);
-            color: #0D6445;
-            font-size: 14px;
-        }
-        .lg-reg {
-            margin-top: 22px;
-            text-align: center;
-            font-size: 14.5px;
-            color: var(--lm);
-        }
-        .lg-cp {
-            margin-top: 24px;
-            text-align: center;
-            font-size: 12.5px;
-            color: #8A96A8;
-        }
-        @@media (max-width: 900px) {
-            .lg-side { display: none; }
-            .lg-mobile-logo { display: flex; justify-content: center; }
-        }
+/* vitrin */
+#lgx .lg_show{margin-top:clamp(16px,3.2vh,32px);max-width:420px}
+#lgx .lg_stage{position:relative;height:clamp(168px,25vh,206px);animation:lgfloat 8s ease-in-out infinite}
+@@keyframes lgfloat{50%{transform:translateY(-5px)}}
+#lgx .lg_c{position:absolute;inset:0;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 18px 40px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);opacity:0;transform:translateY(18px) scale(.97);filter:blur(3px);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .5s ease;pointer-events:none;display:flex;flex-direction:column;gap:10px}
+#lgx .lg_c.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+#lgx .lg_ch{display:flex;flex-direction:column;gap:2px}
+#lgx .lg_ch span{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6FD6AE}
+#lgx .lg_ch b{font-size:15.5px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+#lgx .lg_ch small{font-size:12.5px;color:#93A7C6}
+#lgx .lg_dp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+#lgx .lg_dp li{display:flex;align-items:center;gap:10px;font-size:14px;color:#E1E9F5;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.05)}
+#lgx .lg_dp i{width:9px;height:9px;border-radius:50%;flex:none}
+#lgx .lg_dp i.ok{background:#4CC79A;box-shadow:0 0 0 0 rgba(76,199,154,.6)}#lgx .lg_dp i.wa{background:#F2B544;box-shadow:0 0 0 0 rgba(242,181,68,.6)}
+#lgx .lg_dp em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+#lgx .lg_dp em.ok{background:rgba(76,199,154,.18);color:#8DEAC4}#lgx .lg_dp em.wa{background:rgba(242,181,68,.18);color:#FFD27A}
+#lgx .lg_c.on .lg_dp li{animation:lgrow .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.25s + var(--k)*.16s)}
+@@keyframes lgrow{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+#lgx .lg_c.on .lg_dp i.ok{animation:lgpok 2s ease-out 1s infinite}#lgx .lg_c.on .lg_dp i.wa{animation:lgpwa 2s ease-out 1.2s infinite}
+@@keyframes lgpok{0%{box-shadow:0 0 0 0 rgba(76,199,154,.6)}70%,100%{box-shadow:0 0 0 8px rgba(76,199,154,0)}}
+@@keyframes lgpwa{0%{box-shadow:0 0 0 0 rgba(242,181,68,.6)}70%,100%{box-shadow:0 0 0 8px rgba(242,181,68,0)}}
+#lgx .lg_gz{display:flex;align-items:center;gap:16px}
+#lgx .lg_ring .rg{stroke-dasharray:238.76;stroke-dashoffset:238.76}
+#lgx .lg_c.on .lg_ring .rg{animation:lgring 1.5s cubic-bezier(.3,.7,.2,1) .3s both}
+@@keyframes lgring{to{stroke-dashoffset:200.6}}
+#lgx .lg_gt{display:flex;flex-direction:column;gap:3px}#lgx .lg_gt strong{font:800 24px/1.1 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;letter-spacing:-.01em}#lgx .lg_gt small{font-size:12.5px;color:#93A7C6}
+#lgx .lg_tl{position:relative;padding-top:8px}
+#lgx .lg_trk{position:relative;height:4px;border-radius:4px;background:rgba(255,255,255,.14);margin:10px 12.5% 0}
+#lgx .lg_trk i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#2FA77D,#6FE0B4)}
+#lgx .lg_c.on .lg_trk i{animation:lgtrk 2.2s cubic-bezier(.4,0,.2,1) .35s both}
+@@keyframes lgtrk{to{width:66.6%}}
+#lgx .lg_tr{position:absolute;left:0;top:-30px;color:#fff;background:#0B2545;border-radius:50%;padding:2px;margin-left:-11px;box-sizing:content-box}
+#lgx .lg_c.on .lg_tr{animation:lgtruck 2.2s cubic-bezier(.4,0,.2,1) .35s both}
+@@keyframes lgtruck{to{left:66.6%}}
+#lgx .lg_tl ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12.5px;color:#93A7C6}
+#lgx .lg_tl ol li{display:flex;flex-direction:column;align-items:center;gap:6px}
+#lgx .lg_tl ol i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.25);color:#04140E;margin-top:-23px;background:#0B2545;position:relative}
+#lgx .lg_tl ol li:first-child i{margin-left:0}
+#lgx .lg_c.on .lg_tl ol li:not(:last-child) i{animation:lgdn .4s ease both;animation-delay:calc(.35s + var(--k)*.75s)}
+@@keyframes lgdn{to{background:#4CC79A;border-color:#4CC79A}}
+#lgx .lg_tl ol li:not(:last-child) i svg{opacity:0}#lgx .lg_c.on .lg_tl ol li:not(:last-child) i svg{animation:lgfi .3s ease both;animation-delay:calc(.5s + var(--k)*.75s)}
+#lgx .lg_tl ol li.cur{color:#fff;font-weight:600}
+#lgx .lg_c.on .lg_tl ol li.cur i{animation:lgdn .4s ease 1.9s both,lgpok 1.8s ease-out 2.4s infinite;border-color:#4CC79A}
+#lgx .lg_rt{display:flex;align-items:center;gap:10px}
+#lgx .lg_st{display:flex;align-items:center;gap:9px;opacity:.0}#lgx .lg_c.on .lg_st{animation:lgrow .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.25s + var(--k)*.9s)}
+#lgx .lg_st>i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid rgba(255,255,255,.3)}
+#lgx .lg_st.d>i{background:#4CC79A;border-color:#4CC79A;color:#04140E}
+#lgx .lg_st b{display:block;font-size:14px;color:#fff}#lgx .lg_st small{font-size:12px;color:#93A7C6}
+#lgx .lg_sp2{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#F2B544;animation:lgrot .9s linear infinite}
+#lgx .lg_ln{flex:1;height:2px;background:rgba(255,255,255,.14);position:relative;border-radius:2px;overflow:hidden}
+#lgx .lg_ln i{position:absolute;inset:0;width:0;background:#4CC79A}#lgx .lg_c.on .lg_ln i{animation:lgln 1s ease .7s both}@@keyframes lgln{to{width:100%}}
+#lgx .lg_ks{display:flex;font-size:13px;color:#A9B8D0;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}#lgx .lg_ks b{color:#fff}
+#lgx .lg_tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+#lgx .lg_tab{position:relative;display:block;padding:9px 6px 11px;border:0;border-radius:10px;background:rgba(255,255,255,.05);color:#93A7C6;font-size:13px;font-weight:600;cursor:pointer;overflow:hidden;transition:background .2s,color .2s}
+#lgx .lg_tab span{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#lgx .lg_tab:hover{background:rgba(255,255,255,.09);color:#E6ECF4}
+#lgx .lg_tab:focus-visible{outline:2px solid #4CC79A;outline-offset:2px}
+#lgx .lg_tab.on{color:#fff;background:rgba(255,255,255,.1)}
+#lgx .lg_tp{position:absolute;left:0;bottom:0;height:2.5px;width:0;background:#4CC79A}
+#lgx .lg_tab.on .lg_tp{animation:lgtp 5.5s linear forwards}
+@@keyframes lgtp{to{width:100%}}
+#lgx .lg_show:hover .lg_tab.on .lg_tp{animation-play-state:paused}
+@@media (max-height:760px){#lgx .lg_mid p{display:none}}
+@@media (max-height:640px){#lgx .lg_show{display:none}}
+
+
+@@media (max-width:900px){
+ #lgx.lg_open .lg_main{transform:translateY(102%)}
+ #lgx{flex-direction:column}
+ #lgx .lg_side{display:none}
+ #lgx .lg_mlogo.lg_logoL{display:block!important}
+ #lgx .lg_main{justify-content:flex-start}
+}
+@@media (max-width:900px){@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_mlogo.lg_logoL{display:none!important}:root:not([data-theme="light"]) #lgx .lg_mlogo.lg_logoD{display:block!important}}:root[data-theme="dark"] #lgx .lg_mlogo.lg_logoL{display:none!important}:root[data-theme="dark"] #lgx .lg_mlogo.lg_logoD{display:block!important}}
+@@media (max-height:700px){#lgx .lg_sub,#lgx .lg_cp{display:none}}
+@@media (max-height:620px){#lgx .lg_ft{display:none}}
+@@media(prefers-reduced-motion:reduce){#lgx *,#lgx *::before,#lgx *::after{animation:none!important;transition:none!important}}
+
+
+/* portal diliyle giriş */
+html.lg-on #lgx{flex-direction:column;background:#F1F3F7}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx{background:#0A111C}}
+:root[data-theme="dark"] #lgx{background:#0A111C}
+#lgx::before,#lgx::after{display:none}
+#lgx .lg_top{flex:none;display:flex;justify-content:space-between;gap:16px;align-items:center;height:34px;padding:0 28px;background:#0B2545;color:#AFC0D6;font-size:13px;white-space:nowrap;overflow:hidden}
+#lgx .lg_top b{color:#fff;font-weight:600}#lgx .lg_top .lg_sup{color:#AFC0D6;font-size:13px}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_top{background:#06101F}}
+:root[data-theme="dark"] #lgx .lg_top{background:#06101F}
+@@media (max-width:640px){#lgx .lg_top span:first-child{display:none}#lgx .lg_top{justify-content:center;padding:0 12px;font-size:12px}}
+#lgx .lg_main{flex:1;background:none;transform:none;padding:clamp(18px,4vh,40px) 20px}
+#lgx .lg_card{max-width:420px;padding:clamp(24px,4vh,36px) clamp(22px,3vw,34px);border-radius:16px;background:var(--lp);border:1px solid var(--ll);box-shadow:0 1px 2px rgba(15,27,45,.06),0 16px 40px -20px rgba(15,27,45,.25);animation:lgup .6s cubic-bezier(.2,.7,.2,1) both}
+@@keyframes lgup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#lgx .lg_mlogo.lg_logoL{display:block!important}#lgx .lg_mlogo.lg_logoD{display:none!important}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_mlogo.lg_logoL{display:none!important}:root:not([data-theme="light"]) #lgx .lg_mlogo.lg_logoD{display:block!important}}
+:root[data-theme="dark"] #lgx .lg_mlogo.lg_logoL{display:none!important}:root[data-theme="dark"] #lgx .lg_mlogo.lg_logoD{display:block!important}
+#lgx .lg_mlogo{height:54px;margin:0 auto clamp(18px,3vh,26px)}
+#lgx{transition:opacity .6s ease}#lgx.lg_open{opacity:0}
+#lgx.lg_open .lg_main{transform:none}#lgx.lg_open .lg_card{transform:translateY(-10px) scale(.985);transition:transform .6s ease}
+
+/* portal başlığı ile uyum */
+#lgx .lg_hd{flex:none;display:flex;align-items:center;gap:14px;height:74px;padding:0 28px;background:var(--lp);border-bottom:1px solid var(--ll)}
+#lgx .lg_hd .lg_mlogo{height:58px;margin:0}
+#lgx .lg_hdt{margin-left:auto;font-size:14px;font-weight:600;color:var(--lm)}
+#lgx .lg_card{border-radius:12px;box-shadow:0 1px 2px rgba(15,27,45,.06),0 10px 28px -18px rgba(15,27,45,.3)}
+@@media (max-width:640px){#lgx .lg_hd{height:60px;padding:0 16px}#lgx .lg_hd .lg_mlogo{height:44px}#lgx .lg_hdt{display:none}}
+
+/* dişli çark animasyonu */
+#lgx .lg_gears{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#0B2545;opacity:.2}
+#lgx .lg_gears .gr{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;animation:lgrot linear infinite}
+#lgx .lg_gears .gr.acc{stroke:var(--lg)}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_gears{color:#fff;opacity:.13}}
+:root[data-theme="dark"] #lgx .lg_gears{color:#fff;opacity:.13}
+#lgx .lg_hd,#lgx .lg_top,#lgx .lg_main{position:relative;z-index:1}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_gears .gr{animation:none}}
+
+/* b2b panel ile uyumlu zemin: lacivert hero bandı + açık/koyu panel zemini */
+#lgx .lg_band{position:absolute;left:0;right:0;top:108px;height:max(340px,46vh);overflow:hidden;background:linear-gradient(115deg,var(--nv,#0B2545),#1B4B8C);pointer-events:none}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_band{background:linear-gradient(115deg,#06101F,#1B4B8C)}}
+:root[data-theme="dark"] #lgx .lg_band{background:linear-gradient(115deg,#06101F,#1B4B8C)}
+#lgx .lg_band::before{content:"";position:absolute;right:-80px;top:-120px;width:420px;height:420px;border-radius:50%;box-shadow:0 0 0 40px rgba(255,255,255,.04),0 0 0 90px rgba(255,255,255,.03),0 0 0 150px rgba(255,255,255,.02)}
+#lgx .lg_gears2{position:absolute;inset:0;width:100%;height:100%;color:#fff;opacity:.2}
+#lgx .lg_gears2 .gr{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;animation:lgrot linear infinite}
+#lgx .lg_gears2 .gr.acc{stroke:#6FD6AE}
+#lgx .lg_bt{position:absolute;left:clamp(28px,5vw,80px);top:44px;display:flex;flex-direction:column;gap:6px;color:#fff;max-width:420px}
+#lgx .lg_bt b{font:800 clamp(26px,2.6vw,34px)/1.1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em}
+#lgx .lg_bt span{color:#C9D6E8;font-size:15px}
+#lgx .lg_gears{color:#0B2545;opacity:.14}
+@@media(max-width:900px){#lgx .lg_bt{display:none}#lgx .lg_band{height:max(240px,36vh)}}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_gears2 .gr{animation:none}}
+
+/* giriş: dil, caps, son giriş, çerez, kvkk */
+#lgx .lg_hd{z-index:5}
+#lgx .lg_lang{margin-inline-start:auto;position:relative}
+#lgx .lg_lb{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border:1px solid var(--ll);border-radius:999px;background:var(--lp);color:var(--li);font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+#lgx .lg_lb:hover{border-color:var(--lg)}
+#lgx .lg_lb:focus-visible{outline:2px solid var(--lg);outline-offset:2px}
+#lgx .lg_lb .lg_chv{transition:transform .15s}
+#lgx .lg_lb[aria-expanded="true"] .lg_chv{transform:rotate(180deg)}
+#lgx .lg_lm{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:20;list-style:none;margin:0;padding:6px;width:210px;border-radius:16px;background:#0D1F3A;border:1px solid #223A5E;box-shadow:0 22px 50px -12px rgba(0,0,0,.55)}
+#lgx .lg_lm[hidden]{display:none}
+#lgx .lg_lm button{display:block;width:100%;text-align:start;padding:10px 14px;border:0;border-radius:999px;background:none;color:#B9C6DA;font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
+#lgx .lg_lm button[aria-selected="true"]{background:rgba(255,255,255,.08);color:#fff;font-weight:700}
+#lgx .lg_lm button:hover,#lgx .lg_lm button:focus-visible{background:#EAF0F8;color:#0B2545;outline:none}
+#lgx[dir="rtl"] input#lgFirm,#lgx[dir="rtl"] input#lgUser,#lgx[dir="rtl"] input#lgPass{direction:ltr;text-align:right}
+#lgx .lg_hd{justify-content:space-between}
+#lgx .lg_caps{display:flex;align-items:center;gap:6px;margin:7px 0 0;font-size:13px;font-weight:600;color:#9A5B00}
+#lgx .lg_caps[hidden]{display:none}
+@@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #lgx .lg_caps{color:#F2B544}}
+:root[data-theme="dark"] #lgx .lg_caps{color:#F2B544}
+#lgx .lg_last{margin:10px 0 0;font-size:12.5px;color:var(--lm);display:flex;align-items:center;gap:6px}
+#lgx .lg_last[hidden]{display:none}
+#lgx .lg_last:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lg);flex:none}
+#lgx .lg_msg.lg_exp{background:rgba(245,166,35,.14);color:#9A5B00;border-color:rgba(245,166,35,.45)}
+#lgx .lg_legal{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--lm);display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+#lgx .lg_legal .lg_lnk{font-size:12.5px;font-weight:600}
+#lgx .lg_cb{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;width:min(680px,calc(100% - 28px));display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:var(--lp);border:1px solid var(--ll);box-shadow:0 18px 44px -16px rgba(0,0,0,.35);font-size:13.5px;color:var(--li)}
+#lgx .lg_cb[hidden]{display:none}
+#lgx .lg_cb p{margin:0;line-height:1.5}
+#lgx .lg_cbb{display:flex;align-items:center;gap:12px;flex:none}
+#lgx .lg_ok{height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--lg);color:#fff;font:700 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer}
+#lgx .lg_ok:hover{background:var(--lgh)}
+@@media(max-width:640px){#lgx .lg_cb{flex-direction:column;align-items:stretch;gap:10px}#lgx .lg_cbb{justify-content:space-between}}
+#lgx .lg_md{position:absolute;inset:0;z-index:10;background:rgba(6,16,31,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#lgx .lg_md[hidden]{display:none}
+#lgx .lg_mdb{width:min(640px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;background:var(--lp);color:var(--li);border:1px solid var(--ll);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);outline:none}
+#lgx .lg_mdh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--ll)}
+#lgx .lg_mdh h2{font:800 18px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0}
+#lgx .lg_mdx{width:36px;height:36px;border:0;border-radius:8px;background:none;color:var(--lm);font-size:24px;line-height:1;cursor:pointer}
+#lgx .lg_mdx:hover{background:var(--lf);color:var(--li)}
+#lgx .lg_mdc{overflow:auto;padding:16px 20px 20px;font-size:14px;line-height:1.65}
+#lgx .lg_mdc h3{font:700 14px 'Plus Jakarta Sans',system-ui,sans-serif;margin:16px 0 4px}
+#lgx .lg_mdc p,#lgx .lg_mdc ul{margin:0 0 6px;color:var(--lm)}
+#lgx .lg_mdc ul{padding-left:18px}
+
+/* lacivert ağırlıklı tasarım */
+#lgx{background:radial-gradient(1200px 700px at 78% 20%,#1D5AA8 0%,rgba(29,90,168,0) 60%),radial-gradient(900px 600px at 8% 100%,rgba(18,128,88,.28) 0%,rgba(18,128,88,0) 60%),linear-gradient(160deg,#05101F 0%,#0B2545 55%,#0F3566 100%)!important}
+#lgx .lg_top{display:none!important}
+#lgx .lg_band{top:0;height:100%;background:none!important}
+#lgx .lg_band::before{right:-120px;top:auto;bottom:-160px;width:520px;height:520px;box-shadow:0 0 0 50px rgba(255,255,255,.035),0 0 0 110px rgba(255,255,255,.025),0 0 0 180px rgba(255,255,255,.015)}
+#lgx .lg_gears2{opacity:.26}
+#lgx .lg_gears{color:#fff!important;opacity:.07!important}
+#lgx .lg_hd{position:absolute;left:0;right:0;top:0;background:none!important;border:0!important;height:84px;padding:0 32px}
+#lgx .lg_hd .lg_mlogo{height:52px}
+#lgx #lgMLogoL{display:none!important}
+#lgx #lgMLogoD{display:block!important}
+#lgx .lg_lb{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff}
+#lgx .lg_lb:hover{border-color:#6FD6AE}
+#lgx .lg_bt{top:50%;transform:translateY(-50%);max-width:440px;left:clamp(32px,6vw,110px);gap:14px}
+#lgx .lg_bt:before{content:"";width:56px;height:4px;border-radius:2px;background:#6FD6AE;order:-1}
+#lgx .lg_bt b{font-size:clamp(34px,3.6vw,52px);line-height:1.05}
+#lgx .lg_bt span{font-size:17px;line-height:1.5;color:#B8C9E3}
+#lgx .lg_main{padding-top:84px}
+#lgx .lg_card{border-radius:18px;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 0 6px rgba(255,255,255,.04)}
+@@media(min-width:901px){#lgx .lg_main .lg_card{margin-inline:auto clamp(32px,8vw,150px)}#lgx .lg_main{width:100%}}
+@@media(min-width:901px){#lgx .lg_cb{left:24px;bottom:24px;transform:none;width:360px;flex-direction:column;align-items:stretch;gap:10px}#lgx .lg_cbb{justify-content:space-between}}
+@@media(max-width:900px){#lgx .lg_hd{padding:0 16px;height:68px}#lgx .lg_hd .lg_mlogo{height:40px}#lgx .lg_main{padding-top:72px}}
+
+/* koyu cam kart, ortada */
+#lgx .lg_bt{display:none!important}
+#lgx .lg_gears2{opacity:.34}
+#lgx .lg_gears2 .gr{stroke-width:2.4}
+#lgx .lg_gears{opacity:.1!important}
+@@media(min-width:901px){#lgx .lg_main .lg_card{margin-inline:auto}}
+#lgx .lg_hd{justify-content:space-between}
+#lgx .lg_card{--lp:rgba(9,24,48,.58);--li:#F2F6FC;--lm:#A9B9D3;--ll:rgba(255,255,255,.16);--lf:rgba(255,255,255,.07);--lg:#2FBF8A;--lgh:#25A877;background:rgba(9,24,48,.58)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.2);border-radius:22px;box-shadow:0 40px 100px -30px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18);color:#F2F6FC}
+#lgx .lg_card h1{color:#fff}
+#lgx .lg_card .lg_eb{color:#6FD6AE}
+#lgx .lg_card input[type=text],#lgx .lg_card input[type=password],#lgx .lg_card input:not([type=checkbox]){background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}
+#lgx .lg_card input::placeholder{color:#8DA0BF!important}
+#lgx .lg_card input:focus{border-color:#2FBF8A!important;box-shadow:0 0 0 3px rgba(47,191,138,.28)!important}
+#lgx .lg_card label,#lgx .lg_card .lg_sub,#lgx .lg_card .lg_cp,#lgx .lg_card .lg_reg{color:#C3D0E4}
+#lgx .lg_card .lg_lnk{color:#6FD6AE}
+#lgx .lg_card .lg_go{background:linear-gradient(135deg,#1FA37A,#2FBF8A);color:#06231A}
+#lgx .lg_card .lg_eye{color:#9FB2CF}
+
+/* kadran: giriş ilerledikçe devir göstergesi dolar */
+#lgx .lg_dial{position:absolute;left:50%;top:calc(50% + 40px);width:clamp(900px,185vh,1400px);max-width:none;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:0;overflow:visible}
+#lgx .lg_dial .t{stroke:rgba(255,255,255,.2);stroke-width:2;stroke-linecap:round;transition:stroke .2s}
+#lgx .lg_dial .t.m{stroke:rgba(255,255,255,.42);stroke-width:3.5}
+#lgx .lg_dial .t.on.g{stroke:#2FBF8A;filter:drop-shadow(0 0 5px rgba(47,191,138,.9))}
+#lgx .lg_dial .t.on.a{stroke:#F5A623;filter:drop-shadow(0 0 5px rgba(245,166,35,.9))}
+#lgx .lg_dial .t.on.r{stroke:#FF5A4E;filter:drop-shadow(0 0 6px rgba(255,90,78,.95))}
+#lgx .lg_dial .rg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:1.5}
+#lgx .lg_dial text{fill:rgba(255,255,255,.55);font:700 22px 'Plus Jakarta Sans',system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+#lgx .lg_dial .tip{fill:#fff;filter:drop-shadow(0 0 10px #6FD6AE) drop-shadow(0 0 22px #2FBF8A)}
+@@media(max-width:700px){#lgx .lg_dial{width:max(1000px,260vw)}}
+
+/* dişlisiz, kadran + karbon doku + ışık takibi */
+#lgx .lg_gears,#lgx .lg_gears2,#lgx .lg_band::before{display:none!important}
+#lgx:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.5;background:radial-gradient(520px 520px at var(--mx,50%) var(--my,45%),rgba(111,214,174,.16),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px)}
+#lgx .lg_dial .rg{stroke:rgba(255,255,255,.12)}
+
+/* yolda giden spor araba sahnesi */
+#lgx .lg_dial,#lgx:before{display:none!important}
+#lgx .lg_scene{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;object-fit:cover}
+@@media(min-width:901px){#lgx .lg_main .lg_card{margin-inline:auto clamp(40px,7vw,130px)}}
+#lgx .lg_vid{transition:opacity .8s;object-fit:cover;filter:saturate(.9) contrast(1.05)}
+#lgx .lg_vs{transition:opacity .8s;background:linear-gradient(90deg,rgba(5,16,31,.15) 0%,rgba(5,16,31,.35) 45%,rgba(5,16,31,.78) 100%),linear-gradient(180deg,rgba(5,16,31,.5),rgba(5,16,31,0) 25%,rgba(5,16,31,0) 70%,rgba(5,16,31,.6))}
+
+/* kurumsal, sade, lacivert */
+#lgx{background:radial-gradient(1000px 560px at 50% -10%,rgba(52,130,232,.30),transparent 65%),radial-gradient(760px 460px at 8% 108%,rgba(18,128,88,.20),transparent 62%),radial-gradient(700px 420px at 100% 100%,rgba(52,130,232,.12),transparent 60%),linear-gradient(180deg,#071427 0%,#0A1B35 62%,#08162C 100%)!important}
+#lgx::before{display:block!important;content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:1;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 45%,#000 5%,transparent 75%);mask-image:radial-gradient(ellipse 60% 55% at 50% 45%,#000 5%,transparent 75%)}
+@@media(min-width:901px){#lgx .lg_main .lg_card{margin-inline:auto}}
+#lgx .lg_card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.14);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 2px 4px rgba(0,0,0,.3),0 24px 48px -12px rgba(0,0,0,.5),0 60px 120px -30px rgba(0,0,0,.6)}
+
+/* logo + portal renkleri: lacivert #0B2545, yeşil #128058, logo limonu #8DC63F */
+#lgx{background:radial-gradient(1000px 560px at 50% -12%,rgba(30,78,140,.55),transparent 66%),radial-gradient(640px 400px at 6% 110%,rgba(141,198,63,.10),transparent 62%),linear-gradient(180deg,#081A33 0%,#0B2545 58%,#0A2040 100%)!important}
+#lgx .lg_card{--lg:#128058;--lgh:#0F6B4A;--lf:rgba(255,255,255,.06)}
+#lgx .lg_card .lg_eb{color:#8DC63F}
+#lgx .lg_card .lg_lnk,#lgx .lg_legal .lg_lnk{color:#A9D96B}
+#lgx .lg_card .lg_lnk:hover{color:#C6EB8F}
+#lgx .lg_card input:focus{border-color:#8DC63F!important;box-shadow:0 0 0 3px rgba(141,198,63,.22)!important}
+#lgx .lg_card .lg_go{background:linear-gradient(180deg,#16996B,#128058)!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 24px -10px rgba(18,128,88,.8)}
+#lgx .lg_card .lg_go:hover{background:linear-gradient(180deg,#1AAA78,#14906A)!important}
+#lgx .lg_lb:hover{border-color:#8DC63F}
+#lgx .lg_lm button[aria-selected="true"]{color:#fff}
+#lgx .lg_caps{color:#F2B544}
+
+/* yavaş akan ışık lekeleri */
+#lgx::after{display:block!important;content:"";position:absolute;inset:-25%;pointer-events:none;z-index:0;background:radial-gradient(38% 34% at 22% 30%,rgba(40,105,190,.38),transparent 70%),radial-gradient(34% 30% at 78% 24%,rgba(18,128,88,.22),transparent 70%),radial-gradient(42% 36% at 66% 82%,rgba(30,78,150,.34),transparent 70%),radial-gradient(26% 22% at 14% 84%,rgba(141,198,63,.12),transparent 70%);animation:lgflow 38s ease-in-out infinite alternate;will-change:transform}
+@@keyframes lgflow{0%{transform:translate3d(-3%,-2%,0) rotate(0deg) scale(1)}50%{transform:translate3d(3%,2%,0) rotate(4deg) scale(1.06)}100%{transform:translate3d(-2%,3%,0) rotate(-3deg) scale(1.02)}}
+@@media(prefers-reduced-motion:reduce){#lgx::after{animation:none}}
+
+/* hologram araç fotoğrafı */
+#lgx::before{display:none!important}
+#lgx .lg_photo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#lgx .lg_photo::before{content:"";position:absolute;inset:-3%;background:url("/img/velo/login-bg.webp") 38% center/cover no-repeat;animation:lgzoom 40s ease-in-out infinite alternate;will-change:transform}
+#lgx .lg_photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,26,51,.10) 0%,rgba(8,26,51,.42) 55%,rgba(8,26,51,.80) 100%),linear-gradient(180deg,rgba(8,26,51,.55) 0%,rgba(8,26,51,0) 22%,rgba(8,26,51,0) 70%,rgba(8,26,51,.7) 100%)}
+@@keyframes lgzoom{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(-1.2%,.6%,0)}}
+#lgx::after{opacity:.35}
+@@media(min-width:901px){#lgx .lg_main .lg_card{margin-inline:auto clamp(40px,8vw,140px)}}
+@@media(max-width:900px){#lgx .lg_photo::before{background-position:30% 30%}#lgx .lg_photo::after{background:rgba(8,26,51,.62)}}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_photo::before{animation:none}}
+
+#lgx .lg_photo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#lgx .lg_photo.lg_live::before{display:none}
+
+#lgx .lg_photo .lg_vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+#lgx .lg_photo .lg_vid.on{opacity:1}
+#lgx .lg_photo::after{background:linear-gradient(90deg,rgba(8,26,51,0) 0%,rgba(8,26,51,.18) 50%,rgba(8,26,51,.62) 100%),linear-gradient(180deg,rgba(8,26,51,.35) 0%,rgba(8,26,51,0) 20%,rgba(8,26,51,0) 75%,rgba(8,26,51,.5) 100%)}
+/* yerleşim düzeltmeleri: logo üstü yazılar, taşma */
+html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
+#lgx .lg_photo .lg_vid{object-position:left center}
+#lgx .lg_hd{min-height:104px}
+#lgx .lg_hd::before{content:"";position:absolute;left:0;right:0;top:0;height:112px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0B2545 0,#0B2545 62%,rgba(11,37,69,.9) 78%,rgba(11,37,69,0) 100%)}
+/* performans + şerit düzeltmesi */
+#lgx .lg_hd::before{display:none!important}
+#lgx .lg_photo .lg_top{display:none}
+#lgx .lg_photo::after{background:linear-gradient(180deg,#0B2545 0,#0B2545 88px,rgba(11,37,69,0) 150px),linear-gradient(90deg,rgba(8,26,51,.15),rgba(8,26,51,.5))!important}
+#lgx::after{display:none!important;animation:none!important}
+#lgx .lg_photo::before{animation:none!important;inset:0}
+#lgx .lg_card,#lgx .lg_card *,#lgx .lg_lang *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#lgx .lg_card{background:rgba(9,32,62,.88)!important}
+#lgx .lg_photo .lg_vid{transform:translateZ(0);will-change:opacity}
+#lgx .lg_main{padding-top:max(20px,env(safe-area-inset-top,0px))}
+/* video başlıkları logo şeridinin altında */
+#lgx .lg_photo .lg_vid{top:92px!important;height:calc(100% - 92px)!important;inset:auto 0 0 0!important;width:100%!important}
+#lgx .lg_photo .lg_vid{-webkit-mask-image:none;mask-image:none}
+#lgx .lg_photo::after{background:linear-gradient(180deg,#0B2545 0,#0B2545 92px,rgba(11,37,69,0) 124px),linear-gradient(90deg,rgba(8,26,51,.15),rgba(8,26,51,.5))!important}
+/* son cila: yumuşak üst/alt geçiş, kart derinliği */
+#lgx .lg_photo::after{background:linear-gradient(180deg,#0B2545 0,#0B2545 80px,rgba(11,37,69,.92) 104px,rgba(11,37,69,.6) 136px,rgba(11,37,69,.25) 170px,rgba(11,37,69,0) 210px),linear-gradient(0deg,#0B2545 0,rgba(11,37,69,.85) 36px,rgba(11,37,69,0) 110px),linear-gradient(90deg,rgba(8,26,51,.15),rgba(8,26,51,.5))!important}
+#lgx .lg_card{background:linear-gradient(160deg,rgba(20,58,102,.90),rgba(8,28,56,.94))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(120,170,230,.10),0 28px 70px rgba(0,0,0,.5)!important}
+@@media(min-width:901px){#lgx[dir=rtl] .lg_main .lg_card{margin-left:auto!important;margin-right:clamp(40px,8vw,140px)!important;margin-inline:auto clamp(40px,8vw,140px)}#lgx[dir=rtl] .lg_main{direction:ltr}#lgx[dir=rtl] .lg_card{direction:rtl}}
+/* sabit görsel: animasyon yok */
+#lgx .lg_photo .lg_vid{display:none!important}
+#lgx .lg_photo::before{animation:none!important;transform:none!important;inset:0;background-size:cover;background-position:center}
+#lgx .lg_photo::after{background:linear-gradient(90deg,rgba(8,26,51,.55) 0,rgba(8,26,51,.25) 45%,rgba(8,26,51,.5) 100%),linear-gradient(180deg,rgba(8,26,51,.55) 0,rgba(8,26,51,0) 22%,rgba(8,26,51,0) 70%,rgba(8,26,51,.65) 100%)!important}
+/* slogan */
+#lgx .lg_slogan{position:absolute;z-index:2;left:clamp(32px,6vw,110px);top:50%;transform:translateY(-58%);pointer-events:none;max-width:min(46vw,640px);font-family:"Montserrat","Inter",system-ui,sans-serif;color:#E8F4FF;text-shadow:0 2px 24px rgba(4,16,34,.75),0 0 2px rgba(4,16,34,.6)}
+#lgx .lg_slogan .lg_sk{display:block;font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;color:#8DC63F;margin-bottom:18px;text-transform:uppercase}
+#lgx .lg_slogan b{display:block;font-weight:800;letter-spacing:-.02em;line-height:1.02;text-transform:uppercase}
+#lgx .lg_slogan #lgS1{font-size:clamp(30px,3.6vw,56px);font-weight:600;color:#D4E8F8}
+#lgx .lg_slogan #lgS2{font-size:clamp(38px,5vw,78px);background:linear-gradient(180deg,#fff,#BFE0F5);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 18px rgba(4,16,34,.7))}
+#lgx[dir=rtl] .lg_slogan{left:clamp(32px,6vw,110px);right:auto;direction:rtl;text-align:right;font-family:"Cairo","Inter",system-ui,sans-serif}
+#lgx[dir=rtl] .lg_slogan b{letter-spacing:0;text-transform:none}
+@@media(max-width:900px){#lgx .lg_slogan{display:none}}
+#lgx[dir=rtl] .lg_slogan b{letter-spacing:0!important;line-height:1.25!important}#lgx[dir=rtl] .lg_slogan #lgS1{font-size:clamp(28px,3.2vw,48px)!important}#lgx[dir=rtl] .lg_slogan #lgS2{font-size:clamp(34px,4.2vw,64px)!important}
+/* slogan: videodaki biçim + kurumsal giriş animasyonu */
+#lgx .lg_slogan{font-family:"Montserrat","Plus Jakarta Sans",system-ui,sans-serif;text-shadow:0 2px 28px rgba(4,16,34,.8)}
+#lgx .lg_slogan .lg_sk{font-size:11.5px;letter-spacing:.34em;margin-bottom:14px}
+#lgx .lg_slogan .sx_rule{display:block;width:56px;height:3px;border-radius:2px;background:#8DC63F;margin-bottom:22px;transform-origin:left center}
+#lgx .lg_slogan b.sx_ln{display:block;overflow:hidden;padding:.06em .04em .1em;margin:-.06em 0 -.1em;letter-spacing:-.035em;line-height:1}
+#lgx .lg_slogan b.sx_ln span{display:block;will-change:transform}
+#lgx .lg_slogan #lgS1,#lgx .lg_slogan #lgS2{background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none;text-shadow:inherit;color:#D3DEE9;text-transform:uppercase}
+#lgx .lg_slogan #lgS1{font-size:clamp(30px,3.7vw,58px);font-weight:500}
+#lgx .lg_slogan #lgS2{font-size:clamp(40px,5.2vw,82px);font-weight:800;color:#EAF2F9}
+#lgx[dir=rtl] .lg_slogan{font-family:"Cairo","Montserrat",system-ui,sans-serif}
+#lgx[dir=rtl] .lg_slogan .sx_rule{transform-origin:right center}
+@@keyframes lgUp{from{transform:translateY(150%)}to{transform:none}}
+@@keyframes lgRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@@keyframes lgFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#lgx .lg_slogan.sx_play .sx_rule{animation:lgRule .7s cubic-bezier(.22,.8,.24,1) .15s both}
+#lgx .lg_slogan.sx_play .lg_sk{animation:lgFade .7s ease .3s both}
+#lgx .lg_slogan.sx_play #lgS1{animation:lgUp .85s cubic-bezier(.2,.8,.2,1) .45s both}
+#lgx .lg_slogan.sx_play #lgS2{animation:lgUp .95s cubic-bezier(.2,.8,.2,1) .7s both}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_slogan.sx_play *{animation:none!important}}
+/* slogan yazı tipi: Outfit, karışık harf */
+#lgx .lg_slogan{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif}
+#lgx .lg_slogan b.sx_ln{letter-spacing:-.025em;line-height:1.04;padding-bottom:.14em;margin-bottom:-.14em}
+#lgx .lg_slogan #lgS1,#lgx .lg_slogan #lgS2{text-transform:none;font-weight:700;color:#fff;background:linear-gradient(180deg,#fff 45%,#C7D3F5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 20px rgba(4,16,34,.75))}
+#lgx .lg_slogan #lgS1{font-size:clamp(34px,4.4vw,68px)}
+#lgx .lg_slogan #lgS2{font-size:clamp(34px,4.4vw,68px)}
+#lgx[dir=rtl] .lg_slogan{font-family:"Cairo","Outfit",system-ui,sans-serif}
+/* tasarım cilası */
+#lgx,#lgx input,#lgx button,#lgx label{font-family:"Inter","Source Sans 3",system-ui,sans-serif}
+#lgx h1,#lgx .lg_card h1{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.015em}
+#lgx .lg_slogan::before{content:"";position:absolute;inset:-70px -90px -70px -130px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(5,18,38,.66),rgba(5,18,38,.3) 60%,rgba(5,18,38,0))}
+/* hesap türü seçici */
+#lgx .sx_seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:clamp(14px,2.4vh,20px);padding:4px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10)}
+#lgx .sx_seg button{height:38px;border:0;border-radius:9px;background:transparent;color:#B7C7DF;font-weight:600;font-size:14.5px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+#lgx .sx_seg button:hover{color:#fff}
+#lgx .sx_seg button[aria-selected=true]{background:#128058;color:#fff;box-shadow:0 2px 10px rgba(18,128,88,.45)}
+#lgx .sx_seg button:focus-visible{outline:2px solid #8DC63F;outline-offset:2px}
+#lgx .lg_card[data-role=admin] #lgFf{display:none}
+#lgx .lg_form{margin-top:clamp(12px,2vh,18px)}
+/* kart yoğunluğu */
+#lgx .lg_card{padding-top:clamp(20px,3.2vh,30px);padding-bottom:clamp(18px,2.8vh,26px)}
+#lgx .lg_form{gap:clamp(10px,1.7vh,15px)}
+#lgx .lg_reg{margin-top:clamp(10px,1.8vh,16px)}
+#lgx .lg_cp{margin-top:6px}
+/* mobil: slogan kompakt */
+@@media(max-width:900px){#lgx .lg_slogan{display:block;top:90px;left:20px;right:20px;transform:none;max-width:none}
+#lgx .lg_slogan::before{inset:-20px -20px -10px -20px;background:linear-gradient(180deg,rgba(5,18,38,.55),rgba(5,18,38,0))}
+#lgx .lg_slogan .lg_sk,#lgx .lg_slogan .sx_rule{display:none}
+#lgx .lg_slogan b.sx_ln{display:inline-block;margin:0 .22em 0 0;padding-bottom:.1em}
+#lgx .lg_slogan #lgS1,#lgx .lg_slogan #lgS2{font-size:clamp(24px,7vw,32px)}
+#lgx .lg_main{padding-top:max(146px,env(safe-area-inset-top,0px))!important;justify-content:flex-start}}
+@@media(min-width:901px){#lgx .lg_main{padding-top:68px!important;padding-bottom:22px}}
+/* yerleşim düzeni */
+@@media(min-width:901px){
+#lgx .lg_main .lg_card{margin-left:auto!important;margin-right:clamp(48px,11vw,170px)!important;margin-inline:auto clamp(48px,11vw,170px)!important}
+#lgx[dir=rtl] .lg_main .lg_card{margin-left:auto!important;margin-right:clamp(48px,11vw,170px)!important}
+#lgx .lg_main{padding-top:68px!important;padding-bottom:56px!important}
+#lgx .lg_hd{padding-left:clamp(32px,4vw,64px)!important;padding-right:clamp(32px,4vw,64px)!important}
+#lgx .lg_slogan{left:clamp(32px,4vw,64px);top:calc(50% + 6px);transform:translateY(-50%)}
+#lgx[dir=rtl] .lg_slogan{left:clamp(32px,4vw,64px)}
+#lgx .lg_slogan #lgS1,#lgx .lg_slogan #lgS2{font-size:clamp(34px,4.8vw,76px)}
+}
+#lgx .lg_slogan .sx_sub{margin:20px 0 0;max-width:min(30em,100%);font:400 clamp(14px,1.15vw,17px)/1.55 "Inter",system-ui,sans-serif;color:#BBCCE4;text-shadow:0 1px 14px rgba(4,16,34,.8)}
+#lgx .lg_slogan.sx_play .sx_sub{animation:lgFade .8s ease 1.15s both}
+@@media(max-width:900px){#lgx .lg_slogan .sx_sub{display:none}}
+#lgx .sx_cp{position:absolute;left:0;right:0;bottom:16px;z-index:3;margin:0;text-align:center;font:400 12px/1 "Inter",system-ui,sans-serif;color:#8FA6C4;letter-spacing:.02em;pointer-events:none}
+@@media(max-width:900px){#lgx .sx_cp{display:none}}
+#lgx .lg_slogan .sx_sub{max-width:clamp(280px,calc(100vw - 11vw - 420px - 4vw - 56px),500px);font-size:clamp(13.5px,1.05vw,16px);line-height:1.6}
+#lgx[dir=rtl] .lg_slogan .sx_sub{text-align:right}
+#lgx .lg_slogan::before{inset:-90px -120px -90px -160px;background:radial-gradient(ellipse closest-side,rgba(5,18,38,.82),rgba(5,18,38,.55) 55%,rgba(5,18,38,0))}
+#lgx .lg_slogan .sx_sub{color:#D2DFF0;font-weight:500}
+/* ANIM-LOGIN-START */
+#lgx .lg_slogan #lgS1,#lgx .lg_slogan #lgS2{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+#lgx .lg_slogan #lgS1 .lc,#lgx .lg_slogan #lgS2 .lc{display:inline-block;white-space:pre;opacity:0;transform:translateY(60%) rotateX(-50deg);filter:blur(8px);animation:lgLc .75s cubic-bezier(.2,.8,.2,1) calc(.35s + var(--i)*38ms) both}
+@@keyframes lgLc{to{opacity:1;transform:none;filter:blur(0)}}
+#lgx .lg_slogan.sx_play #lgS1,#lgx .lg_slogan.sx_play #lgS2{animation:none!important}
+#lgx .lg_slogan #lgS2 .lc{animation-delay:calc(.75s + var(--i)*45ms)}
+#lgx .lg_slogan #lgS2 .lc{text-shadow:0 0 0 rgba(155,227,255,0)}
+#lgx .lg_slogan.sx_play .sx_sub,#lgx .lg_slogan .sx_sub{animation:lgFade .9s ease 1.7s both}
+#lgx .lg_slogan .sx_rule{animation:lgRule .7s cubic-bezier(.22,.8,.24,1) .15s both,lgGlow 3.2s ease-in-out 1.2s infinite}
+@@keyframes lgGlow{0%,100%{box-shadow:0 0 0 rgba(141,198,63,0)}50%{box-shadow:0 0 14px rgba(141,198,63,.8)}}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_slogan .lc,#lgx .lg_slogan .sx_sub,#lgx .lg_slogan #lgS2,#lgx .lg_slogan .sx_rule{animation:none!important;opacity:1;transform:none;filter:none}}
+#lgx .lg_slogan b.sx_ln span.lc{display:inline-block!important}
+#lgx .lg_slogan.lg_out .lc{animation:lgOut .5s cubic-bezier(.5,0,.8,.4) forwards!important;animation-delay:calc(var(--i)*16ms)!important}
+@@keyframes lgOut{to{opacity:0;transform:translateY(-55%) rotateX(40deg);filter:blur(8px)}}
+@@keyframes lgOutS{to{opacity:0;transform:translateY(-6px)}}
+/* ANIM-LOGIN-END */
+/* LOGO-LOGIN */
+#lgx .lg_hd{height:clamp(84px,8.4vw,120px)!important}
+#lgx .lg_hd .lg_mlogo,#lgx .lg_mlogo{height:clamp(56px,4.7vw,90px)!important;width:auto!important}
+@@media(max-width:640px){#lgx .lg_hd{height:76px!important}#lgx .lg_hd .lg_mlogo,#lgx .lg_mlogo{height:50px!important}}
+#lgx .lg_photo::before,#lgx::after,#lgx .lg_side::before,#lgx .lg_stage,#lgx .lg_scan,#lgx .lg_art .rt,#lgx .lg_gears .gr,#lgx .lg_gears2 .gr,#lgx .lg_ft li i{animation:none!important}
+#lgx .lg_art .arc{animation:lgfi 1s ease 2.6s forwards!important}
+#lgx .lg_slogan .sx_rule{animation:lgRule .7s cubic-bezier(.22,.8,.24,1) .15s both!important}
+#lgx .lg_photo::before,#lgx::after{will-change:auto}
     </style>
 </head>
 <body>
-    <aside class="lg-side">
-        <div class="lg-brand-box">
-            <img src="/img/velo/logo-velo.png" alt="Global Velo Spare Parts" onerror="this.src='/img/logos/logo-globalvelo-dark.png';" />
-            <span>B2B</span>
-        </div>
-
-        <div class="lg-mid">
-            <div class="lg-eyebrow">Global Velo / Automotive</div>
-            <h2>Otomotivde Global Güç</h2>
-            <p>Geniş yedek parça kataloğumuz, şasi (VIN) ve OE çapraz referans arama motorumuzla Türkiye genelindeki iş ortaklarımıza hızlı ve güvenilir B2B tedarik çözümleri sunuyoruz.</p>
-            <ul class="lg-features">
-                <li><i class="fas fa-search"></i><span>600.000+ parça, OE çapraz referans ve 17 haneli VIN sorgulama</span></li>
-                <li><i class="fas fa-boxes"></i><span>Anlık stok, çoklu depo teslimatı ve bayiye özel iskonto fiyatları</span></li>
-                <li><i class="fas fa-file-invoice-dollar"></i><span>Cari ekstre, sipariş takibi ve güvenli 3D Secure Sanal POS</span></li>
-            </ul>
-        </div>
-
-        <div class="lg-sup">
-            Satış &amp; Teknik Destek: <b>444 7 965</b> · Dahili <b>1172</b>
-        </div>
-    </aside>
-
-    <main class="lg-main">
-        <div class="lg-card">
-            <div class="lg-mobile-logo">
-                <img src="/img/velo/logo-velo.png" alt="Global Velo" style="height: 44px;" onerror="this.src='/img/logos/logo-globalvelo-dark.png';" />
+<div id="lgx" role="main" aria-label="Bayi ve yönetim portalı girişi">
+    <div class="lg_photo" aria-hidden="true"></div>
+    <div class="lg_slogan" aria-hidden="true">
+        <span class="lg_sk">GLOBAL VELO / AUTOMOTIVE</span><i class="sx_rule"></i>
+        <b class="sx_ln"><span id="lgS1">Otomotivde</span></b>
+        <b class="sx_ln"><span id="lgS2">Global Güç</span></b>
+        <p class="sx_sub">Otomotiv yedek parça sektöründe geniş ürün portföyümüz, güçlü marka ilişkilerimiz ve geliştirdiğimiz B2B teknoloji altyapımızla Türkiye genelindeki iş ortaklarımıza güvenilir tedarik ve dijital ticaret çözümleri sunuyoruz.</p>
+    </div>
+    <div class="lg_hd">
+        <img class="lg_mlogo lg_logoD" id="lgMLogoD" src="/img/velo/login-logo.png" alt="Global Velo Spare Parts" height="46" />
+    </div>
+    <main class="lg_main">
+        <div class="lg_card" id="lgCard">
+            <div class="lg_a" style="animation-delay:.15s">
+                <div class="lg_eb">Bayi ve Yönetim Portalı</div>
+                <h1>Portal Girişi</h1>
+                <p class="lg_sub">Bayi veya yönetim hesabınızla giriş yapın.</p>
             </div>
-
-            <div class="lg-eb">Bayi ve Yönetim Portalı</div>
-            <h1>Portal Girişi</h1>
-            <p class="lg-sub">Bayi veya yönetim hesabınızla güvenle giriş yapın.</p>
-
-            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="lg-form">
+            <form id="lgForm" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="lg_form" novalidate autocomplete="on">
                 @if (TempData["SuccessMessage"] != null)
                 {
-                    <div class="lg-ok">
-                        <i class="fas fa-check-circle me-1"></i> @TempData["SuccessMessage"]
-                    </div>
+                    <p class="lg_info" role="status">@TempData["SuccessMessage"]</p>
                 }
-
                 @if (!ViewData.ModelState.IsValid)
                 {
-                    <div asp-validation-summary="ModelOnly" class="lg-err"></div>
+                    <div asp-validation-summary="ModelOnly" class="lg_msg" role="alert"></div>
                 }
-
-                <div class="lg-fld">
-                    <label asp-for="TenantCode">Firma Kodu</label>
-                    <div class="lg-iw">
-                        <i class="fas fa-building lg-ico"></i>
-                        <input asp-for="TenantCode" placeholder="Örn: global_velo" required autocomplete="organization" />
+                <div class="lg_fld lg_a" id="lgFf" style="animation-delay:.25s">
+                    <label for="lgFirm">Firma kodu</label>
+                    <div class="lg_iw">
+                        <input asp-for="TenantCode" id="lgFirm" type="text" autocomplete="organization" spellcheck="false" autocapitalize="none" placeholder="global_velo" />
+                        <span class="lg_ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M2 21h20M8 8h2M8 12h2M8 16h2"/></svg></span>
                     </div>
                 </div>
-
-                <div class="lg-fld">
-                    <label asp-for="UserName">E-posta / Kullanıcı Adı</label>
-                    <div class="lg-iw">
-                        <i class="far fa-user lg-ico"></i>
-                        <input asp-for="UserName" placeholder="ornek@firma.com" required autocomplete="username" />
+                <div class="lg_fld lg_a" id="lgUf" style="animation-delay:.32s">
+                    <label for="lgUser">E-posta / Kullanıcı adı</label>
+                    <div class="lg_iw">
+                        <input asp-for="UserName" id="lgUser" type="text" autocomplete="username" placeholder="ornek@firma.com" autocapitalize="none" spellcheck="false" />
+                        <span class="lg_ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
                     </div>
                 </div>
-
-                <div class="lg-fld">
-                    <label asp-for="Password">Şifre</label>
-                    <div class="lg-iw">
-                        <i class="fas fa-lock lg-ico"></i>
-                        <input asp-for="Password" id="lgPassInput" type="password" placeholder="Şifrenizi girin" required autocomplete="current-password" style="padding-right: 44px;" />
-                        <button type="button" class="lg-eye" id="lgTogglePass" aria-label="Şifreyi göster">
-                            <i class="far fa-eye"></i>
-                        </button>
+                <div class="lg_fld lg_a" id="lgPf" style="animation-delay:.39s">
+                    <label for="lgPass">Şifre</label>
+                    <div class="lg_iw">
+                        <input asp-for="Password" id="lgPass" type="password" autocomplete="current-password" placeholder="Şifrenizi girin" style="padding-right:46px" />
+                        <span class="lg_ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                        <button type="button" class="lg_eye" id="lgEye" aria-label="Şifreyi göster"><svg id="lgEyeI" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6S3.5 14 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                     </div>
+                    <p class="lg_caps" id="lgCaps" role="status" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 9h-5v5H9v-5H4z"/><path d="M9 21h6"/></svg><span>Caps Lock açık</span></p>
                 </div>
-
-                <div class="lg-row">
-                    <label class="lg-chk">
-                        <input asp-for="RememberMe" type="checkbox" />
-                        <span>Beni hatırla</span>
-                    </label>
-                    <a asp-action="ForgotPassword" class="lg-lnk">Şifremi unuttum</a>
+                <p class="lg_msg" id="lgErr" role="alert" hidden></p>
+                <div class="lg_row lg_a" style="animation-delay:.46s">
+                    <label class="lg_chk"><input asp-for="RememberMe" type="checkbox" id="lgRem" /><span class="lg_box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Beni hatırla</span></label>
+                    <a asp-action="ForgotPassword" class="lg_lnk">Şifremi unuttum</a>
                 </div>
-
-                <button type="submit" class="lg-go">Giriş Yap</button>
+                <div class="lg_a" style="animation-delay:.53s">
+                    <button type="submit" class="lg_go" id="lgGo"><span class="lg_inn">Giriş yap</span></button>
+                    <p class="lg_sr" role="status" id="lgSt"></p>
+                </div>
             </form>
-
-            <p class="lg-reg">
-                Bayimiz olmak ister misiniz? <a asp-action="Register" class="lg-lnk">Başvuru yapın</a>
-            </p>
-            <p class="lg-cp">&copy; @DateTime.Now.Year Global Velo Spare Parts</p>
+            <p class="lg_reg lg_a" style="animation-delay:.6s"><span>Bayimiz olmak ister misiniz?</span> <a asp-action="Register" class="lg_lnk">Başvuru yapın</a></p>
+            <p class="lg_legal lg_a" style="animation-delay:.7s"><button type="button" class="lg_lnk" data-doc="kvkk">KVKK Aydınlatma Metni</button><i aria-hidden="true">·</i><button type="button" class="lg_lnk" data-doc="cookie">Çerez Politikası</button></p>
         </div>
     </main>
-
-    <script>
-        (function () {
-            var btn = document.getElementById('lgTogglePass');
-            var inp = document.getElementById('lgPassInput');
-            if (btn && inp) {
-                btn.addEventListener('click', function () {
-                    var isPwd = inp.type === 'password';
-                    inp.type = isPwd ? 'text' : 'password';
-                    btn.innerHTML = isPwd ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
-                });
-            }
-        })();
-    </script>
+    <p class="sx_cp">&copy; @DateTime.Now.Year Global Velo Spare Parts</p>
+    <div class="lg_cb" id="lgCb" role="region" aria-label="Çerez bildirimi" hidden><p>Bu portal yalnızca oturumunuzu sürdürmek ve tercihlerinizi hatırlamak için zorunlu çerez ve tarayıcı depolaması kullanır. Reklam veya izleme amaçlı çerez kullanılmaz.</p><div class="lg_cbb"><button type="button" class="lg_lnk" data-doc="cookie">Çerez Politikası</button><button type="button" class="lg_ok" id="lgCbOk">Anladım</button></div></div>
+    <div class="lg_md" id="lgMd" hidden><div class="lg_mdb" role="dialog" aria-modal="true" aria-labelledby="lgMdT" tabindex="-1"><div class="lg_mdh"><h2 id="lgMdT"></h2><button type="button" class="lg_mdx" id="lgMdX" aria-label="Kapat">&times;</button></div><div class="lg_mdc" id="lgMdC"></div></div></div>
+</div>
+<script>
+(function () {
+    var $ = function (i) { return document.getElementById(i); };
+    // Şifre göster/gizle
+    var EY = '<path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6S3.5 14 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+        EN = '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6-.4.8-1.2 2-2.4 3.1M6.5 7.6C4.6 8.9 3.3 10.7 2.5 12c1 2 4.5 6 9.5 6 1.3 0 2.5-.3 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+    var shown = false;
+    $('lgEye').onclick = function () {
+        shown = !shown;
+        $('lgPass').type = shown ? 'text' : 'password';
+        this.setAttribute('aria-label', shown ? 'Şifreyi gizle' : 'Şifreyi göster');
+        $('lgEyeI').innerHTML = shown ? EN : EY;
+        $('lgPass').focus();
+    };
+    // Caps Lock uyarısı
+    function caps(e) { try { $('lgCaps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); } catch (x) { } }
+    $('lgPass').addEventListener('keyup', caps); $('lgPass').addEventListener('keydown', caps);
+    $('lgPass').addEventListener('blur', function () { $('lgCaps').hidden = true; });
+    // Gönderim: boş alan kontrolü + yükleniyor durumu (sunucuya normal POST)
+    function err(m, f) {
+        var e = $('lgErr'); e.hidden = !m; e.textContent = m || '';
+        ['lgFf', 'lgUf', 'lgPf'].forEach(function (i) { $(i).classList.remove('lg_bad'); });
+        (f || []).forEach(function (i) { $(i).classList.add('lg_bad'); });
+    }
+    function shake() { var c = $('lgForm'); c.classList.remove('lg_shake'); void c.offsetWidth; c.classList.add('lg_shake'); setTimeout(function () { c.classList.remove('lg_shake'); }, 450); }
+    $('lgForm').addEventListener('submit', function (e) {
+        var firm = $('lgFirm').value.trim(), u = $('lgUser').value.trim(), p = $('lgPass').value, bad = [];
+        if (!firm) bad.push('lgFf'); if (!u) bad.push('lgUf'); if (!p) bad.push('lgPf');
+        if (bad.length) {
+            e.preventDefault();
+            err(!u && !p ? 'Kullanıcı adı ve şifre gerekli.' : !u ? 'Kullanıcı adı veya e-posta gerekli.' : !p ? 'Şifre gerekli.' : 'Firma kodu gerekli.', bad);
+            shake(); return;
+        }
+        err('');
+        var b = $('lgGo');
+        setTimeout(function () { b.disabled = true; }, 0);
+        b.innerHTML = '<span class="lg_inn"><span class="lg_spin" aria-hidden="true"></span>Giriş yapılıyor…</span><span class="lg_bar" aria-hidden="true"></span>';
+    });
+    if (document.querySelector('#lgx .lg_msg:not(#lgErr)')) { shake(); }
+    // Çerez bildirimi
+    try { if (!localStorage.getItem('velo_cookie')) $('lgCb').hidden = false; } catch (e) { $('lgCb').hidden = false; }
+    $('lgCbOk').addEventListener('click', function () { try { localStorage.setItem('velo_cookie', '1'); } catch (e) { } $('lgCb').hidden = true; });
+    // KVKK / çerez metinleri
+    var CO = { name: 'Globalvelo Otomotiv A.Ş.', addr: 'Mehmet Akif Ersoy Mah. 325 Sk. Dosima Sitesi No: 3 İç Kapı No: 9 Yenimahalle / Ankara', mail: 'info@globalvelo.com.tr' };
+    var DOC = {
+        kvkk: ['KVKK Aydınlatma Metni', [['Veri sorumlusu', '6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla ' + CO.name + ' (' + CO.addr + ') tarafından işlenir.'], ['İşlenen veriler', ['Kimlik ve iletişim: ad-soyad, kullanıcı adı, e-posta, firma kodu', 'İşlem güvenliği: giriş zamanı, oturum bilgisi, IP adresi, tarayıcı bilgisi', 'Ticari işlem: sipariş, iade ve cari hesap hareketleri']], ['İşleme amaçları', 'Bayi hesabınızın doğrulanması, portal güvenliğinin sağlanması, sipariş ve iade süreçlerinin yürütülmesi, yasal yükümlülüklerin yerine getirilmesi.'], ['Hukuki sebep', 'KVKK m.5/2-c (sözleşmenin ifası), m.5/2-ç (hukuki yükümlülük) ve m.5/2-f (meşru menfaat).'], ['Aktarım', 'Verileriniz; hizmet aldığımız bilişim altyapısı sağlayıcılarına ve yetkili kamu kurumlarına, mevzuatın izin verdiği ölçüde aktarılabilir.'], ['Saklama süresi', 'Verileriniz, işleme amacının gerektirdiği ve ilgili mevzuatta öngörülen süre boyunca saklanır.'], ['Haklarınız', 'KVKK m.11 kapsamında verilerinize erişme, düzeltilmesini veya silinmesini isteme, işlemeye itiraz etme ve zarara uğramanız halinde tazminat talep etme haklarına sahipsiniz.'], ['Başvuru', 'Taleplerinizi ' + CO.mail + ' adresine iletebilirsiniz.']]],
+        cookie: ['Çerez Politikası', [['Genel', 'Bu portal, yalnızca oturumunuzu sürdürmek ve tercihlerinizi hatırlamak için zorunlu çerez ve tarayıcı depolaması kullanır. Reklam, profilleme veya üçüncü taraf izleme amaçlı çerez kullanılmaz.'], ['Yönetim', 'Bu kayıtları tarayıcı ayarlarınızdan silebilirsiniz; bu durumda yeniden giriş yapmanız gerekir.']]]
+    };
+    var lastFocus = null;
+    function openMd(k) {
+        lastFocus = document.activeElement;
+        var d = DOC[k], h = '';
+        d[1].forEach(function (s) { h += '<h3>' + s[0] + '</h3>' + (typeof s[1] === 'string' ? '<p>' + s[1] + '</p>' : '<ul>' + s[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'); });
+        $('lgMdT').textContent = d[0]; $('lgMdC').innerHTML = h;
+        $('lgMd').hidden = false; $('lgMd').querySelector('.lg_mdb').focus();
+    }
+    function closeMd() { $('lgMd').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+    [].forEach.call(document.querySelectorAll('[data-doc]'), function (b) { b.addEventListener('click', function () { openMd(b.getAttribute('data-doc')); }); });
+    $('lgMdX').addEventListener('click', closeMd);
+    $('lgMd').addEventListener('click', function (e) { if (e.target === this) closeMd(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('lgMd').hidden) closeMd(); });
+    setTimeout(function () { var u = $('lgUser'); if (u && !u.value) u.focus(); }, 500);
+})();
+// Slogan: harf harf giriş + TR/EN geçişi (portal ile aynı)
+(function () {
+    var L = { tr: ['Otomotivde', 'Global Güç', 'Otomotiv yedek parça sektöründe geniş ürün portföyümüz, güçlü marka ilişkilerimiz ve geliştirdiğimiz B2B teknoloji altyapımızla Türkiye genelindeki iş ortaklarımıza güvenilir tedarik ve dijital ticaret çözümleri sunuyoruz.'], en: ['Global Power', 'in Automotive', 'With a broad product portfolio in the automotive spare parts sector, strong brand relationships and our in-house B2B technology infrastructure, we offer reliable supply and digital commerce solutions to our business partners across Türkiye.'] };
+    var s1 = document.getElementById('lgS1'), s2 = document.getElementById('lgS2'), sl = document.querySelector('#lgx .lg_slogan'), sub = sl && sl.querySelector('.sx_sub');
+    if (!s1 || !s2 || !sl || !sub) return;
+    function split(el, t) { el.setAttribute('aria-label', t); el.innerHTML = ''; t.split('').forEach(function (c, i) { var s = document.createElement('span'); s.className = 'lc'; s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--i', i); s.textContent = c; el.appendChild(s); }); }
+    function show(k, first) { var d = L[k]; split(s1, d[0]); split(s2, d[1]); sub.textContent = d[2]; sub.style.animation = 'none'; void sub.offsetWidth; sub.style.animation = 'lgFade .9s ease ' + (first ? '1.7s' : '.9s') + ' both'; sl.classList.remove('lg_out'); }
+    var cur = 'tr'; show(cur, true);
+    function next() {
+        sl.classList.add('lg_out'); sub.style.animation = 'lgOutS .45s ease forwards';
+        setTimeout(function () { cur = cur === 'tr' ? 'en' : 'tr'; show(cur, false); setTimeout(next, 6200); }, 800);
+    }
+    setTimeout(next, 6500);
+})();
+</script>
 </body>
 </html>
