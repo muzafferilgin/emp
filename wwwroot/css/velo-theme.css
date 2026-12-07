@@ -2129,3 +2129,21 @@ body.velo-app .swal2-styled.swal2-confirm:focus { box-shadow: 0 0 0 3px var(--v-
 .vh-bwm { font: 600 44px/1 'Outfit', sans-serif; color: #0B2545; letter-spacing: -.02em; }
 .vh-bwm b { color: #128058; font-weight: 800; }
 @media (max-width: 700px) { .vh-bbp { display: none; } .vh-hero-row { font-size: 13px; } }
+
+/* ===== Faz 12: Ürün Arama sayfası – portal kart ızgarası ve araç çubuğu ===== */
+.velo-hero h1 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.velo-hero-search input[name="query"] { font-family: inherit; }
+.velo-btn-clear { display: inline-flex; align-items: center; padding: 0 16px; margin-right: 6px; color: var(--v-mut); font-size: 12.5px; font-weight: 700; border: 1px solid var(--v-ln); border-radius: 8px; text-decoration: none; background: var(--v-sf); }
+.velo-btn-clear:hover { color: var(--v-ink); }
+.vh-search-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; margin-top: 14px !important; list-style: none; }
+.vh-search-grid > li.vh-pcard { display: flex; flex-direction: column; }
+.vh-search-grid .vh-pcard-body { flex: 1; }
+.vh-search-grid .vh-pcard-foot { margin-top: auto; }
+.vh-search-grid .vh-pcard-cart:disabled { background: var(--v-ln); color: var(--v-mut); cursor: not-allowed; }
+.vh-search-grid .vh-pcard-foot .qty-input { -moz-appearance: textfield; }
+#toggle-view-list, #toggle-view-table { height: 34px; padding: 0 16px; font-weight: 700; font-size: 13px; border: 1px solid var(--v-ln); background: var(--v-sf); color: var(--v-ink); }
+#toggle-view-list.btn-accent, #toggle-view-table.btn-accent { background: var(--v-nv); border-color: var(--v-nv); color: #fff; }
+
+/* ===== Faz 12: Duyurular menü rozeti (portal .dyn) ===== */
+.velo-nv .velo-nav-dyn { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 7px; border-radius: 99px; background: #C8102E; color: #fff; font-size: 11px; font-weight: 800; vertical-align: 1px; }
+.velo-nv .dropdown-menu { color: var(--v-ink); }

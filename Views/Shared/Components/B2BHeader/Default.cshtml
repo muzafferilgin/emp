@@ -65,31 +65,6 @@
                 <span class="velo-badge" id="veloFavN">0</span>
             </button>
 
-            <!-- Bildirimler / Duyurular -->
-            <div class="dropdown">
-                <button class="velo-bt" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Duyurular ve Bildirimler">
-                    <i class="fas fa-bell"></i>
-                    <span class="d-none d-xxl-inline">Duyurular</span>
-                    <span class="velo-badge">3</span>
-                </button>
-                <div class="dropdown-menu dropdown-menu-end p-3" style="width: 310px;">
-                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
-                        <strong style="font-size: 14px;">Duyurular</strong>
-                        <span class="badge" style="background: var(--v-grb); color: var(--v-gr);">Yeni</span>
-                    </div>
-                    <div class="d-flex flex-column gap-2" style="font-size: 13px;">
-                        <div class="p-2 rounded" style="background: var(--v-bg); border-left: 3px solid var(--v-gr);">
-                            <div class="fw-bold">Kampanya Fırsatları Aktif</div>
-                            <div class="text-muted small">Özel bayi iskontoları ve stok avantajları sepetinizde uygulanır.</div>
-                        </div>
-                        <div class="p-2 rounded" style="background: var(--v-bg); border-left: 3px solid var(--v-nv);">
-                            <div class="fw-bold">Yeni Sevkiyat Depoya Giriş Yaptı</div>
-                            <div class="text-muted small">Güncel stoklar ve yeni araç uyumlulukları kataloğa eklendi.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Sepet (CartSummary ViewComponent) -->
             @await Component.InvokeAsync("CartSummary")
 
@@ -131,9 +106,26 @@
                             <hr class="dropdown-divider my-1" />
                         }
 
+                        @if (Model.IsAdmin)
+                        {
+                            <a class="dropdown-item py-2" href="/Admin/Products"><i class="fas fa-boxes me-2 text-primary"></i>Ürün & Stok Yönetimi</a>
+                            <a class="dropdown-item py-2" href="/Admin/Customers"><i class="fas fa-users me-2 text-success"></i>Müşteriler & Cariler</a>
+                            <a class="dropdown-item py-2" href="/Admin/Orders"><i class="fas fa-clipboard-list me-2 text-info"></i>Sipariş Yönetimi</a>
+                            <a class="dropdown-item py-2" href="/Campaigns"><i class="fas fa-tags me-2 text-warning"></i>Kampanya Yönetimi</a>
+                            <a class="dropdown-item py-2" href="/Admin/ExchangeRates"><i class="fas fa-money-bill-wave me-2 text-success"></i>Döviz Kurları</a>
+                            @if (Model.IsSuperAdmin)
+                            {
+                                <a class="dropdown-item py-2" href="/Admin/Tenants"><i class="fas fa-building me-2"></i>Kiracı (Tenant) Yönetimi</a>
+                            }
+                            <hr class="dropdown-divider my-1" />
+                        }
                         <a class="dropdown-item py-2" href="/Account/Profile"><i class="fas fa-id-card me-2 text-primary"></i>Hesap Bilgilerim</a>
                         <a class="dropdown-item py-2" href="/Account/Orders"><i class="fas fa-box me-2 text-success"></i>Siparişlerim</a>
                         <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre"><i class="fas fa-file-invoice me-2 text-info"></i>Cari Ekstre</a>
+                        <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalKargoTakip"><i class="fas fa-truck me-2 text-primary"></i>Sevkiyat / Kargo Takip</a>
+                        <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalParcaTalep"><i class="fas fa-wrench me-2 text-success"></i>Yedek Parça Talep Formu</a>
+                        <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalBankaIban"><i class="fas fa-university me-2 text-primary"></i>Banka & IBAN Hesapları</a>
+                        <a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalMutabakat"><i class="fas fa-handshake me-2 text-info"></i>Cari Mutabakat Mektubu</a>
                         <a class="dropdown-item py-2" href="/Account/Addresses"><i class="fas fa-map-marker-alt me-2 text-secondary"></i>Teslimat Adreslerim</a>
                         <a class="dropdown-item py-2" href="/Account/ChangePassword"><i class="fas fa-key me-2 text-secondary"></i>Şifre Değiştir</a>
 
@@ -172,128 +164,33 @@
 
         <div class="collapse navbar-collapse" id="b2bNavMenu">
             <ul class="navbar-nav me-auto align-items-lg-center">
-                <li class="nav-item">
-                    <a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/">
-                        <i class="fas fa-home me-1"></i> Ana sayfa
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Search" ? "active" : "")" href="/Home/Search">
-                        <i class="fas fa-search me-1"></i> Ürün Arama
-                    </a>
-                </li>
-
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/">Ana sayfa</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Search" ? "active" : "")" href="/Home/Search">Ürün Arama</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Details" ? "active" : "")" href="/Home/Search">Ürün detayları</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "active" : "")" href="/Account/Orders">Siparişlerim</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item" href="/Home/Search?query=Kampanya">Kampanyalar</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep">İadeler</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre">Cari ekstre</a></li>
+                <li class="nav-item"><a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos">Sanal POS</a></li>
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle velo-nav-item" href="#" id="navOrderDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-box-open me-1"></i> Siparişlerim
-                    </a>
-                    <ul class="dropdown-menu p-2" aria-labelledby="navOrderDropdown">
-                        <li><a class="dropdown-item py-2" href="/Cart"><i class="fas fa-shopping-basket text-success me-2"></i>Sepetim</a></li>
-                        <li><a class="dropdown-item py-2" href="/Account/Orders?status=pending"><i class="fas fa-clock text-warning me-2"></i>Onay Bekleyen Siparişler</a></li>
-                        <li><a class="dropdown-item py-2" href="/Account/Orders"><i class="fas fa-check-circle text-success me-2"></i>Tüm Siparişlerim</a></li>
-                        <li><hr class="dropdown-divider" /></li>
-                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep"><i class="fas fa-undo text-info me-2"></i>İade & Garanti Talepleri</a></li>
-                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalKargoTakip"><i class="fas fa-truck text-primary me-2"></i>Sevkiyat / Kargo Takip</a></li>
-                    </ul>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link velo-nav-item" href="/Home/Search?query=Kampanya">
-                        <i class="fas fa-tags me-1"></i> Kampanyalar
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep">
-                        <i class="fas fa-undo me-1"></i> İadeler
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link velo-nav-item" href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre">
-                        <i class="fas fa-file-invoice-dollar me-1"></i> Cari ekstre
-                    </a>
-                </li>
-
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle velo-nav-item" href="#" id="navPosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-credit-card me-1"></i> Sanal POS
-                    </a>
-                    <ul class="dropdown-menu p-2" aria-labelledby="navPosDropdown">
-                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos"><i class="fas fa-money-check-alt text-success me-2"></i>Sanal POS ile Hızlı Ödeme</a></li>
-                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalBankaIban"><i class="fas fa-university text-primary me-2"></i>Banka & IBAN Hesapları</a></li>
-                        <li><hr class="dropdown-divider" /></li>
-                        <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#modalMutabakat"><i class="fas fa-handshake text-info me-2"></i>Cari Mutabakat Mektubu</a></li>
-                    </ul>
-                </li>
-
-                <li class="nav-item dropdown position-static">
-                    <a class="nav-link dropdown-toggle velo-nav-item" href="#" id="navOperationsMega" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-th-large me-1"></i> İşlemler
-                    </a>
-                    <div class="dropdown-menu w-100 p-4 b2b-mega-menu" aria-labelledby="navOperationsMega">
-                        <div class="velo-wrap">
-                            <div class="row g-4">
-                                <div class="col-lg-4 col-md-6 border-end" style="border-color: var(--v-ln) !important;">
-                                    <h6 class="fw-bold text-uppercase mb-3 pb-1 border-bottom" style="font-size: 12.5px; color: var(--v-gr); letter-spacing: 0.05em;">
-                                        <i class="fas fa-file-invoice me-1"></i> Cari & Finans
-                                    </h6>
-                                    <ul class="list-unstyled b2b-mega-list">
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalCariEkstre"><i class="fas fa-chevron-right me-2 text-success"></i>Cari Hesap Ekstresi</a></li>
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalSanalPos"><i class="fas fa-chevron-right me-2 text-success"></i>Cari Tahsilat / Kartla Ödeme</a></li>
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalBankaIban"><i class="fas fa-chevron-right me-2 text-success"></i>IBAN - Banka Hesapları</a></li>
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalMutabakat"><i class="fas fa-chevron-right me-2 text-success"></i>Cari Mutabakat Mektubu</a></li>
-                                    </ul>
+                    <a class="nav-link velo-nav-item" href="#" id="navAnnounce" role="button" data-bs-toggle="dropdown" aria-expanded="false">Duyurular<span class="velo-nav-dyn">3</span></a>
+                    <div class="dropdown-menu p-3" style="width: 310px;">
+                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
+                                <strong style="font-size: 14px;">Duyurular</strong>
+                                <span class="badge" style="background: var(--v-grb); color: var(--v-gr);">Yeni</span>
+                            </div>
+                            <div class="d-flex flex-column gap-2" style="font-size: 13px;">
+                                <div class="p-2 rounded" style="background: var(--v-bg); border-left: 3px solid var(--v-gr);">
+                                    <div class="fw-bold">Kampanya Fırsatları Aktif</div>
+                                    <div class="text-muted small">Özel bayi iskontoları ve stok avantajları sepetinizde uygulanır.</div>
                                 </div>
-                                <div class="col-lg-4 col-md-6 border-end" style="border-color: var(--v-ln) !important;">
-                                    <h6 class="fw-bold text-uppercase mb-3 pb-1 border-bottom" style="font-size: 12.5px; color: var(--v-gr); letter-spacing: 0.05em;">
-                                        <i class="fas fa-truck me-1"></i> Lojistik & Destek
-                                    </h6>
-                                    <ul class="list-unstyled b2b-mega-list">
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalKargoTakip"><i class="fas fa-chevron-right me-2 text-success"></i>Sevkiyat / Kargo Takip</a></li>
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalParcaTalep"><i class="fas fa-chevron-right me-2 text-success"></i>Yedek Parça Talep Formu</a></li>
-                                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#modalIadeTalep"><i class="fas fa-chevron-right me-2 text-success"></i>İade ve Garanti Formu</a></li>
-                                        <li><a href="/Home/Search?query=Kampanya"><i class="fas fa-chevron-right me-2 text-success"></i>Aktif Kampanyalar</a></li>
-                                    </ul>
-                                </div>
-                                <div class="col-lg-4 col-md-12">
-                                    <h6 class="fw-bold text-uppercase mb-3 pb-1 border-bottom" style="font-size: 12.5px; color: var(--v-gr); letter-spacing: 0.05em;">
-                                        <i class="fas fa-cog me-1"></i> Hesap & Ayarlar
-                                    </h6>
-                                    <ul class="list-unstyled b2b-mega-list">
-                                        <li><a href="/Account/Profile"><i class="fas fa-chevron-right me-2 text-success"></i>Firma & Bayi Bilgilerim</a></li>
-                                        <li><a href="/Account/Addresses"><i class="fas fa-chevron-right me-2 text-success"></i>Teslimat Adreslerim</a></li>
-                                        <li><a href="/Account/ChangePassword"><i class="fas fa-chevron-right me-2 text-success"></i>Bayi Giriş Şifresi Değiştir</a></li>
-                                    </ul>
+                                <div class="p-2 rounded" style="background: var(--v-bg); border-left: 3px solid var(--v-nv);">
+                                    <div class="fw-bold">Yeni Sevkiyat Depoya Giriş Yaptı</div>
+                                    <div class="text-muted small">Güncel stoklar ve yeni araç uyumlulukları kataloğa eklendi.</div>
                                 </div>
                             </div>
                         </div>
-                    </div>
                 </li>
-
-                @if (Model.IsAdmin)
-                {
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle velo-nav-item velo-nav-admin" href="#" id="navAdminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-user-shield me-1 text-warning"></i> Yönetim Paneli
-                        </a>
-                        <ul class="dropdown-menu p-2" aria-labelledby="navAdminDropdown" style="min-width: 240px;">
-                            <li><a class="dropdown-item py-2 fw-bold text-danger" href="/Admin"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</a></li>
-                            <li><a class="dropdown-item py-2" href="/Admin/Products"><i class="fas fa-boxes me-2 text-primary"></i>Ürün & Stok Yönetimi</a></li>
-                            <li><a class="dropdown-item py-2" href="/Admin/Customers"><i class="fas fa-users me-2 text-success"></i>Müşteriler & Cariler</a></li>
-                            <li><a class="dropdown-item py-2" href="/Admin/Orders"><i class="fas fa-clipboard-list me-2 text-info"></i>Sipariş Yönetimi</a></li>
-                            <li><a class="dropdown-item py-2" href="/Campaigns"><i class="fas fa-tags me-2 text-warning"></i>Kampanya Yönetimi</a></li>
-                            <li><a class="dropdown-item py-2" href="/Admin/ExchangeRates"><i class="fas fa-money-bill-wave me-2 text-success"></i>Döviz Kurları</a></li>
-                            @if (Model.IsSuperAdmin)
-                            {
-                                <li><hr class="dropdown-divider" /></li>
-                                <li><a class="dropdown-item py-2 text-warning fw-bold" href="/Admin/OemSearches"><i class="fas fa-search me-2"></i>OEM Aramaları Analitiği</a></li>
-                                <li><a class="dropdown-item py-2" href="/Admin/Tenants"><i class="fas fa-building me-2"></i>Kiracı (Tenant) Yönetimi</a></li>
-                            }
-                        </ul>
-                    </li>
-                }
             </ul>
         </div>
     </div>
