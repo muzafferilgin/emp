@@ -77,6 +77,34 @@ public class HomeController : Controller
         return View();
     }
 
+    /// <summary>
+    /// Anasayfa kartlarındaki parça numaralarını gerçek ürün anahtarına çevirir (sepete ekle için).
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ResolveKeys(string? codes)
+    {
+        var list = (codes ?? "")
+            .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct()
+            .Take(40)
+            .ToList();
+        if (list.Count == 0) return Json(new List<object>());
+
+        var rows = await _context.Products
+            .FromSqlRaw(StorefrontProductsUnionSql)
+            .AsNoTracking()
+            .Where(p => p.ProductNumber != null && list.Contains(p.ProductNumber) && p.ProductKey != null)
+            .Select(p => new { p.ProductNumber, p.ProductKey, p.QuantityInStock })
+            .ToListAsync();
+
+        var result = rows
+            .GroupBy(r => r.ProductNumber)
+            .Select(g => g.OrderByDescending(x => x.QuantityInStock ?? 0).First())
+            .Select(r => new { code = r.ProductNumber, key = r.ProductKey, stock = r.QuantityInStock ?? 0 })
+            .ToList();
+        return Json(result);
+    }
+
     [HttpGet]
     public async Task<IActionResult> Search(
         string query, 

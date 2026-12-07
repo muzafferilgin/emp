@@ -513,6 +513,7 @@
             }
         </div>
     </section>
+    <div hidden>@Html.AntiForgeryToken()</div>
 </div>
 
 <script>
@@ -714,6 +715,47 @@
             + '</div></article>';
     }
 
+    // Kartlardaki "Sepete ekle" bağlantılarını gerçek ürün varsa sepete ekleyen forma çevirir
+    var keyCache = {};
+    function hydrateCart() {
+        var tokEl = document.querySelector('input[name="__RequestVerificationToken"]');
+        if (!tokEl) return;
+        var links = Array.prototype.slice.call(document.querySelectorAll('.hmc a.ad[href], a.vh-tbl-addbtn[href]'));
+        function codeOf(a) { var m = (a.getAttribute('href') || '').match(/query=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+        var need = [];
+        links.forEach(function (a) { var c = codeOf(a); if (c && !(c in keyCache) && need.indexOf(c) < 0) need.push(c); });
+        function apply() {
+            links.forEach(function (a) {
+                var info = keyCache[codeOf(a)];
+                if (!info || !info.key || !a.parentNode) return;
+                var isCard = a.classList.contains('ad');
+                var wrap = a.parentNode;
+                var q = wrap.querySelector(isCard ? '.q' : '.velo-qty-join');
+                var f = document.createElement('form');
+                f.method = 'post'; f.action = '/Cart/AddToCart'; f.className = 'add-to-cart-form m-0'; f.style.display = 'contents';
+                f.innerHTML = '<input type="hidden" name="__RequestVerificationToken" value="' + tokEl.value + '"><input type="hidden" name="productKey" value="' + String(info.key).replace(/"/g, '&quot;') + '">';
+                var inp = q && q.querySelector('input[type=number]');
+                if (inp) inp.name = 'quantity'; else f.insertAdjacentHTML('beforeend', '<input type="hidden" name="quantity" value="1">');
+                var b = document.createElement('button');
+                b.type = 'submit'; b.className = a.className; b.innerHTML = a.innerHTML;
+                b.setAttribute('aria-label', 'Sepete ekle');
+                if (info.stock > 0) b.title = 'Sepete ekle'; else { b.disabled = true; b.title = 'Stokta yok'; }
+                if (q) { q.parentNode.insertBefore(f, q); f.appendChild(q); } else { wrap.insertBefore(f, a); }
+                f.appendChild(b);
+                a.remove();
+            });
+        }
+        if (!need.length) { apply(); return; }
+        fetch('/Home/ResolveKeys?codes=' + encodeURIComponent(need.join('|')), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (rows) {
+                need.forEach(function (c) { keyCache[c] = null; });
+                (rows || []).forEach(function (r) { keyCache[r.code] = r; });
+                apply();
+            })
+            .catch(function () { });
+    }
+
     var currentTab = 'tekrar';
     var currentMode = 'card';
 
@@ -767,6 +809,7 @@
             grid.classList.remove('d-none');
             grid.innerHTML = list.map(renderCard).join('');
         }
+        hydrateCart();
     }
 
     document.querySelectorAll('#vhForYouTabs .vh-tab-btn').forEach(function (btn) {
@@ -794,6 +837,7 @@
 
     var starEl = document.getElementById('vhStarlineTrack');
     if (starEl) starEl.innerHTML = STARLINE_DATA.map(renderCard).join('');
+    hydrateCart();
 
     // Ürün grupları: kayan şerit (duraklat / önceki / sonraki)
     (function () {
