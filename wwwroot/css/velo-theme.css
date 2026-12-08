@@ -3870,7 +3870,6 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 @media(max-width:700px){#vsp .vsp-sel{max-width:46vw}}
 
 /* Faz 44: Kart/Tablo görünümleri birbirini kesin gizlesin (Bootstrap yüklenmese de) */
-.d-none{display:none!important}
 #product-list-container.d-none,#product-table-container.d-none{display:none!important}
 
 /* Faz 45: filtre panellerinde Uygula */
@@ -3949,3 +3948,15 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 .vdw .hmx.hmd2{align-items:center;border-top:1px dashed var(--v-ln);margin-top:4px;padding-top:5px}.vdw .hmx.hmd2 span{color:var(--v-ink)}
 .vdw .hmx.hmd2 b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .vdw .price-val-display-dahil,.vdw .price-val-display-haric,.vdw .vat-subtitle-dahil,.vdw .vat-subtitle-haric{display:inline}
+
+/* ===== Faz 48: Ana sayfa banner'ı — portal #bnr ile aynı yerleşim (metin sütunu 540px, sağda büyük illüstrasyon) ===== */
+.vh-hero-slide { justify-content: flex-start; }
+.vh-hero-slide > div:first-child { position: relative; z-index: 1; max-width: 540px; }
+.vh-hero-title { max-width: none; }
+.vh-hero-slide > svg { position: absolute; right: 60px; top: 50%; height: 86%; width: auto; max-width: 42%; transform: translateY(-50%) translateX(70px) scale(.88) rotate(-6deg); }
+.vh-hero-slide.active > svg { transform: translateY(-50%); opacity: 1; }
+.vh-hero-slide.out > svg { transform: translateY(-50%) translateX(-60px) scale(.94); opacity: 0; }
+.vh-hero-slide .vh-hero-row .vh-bcta { display: inline-block; }
+.vh-hero-nav i { font-style: normal; }
+@media (max-width: 1150px) { .vh-hero-slide > svg { opacity: .35; max-width: 38%; } .vh-hero-slide.active > svg { opacity: .35; } }
+@media (max-width: 700px) { .vh-hero-slide > svg { opacity: .16; right: -30px; max-width: 75%; } .vh-hero-slide.active > svg { opacity: .16; } }
