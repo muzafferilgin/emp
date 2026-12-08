@@ -895,7 +895,6 @@ public class HomeController : Controller
         }
     }
 
-    [HttpGet("Home/Details")]
     /// <summary>Ürün kartındaki "›" detay paneli için hafif veri: OEM numaraları, muadiller, depo stokları, açıklama.</summary>
     [HttpGet]
     public async Task<IActionResult> ProductDrawer(string? productKey)
@@ -943,6 +942,7 @@ public class HomeController : Controller
         }
     }
 
+    [HttpGet("Home/Details")]
     [HttpGet("Home/Details/{*id}")]
     public async Task<IActionResult> Details(string? id, string? productKey, bool print = false)
     {
