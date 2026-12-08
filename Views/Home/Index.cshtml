@@ -717,7 +717,7 @@
             + '<div class="hmb">'
             + '<div class="hmcd"><div class="hmpn"><b>' + p.code + '</b>'
             + '<button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(p.code).replace(/'/g, "\\'") + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>'
-            + '<img class="hmlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="if(!this.dataset.t&&!' + (p.logo ? 'true' : 'false') + '){this.dataset.t=1;this.src=\'/img/logos/' + (p.slug || 'x') + '.svg\';}else{this.style.visibility=\'hidden\'}" /></div>'
+            + '<img class="hmlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" /></div>'
             + '<a class="nm hmnm" href="/Home/Search?query=' + q + '">' + (p.title || p.name) + '</a>'
             + '<div class="hmvh" title="' + hmcDesc(p).replace(/"/g, '&quot;') + '">' + hmcDesc(p) + '</div>'
             + (p.demand ? '<div class="hmsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.1 1.6 2.4C10 8.3 10.6 5.5 12 3z"/></svg><span>Bu hafta <b>' + p.demand + '</b> bayi sipariş etti</span></div>' : '')
@@ -856,7 +856,7 @@
                     + '<td class="utg"><div class="utgi"><div class="utw">' + thumb
                     + '<button type="button" class="fv' + (liked ? ' on' : '') + '" data-code="' + code + '" aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Favori" title="Favori"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button></div></div>'
                     + '<div class="utgt">' + tags + '</div></td>'
-                    + '<td class="utbr"><img class="utlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy" onerror="if(!this.dataset.t&&!' + (p.logo ? 'true' : 'false') + '){this.dataset.t=1;this.src=\'/img/logos/' + (p.slug || 'x') + '.svg\';}else{this.style.visibility=\'hidden\'}"><b>' + (p.brandLabel || p.brand) + '</b></td>'
+                    + '<td class="utbr"><img class="utlg" src="/img/logos/' + (p.logo || ((p.slug || 'x') + '.png')) + '" alt="' + p.brand + '" loading="lazy"><b>' + (p.brandLabel || p.brand) + '</b></td>'
                     + '<td class="utcd"><div class="ukpn ukrc"><span>' + p.code + '</span><button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + String(p.code).replace(/'/g, "\\'") + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div>'
                     + (p.prev ? '<span class="uaph"><i>✓</i> Daha önce alındı</span>' : '') + '</td>'
                     + '<td class="utds"><a class="nm" href="/Home/Search?query=' + q + '">' + (p.title || p.name) + '</a><div class="pn">' + (p.desc || '') + '</div></td>'

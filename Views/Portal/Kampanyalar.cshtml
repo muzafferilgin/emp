@@ -180,7 +180,7 @@
             + (big ? '<a href="/Home/Details?productKey=' + encodeURIComponent(p.key) + '" class="hmd nm" title="Teknik detaylar" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' : '') + '</div>';
     }
     function card(p) {
-        var c = p.cur || '₺', lg = logo(p.brand), main = S.uk ? p.gross : p.net, sub = S.uk ? p.net : p.gross, mainL = S.uk ? 'KDV dahil' : 'KDV hariç', subL = S.uk ? 'KDV hariç' : 'KDV dahil';
+        var c = p.cur || '₺', lg = logo(p.brand) || ('/img/logos/' + String(p.brand||'x').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') + '.png'), main = S.uk ? p.gross : p.net, sub = S.uk ? p.net : p.gross, mainL = S.uk ? 'KDV dahil' : 'KDV hariç', subL = S.uk ? 'KDV hariç' : 'KDV dahil';
         var d = p.desc || '', lbl = p.brandLabel || p.brand, dsc = d.toLowerCase().indexOf(String(lbl).toLowerCase()) === 0 ? d : (lbl + ' ' + (p.title || p.name) + (d ? ' – ' + d : ''));
         return '<li class="hmc" data-key="' + esc(p.key) + '"><div class="hmi" style="--h:' + (HUE[p.tint] || 215) + '">'
             + (p.img ? '<img src="' + esc(p.img) + '" alt="" style="max-height:80px;max-width:80%;object-fit:contain" onerror="this.onerror=null;this.style.display=\'none\'">' : '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + (ICONS[p.icon] || ICONS.bolt) + '</svg>')
@@ -196,7 +196,7 @@
             + buyForm(p, true) + '</div></li>';
     }
     function row(p) {
-        var c = p.cur || '₺', lg = logo(p.brand), hi = S.uk ? 'utpx' : '';
+        var c = p.cur || '₺', lg = logo(p.brand) || ('/img/logos/' + String(p.brand||'x').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') + '.png'), hi = S.uk ? 'utpx' : '';
         return '<tr><td class="utg"><div class="utgi"><div class="utw"><span class="ukth" style="--h:' + (HUE[p.tint] || 215) + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" onerror="this.style.display=\'none\'">' : '<svg viewBox="0 0 32 32" aria-hidden="true">' + (ICONS[p.icon] || ICONS.bolt) + '</svg>') + '</span></div></div><div class="utgt"><span class="kmsk">Kampanyalı</span>' + (p.isNew ? '<span class="kmyn">Yeni</span>' : '') + '</div></td>'
             + '<td class="utbr">' + (lg ? '<img class="utlg" src="' + esc(lg) + '" alt="' + esc(p.brand) + ' logo" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '') + '<b>' + esc(p.brand) + '</b></td>'
             + '<td class="utcd"><div class="ukpn ukrc"><span class="global-number-trigger" data-number="' + esc(p.code) + '" data-brand="' + esc(p.brand) + '" data-key="' + esc(p.key) + '">' + esc(p.code) + '</span><button type="button" class="ukcp" data-cp="' + esc(p.code) + '" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala">' + CP + '</button></div></td>'

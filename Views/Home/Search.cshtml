@@ -365,7 +365,7 @@
                                             <a href="javascript:void(0)" class="global-number-trigger" data-number="@item.ProductNumber" data-key="@item.ProductKey" data-brand="@item.BrandName" data-name="@item.ProductName"><b>@item.ProductNumber</b></a>
                                             <button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" data-copy="@item.ProductNumber" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
                                         </div>
-                                        @{ var cardLogo = ResolveLogo(item.BrandName); }
+                                        @{ var cardLogo = ResolveLogo(item.BrandName); if (string.IsNullOrEmpty(cardLogo)) { cardLogo = "/img/logos/" + LogoSlug(item.BrandName ?? "x") + ".png"; } }
                                         @if (!string.IsNullOrEmpty(cardLogo))
                                         {
                                             <img src="@cardLogo" alt="@item.BrandName" class="hmlg" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="this.style.visibility='hidden'" />
@@ -485,7 +485,7 @@
                                                 }
                                             </td>
                                             <td class="utbr">
-                                                @{ var tblLogo = ResolveLogo(item.BrandName); }
+                                                @{ var tblLogo = ResolveLogo(item.BrandName); if (string.IsNullOrEmpty(tblLogo)) { tblLogo = "/img/logos/" + LogoSlug(item.BrandName ?? "x") + ".png"; } }
                                                 @if (!string.IsNullOrEmpty(tblLogo))
                                                 {
                                                     <img class="utlg" src="@tblLogo" alt="@item.BrandName logo" loading="lazy" onerror="this.style.visibility='hidden'">

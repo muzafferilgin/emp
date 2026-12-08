@@ -316,9 +316,17 @@
         function fix(t) {
             if (!t || t.tagName !== 'IMG' || t.dataset.vlf) return;
             var m = /\/img\/logos\/([^\/?#]+?)\.(?:png|svg|webp|jpe?g)(?:[?#].*)?$/i.exec(t.getAttribute('src') || ''); if (!m) return;
-            var v = getComputedStyle(document.documentElement).getPropertyValue('--vl-' + m[1].toLowerCase()).trim(); if (!v) return;
-            var u = /^url\(["']?([\s\S]*?)["']?\)$/.exec(v); if (!u) return;
-            t.dataset.vlf = '1'; t.removeAttribute('srcset'); t.src = u[1];
+            var v = getComputedStyle(document.documentElement).getPropertyValue('--vl-' + m[1].toLowerCase()).trim();
+            var u = v && /^url\(["']?([\s\S]*?)["']?\)$/.exec(v);
+            t.dataset.vlf = '1'; t.removeAttribute('srcset');
+            if (!u) {
+                /* Dosya ve gömülü kopya yoksa: marka adından üretilen wordmark logo */
+                var nm = (t.getAttribute('alt') || m[1].replace(/-/g, ' ')).replace(/\s*logo\s*$/i, '').trim().toUpperCase();
+                if (!nm) return;
+                var fs = nm.length > 12 ? 17 : nm.length > 8 ? 20 : 24;
+                var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 42"><text x="73" y="29" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="' + fs + '" letter-spacing="0.5" fill="#0B2545" textLength="' + Math.min(136, Math.round(nm.length * fs * 0.68)) + '" lengthAdjust="spacingAndGlyphs">' + nm.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text></svg>';
+                t.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+            } else t.src = u[1];
             setTimeout(function () { t.style.visibility = ''; t.style.display = ''; t.style.opacity = ''; }, 0);
         }
         window.addEventListener('error', function (e) { fix(e.target); }, true);
