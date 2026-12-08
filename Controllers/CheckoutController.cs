@@ -81,15 +81,12 @@ public class CheckoutController : Controller
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
-            // 1. Double check stock before finalizing
-            foreach (var item in cart.CartItems)
+            // 1. Stok yetersizse engellenmez: karşılanamayan miktar bakiye olarak siparişte kalır
+            var backorderLines = new List<string>();
+            foreach (var bi in cart.CartItems)
             {
-                if ((item.Product?.QuantityInStock ?? 0) < (item.Quantity ?? 0))
-                {
-                    ModelState.AddModelError("", $"Üzgünüz, {item.Product?.ProductName} için yetersiz stok.");
-                    transaction.Rollback();
-                    return await Index(); // Return to checkout with error
-                }
+                int have = Math.Max(0, bi.Product?.QuantityInStock ?? 0), want = bi.Quantity ?? 0;
+                if (want > have) backorderLines.Add($"{bi.Product?.ProductNumber ?? bi.ProductKey}: {want - have} adet bakiye");
             }
 
             // 2. Create Order
@@ -107,7 +104,7 @@ public class CheckoutController : Controller
                 SalesChannel = "Web",
                 BillingAddressId = model.SelectedBillingAddressId,
                 ShippingAddressId = model.SelectedShippingAddressId,
-                Notes = model.OrderNotes,
+                Notes = backorderLines.Count > 0 ? ((string.IsNullOrWhiteSpace(model.OrderNotes) ? "" : model.OrderNotes + " | ") + "BAKİYE: " + string.Join("; ", backorderLines)) : model.OrderNotes,
                 Currency = "TRY",
                 ExchangeRate = 1
             };
@@ -162,14 +159,15 @@ public class CheckoutController : Controller
                 var product = await _context.Products.FirstOrDefaultAsync(p => p.ProductKey == item.ProductKey);
                 if (product != null)
                 {
-                    int prevStock = product.QuantityInStock ?? 0;
-                    product.QuantityInStock -= item.Quantity;
+                    int prevStock = Math.Max(0, product.QuantityInStock ?? 0);
+                    int shipNow = Math.Min(prevStock, item.Quantity ?? 0); // kalan miktar bakiye: stok eksiye düşmez
+                    product.QuantityInStock = prevStock - shipNow;
 
-                    _context.StockMovements.Add(new StockMovement
+                    if (shipNow > 0) _context.StockMovements.Add(new StockMovement
                     {
                         ProductKey = product.ProductKey,
                         MovementType = "çıkış",
-                        Quantity = item.Quantity,
+                        Quantity = shipNow,
                         UnitCost = item.UnitPrice,
                         PreviousStock = prevStock,
                         NewStock = product.QuantityInStock,

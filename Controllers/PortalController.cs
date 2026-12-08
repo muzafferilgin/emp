@@ -30,6 +30,8 @@ public class PortalController : Controller
         public DateTime? ValidTo { get; set; }
         public string? BrandName { get; set; }
         public string? BrandLogo { get; set; }
+        public string? BannerUrl { get; set; }
+        public List<string> Brands { get; set; } = new();
         public int? MinQuantity { get; set; }
         public decimal? MinOrderAmount { get; set; }
         public int ProductCount { get; set; }
@@ -117,6 +119,22 @@ public class PortalController : Controller
             var brand = d.DiscountBrands.Select(b => b.Manufacturer).FirstOrDefault(m => m != null);
             var isPercent = (d.DiscountType ?? "").Contains("Percent", StringComparison.OrdinalIgnoreCase)
                             || (d.DiscountType ?? "").Contains("Yüzde", StringComparison.OrdinalIgnoreCase);
+            var brandList = d.DiscountBrands.Select(b => b.Manufacturer).Where(m => m != null)
+                .Select(m => (m!.ShortName ?? m.CompanyName ?? "").Trim()).Where(n => n.Length > 0).ToList();
+            if (!string.IsNullOrWhiteSpace(d.ApplicableBrands))
+                brandList.AddRange(d.ApplicableBrands.Split(new[] { ',', ';', '|' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0));
+            if (brandList.Count == 0 && !string.IsNullOrWhiteSpace(d.ApplicableProducts))
+            {
+                var toks = d.ApplicableProducts.Split(new[] { ',', ';', '|', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0).Take(60).ToList();
+                if (toks.Count > 0)
+                {
+                    var pb = await _context.Products.AsNoTracking()
+                        .Where(p => (toks.Contains(p.ProductKey) || (p.ProductNumber != null && toks.Contains(p.ProductNumber))) && p.BrandName != null)
+                        .Select(p => p.BrandName!).Distinct().Take(4).ToListAsync();
+                    brandList.AddRange(pb);
+                }
+            }
+            brandList = brandList.Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToList();
             vm.Active.Add(new CampaignCardVm
             {
                 Id = d.DiscountId,
@@ -126,8 +144,10 @@ public class PortalController : Controller
                 ValueText = isPercent ? $"%{d.DiscountValue:0.##}'e varan" : $"{d.DiscountValue:N2} ₺ indirim",
                 ValidTo = d.ValidTo,
                 DaysLeft = d.ValidTo == null ? null : Math.Max(0, (int)Math.Ceiling((d.ValidTo.Value - now).TotalDays)),
-                BrandName = brand?.ShortName ?? brand?.CompanyName,
+                BrandName = brandList.FirstOrDefault() ?? brand?.ShortName ?? brand?.CompanyName,
                 BrandLogo = brand?.LogoPath,
+                BannerUrl = string.IsNullOrWhiteSpace(d.BannerImageUrl) ? null : d.BannerImageUrl,
+                Brands = brandList,
                 MinQuantity = d.MinQuantity,
                 MinOrderAmount = d.MinOrderAmount
             });
@@ -153,6 +173,9 @@ public class PortalController : Controller
         public string Description { get; set; } = "";
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
+        public string Kind { get; set; } = "";
+        public DateTime? Due { get; set; }
+        public bool Paid { get; set; }
     }
 
     public class EkstreVm
@@ -240,23 +263,35 @@ public class PortalController : Controller
             if (ids.Count > 0)
             {
                 var tx = await _context.AccountTransactions.AsNoTracking()
+                    .Include(t => t.Invoice)
                     .Where(t => t.AccountId.HasValue && ids.Contains(t.AccountId.Value))
                     .OrderByDescending(t => t.TransactionDate ?? DateTime.MinValue)
-                    .Take(200).ToListAsync();
+                    .Take(500).ToListAsync();
                 foreach (var t in tx)
                 {
                     var ty = t.TransactionType ?? "";
-                    bool debit = ty.Contains("Borc", StringComparison.OrdinalIgnoreCase)
-                              || ty.Contains("Invoice", StringComparison.OrdinalIgnoreCase)
-                              || ty.Contains("Satis", StringComparison.OrdinalIgnoreCase);
+                    bool has(params string[] k) => k.Any(x => ty.Contains(x, StringComparison.OrdinalIgnoreCase));
+                    string kind;
+                    if (has("iade", "return", "refund")) kind = "iade";
+                    else if (has("odeme", "ödeme", "payment", "tahsil", "havale", "kredi")) kind = "odeme";
+                    else if (has("siparis", "sipariş", "order")) kind = "siparis";
+                    else if (has("borc", "borç", "invoice", "fatura", "satis", "satış", "debit")) kind = "fatura";
+                    else kind = t.InvoiceId.HasValue ? "fatura" : "odeme";
+                    bool debit = kind == "fatura" || kind == "siparis";
+                    var inv = t.Invoice;
+                    var st = (inv?.Status ?? "").ToLowerInvariant();
+                    bool paid = st.Contains("paid") || st.Contains("öden") || st.Contains("oden") || st.Contains("closed") || st.Contains("kapal");
                     vm.Rows.Add(new EkstreRowVm
                     {
                         Date = t.TransactionDate,
                         Type = ty,
-                        DocNo = t.InvoiceId?.ToString() ?? t.PaymentId?.ToString() ?? ("TR-" + t.TransactionId),
+                        Kind = kind,
+                        DocNo = inv?.InvoiceNumber ?? t.InvoiceId?.ToString() ?? t.PaymentId?.ToString() ?? ("TR-" + t.TransactionId),
                         Description = t.Description ?? "",
                         Debit = debit ? t.Amount : 0,
-                        Credit = debit ? 0 : t.Amount
+                        Credit = debit ? 0 : t.Amount,
+                        Due = inv?.DueDate?.ToDateTime(TimeOnly.MinValue),
+                        Paid = paid
                     });
                 }
                 vm.TotalDebit = vm.Rows.Sum(r => r.Debit);

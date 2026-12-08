@@ -2,41 +2,251 @@
 @{
     ViewData["Title"] = "Cari ekstre";
     var cur = Model.Currency;
+    var rowsJson = System.Text.Json.JsonSerializer.Serialize(Model.Rows.Select(r => new {
+        d = r.Date?.ToString("yyyy-MM-dd") ?? "", no = r.DocNo, kind = r.Kind, ty = r.Type, desc = r.Description,
+        due = r.Due?.ToString("yyyy-MM-dd") ?? "", debit = r.Debit, credit = r.Credit, paid = r.Paid
+    }));
 }
-<div class="velo-wrap mt-3 mb-5">
-    <div class="velo-hero">
-        <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Cari ekstre</span></div>
-        <h1 class="mb-1">Cari ekstre</h1>
-        <p class="velo-hero-sub mb-0">Faturalar, ödemeler ve iadeler bakiyeyle birlikte tek tabloda.</p>
+<div id="ce" class="velo-wrap mt-3 mb-5">
+    <div class="velo-hero xchero">
+        <div class="xchi">
+            <div class="velo-hero-bc"><a href="/">Ana sayfa</a><span>›</span><span class="text-white fw-semibold">Cari ekstre</span></div>
+            <h1 class="mb-1">Cari ekstre</h1>
+            <p class="velo-hero-sub mb-0">Faturalar, ödemeler ve iadeler bakiyeyle birlikte tek tabloda.</p>
+        </div>
+        <div class="xcha"><button type="button" class="xchb" id="cecsv" title="Excel ile açılan CSV dosyası indirir">CSV indir</button><button type="button" class="xchb" id="cepdf">PDF indir</button></div>
     </div>
 
-    <div class="vh-pd-cards vh-ek-kpi">
-        <div class="vh-pd-card"><p>Güncel bakiye</p><h3>@Model.Balance.ToString("N2") @cur</h3></div>
-        <div class="vh-pd-card"><p>Kredi limiti</p><h3>@Model.CreditLimit.ToString("N2") @cur</h3></div>
-        <div class="vh-pd-card"><p>Toplam borç</p><h3>@Model.TotalDebit.ToString("N2") @cur</h3></div>
-        <div class="vh-pd-card"><p>Toplam alacak</p><h3>@Model.TotalCredit.ToString("N2") @cur</h3></div>
+    <div class="xspk xcek" id="cek"></div>
+
+    <div id="cevz" class="box cvbox">
+        <div class="xhh cvh"><h2>Borç ve alacak hareketi</h2>
+            <div class="ushp cvtb" role="tablist" aria-label="Grafik türü"><button type="button" role="tab" aria-selected="true" class="on" data-cv="b">Aylık hareket</button><button type="button" role="tab" aria-selected="false" data-cv="l">Limit geçmişi</button></div></div>
+        <p class="cvsub" id="cvsub">Son 6 ay · aylık borç, ödeme ve ay sonu bakiye</p>
+        <div class="cvw" id="cvw"></div>
+        <ul class="cvlg" id="cvlg"></ul>
     </div>
 
-    <div class="vh-ek-tablewrap">
-        <table class="vh-ek-table">
-            <thead><tr><th>Tarih</th><th>Tür</th><th>Belge no</th><th>Açıklama</th><th class="text-end">Borç</th><th class="text-end">Alacak</th></tr></thead>
-            <tbody>
-            @if (Model.Rows.Count == 0)
-            {
-                <tr><td colspan="6" class="text-center" style="padding:28px;color:var(--v-mut)">Henüz cari hareket bulunmuyor.</td></tr>
-            }
-            @foreach (var r in Model.Rows)
-            {
-                <tr>
-                    <td>@(r.Date?.ToString("dd.MM.yyyy") ?? "-")</td>
-                    <td>@r.Type</td>
-                    <td class="font-monospace">@r.DocNo</td>
-                    <td>@r.Description</td>
-                    <td class="text-end">@(r.Debit > 0 ? r.Debit.ToString("N2") : "")</td>
-                    <td class="text-end">@(r.Credit > 0 ? r.Credit.ToString("N2") : "")</td>
-                </tr>
-            }
-            </tbody>
-        </table>
+    <div class="box"><div class="xhh"><h2>Vade yaşlandırma</h2></div><div id="ceag"></div></div>
+
+    <div class="box xmt" id="cemt" hidden></div>
+
+    <div class="box xhis xces">
+        <div class="xhh"><h2>Hesap hareketleri</h2><span id="cecn"></span></div>
+        <div class="xhf">
+            <div class="ushp" id="cepr" role="group" aria-label="Dönem"><button type="button" data-cp2="30">Son 30 gün</button><button type="button" data-cp2="90" class="on">Son 90 gün</button><button type="button" data-cp2="m">Bu ay</button><button type="button" data-cp2="y">Bu yıl</button><button type="button" data-cp2="all">Tümü</button></div>
+            <label class="ushd">Başlangıç<input type="text" id="cef" inputmode="numeric" placeholder="gg.aa.yyyy" maxlength="10" autocomplete="off"></label>
+            <label class="ushd">Bitiş<input type="text" id="cet" inputmode="numeric" placeholder="gg.aa.yyyy" maxlength="10" autocomplete="off"></label>
+        </div>
+        <div class="xhf">
+            <div class="ushp" id="cety" role="group" aria-label="Hareket türü"><button type="button" data-ct="" class="on">Tümü</button><button type="button" data-ct="fatura">Fatura</button><button type="button" data-ct="odeme">Ödeme</button><button type="button" data-ct="iade">İade</button><button type="button" data-ct="siparis">Sipariş</button></div>
+            <input type="search" id="ceq" class="ushs" placeholder="Belge no ya da açıklama ara" aria-label="Ekstrede ara">
+            <select id="ceso" aria-label="Sıralama"><option value="d">Yeniden eskiye</option><option value="a">Eskiden yeniye</option></select>
+        </div>
+        <div class="xcnote" id="cenote"><b>Borç:</b> sana kesilen fatura ve siparişler · <b>Alacak:</b> yaptığın ödeme ve iadeler · <b>Bakiye</b> artıysa ödemen gereken tutardır.</div>
+        <div class="xspk xcsm" id="cesm"></div>
+        <div class="xcsb" id="cesb"></div>
+        <div class="tw"><table class="xpt xhist xce"><thead><tr><th class="xck"></th><th>Tarih</th><th>Belge no</th><th>Tür</th><th>Açıklama</th><th>Vade</th><th class="xnum">Borç (fatura)</th><th class="xnum">Alacak (ödeme)</th><th class="xnum">Bakiye</th><th>İşlem</th></tr></thead><tbody id="cebd"></tbody></table></div>
+        <p class="xprn">Bakiye sütunu, filtreden bağımsız olarak o hareketten sonraki gerçek bakiyedir.</p>
     </div>
 </div>
+
+@section Scripts {
+<script>
+(function () {
+    var CUR = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(cur));
+    var BAL = @Model.Balance.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var LIM = @Model.CreditLimit.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var RAW = @Html.Raw(rowsJson);
+    var MON = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+    var MONL = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function money(n) { return (Math.round(n * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + CUR; }
+    function mshort(n) { var a = Math.abs(n); return (a >= 1000 ? (Math.round(a / 100) / 10).toLocaleString('tr-TR') + ' bin' : String(Math.round(a))) + ' ' + CUR; }
+    function pd(s) { if (!s) return null; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function fd(d) { return d ? ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear() : '—'; }
+    function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+    var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    function dayDiff(a, b) { return Math.round((a - b) / 86400000); }
+
+    /* Hareketler: kronolojik sırala, açılış bakiyesini ve yürüyen bakiyeyi hesapla */
+    var R = RAW.map(function (r, i) { return { i: i, d: pd(r.d), no: r.no, kind: r.kind, ty: r.ty, desc: r.desc, due: pd(r.due), debit: +r.debit || 0, credit: +r.credit || 0, paid: !!r.paid }; });
+    var A = R.slice().reverse().sort(function (x, y) { return (x.d ? x.d.getTime() : 0) - (y.d ? y.d.getTime() : 0); });
+    var net = 0; A.forEach(function (r) { net += r.debit - r.credit; });
+    var run = BAL - net; var OPEN0 = run;
+    A.forEach(function (r) { run += r.debit - r.credit; r.bal = run; r.open = r.kind === 'fatura' && !r.paid; });
+    var OPENINV = A.filter(function (r) { return r.open && r.debit > 0; });
+
+    /* KPI */
+    var usage = LIM > 0 ? Math.min(100, Math.round(BAL / LIM * 100)) : 0;
+    var overdue = OPENINV.filter(function (r) { return r.due && r.due < today; });
+    var overSum = overdue.reduce(function (a, r) { return a + r.debit; }, 0);
+    var up = OPENINV.filter(function (r) { return r.due && r.due >= today; }).sort(function (a, b) { return a.due - b.due; });
+    var nextDue = up.length ? up[0].due : (OPENINV.filter(function (r) { return r.due; }).sort(function (a, b) { return a.due - b.due; })[0] || {}).due;
+    function ico(p) { return '<i class="xki"><svg class="xci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg></i>'; }
+    $('cek').innerHTML =
+        '<div class="xk pri">' + ico('<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 0V6a2 2 0 0 1 2-2h12"/><circle cx="16.5" cy="13.5" r="1"/>') + '<span>Cari bakiye (borç)</span><b>' + money(BAL) + '</b><small>' + (LIM > 0 ? 'Toplam limitin %' + usage + ' kadarı kullanılıyor' : 'Limit tanımlı değil') + '</small></div>' +
+        '<div class="xk">' + ico('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>') + '<span>Kullanılabilir limit</span><b>' + money(Math.max(0, LIM - BAL)) + '</b><em class="xlb" role="img" aria-label="Limit kullanımı yüzde ' + usage + '"><i style="width:' + usage + '%"></i></em><small>Toplam limit ' + money(LIM) + '</small></div>' +
+        '<div class="xk' + (overdue.length ? ' bad' : '') + '">' + ico('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>') + '<span>Vadesi geçen</span><b>' + money(overSum) + '</b><small>' + (overdue.length ? overdue.length + ' fatura gecikmiş' : 'Gecikmiş fatura yok') + '</small></div>' +
+        '<div class="xk">' + ico('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>') + '<span>Açık fatura</span><b>' + OPENINV.length + ' adet</b><small>' + (nextDue ? 'Sonraki vade: ' + fd(nextDue) : 'Açık fatura yok') + '</small></div>';
+
+    /* Aylık özet (son 6 ay) */
+    var months = [];
+    for (var k = 5; k >= 0; k--) { var m = new Date(today.getFullYear(), today.getMonth() - k, 1); months.push({ y: m.getFullYear(), m: m.getMonth(), debit: 0, credit: 0, end: 0 }); }
+    months.forEach(function (mo) {
+        var endD = new Date(mo.y, mo.m + 1, 1), last = OPEN0;
+        A.forEach(function (r) {
+            if (!r.d) return;
+            if (r.d.getFullYear() === mo.y && r.d.getMonth() === mo.m) { mo.debit += r.debit; mo.credit += r.credit; }
+            if (r.d < endD) last = r.bal;
+        });
+        mo.end = last;
+    });
+    var cvMode = 'b';
+    function nice(v) { if (v <= 0) return 4; var st = Math.pow(10, Math.floor(Math.log10(v / 4))); var f = (v / 4) / st; var s = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10; return s * st; }
+    function drawChart() {
+        var W = 640, H = 250, x0 = 46, x1 = 626, y0 = 216, y1 = 14, n = months.length, bw = (x1 - x0) / n;
+        var isB = cvMode === 'b';
+        var vals = months.map(function (mo) { return isB ? Math.max(mo.debit, mo.credit, mo.end) : (LIM > 0 ? mo.end / LIM * 100 : 0); });
+        var step = isB ? nice(Math.max.apply(null, vals.concat([1]))) : 25, top = step * 4;
+        function Y(v) { return y0 - (y0 - y1) * Math.max(0, Math.min(v, top)) / top; }
+        var s = '<svg class="cvsv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (isB ? 'Son 6 ayın borç, ödeme ve bakiye grafiği' : 'Son 6 ayın limit kullanımı') + '" preserveAspectRatio="xMidYMid meet">';
+        for (var g = 0; g <= 4; g++) { var yy = y0 - (y0 - y1) * g / 4; s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yy + '" y2="' + yy + '" class="cvgl"/><text x="38" y="' + (yy + 4) + '" class="cvtx" text-anchor="end">' + (g === 0 ? '0' : isB ? mshort(step * g) : '%' + (step * g)) + '</text>'; }
+        var pts = [];
+        months.forEach(function (mo, j) {
+            var cx = x0 + bw * j + bw / 2, cur = j === n - 1;
+            var tip = MONL[mo.m] + ' ' + mo.y + ' · ' + (isB ? 'Borç ' + money(mo.debit) + ' · Ödeme/iade ' + money(mo.credit) + ' · Ay sonu bakiye ' + money(mo.end) : 'Ay sonu bakiye ' + money(mo.end) + (LIM > 0 ? ' · Limit kullanımı %' + Math.round(mo.end / LIM * 100) : ''));
+            s += '<g class="cvg" tabindex="0" data-j="' + j + '" role="img" aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title><rect x="' + (x0 + bw * j) + '" y="' + y1 + '" width="' + bw + '" height="' + (y0 - y1) + '" class="cvhit"/>';
+            if (isB) {
+                s += '<rect x="' + (cx - 28) + '" y="' + Y(mo.debit) + '" width="26" height="' + (y0 - Y(mo.debit)) + '" rx="3" class="cvb1"/><rect x="' + (cx + 2) + '" y="' + Y(mo.credit) + '" width="26" height="' + (y0 - Y(mo.credit)) + '" rx="3" class="cvb2"/>';
+                pts.push([cx, Y(mo.end)]);
+            } else {
+                pts.push([cx, Y(vals[j])]);
+            }
+            s += '<text x="' + cx + '" y="238" class="cvtx' + (cur ? ' cvcur' : '') + '" text-anchor="middle">' + MON[mo.m] + '</text></g>';
+        });
+        s += '<polyline class="cvln" fill="none" points="' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+        pts.forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.6" class="cvdt"/>'; });
+        $('cvw').innerHTML = s + '</svg>';
+        $('cvsub').textContent = isB ? 'Son 6 ay · aylık borç, ödeme ve ay sonu bakiye' : 'Son 6 ay · ay sonu bakiyenin toplam limite oranı';
+        $('cvlg').innerHTML = isB ? '<li><i class="cvb1"></i>Borç (fatura/sipariş)</li><li><i class="cvb2"></i>Ödeme / iade</li><li><i class="cvdt2"></i>Ay sonu bakiye</li>' : '<li><i class="cvdt2"></i>Limit kullanımı (%)</li>';
+    }
+    document.querySelector('.cvtb').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-cv]'); if (!b) return; cvMode = b.getAttribute('data-cv');
+        [].forEach.call(this.querySelectorAll('button'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+        drawChart();
+    });
+    drawChart();
+
+    /* Vade yaşlandırma */
+    var AGN = ['Vadesi gelmemiş', '1–30 gün geçmiş', '31–60 gün geçmiş', '60+ gün geçmiş'], ag = [0, 0, 0, 0], agSel = -1;
+    function bucket(r) { var dd = r.due ? dayDiff(today, r.due) : 0; return dd <= 0 ? 0 : dd <= 30 ? 1 : dd <= 60 ? 2 : 3; }
+    OPENINV.forEach(function (r) { ag[bucket(r)] += r.debit; });
+    var agT = ag.reduce(function (a, b) { return a + b; }, 0);
+    function drawAg() {
+        if (!agT) { $('ceag').innerHTML = '<p class="xprn" style="margin:0">Açık fatura bulunmuyor.</p>'; return; }
+        var bar = '', lg = '';
+        ag.forEach(function (v, i) {
+            if (v > 0) bar += '<button type="button" class="c' + i + '" style="flex:' + v + '" data-ag="' + i + '" aria-label="' + AGN[i] + ': ' + money(v) + '"></button>';
+            lg += '<button type="button" class="' + (v > 0 ? '' : 'z') + (agSel === i ? ' on' : '') + '" data-ag="' + i + '"' + (v > 0 ? '' : ' disabled') + ' aria-pressed="' + (agSel === i) + '"><span class="xal"><i class="c' + i + '"></i>' + AGN[i] + '</span><b>' + (v > 0 ? money(v) : '—') + '</b>' + (v > 0 ? '<em>%' + Math.round(v / agT * 100) + '</em>' : '') + '</button>';
+        });
+        $('ceag').innerHTML = '<div class="xag" role="group" aria-label="Vade yaşlandırma">' + bar + '</div><div class="xagl">' + lg + '</div>';
+    }
+    $('ceag').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ag]'); if (!b || b.disabled) return; var i = +b.getAttribute('data-ag');
+        agSel = agSel === i ? -1 : i; drawAg(); S.ag = agSel; S.p = 'all'; syncP(); renderT();
+        if (agSel >= 0) $('cebd').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    drawAg();
+
+    /* Mutabakat (önceki ay sonu) */
+    (function () {
+        var pm = new Date(today.getFullYear(), today.getMonth() - 1, 1), endD = new Date(today.getFullYear(), today.getMonth(), 0);
+        if (!A.some(function (r) { return r.d && r.d <= endD; })) return;
+        var bal = OPEN0; A.forEach(function (r) { if (r.d && r.d <= endD) bal = r.bal; });
+        var k = 'vh-mut-' + key(pm), st = ''; try { st = localStorage.getItem(k) || ''; } catch (e) { }
+        var by = new Date(today.getFullYear(), today.getMonth(), 10), box = $('cemt');
+        function draw() {
+            var lab = st === 'ok' ? ['ok', 'Mutabık'] : st === 'no' ? ['late', 'İtiraz edildi'] : ['soon', 'Yanıtın bekleniyor'];
+            box.hidden = false;
+            box.innerHTML = '<div class="xhh"><h2>Mutabakat · ' + MONL[pm.getMonth()] + ' ' + pm.getFullYear() + '</h2><span class="xst ' + lab[0] + '">' + lab[1] + '</span></div>' +
+                '<p class="xmtp"><b>' + fd(endD) + '</b> itibarıyla borcun <b>' + money(bal) + '</b> görünüyor. Güncel bakiyenden (<b>' + money(BAL) + '</b>) farklı olabilir, çünkü ay sonundan sonraki hareketleri içermez. Kayıtlarınla uyuşuyorsa onayla, farklıysa itiraz et (son yanıt: <b>' + fd(by) + '</b>).</p>' +
+                (st ? '' : '<div class="xmtb"><button type="button" class="xcb1" id="cemok">Mutabıkız</button><button type="button" class="uvsv" id="cemob">İtiraz et</button></div>') +
+                '<p class="xprn">Yanıtın bu tarayıcıda saklanır; kesin onay için cari hesap yetkilinle iletişime geç.</p>';
+        }
+        box.addEventListener('click', function (e) {
+            var id = e.target.id; if (id !== 'cemok' && id !== 'cemob') return;
+            st = id === 'cemok' ? 'ok' : 'no'; try { localStorage.setItem(k, st); } catch (x) { } draw();
+        });
+        draw();
+    })();
+
+    /* Hesap hareketleri */
+    var S = { p: '90', f: null, t: null, ty: '', q: '', so: 'd', ag: -1, sel: {} };
+    function pdTxt(v) { var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(v.trim()); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
+    function range() {
+        if (S.f || S.t) return [S.f, S.t];
+        if (S.p === '30') return [new Date(today.getTime() - 30 * 86400000), null];
+        if (S.p === '90') return [new Date(today.getTime() - 90 * 86400000), null];
+        if (S.p === 'm') return [new Date(today.getFullYear(), today.getMonth(), 1), null];
+        if (S.p === 'y') return [new Date(today.getFullYear(), 0, 1), null];
+        return [null, null];
+    }
+    function syncP() { [].forEach.call($('cepr').querySelectorAll('button'), function (b) { b.classList.toggle('on', !S.f && !S.t && b.getAttribute('data-cp2') === S.p); }); }
+    function list() {
+        var rg = range(), q = S.q.toLowerCase();
+        return A.filter(function (r) {
+            if (rg[0] && (!r.d || r.d < rg[0])) return false;
+            if (rg[1] && (!r.d || r.d > rg[1])) return false;
+            if (S.ty && r.kind !== S.ty) return false;
+            if (S.ag >= 0 && !(r.open && r.debit > 0 && bucket(r) === S.ag)) return false;
+            if (q && (r.no + ' ' + r.desc).toLowerCase().indexOf(q) < 0) return false;
+            return true;
+        });
+    }
+    function badge(r) {
+        var map = { fatura: ['fa', 'Fatura'], odeme: ['ok', 'Ödeme'], iade: ['soon', 'İade'], siparis: ['open', 'Sipariş'] }; var m = map[r.kind] || ['open', r.ty || '—'];
+        return '<span class="xst ' + m[0] + '">' + m[1] + '</span>';
+    }
+    function renderT() {
+        var L = list(); L.sort(function (a, b) { var d = (a.d ? a.d.getTime() : 0) - (b.d ? b.d.getTime() : 0); return S.so === 'd' ? -d : d; });
+        $('cecn').textContent = L.length + ' hareket';
+        var rg = range(), before = OPEN0, any = false;
+        A.forEach(function (r) { if (rg[0] && r.d && r.d < rg[0]) { before = r.bal; any = true; } });
+        var td = 0, tc = 0, endB = before;
+        L.forEach(function (r) { td += r.debit; tc += r.credit; });
+        if (L.length) { var last = A.filter(function (r) { return L.indexOf(r) >= 0; }); endB = last[last.length - 1].bal; }
+        $('cesm').innerHTML = '<div><span>Dönem başı bakiye</span><b>' + money(before) + '</b>' + (any ? '' : '<small>önceki kayıt yok</small>') + '</div><div><span>Toplam borç</span><b>' + money(td) + '</b></div><div><span>Toplam alacak</span><b>' + money(tc) + '</b></div><div class="xend"><span>Dönem sonu bakiye</span><b>' + money(endB) + '</b></div>';
+        var nSel = Object.keys(S.sel).length, selSum = 0; OPENINV.forEach(function (r) { if (S.sel[r.no]) selSum += r.debit; });
+        $('cesb').innerHTML = OPENINV.length ? (nSel ? '<span><b>' + nSel + '</b> fatura seçildi · toplam <b>' + money(selSum) + '</b></span><span style="display:flex;gap:8px"><button type="button" class="uvsv" id="cesclr">Seçimi temizle</button><a class="xcb1" href="/Portal/SanalPos" style="text-decoration:none;display:inline-block;line-height:1.1;padding:10px 16px">Seçilenleri öde</a></span>' : '<span>Birden fazla faturayı işaretleyip tek seferde ödeyebilirsin.</span><button type="button" class="uvsv" id="cesall">Tüm açık faturaları seç (' + OPENINV.length + ')</button>') : '<span>Açık fatura bulunmuyor.</span>';
+        $('cebd').innerHTML = L.length ? L.map(function (r) {
+            var open = r.open && r.debit > 0, late = open && r.due && r.due < today, dd = r.due ? dayDiff(r.due, today) : 0;
+            var due = r.kind === 'fatura' ? fd(r.due) + (open && r.due ? (late ? '<span class="xst late xdb">' + (-dd) + ' gün gecikmiş</span>' : dd <= 7 ? '<span class="xst soon xdb">' + (dd === 0 ? 'bugün' : dd + ' gün kaldı') + '</span>' : '') : '') : '—';
+            var act = open ? '<button type="button" class="ushgo pay" data-cpay="' + esc(r.no) + '">Ödemeye geç</button>' : r.kind === 'fatura' ? '<span class="xst ok">Ödendi</span>' : r.kind === 'odeme' && /havale|eft/i.test(r.desc + r.ty) ? '<span class="xmu">Dekont bankadan</span>' : '—';
+            return '<tr' + (late ? ' class="xrl"' : '') + '><td class="xck">' + (open ? '<input type="checkbox" data-csel="' + esc(r.no) + '"' + (S.sel[r.no] ? ' checked' : '') + ' aria-label="' + esc(r.no) + ' faturasını seç">' : '') + '</td><td data-label="Tarih">' + fd(r.d) + '</td><td class="uvcd" data-label="Belge no">' + esc(r.no) + '</td><td data-label="Tür">' + badge(r) + '</td><td data-label="Açıklama" class="xdsc">' + esc(r.desc || '—') + '</td><td data-label="Vade">' + due + '</td><td class="xnum" data-label="Borç">' + (r.debit ? money(r.debit) : '') + '</td><td class="xnum xcrd" data-label="Alacak">' + (r.credit ? money(r.credit) : '') + '</td><td class="xnum" data-label="Bakiye"><b>' + money(r.bal) + '</b></td><td class="xact">' + act + '</td></tr>';
+        }).join('') : '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--v-mut)">Bu filtrelerle hareket bulunamadı.</td></tr>';
+    }
+    $('cepr').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.p = b.getAttribute('data-cp2'); S.f = S.t = null; S.ag = -1; agSel = -1; $('cef').value = $('cet').value = ''; drawAg(); syncP(); renderT(); });
+    function dateIn(el, k) { el.addEventListener('input', function () { var v = el.value.replace(/[^\d]/g, '').slice(0, 8), o = v; if (v.length > 4) o = v.slice(0, 2) + '.' + v.slice(2, 4) + '.' + v.slice(4); else if (v.length > 2) o = v.slice(0, 2) + '.' + v.slice(2); el.value = o; S[k] = pdTxt(o); if (k === 't' && S.t) S.t = new Date(S.t.getTime()); syncP(); renderT(); }); }
+    dateIn($('cef'), 'f'); dateIn($('cet'), 't');
+    $('cety').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.ty = b.getAttribute('data-ct'); [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); renderT(); });
+    $('ceq').addEventListener('input', function () { S.q = this.value; renderT(); });
+    $('ceso').addEventListener('change', function () { S.so = this.value; renderT(); });
+    $('ce').addEventListener('click', function (e) {
+        if (e.target.id === 'cesall') { OPENINV.forEach(function (r) { S.sel[r.no] = 1; }); renderT(); }
+        else if (e.target.id === 'cesclr') { S.sel = {}; renderT(); }
+        else if (e.target.getAttribute && e.target.getAttribute('data-cpay')) { location.href = '/Portal/SanalPos'; }
+    });
+    $('cebd').addEventListener('change', function (e) { var n = e.target.getAttribute('data-csel'); if (!n) return; if (e.target.checked) S.sel[n] = 1; else delete S.sel[n]; renderT(); });
+    $('cecsv').addEventListener('click', function () {
+        var L = list().sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
+        var rows = [['Tarih', 'Belge no', 'Tür', 'Açıklama', 'Vade', 'Borç', 'Alacak', 'Bakiye']].concat(L.map(function (r) { return [fd(r.d), r.no, r.kind, r.desc, r.kind === 'fatura' ? fd(r.due) : '', r.debit || '', r.credit || '', r.bal]; }));
+        var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'cari-ekstre-' + key(today) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    });
+    $('cepdf').addEventListener('click', function () { window.print(); });
+    renderT();
+})();
+</script>
+}

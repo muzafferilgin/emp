@@ -4,6 +4,7 @@
     // Marka adı -> /img/logos/ altındaki gerçek dosya (aksan/ek kelime farklarına dayanıklı)
     static System.Collections.Generic.Dictionary<string, string>? _logoMap;
     static readonly object _logoLock = new object();
+    static readonly string[] KnownLogoFiles = new[] { "ae.png", "ajusa.png", "ate.png", "bilstein.svg", "borgwarner.png", "bosal.png", "bosch.png", "brembo.png", "castrol.png", "continental.svg", "contitech.png", "dayco.svg", "delphi.png", "denso.png", "dolz.png", "donaldson.png", "elring.png", "fag.png", "febi.svg", "ferodo.png", "filtron.png", "garrett.svg", "gates.png", "glyco.png", "goetze.png", "graf.png", "hella.png", "hengst.png", "hepu.png", "hifi-filter.png", "ina.png", "k-n.png", "kolbenschmidt.png", "kyb.png", "lemforder.svg", "liqui-moly.png", "luk.png", "magneti-marelli.png", "mahle.png", "mann.svg", "mapa.png", "meyle.png", "mobil.png", "monroe.png", "motul.png", "mutlu.png", "neovelo.png", "ngk.svg", "nissens.png", "nural.png", "parker.png", "payen.png", "pierburg.png", "purflux.png", "sachs.png", "skf.svg", "snr.png", "starline.png", "textar.svg", "trw.png", "tyc.png", "valeo.svg", "varta.svg", "victor-reinz.png", "walker.png", "zf.png", "zimmermann.png" };
     static string LogoSlug(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return "";
@@ -33,6 +34,7 @@
                         }
                     }
                     catch { }
+                    foreach (var kf in KnownLogoFiles) { var kk = LogoSlug(System.IO.Path.GetFileNameWithoutExtension(kf)); if (!m.ContainsKey(kk)) m[kk] = "/img/logos/" + kf; }
                     _logoMap = m;
                 }
             }
@@ -406,7 +408,7 @@
                                             <a href="javascript:void(0)" class="global-number-trigger" data-number="@item.ProductNumber" data-key="@item.ProductKey" data-brand="@item.BrandName" data-name="@item.ProductName"><b>@item.ProductNumber</b></a>
                                             <button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" data-copy="@item.ProductNumber" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
                                         </div>
-                                        @{ var cardLogo = ResolveLogo(item.BrandName); }
+                                        @{ var cardLogo = ResolveLogo(item.BrandName); if (string.IsNullOrEmpty(cardLogo)) { cardLogo = "/img/logos/" + LogoSlug(item.BrandName ?? "x") + ".png"; } }
                                         @if (!string.IsNullOrEmpty(cardLogo))
                                         {
                                             <img src="@cardLogo" alt="@item.BrandName" class="hmlg" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="this.style.visibility='hidden'" />
@@ -454,7 +456,7 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="productKey" value="@item.ProductKey" />
                                             <input type="hidden" name="quantity" class="form-qty-val" value="1" />
-                                            <button type="submit" class="ad" aria-label="Sepete ekle" @(isAvailable && isStocked ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete ekle" : "Stokta yok")">Sepete ekle</button>
+                                            <button type="submit" class="ad" aria-label="Sepete ekle" @(isAvailable ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete ekle" : (isAvailable ? "Stokta yok: sipariş (bakiye) olarak sepete eklenir" : "Fiyat bulunamadı"))">Sepete ekle</button>
                                         </form>
                                         <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="hmd nm" title="Teknik detaylar" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
                                     </div>
@@ -526,7 +528,7 @@
                                                 }
                                             </td>
                                             <td class="utbr">
-                                                @{ var tblLogo = ResolveLogo(item.BrandName); }
+                                                @{ var tblLogo = ResolveLogo(item.BrandName); if (string.IsNullOrEmpty(tblLogo)) { tblLogo = "/img/logos/" + LogoSlug(item.BrandName ?? "x") + ".png"; } }
                                                 @if (!string.IsNullOrEmpty(tblLogo))
                                                 {
                                                     <img class="utlg" src="@tblLogo" alt="@item.BrandName logo" loading="lazy" onerror="this.style.visibility='hidden'">
@@ -588,7 +590,7 @@
                                                         @Html.AntiForgeryToken()
                                                         <input type="hidden" name="productKey" value="@item.ProductKey" />
                                                         <input type="hidden" name="quantity" class="form-qty-val" value="1" />
-                                                        <button type="submit" class="ad" @(isAvailable && isStocked ? "" : "disabled")>@(isAvailable && isStocked ? "Sepete ekle" : "Stokta yok")</button>
+                                                        <button type="submit" class="ad" @(isAvailable ? "" : "disabled") title="@(isStocked ? "Sepete ekle" : "Stokta yok: sipariş (bakiye) olarak eklenir")">Sepete ekle</button>
                                                     </form>
                                                 </div>
                                             </td>
