@@ -308,6 +308,22 @@
         document.addEventListener('input', function (e) { if (e.target && e.target.id === 'vdq') sync(); });
     })();
     </script>
+    <script>
+    /* Marka logosu yedeği: /img/logos/ dosyası sunucuda yoksa stil dosyasındaki gömülü kopya (--vl-<ad>) kullanılır */
+    (function () {
+        function fix(t) {
+            if (!t || t.tagName !== 'IMG' || t.dataset.vlf) return;
+            var m = /\/img\/logos\/([^\/?#]+?)\.(?:png|svg|webp|jpe?g)(?:[?#].*)?$/i.exec(t.getAttribute('src') || ''); if (!m) return;
+            var v = getComputedStyle(document.documentElement).getPropertyValue('--vl-' + m[1].toLowerCase()).trim(); if (!v) return;
+            var u = /^url\(["']?([\s\S]*?)["']?\)$/.exec(v); if (!u) return;
+            t.dataset.vlf = '1'; t.removeAttribute('srcset'); t.src = u[1];
+            setTimeout(function () { t.style.visibility = ''; t.style.display = ''; t.style.opacity = ''; }, 0);
+        }
+        window.addEventListener('error', function (e) { fix(e.target); }, true);
+        function sweep() { [].forEach.call(document.querySelectorAll('img[src*="/img/logos/"]'), function (im) { if (im.complete && im.naturalWidth === 0) fix(im); }); }
+        document.addEventListener('DOMContentLoaded', sweep); window.addEventListener('load', sweep);
+    })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

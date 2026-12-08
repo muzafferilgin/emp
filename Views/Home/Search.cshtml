@@ -4,6 +4,7 @@
     // Marka adı -> /img/logos/ altındaki gerçek dosya (aksan/ek kelime farklarına dayanıklı)
     static System.Collections.Generic.Dictionary<string, string>? _logoMap;
     static readonly object _logoLock = new object();
+    static readonly string[] KnownLogoFiles = new[] { "ae.png", "ajusa.png", "ate.png", "bilstein.svg", "borgwarner.png", "bosal.png", "bosch.png", "brembo.png", "castrol.png", "continental.svg", "contitech.png", "dayco.svg", "delphi.png", "denso.png", "dolz.png", "donaldson.png", "elring.png", "fag.png", "febi.svg", "ferodo.png", "filtron.png", "garrett.svg", "gates.png", "glyco.png", "goetze.png", "graf.png", "hella.png", "hengst.png", "hepu.png", "hifi-filter.png", "ina.png", "k-n.png", "kolbenschmidt.png", "kyb.png", "lemforder.svg", "liqui-moly.png", "luk.png", "magneti-marelli.png", "mahle.png", "mann.svg", "mapa.png", "meyle.png", "mobil.png", "monroe.png", "motul.png", "mutlu.png", "neovelo.png", "ngk.svg", "nissens.png", "nural.png", "parker.png", "payen.png", "pierburg.png", "purflux.png", "sachs.png", "skf.svg", "snr.png", "starline.png", "textar.svg", "trw.png", "tyc.png", "valeo.svg", "varta.svg", "victor-reinz.png", "walker.png", "zf.png", "zimmermann.png" };
     static string LogoSlug(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return "";
@@ -33,6 +34,7 @@
                         }
                     }
                     catch { }
+                    foreach (var kf in KnownLogoFiles) { var kk = LogoSlug(System.IO.Path.GetFileNameWithoutExtension(kf)); if (!m.ContainsKey(kk)) m[kk] = "/img/logos/" + kf; }
                     _logoMap = m;
                 }
             }
