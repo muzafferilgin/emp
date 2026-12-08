@@ -309,7 +309,7 @@
                             </div>
                             <h5 id="ext-search-title" class="fw-bold" style="color: var(--v-ink);">Uluslararası katalogdan sorgulanıyor, lütfen bekleyiniz...</h5>
                             <p id="ext-search-desc" class="text-muted small mb-0">
-                                <strong>@Model.SearchQuery</strong> kodu yerel kataloğumuzda bulunamadı. Harici TecDoc kataloğu taranıyor ve eşleşen kayıtlar veritabanımıza ekleniyor.
+                                <strong>@Model.Query</strong> kodu yerel kataloğumuzda bulunamadı. Harici TecDoc kataloğu taranıyor ve eşleşen kayıtlar veritabanımıza ekleniyor.
                             </p>
                         </div>
                         <div id="ext-empty-fallback" class="velo-prod-card p-5 text-center" style="display:none;">
@@ -320,7 +320,7 @@
                         </div>
                         <script>
                         (function () {
-                            var q = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SearchQuery ?? ""));
+                            var q = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Query ?? ""));
                             var nt = @((int)(ViewBag.NumberType ?? 10));
                             var box = document.getElementById('ext-search-box');
                             var fallback = document.getElementById('ext-empty-fallback');
