@@ -120,22 +120,45 @@
         return el.outerHTML;
     }
     function rowX(x) {
-        var d = x.d, tr = d.row ? tpl('<table><tbody>' + d.row + '</tbody></table>') : null;
-        tr = tr && tr.querySelector ? tr.querySelector('tr') || tr : null;
-        var selTd = '<td class="fvtd ps-3">' + selB(x, false) + '</td>';
-        var tail = '<td class="fvtd">' + fd(x.t) + '<div style="color:var(--v-mut);font-size:12px">' + ago(x.t) + '</div></td><td class="fvtd">' + (x.dr ? dropB(x) : '<span style="color:var(--v-mut)">Değişim yok</span>') + '</td>' +
-            '<td class="fvtd fvtl"><select class="fvsl" data-fvsl="' + xe(x.c) + '" aria-label="Liste">' + listOpts(x.ls) + '</select>' + noteB(x) + '</td><td class="fvtd"><button type="button" class="fvrm" data-fvr="' + xe(x.c) + '">' + IC.x + 'Çıkar</button></td>';
-        if (!tr) {
-            var href = d.h || ('/Home/Search?query=' + encodeURIComponent(x.c));
-            return '<tr>' + selTd + '<td></td><td>' + xe(d.b) + '</td><td><b class="font-monospace">' + xe(x.c) + '</b></td><td><a href="' + xe(href) + '">' + xe(d.n) + '</a></td><td></td><td></td><td></td><td class="text-end">—</td><td class="text-end fw-bold">' + (d.p ? fmt(d.p, d.c) : '—') + '</td><td class="text-end">' + (d.p ? fmt(d.p * 1.2, d.c) : '—') + '</td><td class="text-end pe-3"><span class="vh-fv-rowac">' + cartForm(x) + '</span></td>' + tail + '</tr>';
-        }
-        fixForms(tr, x);
-        var fb = tr.querySelector('.vh-tbl-fav');
-        if (fb) { fb.removeAttribute('onclick'); fb.classList.add('liked'); fb.setAttribute('data-fvr', x.c); fb.setAttribute('title', 'Favoriden çıkar'); }
-        tr.removeAttribute('data-fvrow');
-        tr.insertAdjacentHTML('afterbegin', selTd);
-        tr.insertAdjacentHTML('beforeend', tail);
-        return tr.outerHTML;
+        var d = x.d, card = d.html ? tpl(d.html) : null;
+        var q = function (sel) { return card ? card.querySelector(sel) : null; };
+        var tx = function (sel) { var e = q(sel); return e ? e.textContent.trim() : ''; };
+        var brand = d.b || tx('.hmbr') || 'LOKAL';
+        var slug = String(brand).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
+        var lgEl = q('.hmlg'), logo = lgEl ? lgEl.getAttribute('src') : '/img/logos/' + slug + '.png';
+        var href = d.h || ('/Home/Search?query=' + encodeURIComponent(x.c));
+        var sub = tx('.hmvh'); if (!sub || sub.toLowerCase() == String(d.n).toLowerCase() || sub == x.c) sub = 'Çoklu araç uyumu';
+        var img = d.i ? '<img src="' + xe(d.i) + '" alt="" onerror="this.onerror=null;this.style.display=\'none\'">' : '<svg viewBox="0 0 32 32" aria-hidden="true">' + IC.part + '</svg>';
+        var isCamp = !!q('.hmtg .ukg'), isNew = false;
+        var tags = (isCamp ? '<span class="kmsk"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Kampanyalı</span>' : '');
+        var ICO = { ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>', wn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>', bad: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>' };
+        var deps = [];
+        if (card) card.querySelectorAll('.hmdp > div').forEach(function (r) {
+            var c = r.classList.contains('ok') ? 'ok' : r.classList.contains('wn') ? 'wn' : 'bad';
+            var sp = r.querySelector('span'), b = r.querySelector('b');
+            deps.push('<li class="ukdi ' + c + '"><i>' + ICO[c] + '</i><span lang="tr">' + xe(sp ? sp.textContent : '') + '</span><em>' + xe(b ? b.textContent : '') + '</em></li>');
+        });
+        if (!deps.length) deps.push('<li class="ukdi ' + (inStock(x) ? 'ok' : 'bad') + '"><i>' + ICO[inStock(x) ? 'ok' : 'bad'] + '</i><span>Depo</span><em>' + (inStock(x) ? 'Uygun' : 'Yok') + '</em></li>');
+        var cur = d.c || '₺', curTxt = /EUR|€/i.test(cur) ? 'EUR' : /USD|\$/i.test(cur) ? 'USD' : 'TL', curSym = curTxt == 'EUR' ? '€' : curTxt == 'USD' ? '$' : '₺';
+        var list = tx('.hml s') || tx('.hml'), disc = tx('.hmch');
+        var net = tx('.hmh b') || (d.p ? fmt(d.p, d.c) : '—'), gross = tx('.hmd2 b') || (d.p ? fmt(d.p * 1.2, d.c) : '—');
+        var unit = 'AD', uCls = 'ad';
+        var tok = (root.querySelector('input[name="__RequestVerificationToken"]') || {}).value || '';
+        var buy = d.k ? '<div class="ac"><div class="q"><button type="button" class="dec-qty" aria-label="Azalt">−</button><input type="number" class="qty-input" value="1" min="1" aria-label="Adet"><button type="button" class="inc-qty" aria-label="Artır">+</button></div>' + cartForm(x) + '</div>' : '<div class="ac">' + cartForm(x) + '</div>';
+        return '<tr class="pfb"><td class="utg"><div class="utgi"><label class="fvsc"><input type="checkbox" class="fvck utck" data-fvs="' + xe(x.c) + '"' + (ST.sel[x.c] ? ' checked' : '') + ' aria-label="Seç"></label>' +
+            '<div class="utw"><span class="ukth" style="--h:215">' + img + '</span><button type="button" class="fv on" data-fvr="' + xe(x.c) + '" aria-pressed="true" aria-label="Favoriden çıkar" title="Favoriden çıkar"><svg viewBox="0 0 24 24"><path d="M12 21C12 21 3 15.5 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.2.9 4 2.2C12.8 4.9 14.3 4 16 4c2.8 0 5 2.3 5 5.2C21 15.5 12 21 12 21z"/></svg></button></div></div>' + (tags ? '<div class="utgt">' + tags + '</div>' : '') + '</td>' +
+            '<td class="utbr"><img class="utlg" src="' + xe(logo) + '" alt="' + xe(brand) + ' logo" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + xe(brand) + '</b></td>' +
+            '<td class="utcd"><div class="ukpn ukrc"><a href="/Home/Search?query=' + encodeURIComponent(x.c) + '"><span>' + xe(x.c) + '</span></a><button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" data-copy="' + xe(x.c) + '" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button></div></td>' +
+            '<td class="utds"><a class="nm" href="' + xe(href) + '">' + xe(d.n) + '</a><div class="pn">' + xe(sub) + '</div></td>' +
+            '<td class="utun"><span class="utu ' + uCls + '" title="Adet">' + unit + '</span></td>' +
+            '<td class="ukdp utdp"><ul class="ukdv" aria-label="Depo bazlı uygunluk">' + deps.join('') + '</ul></td>' +
+            '<td class="utcu"><span class="ukcu"><i aria-hidden="true">' + curSym + '</i>' + curTxt + '</span></td>' +
+            '<td class="utpr"><span class="utl">' + xe(list || net) + '</span></td>' +
+            '<td class="utpr"><span class="utpv"><b>' + xe(net) + '</b>' + (disc ? '<small class="utd">' + xe(disc.indexOf('%') > -1 ? disc : '%' + disc) + ' indirim</small>' : '') + '</span></td>' +
+            '<td class="utpr"><b>' + xe(gross) + '</b></td>' +
+            '<td>' + buy + '</td>' +
+            '<td class="fvtd">' + fd(x.t) + '<div style="color:var(--v-mut);font-size:12px">' + ago(x.t) + '</div></td><td class="fvtd">' + (x.dr ? dropB(x) : '<span style="color:var(--v-mut)">Değişim yok</span>') + '</td>' +
+            '<td class="fvtd fvtl"><select class="fvsl" data-fvsl="' + xe(x.c) + '" aria-label="Liste">' + listOpts(x.ls) + '</select>' + noteB(x) + '</td><td class="fvtd"><button type="button" class="fvrm" data-fvr="' + xe(x.c) + '">' + IC.x + 'Çıkar</button></td></tr>';
     }
     function view() {
         var all = items(), q = norm(ST.q);
@@ -181,7 +204,7 @@
         gid('fvw').innerHTML = '<button type="button" data-fvv="c" class="' + (ST.vw == 'c' ? 'on' : '') + '">Kart</button><button type="button" data-fvv="t" class="' + (ST.vw == 't' ? 'on' : '') + '">Liste</button>';
         gid('fvl').innerHTML = !all.length ? '<div class="fvem"><b>Henüz favori ürünün yok</b>Ürün kartlarındaki kalp simgesine dokunarak parçaları buraya ekleyebilirsin.<br><a class="vh-fv-go" href="/">Ürünlere göz at</a></div>' :
             !fl.length ? '<div class="fvem"><b>Bu filtreye uyan ürün yok</b>Aramayı, listeyi veya filtreyi değiştirmeyi dene.</div>' :
-            ST.vw == 't' ? '<div class="vh-fv-tw"><table class="vh-b2b-table"><thead><tr><th class="ps-3"></th><th>Görsel</th><th>Marka</th><th>Ürün kodu</th><th>Ürün açıklaması</th><th class="text-center">Birim</th><th>Depo</th><th class="text-center">Para birimi</th><th class="text-end">Liste fiyatı</th><th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500">KDV hariç</div></th><th class="text-end">Bayi alış<div style="font-size:10px;font-weight:500">KDV dahil</div></th><th class="text-end">Sepet</th><th>Eklenme tarihi</th><th>Fiyat değişimi</th><th>Liste ve not</th><th></th></tr></thead><tbody>' + fl.map(rowX).join('') + '</tbody></table></div>' :
+            ST.vw == 't' ? '<div class="vh-otv vh-fv-otv"><div class="tw"><table><thead><tr><th class="utg">Görsel</th><th>Marka</th><th>Ürün kodu</th><th>Ürün açıklaması</th><th class="utun">Birim</th><th>Depo</th><th class="utcu">Para birimi</th><th class="utpr">Liste fiyatı</th><th class="utpr">Bayi alış<small>KDV hariç</small></th><th class="utpr">Bayi alış<small>KDV dahil</small></th><th>Sepet</th><th>Eklenme tarihi</th><th>Fiyat değişimi</th><th>Liste ve not</th><th></th></tr></thead><tbody>' + fl.map(rowX).join('') + '</tbody></table></div></div>' :
             '<ul class="vh-prod-grid vh-search-grid list-unstyled p-0 m-0">' + fl.map(cardX).join('') + '</ul>';
     }
 
