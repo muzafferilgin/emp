@@ -4096,3 +4096,8 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .hmc .hmi>.hmic{transition:transform .45s cubic-bezier(.22,.61,.36,1)}
 .hmc:hover .hmi>.hmic{transform:scale(1.1)}
 @media (prefers-reduced-motion:reduce){.hmc .hmi>img:not(.hmlg),.hmc .hmi>.hmic{transition:none}.hmc:hover .hmi>img:not(.hmlg),.hmc .hmi:hover>img:not(.hmlg),.hmc:hover .hmi>.hmic{transform:none}}
+/* Faz 51c: ürün detay paneli görseli de aynı davranış */
+.vdw .d2img img{background:transparent;mix-blend-mode:multiply;padding:10px;box-sizing:border-box;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.vdw .d2img:hover img{transform:scale(1.12)}
+:root[data-theme="dark"] .vdw .d2img img{mix-blend-mode:normal;background:#fff}
+@media (prefers-reduced-motion:reduce){.vdw .d2img img{transition:none}.vdw .d2img:hover img{transform:none}}
