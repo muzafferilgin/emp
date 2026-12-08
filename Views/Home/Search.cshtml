@@ -79,6 +79,7 @@
                     {
                         <div class="uadh"><span>Ürün grubu bulunamadı.</span></div>
                     }
+                    <div class="uadh uadf"><button type="button" class="uadap" data-apply>Uygula</button></div>
                 </div>
             </div>
             <div class="uadd">
@@ -96,6 +97,7 @@
                     {
                         <div class="uadh"><span>Marka bulunamadı.</span></div>
                     }
+                    <div class="uadh uadf"><button type="button" class="uadap" data-apply>Uygula</button></div>
                 </div>
             </div>
             <button type="button" class="uadb uabt @(ViewBag.FBought == true ? "on" : "")" id="vspBought" aria-pressed="@(ViewBag.FBought == true ? "true" : "false")" title="Daha önce sipariş ettiğin ürünler"><svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><b>Daha önce aldıklarım</b></button>
@@ -752,8 +754,13 @@
             }
 
             // Bind change events
-            $(".filter-brand-checkbox, .filter-category-checkbox, #number-type-select-override").change(function() {
+            window.vspApply = submitSearchFilters;
+            $("#number-type-select-override").change(function() {
                 submitSearchFilters(1);
+            });
+            $(".filter-brand-checkbox, .filter-category-checkbox").change(function() {
+                window.vspDirty = true;
+                if (window.vspLbl) window.vspLbl();
             });
 
             $("#vspStock, #vspWh, #vspSort").change(function() { submitSearchFilters(1); });
@@ -789,7 +796,8 @@
                 });
 
                 $("." + checkboxClass).prop("checked", !allChecked);
-                submitSearchFilters(1);
+                window.vspDirty = true;
+                if (window.vspLbl) window.vspLbl();
             });
 
             // Quantity spinners logic
@@ -1118,6 +1126,8 @@
         (function () {
             var dds = document.querySelectorAll('#vsp .uadb');
             function closeAll(except) {
+                var wasOpen = [].some.call(document.querySelectorAll('#vsp .uadp'), function (p) { return !p.hidden && p !== except; });
+                if (wasOpen && window.vspDirty && window.vspApply) { window.vspDirty = false; window.vspApply(1); return; }
                 document.querySelectorAll('#vsp .uadp').forEach(function (p) { if (p !== except) { p.hidden = true; } });
                 dds.forEach(function (b) { if (!except || b.nextElementSibling !== except) b.setAttribute('aria-expanded', 'false'); });
             }
@@ -1138,7 +1148,9 @@
                 if (gl) { gl.textContent = g.length ? (g.length === 1 ? g[0].value : g.length + ' grup seçili') : 'Grup seç'; gl.parentNode.classList.toggle('has', g.length > 0); }
                 if (bl) { bl.textContent = b.length ? (b.length === 1 ? b[0].value : b.length + ' marka seçili') : 'Tüm markalar'; bl.parentNode.classList.toggle('has', b.length > 0); }
             }
+            window.vspLbl = lbl;
             lbl();
+            document.querySelectorAll('#vsp [data-apply]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); closeAll(null); if (!window.vspDirty && window.vspApply) window.vspApply(1); }); });
 
             // sayfa başına kayıt: gizli radyo ile eşleştir
             var ps = document.getElementById('vspPs');

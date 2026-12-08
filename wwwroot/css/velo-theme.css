@@ -3872,3 +3872,15 @@ img.vh-pcard-blogo { width: 76px; height: 22px; max-width: none; object-fit: con
 /* Faz 44: Kart/Tablo görünümleri birbirini kesin gizlesin (Bootstrap yüklenmese de) */
 .d-none{display:none!important}
 #product-list-container.d-none,#product-table-container.d-none{display:none!important}
+
+/* Faz 45: filtre panellerinde Uygula */
+#vsp .uadf{position:sticky;bottom:0;background:inherit;justify-content:flex-end;padding-top:8px}
+#vsp .uadap{background:var(--v-gr);color:#fff;border:0;border-radius:9px;padding:7px 18px;font:700 13px 'Source Sans 3',sans-serif;cursor:pointer}
+#vsp .uadap:hover{background:var(--v-grh)}
+/* Faz 46: Açılır filtre panelleri hero dışına taşabilsin; halkalar gradient ile kendi alanında kalsın */
+#vsp .uahero{overflow:visible}
+#vsp .uahero::before{inset:0;right:0;top:0;width:auto;height:auto;border-radius:inherit;box-shadow:none;overflow:hidden;
+ background:radial-gradient(circle at calc(100% - 130px) 90px,transparent 0 209px,rgba(255,255,255,.04) 210px 250px,rgba(255,255,255,.03) 251px 300px,rgba(255,255,255,.02) 301px 360px,transparent 361px)}
+#vsp .uadd{z-index:5}
+#vsp .uadd:has(.uadp:not([hidden])){z-index:70}
+#vsp .uabn{position:relative;z-index:1}

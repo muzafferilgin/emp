@@ -718,6 +718,13 @@ public class HomeController : Controller
                 .ToList();
 
             uniqueCategories = allMatchedProducts
+                .Where(p => !string.IsNullOrWhiteSpace(p.ProductGroupDescription))
+                .Select(p => p.ProductGroupDescription!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c)
+                .ToList();
+            if (!uniqueCategories.Any())
+            uniqueCategories = allMatchedProducts
                 .Where(p => !string.IsNullOrWhiteSpace(p.ProductName)
                          && p.ProductName != p.ProductNumber
                          && p.ProductName != p.BrandName + " " + p.ProductNumber)
@@ -737,7 +744,8 @@ public class HomeController : Controller
                 var catSet = new HashSet<string>(selectedCategoriesList, StringComparer.OrdinalIgnoreCase);
                 filteredList = filteredList.Where(p =>
                     (p.ProductName != null && catSet.Contains(p.ProductName.Trim())) ||
-                    (p.ProductGroup != null && catSet.Contains(p.ProductGroup.Trim())));
+                    (p.ProductGroup != null && catSet.Contains(p.ProductGroup.Trim())) ||
+                    (p.ProductGroupDescription != null && catSet.Contains(p.ProductGroupDescription.Trim())));
             }
 
             var materializedFiltered = filteredList.ToList();
@@ -754,31 +762,47 @@ public class HomeController : Controller
             }
             if (selectedCategoriesList.Any())
             {
-                matchingQuery = matchingQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)));
+                matchingQuery = matchingQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)) || (p.ProductGroupDescription != null && selectedCategoriesList.Contains(p.ProductGroupDescription)));
             }
 
             matchingCount = await matchingQuery.CountAsync();
 
-            uniqueBrands = (await matchingQuery
+            // Filtre seçenekleri: seçili marka/grup daraltmasından etkilenmez (çoklu seçim çalışsın)
+            uniqueBrands = (await baseQuery
                 .Where(p => p.BrandName != null && p.BrandName != "")
                 .Select(p => p.BrandName)
                 .Distinct()
+                .Take(600)
                 .ToListAsync())
                 .Select(b => b!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(b => b)
                 .ToList();
 
-            uniqueCategories = (await matchingQuery
-                .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
-                .Select(p => p.ProductName)
+            // Ürün grubu: gerçek ürün grupları (ProductGroupDescription); yoksa ürün adlarına düş
+            uniqueCategories = (await baseQuery
+                .Where(p => p.ProductGroupDescription != null && p.ProductGroupDescription != "")
+                .Select(p => p.ProductGroupDescription)
                 .Distinct()
-                .Take(defaultListing ? 400 : 100000)
+                .Take(600)
                 .ToListAsync())
                 .Select(c => c!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(c => c)
                 .ToList();
+            if (!uniqueCategories.Any())
+            {
+                uniqueCategories = (await baseQuery
+                    .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
+                    .Select(p => p.ProductName)
+                    .Distinct()
+                    .Take(400)
+                    .ToListAsync())
+                    .Select(c => c!.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(c => c)
+                    .ToList();
+            }
 
             filteredCount = matchingCount;
             actualTotalCount = filteredCount;
