@@ -117,8 +117,9 @@
 
     <!-- KAMPANYALI ÜRÜNLER (portal: arama + filtre + kart/liste + KDV + sayfalama), veriler gerçek veritabanından -->
     <div class="kmwrap" id="kmpg">
+        <aside class="kmside" id="kms" aria-label="Sanal sepet" aria-hidden="true"><div class="kmsx"><button type="button" id="kmsc">Kapat ✕</button></div><div class="kmsd" id="kmsd"></div></aside>
         <div class="kmbox">
-            <div class="kmhh"><h2>Kampanyalı ürünler</h2><span id="kmcn" class="kmcn"></span></div>
+            <div class="kmhh"><h2>Kampanyalı ürünler</h2><span id="kmcn" class="kmcn"></span><button type="button" id="kmcb" class="kmcb" aria-label="Sanal sepeti göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-2 9H8zM6 6L5 3H2"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>Sanal sepet<em id="kmcbn">0</em></button></div>
             <div class="kmtb">
                 <label class="kmsr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="kmq" type="search" placeholder="Ürün adı, parça no, marka veya araç ara" aria-label="Kampanyalı ürünlerde ara" autocomplete="off" /></label>
                 <select id="kmbr" class="km-sel" aria-label="Marka"><option value="">Tüm markalar</option></select>
@@ -270,6 +271,40 @@
     });
     document.addEventListener('input', function (e) { var i = e.target; if (i && i.classList && i.classList.contains('qty-input') && i.closest('#kmpg')) { var f = i.closest('.ac').querySelector('.form-qty-val'); if (f) f.value = Math.max(1, parseInt(i.value, 10) || 1); } });
     fetch('/Home/ForYouProducts?tab=kampanya', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (j) { D = Array.isArray(j) ? j : []; opts(); render(); });
+
+    /* Sanal sepet: gerçek sepetten, liste fiyatına göre kampanya kazancıyla */
+    (function () {
+        var cb = $('kmcb'), side = $('kms'), box = $('kmsd'), cart = null;
+        function tl(n) { return (Math.round(n * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'; }
+        function calc() {
+            var it = (cart && cart.items) || [], q = 0, list = 0, net = 0;
+            it.forEach(function (i) { q += i.qty; list += i.list * i.qty; net += i.net * i.qty; });
+            return { it: it, q: q, list: list, net: net, save: Math.max(0, list - net) };
+        }
+        function paint(pulse) {
+            var c = calc(); $('kmcbn').textContent = c.q;
+            if (pulse) { cb.classList.add('kmpl'); setTimeout(function () { cb.classList.remove('kmpl'); }, 2700); }
+            if (!c.it.length) { box.innerHTML = '<div class="kmsh"><b>Sanal sepet</b><span>Sepet boş</span></div><p class="kmse">Kampanyalı ürünleri sepete eklediğinde burada toplam ve kazancını görürsün.</p>'; return; }
+            box.innerHTML = '<div class="kmsh"><b>Sanal sepet</b><span>' + c.it.length + ' kalem · ' + c.q + ' adet</span></div><ul class="kmsi">' + c.it.map(function (i) {
+                return '<li><span><b>' + esc(i.productName || i.productNumber || i.productKey) + '</b><small>' + i.qty + ' × ' + tl(i.net) + '</small></span><span>' + tl(i.net * i.qty) + '</span><button type="button" data-rmi="' + i.cartItemId + '" aria-label="Sepetten kaldır">×</button></li>';
+            }).join('') + '</ul><div class="kmsr2"><span>Liste fiyatı</span><span>' + tl(c.list) + '</span></div><div class="kmsr2"><span>Kampanya indirimi</span><b class="kmok">−' + tl(c.save) + '</b></div><div class="kmsr2 kmtt"><span>Ödenecek (KDV hariç)</span><b>' + tl(c.net) + '</b></div>' +
+                (c.save > 0 ? '<div class="kmgn"><span>Kampanyadan kazancın</span><b>' + tl(c.save) + '</b><small>Liste fiyatına göre %' + Math.round(c.save / c.list * 100) + ' tasarruf</small></div>' : '') +
+                '<div class="kma"><a class="kms" href="/Cart" style="text-decoration:none;text-align:center">Sepete git</a><a class="kmb" href="/Checkout" style="text-decoration:none;text-align:center">Siparişi tamamla</a></div>';
+        }
+        function load(pulse) { fetch('/Cart/GetCartSummaryJson', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) { cart = j; paint(pulse); } }).catch(function () { }); }
+        function open(v) { side.classList.toggle('open', v); side.setAttribute('aria-hidden', v ? 'false' : 'true'); if (v) load(false); }
+        cb.addEventListener('click', function () { open(!side.classList.contains('open')); });
+        $('kmsc').addEventListener('click', function () { open(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+        document.addEventListener('click', function (e) { if (side.classList.contains('open') && !e.target.closest('#kms') && !e.target.closest('#kmcb')) open(false); });
+        box.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-rmi]'); if (!b) return;
+            var body = new URLSearchParams(); body.set('cartItemId', b.getAttribute('data-rmi')); body.set('__RequestVerificationToken', token());
+            fetch('/Cart/RemoveItemAjax', { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: body }).then(function () { load(false); });
+        });
+        document.addEventListener('submit', function (e) { if (e.target.closest && e.target.closest('#kmpg .add-to-cart-form')) setTimeout(function () { load(true); }, 900); }, true);
+        load(false);
+    })();
 })();
 </script>
 }

@@ -334,6 +334,9 @@ public class CartController : Controller
                 productNumber = i.Product?.ProductNumber,
                 brandName = i.Product?.BrandName,
                 quantity = i.Quantity,
+                qty = i.Quantity ?? 0,
+                net = i.UnitPrice ?? 0,
+                list = (i.Product != null && i.Product.BasePrice.HasValue && i.Product.BasePrice.Value > (i.UnitPrice ?? 0)) ? i.Product.BasePrice.Value : (i.UnitPrice ?? 0),
                 unitPrice = i.UnitPrice?.ToString("N2") + " " + i.Currency,
                 totalPrice = (((i.UnitPrice ?? 0) * (i.Quantity ?? 0)) * (1 + (i.TaxRate ?? 0) / 100)).ToString("N2") + " " + i.Currency
             })
