@@ -4088,3 +4088,11 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .hmc .hmi>img:not(.hmlg){position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;padding:8px 10px 30px;box-sizing:border-box;mix-blend-mode:multiply}
 :root[data-theme="dark"] .hmc .hmi>img:not(.hmlg){mix-blend-mode:normal;background:#fff;padding:8px 10px 32px}
 .hmc .hmi .fv,.hmc .hmi .hmtg,.hmc .hmi .hmbr{z-index:2}
+/* Faz 51b: kart üzerine gelince ürün görseli yumuşak yakınlaşır */
+.hmc .hmi{overflow:hidden}
+.hmc .hmi>img:not(.hmlg){transform:scale(1);transform-origin:50% 45%;transition:transform .45s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.hmc:hover .hmi>img:not(.hmlg){transform:scale(1.08)}
+.hmc .hmi:hover>img:not(.hmlg){transform:scale(1.16)}
+.hmc .hmi>.hmic{transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.hmc:hover .hmi>.hmic{transform:scale(1.1)}
+@media (prefers-reduced-motion:reduce){.hmc .hmi>img:not(.hmlg),.hmc .hmi>.hmic{transition:none}.hmc:hover .hmi>img:not(.hmlg),.hmc .hmi:hover>img:not(.hmlg),.hmc:hover .hmi>.hmic{transform:none}}
