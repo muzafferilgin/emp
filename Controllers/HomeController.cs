@@ -873,7 +873,7 @@ public class HomeController : Controller
     }
 
     [HttpGet("Home/Details")]
-    /// <summary>Ürün kartındaki "›" detay paneli için hafif veri: OEM numaraları, muadiller, depo stokları, açıklama.</summary>
+    /// <summary>Ürün kartındaki "›" detay paneli: OEM numaraları, muadiller, depo stokları, açıklama (Detay sayfasıyla aynı kaynaklar).</summary>
     [HttpGet]
     public async Task<IActionResult> ProductDrawer(string? productKey)
     {
@@ -882,27 +882,87 @@ public class HomeController : Controller
         {
             var p = await _context.Products.AsNoTracking()
                 .Where(x => x.ProductKey == productKey)
-                .Select(x => new { x.ProductKey, x.ProductNumber, x.ProductName, x.BrandName, x.ProductGroupDescription })
+                .Select(x => new { x.ProductKey, x.ProductNumber, x.ProductName, x.BrandName, x.ProductGroupDescription, x.CloneProductKey })
                 .FirstOrDefaultAsync();
             if (p == null) return NotFound();
 
-            var oems = await _context.Oemnumbers.AsNoTracking()
-                .Where(o => o.ProductKey == productKey && o.OemNumber != null)
-                .OrderBy(o => o.Manufacturer).ThenBy(o => o.OemNumber)
-                .Select(o => new { m = o.Manufacturer ?? "", n = o.OemNumber })
-                .Take(60).ToListAsync();
+            // Klon ürünlerde veriler ana (master) üründe tutulur
+            var keys = new List<string> { productKey };
+            if (!string.IsNullOrWhiteSpace(p.CloneProductKey))
+            {
+                var ck = p.CloneProductKey!;
+                var mk = await _context.Products.AsNoTracking()
+                    .Where(x => x.ProductKey == ck || x.ProductNumber == ck)
+                    .Select(x => x.ProductKey).FirstOrDefaultAsync();
+                if (!string.IsNullOrEmpty(mk) && !keys.Contains(mk)) keys.Add(mk);
+                if (!keys.Contains(ck)) keys.Add(ck);
+            }
 
-            var eq = await _context.ProductAnalogues.AsNoTracking()
-                .Where(a => a.SourceProductKey == productKey)
-                .Select(a => new
+            async Task<List<Oemnumber>> LoadOems() => await _context.Oemnumbers.AsNoTracking()
+                .Where(o => o.ProductKey != null && keys.Contains(o.ProductKey) && o.OemNumber != null && o.OemNumber != "")
+                .Take(400).ToListAsync();
+
+            var oemRows = await LoadOems();
+            List<ProductAnalogue> analogues = new();
+
+            // Veri yoksa Detay sayfasındaki senkronizasyonu (TecDoc'tan OEM/muadil çekip kaydetme) çalıştır
+            if (oemRows.Count == 0)
+            {
+                try
                 {
-                    key = a.TargetProduct.ProductKey,
-                    brand = a.TargetProduct.BrandName,
-                    code = a.TargetProduct.ProductNumber,
-                    name = a.TargetProduct.ProductName,
-                    stock = a.TargetProduct.QuantityInStock
-                })
-                .Take(30).ToListAsync();
+                    if (await Details(null, productKey, false) is ViewResult vr)
+                    {
+                        analogues = (ViewBag.Analogues as List<ProductAnalogue>) ?? new List<ProductAnalogue>();
+                        if (vr.Model is ProductDetailViewModel dvm && dvm.Product?.Oemnumbers != null)
+                            oemRows = dvm.Product.Oemnumbers.Where(o => !string.IsNullOrWhiteSpace(o.OemNumber)).ToList();
+                        if (oemRows.Count == 0) oemRows = await LoadOems();
+                    }
+                }
+                catch (Exception ex) { _logger.LogWarning(ex, "ProductDrawer sync failed for {Key}", productKey); }
+            }
+
+            var oems = oemRows
+                .GroupBy(o => ((o.Manufacturer ?? "").Trim() + "|" + (o.OemNumber ?? "").Trim()).ToUpperInvariant())
+                .Select(g => g.First())
+                .OrderBy(o => o.Manufacturer).ThenBy(o => o.OemNumber)
+                .Take(80)
+                .Select(o => new { m = (o.Manufacturer ?? "").Trim(), n = (o.OemNumber ?? "").Trim() })
+                .ToList();
+
+            // Muadiller: (1) kayıtlı analog bağlantıları, (2) aynı OEM numarasını paylaşan diğer ürünler
+            var eqKeys = new List<string>();
+            var eqRows = new List<(string key, string? brand, string? code, string? name, int? stock)>();
+            var srcAn = await _context.ProductAnalogues.AsNoTracking()
+                .Where(a => keys.Contains(a.SourceProductKey))
+                .Select(a => new { key = a.TargetProduct.ProductKey, brand = a.TargetProduct.BrandName, code = a.TargetProduct.ProductNumber, name = a.TargetProduct.ProductName, stock = a.TargetProduct.QuantityInStock })
+                .Take(40).ToListAsync();
+            foreach (var a in srcAn) if (!string.IsNullOrEmpty(a.key) && !keys.Contains(a.key) && !eqKeys.Contains(a.key)) { eqKeys.Add(a.key); eqRows.Add((a.key, a.brand, a.code, a.name, a.stock)); }
+
+            var cleaned = oemRows
+                .Select(o => string.IsNullOrWhiteSpace(o.CleanedOemNumber) ? System.Text.RegularExpressions.Regex.Replace(o.OemNumber ?? "", "[^A-Za-z0-9]", "").ToUpperInvariant() : o.CleanedOemNumber!)
+                .Where(c => c.Length >= 4).Distinct().Take(60).ToList();
+            if (cleaned.Count > 0)
+            {
+                var sharedKeys = await _context.Oemnumbers.AsNoTracking()
+                    .Where(o => o.CleanedOemNumber != null && cleaned.Contains(o.CleanedOemNumber) && o.ProductKey != null && !keys.Contains(o.ProductKey))
+                    .Select(o => o.ProductKey!).Distinct().Take(120).ToListAsync();
+                if (sharedKeys.Count > 0)
+                {
+                    var sp = await _context.Products.AsNoTracking()
+                        .Where(x => sharedKeys.Contains(x.ProductKey) && x.IsActive == true && !x.IsDeleted)
+                        .OrderByDescending(x => (x.QuantityInStock ?? 0) > 0).ThenBy(x => x.BrandName)
+                        .Select(x => new { x.ProductKey, x.BrandName, x.ProductNumber, x.ProductName, x.QuantityInStock })
+                        .Take(40).ToListAsync();
+                    foreach (var x in sp) if (!eqKeys.Contains(x.ProductKey)) { eqKeys.Add(x.ProductKey); eqRows.Add((x.ProductKey, x.BrandName, x.ProductNumber, x.ProductName, x.QuantityInStock)); }
+                }
+            }
+            if (analogues.Count > 0)
+                foreach (var a in analogues)
+                {
+                    var t = a.TargetProduct; if (t?.ProductKey == null || keys.Contains(t.ProductKey) || eqKeys.Contains(t.ProductKey)) continue;
+                    eqKeys.Add(t.ProductKey); eqRows.Add((t.ProductKey, t.BrandName, t.ProductNumber, t.ProductName, t.QuantityInStock));
+                }
+            var eq = eqRows.Take(40).Select(r => new { key = r.key, brand = r.brand ?? "", code = r.code ?? "", name = r.name ?? "", stock = r.stock ?? 0 }).ToList();
 
             var depots = await (from inv in _context.Inventories.AsNoTracking()
                                 join w in _context.SupplierWarehouses.AsNoTracking() on inv.WarehouseId equals w.WarehouseId
@@ -916,7 +976,7 @@ public class HomeController : Controller
         catch (Exception ex)
         {
             _logger.LogError(ex, "ProductDrawer failed for {Key}", productKey);
-            return Json(new { key = productKey, oem = new object[0], equiv = new object[0], depots = new object[0], group = (string?)null });
+            return Json(new { key = productKey, oem = new object[0], equiv = new object[0], depots = new object[0], group = (string?)null, error = true });
         }
     }
 
