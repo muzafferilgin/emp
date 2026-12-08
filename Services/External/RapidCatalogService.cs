@@ -3235,10 +3235,12 @@ public class RapidCatalogService : ICatalogService
                     {
                         ProductKey = productKey,
                         ProductNumber = art.ArticleNumber,
+                        CleanedProductNumber = cleanedNo,
                         ProductName = art.GenericArticleName ?? "Bilinmeyen Ürün",
                         BrandName = brandName,
                         IsInTdc = true,
                         IsActive = true,
+                        IsDeleted = false,
                         CreatedAt = DateTime.Now,
                         AllSupplierId = art.SupplierId,
                         EanNumber = art.EanNo?.EanNumbers
@@ -3248,6 +3250,10 @@ public class RapidCatalogService : ICatalogService
                 }
                 else
                 {
+                    if (string.IsNullOrWhiteSpace(existingProduct.CleanedProductNumber))
+                    {
+                        existingProduct.CleanedProductNumber = cleanedNo;
+                    }
                     if (existingProduct.ProductName == existingProduct.ProductNumber || 
                         string.IsNullOrEmpty(existingProduct.ProductName) ||
                         existingProduct.ProductName == $"{existingProduct.BrandName} {existingProduct.ProductNumber}")
@@ -3373,6 +3379,7 @@ public class RapidCatalogService : ICatalogService
                         {
                             ProductKey = productKey,
                             OemNumber = oemInfo.Raw, // Keep original format
+                            CleanedOemNumber = oemInfo.Cleaned,
                             Manufacturer = oemInfo.Brand,
                             ReferenceType = "OEM",
                             SearchLevel = "OEM"

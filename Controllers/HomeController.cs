@@ -284,7 +284,8 @@ public class HomeController : Controller
         string? stock = null,
         int? warehouse = null,
         string? sort = null,
-        bool bought = false)
+        bool bought = false,
+        bool ext = false)
     {
         try
         {
@@ -487,220 +488,8 @@ public class HomeController : Controller
                 : q.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.IsInTdc).ThenBy(p => p.ProductKey);
         baseQuery = baseQuery.Include(p => p.Manufacturer);
 
-        // Step 2: Fallback to RapidAPI search & auto-cache (Self-Healing) (DISABLED for performance and direct DB search)
-        bool shouldCallApi = false;
-        if (shouldCallApi && cleanedQuery.Length >= 4)
-        {
-            var tasks = new List<Task<List<RapidApiArticleDto>>>();
-            bool fetchAll = (searchMode == 10);
-
-            // Add Article Details task (for ArticleNumber/EAN/other general cases)
-            if (fetchAll || searchMode == 0)
-            {
-                tasks.Add(Task.Run(async () =>
-                {
-                    try
-                    {
-                        var res = await _catalogService.GetArticleDetailsByNoAsync(query.Trim());
-                        return res?.Articles?.Select(d => new RapidApiArticleDto
-                        {
-                            ArticleId = d.ArticleId,
-                            ArticleNumber = d.ArticleNo ?? "",
-                            ArticleNo = d.ArticleNo,
-                            BrandName = d.SupplierName ?? "",
-                            SupplierName = d.SupplierName,
-                            SupplierId = d.SupplierId,
-                            GenericArticleName = d.ArticleProductName ?? "Bilinmeyen Ürün",
-                            ArticleProductName = d.ArticleProductName,
-                            ArticleMediaType = d.ArticleMediaType,
-                            ArticleMediaFileName = d.ArticleMediaFileName,
-                            S3Image = d.S3Image,
-                            EanNo = null,
-                            OemNo = d.OemNo?.Select(o => new RapidApiOemDto 
-                            { 
-                                OemBrand = o.OemBrand, 
-                                OemDisplayNo = o.OemDisplayNo 
-                            }).ToList()
-                        }).ToList() ?? new List<RapidApiArticleDto>();
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error in parallel search task for GetArticleDetailsByNoAsync (query: {Query})", cleanedQuery);
-                        return new List<RapidApiArticleDto>();
-                    }
-                }));
-            }
-
-            // Add OEM Search task
-            if (fetchAll || searchMode == 1)
-            {
-                tasks.Add(Task.Run(async () =>
-                {
-                    try
-                    {
-                        var res = await _catalogService.SearchArticlesByOemAsync(cleanedQuery);
-                        return res?.Select(o => new RapidApiArticleDto
-                        {
-                            ArticleId = o.ArticleId,
-                            ArticleNumber = o.ArticleNo ?? "",
-                            ArticleNo = o.ArticleNo,
-                            BrandName = o.SupplierName ?? "",
-                            SupplierName = o.SupplierName,
-                            SupplierId = o.SupplierId,
-                            GenericArticleName = o.ArticleProductName ?? "Bilinmeyen Ürün",
-                            ArticleProductName = o.ArticleProductName,
-                            ArticleMediaType = o.ArticleMediaType,
-                            ArticleMediaFileName = o.ArticleMediaFileName,
-                            S3Image = o.S3Image,
-                            OemNo = !string.IsNullOrEmpty(o.ArticleSearchNo) ? new List<RapidApiOemDto> 
-                            { 
-                                new RapidApiOemDto { OemBrand = o.ManufacturerName, OemDisplayNo = o.ArticleSearchNo } 
-                            } : null
-                        }).ToList() ?? new List<RapidApiArticleDto>();
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error in parallel search task for SearchArticlesByOemAsync (query: {Query})", cleanedQuery);
-                        return new List<RapidApiArticleDto>();
-                    }
-                }));
-            }
-
-            // Add GetAnalogSparePartsByOemNoAsync task for OEM Numbers
-            if (fetchAll || searchMode == 1)
-            {
-                tasks.Add(Task.Run(async () =>
-                {
-                    try
-                    {
-                        var res = await _catalogService.GetAnalogSparePartsByOemNoAsync(cleanedQuery);
-                        return res?.Articles?.Select(a => new RapidApiArticleDto
-                        {
-                            ArticleId = 0,
-                            ArticleNumber = a.ArticleNo ?? "",
-                            ArticleNo = a.ArticleNo,
-                            BrandName = a.SupplierName ?? "",
-                            SupplierName = a.SupplierName,
-                            SupplierId = 0,
-                            GenericArticleName = "Yedek Parça",
-                            ArticleProductName = "Yedek Parça",
-                            ArticleMediaType = null,
-                            ArticleMediaFileName = null,
-                            S3Image = null,
-                            OemNo = !string.IsNullOrEmpty(a.CrossNumber) ? new List<RapidApiOemDto> 
-                            { 
-                                new RapidApiOemDto { OemBrand = a.CrossManufacturerName, OemDisplayNo = a.CrossNumber } 
-                            } : null
-                        }).ToList() ?? new List<RapidApiArticleDto>();
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error in parallel search task for GetAnalogSparePartsByOemNoAsync (query: {Query})", cleanedQuery);
-                        return new List<RapidApiArticleDto>();
-                    }
-                }));
-            }
-
-            // Add SearchArticlesByArticleNoV2Async tasks for specific type codes
-            var typeMappings = new Dictionary<int, string>
-            {
-                { 0, "ArticleNumber" },
-                { 1, "OemNumber" },
-                { 2, "TradeNumber" },
-                { 3, "ComparableNumber" },
-                { 4, "ReplacementNumber" },
-                { 5, "ReplacedNumber" },
-                { 6, "GTIN" },
-                { 7, "SuitableNumber" },
-                { 8, "IAMNumber" }
-            };
-
-            foreach (var kvp in typeMappings)
-            {
-                // For general search (fetchAll == true), only run critical types (ArticleNumber=0, OemNumber=1, GTIN=6)
-                bool isCriticalTypeForGeneralSearch = kvp.Key == 0 || kvp.Key == 1 || kvp.Key == 6;
-                if ((fetchAll && isCriticalTypeForGeneralSearch) || searchMode == kvp.Key)
-                {
-                    var typeName = kvp.Value;
-                    tasks.Add(Task.Run(async () =>
-                    {
-                        try
-                        {
-                            var res = await _catalogService.SearchArticlesByArticleNoV2Async(cleanedQuery, typeName);
-                            return res?.Articles?.Select(a => new RapidApiArticleDto
-                            {
-                                ArticleId = a.ArticleId,
-                                ArticleNumber = a.ArticleNo ?? "",
-                                ArticleNo = a.ArticleNo,
-                                BrandName = a.SupplierName ?? "",
-                                SupplierName = a.SupplierName,
-                                SupplierId = a.SupplierId,
-                                GenericArticleName = a.ArticleProductName ?? "Bilinmeyen Ürün",
-                                ArticleProductName = a.ArticleProductName,
-                                ArticleMediaType = a.ArticleMediaType,
-                                ArticleMediaFileName = a.ArticleMediaFileName,
-                                S3Image = a.S3Image,
-                                OemNo = !string.IsNullOrEmpty(a.ArticleSearchNo) ? new List<RapidApiOemDto> 
-                                { 
-                                    new RapidApiOemDto { OemBrand = "GENERIC", OemDisplayNo = a.ArticleSearchNo } 
-                                } : null
-                            }).ToList() ?? new List<RapidApiArticleDto>();
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogError(ex, "Error in parallel search task for SearchArticlesByArticleNoV2Async type {Type} (query: {Query})", typeName, cleanedQuery);
-                            return new List<RapidApiArticleDto>();
-                        }
-                    }));
-                }
-            }
-
-            try
-            {
-                await Task.WhenAll(tasks);
-
-                var combinedArticles = new List<RapidApiArticleDto>();
-                foreach (var task in tasks)
-                {
-                    combinedArticles.AddRange(task.Result);
-                }
-
-                if (combinedArticles.Any())
-                {
-                    // Deduplicate unique brand + clean number pairs and merge their OEM numbers
-                    var uniqueArticles = combinedArticles
-                        .GroupBy(a => new { Brand = (a.BrandName ?? "").Trim().ToUpper(), No = (a.ArticleNumber ?? "").Replace(" ", "").Replace("-", "").Replace(".", "").ToUpper() })
-                        .Select(g => {
-                            var first = g.First();
-                            var allOems = g
-                                .Where(x => x.OemNo != null)
-                                .SelectMany(x => x.OemNo)
-                                .GroupBy(o => o.OemDisplayNo?.Trim().ToUpper())
-                                .Where(go => !string.IsNullOrWhiteSpace(go.Key))
-                                .Select(go => go.First())
-                                .ToList();
-                            first.OemNo = allOems.Any() ? allOems : null;
-                            return first;
-                        })
-                        .ToList();
-
-                    // Sync products/articles and OEM mapping
-                    await _catalogService.SyncArticlesAndOemsToDbAsync(uniqueArticles, cleanedQuery);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error executing dynamic API search fallback for query: {Query}", query);
-                try
-                {
-                    var logDir = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-                    var errorPath = Path.Combine(logDir, "search_error_log.txt");
-                    var errMsg = $"[{DateTime.Now}] Error for query '{query}': {ex.Message}\nStack: {ex.StackTrace}\nInner: {ex.InnerException?.Message}\n\n";
-                    System.IO.File.AppendAllText(errorPath, errMsg);
-                }
-                catch {}
-            }
-        }
+        // Step 2: Harici RapidAPI sorgusu yalnızca yerel aramadan 0 sonuç döndüğünde
+        // Search.cshtml tarafında kullanıcıya bilgi verilerek asenkron (FetchExternalPart) tetiklenir.
 
         // Step 3: Parse comma-separated brand and category filters
         var selectedBrandsList = new List<string>();
@@ -856,6 +645,18 @@ public class HomeController : Controller
                 }
             }
 
+            bool noNarrowingFilters = string.IsNullOrWhiteSpace(brands)
+                && string.IsNullOrWhiteSpace(categories)
+                && string.IsNullOrEmpty(stock)
+                && !warehouse.HasValue
+                && !bought;
+            ViewBag.CanExternalSearch = !ext
+                && matchingCount == 0
+                && noNarrowingFilters
+                && cleanedQuery.Length >= 4
+                && cleanedQuery.Any(char.IsDigit);
+            ViewBag.ExternalSearchAttempted = ext;
+
             return View(viewModel);
         }
         catch (Exception ex)
@@ -869,6 +670,188 @@ public class HomeController : Controller
             }
             catch {}
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Yerel aramada 0 kayıt döndüğünde istemci tarafından asenkron çağrılır:
+    /// RapidAPI/TecDoc kataloğunu sorgular, bulunan ürünleri ve OEM eşleşmelerini veritabanına kaydeder.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> FetchExternalPart(string? query, int? numberType = 10)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return Json(new { found = 0, synced = false });
+
+        var trimmed = query.Trim();
+        var cleanedQuery = trimmed.Replace(" ", "").Replace("-", "").Replace(".", "").Replace("/", "").ToUpperInvariant();
+        if (cleanedQuery.Length < 4 || !cleanedQuery.Any(char.IsDigit))
+            return Json(new { found = 0, synced = false });
+
+        int searchMode = numberType ?? 10;
+        bool fetchAll = (searchMode == 10);
+        var tasks = new List<Task<List<RapidApiArticleDto>>>();
+
+        if (fetchAll || searchMode == 0)
+        {
+            tasks.Add(Task.Run(async () =>
+            {
+                try
+                {
+                    var res = await _catalogService.GetArticleDetailsByNoAsync(trimmed);
+                    return res?.Articles?.Select(d => new RapidApiArticleDto
+                    {
+                        ArticleId = d.ArticleId,
+                        ArticleNumber = d.ArticleNo ?? "",
+                        ArticleNo = d.ArticleNo,
+                        BrandName = d.SupplierName ?? "",
+                        SupplierName = d.SupplierName,
+                        SupplierId = d.SupplierId,
+                        GenericArticleName = d.ArticleProductName ?? "Bilinmeyen Ürün",
+                        ArticleProductName = d.ArticleProductName,
+                        ArticleMediaType = d.ArticleMediaType,
+                        ArticleMediaFileName = d.ArticleMediaFileName,
+                        S3Image = d.S3Image,
+                        EanNo = null,
+                        OemNo = d.OemNo?.Select(o => new RapidApiOemDto
+                        {
+                            OemBrand = o.OemBrand,
+                            OemDisplayNo = o.OemDisplayNo
+                        }).ToList()
+                    }).ToList() ?? new List<RapidApiArticleDto>();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "FetchExternalPart GetArticleDetailsByNoAsync failed for {Query}", cleanedQuery);
+                    return new List<RapidApiArticleDto>();
+                }
+            }));
+        }
+
+        if (fetchAll || searchMode == 1)
+        {
+            tasks.Add(Task.Run(async () =>
+            {
+                try
+                {
+                    var res = await _catalogService.SearchArticlesByOemAsync(cleanedQuery);
+                    return res?.Select(o => new RapidApiArticleDto
+                    {
+                        ArticleId = o.ArticleId,
+                        ArticleNumber = o.ArticleNo ?? "",
+                        ArticleNo = o.ArticleNo,
+                        BrandName = o.SupplierName ?? "",
+                        SupplierName = o.SupplierName,
+                        SupplierId = o.SupplierId,
+                        GenericArticleName = o.ArticleProductName ?? "Bilinmeyen Ürün",
+                        ArticleProductName = o.ArticleProductName,
+                        ArticleMediaType = o.ArticleMediaType,
+                        ArticleMediaFileName = o.ArticleMediaFileName,
+                        S3Image = o.S3Image,
+                        OemNo = !string.IsNullOrEmpty(o.ArticleSearchNo) ? new List<RapidApiOemDto>
+                        {
+                            new RapidApiOemDto { OemBrand = o.ManufacturerName, OemDisplayNo = o.ArticleSearchNo }
+                        } : null
+                    }).ToList() ?? new List<RapidApiArticleDto>();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "FetchExternalPart SearchArticlesByOemAsync failed for {Query}", cleanedQuery);
+                    return new List<RapidApiArticleDto>();
+                }
+            }));
+        }
+
+        var typeMappings = new Dictionary<int, string>
+        {
+            { 0, "ArticleNumber" },
+            { 1, "OemNumber" },
+            { 2, "TradeNumber" },
+            { 3, "ComparableNumber" },
+            { 4, "ReplacementNumber" },
+            { 5, "ReplacedNumber" },
+            { 6, "GTIN" },
+            { 7, "SuitableNumber" },
+            { 8, "IAMNumber" }
+        };
+
+        foreach (var kvp in typeMappings)
+        {
+            bool isCritical = kvp.Key == 0 || kvp.Key == 1 || kvp.Key == 6;
+            if ((fetchAll && isCritical) || searchMode == kvp.Key)
+            {
+                var typeName = kvp.Value;
+                tasks.Add(Task.Run(async () =>
+                {
+                    try
+                    {
+                        var res = await _catalogService.SearchArticlesByArticleNoV2Async(cleanedQuery, typeName);
+                        return res?.Articles?.Select(a => new RapidApiArticleDto
+                        {
+                            ArticleId = a.ArticleId,
+                            ArticleNumber = a.ArticleNo ?? "",
+                            ArticleNo = a.ArticleNo,
+                            BrandName = a.SupplierName ?? "",
+                            SupplierName = a.SupplierName,
+                            SupplierId = a.SupplierId,
+                            GenericArticleName = a.ArticleProductName ?? "Bilinmeyen Ürün",
+                            ArticleProductName = a.ArticleProductName,
+                            ArticleMediaType = a.ArticleMediaType,
+                            ArticleMediaFileName = a.ArticleMediaFileName,
+                            S3Image = a.S3Image,
+                            OemNo = !string.IsNullOrEmpty(a.ArticleSearchNo) ? new List<RapidApiOemDto>
+                            {
+                                new RapidApiOemDto { OemBrand = "GENERIC", OemDisplayNo = a.ArticleSearchNo }
+                            } : null
+                        }).ToList() ?? new List<RapidApiArticleDto>();
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "FetchExternalPart SearchArticlesByArticleNoV2Async ({Type}) failed for {Query}", typeName, cleanedQuery);
+                        return new List<RapidApiArticleDto>();
+                    }
+                }));
+            }
+        }
+
+        try
+        {
+            await Task.WhenAll(tasks);
+            var combined = tasks.SelectMany(t => t.Result)
+                .Where(a => !string.IsNullOrWhiteSpace(a.ArticleNumber) && !string.IsNullOrWhiteSpace(a.BrandName))
+                .ToList();
+
+            if (!combined.Any())
+                return Json(new { found = 0, synced = false });
+
+            var uniqueArticles = combined
+                .GroupBy(a => new
+                {
+                    Brand = (a.BrandName ?? "").Trim().ToUpperInvariant(),
+                    No = (a.ArticleNumber ?? "").Replace(" ", "").Replace("-", "").Replace(".", "").ToUpperInvariant()
+                })
+                .Select(g =>
+                {
+                    var first = g.First();
+                    var allOems = g
+                        .Where(x => x.OemNo != null)
+                        .SelectMany(x => x.OemNo!)
+                        .GroupBy(o => o.OemDisplayNo?.Trim().ToUpperInvariant())
+                        .Where(go => !string.IsNullOrWhiteSpace(go.Key))
+                        .Select(go => go.First())
+                        .ToList();
+                    first.OemNo = allOems.Any() ? allOems : null;
+                    return first;
+                })
+                .ToList();
+
+            await _catalogService.SyncArticlesAndOemsToDbAsync(uniqueArticles, cleanedQuery);
+            return Json(new { found = uniqueArticles.Count, synced = true });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FetchExternalPart failed for query: {Query}", query);
+            return Json(new { found = 0, synced = false, error = "external_unavailable" });
         }
     }
 

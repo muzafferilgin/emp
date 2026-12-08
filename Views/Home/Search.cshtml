@@ -295,12 +295,65 @@
             <div id="results-view-container">
                 @if (!Model.Products.Any())
                 {
-                    <div class="velo-prod-card p-5 text-center">
-                        <div class="mb-3"><i class="fas fa-search fa-3x" style="color: var(--v-mut); opacity: 0.45;"></i></div>
-                        <h5 class="fw-bold" style="color: var(--v-ink);">Kriterlerinize uygun ürün bulunamadı.</h5>
-                        <p class="text-muted small">Lütfen başka bir OE/parça numarası deneyin veya filtreleri temizleyin.</p>
-                        <button type="button" id="btn-reset-filters" class="velo-btn-add mx-auto mt-2"><i class="fas fa-sync-alt"></i>Filtreleri Sıfırla</button>
-                    </div>
+                    bool canExt = (ViewBag.CanExternalSearch as bool?) == true;
+                    bool extTried = (ViewBag.ExternalSearchAttempted as bool?) == true;
+                    @if (canExt)
+                    {
+                        <div id="ext-search-box" class="velo-prod-card p-5 text-center">
+                            <div class="mb-3">
+                                <div class="spinner-border text-primary" role="status" style="width: 2.6rem; height: 2.6rem;">
+                                    <span class="visually-hidden">Sorgulanıyor...</span>
+                                </div>
+                            </div>
+                            <h5 id="ext-search-title" class="fw-bold" style="color: var(--v-ink);">Uluslararası katalogdan sorgulanıyor, lütfen bekleyiniz...</h5>
+                            <p id="ext-search-desc" class="text-muted small mb-0">
+                                <strong>@Model.SearchQuery</strong> kodu yerel kataloğumuzda bulunamadı. Harici TecDoc kataloğu taranıyor ve eşleşen kayıtlar veritabanımıza ekleniyor.
+                            </p>
+                        </div>
+                        <div id="ext-empty-fallback" class="velo-prod-card p-5 text-center" style="display:none;">
+                            <div class="mb-3"><i class="fas fa-search fa-3x" style="color: var(--v-mut); opacity: 0.45;"></i></div>
+                            <h5 class="fw-bold" style="color: var(--v-ink);">Kriterlerinize uygun ürün bulunamadı.</h5>
+                            <p class="text-muted small">Yerel ve uluslararası katalog taramasında eşleşen kayıt bulunamadı. Lütfen başka bir OE/parça numarası deneyin veya filtreleri temizleyin.</p>
+                            <button type="button" id="btn-reset-filters" class="velo-btn-add mx-auto mt-2"><i class="fas fa-sync-alt"></i>Filtreleri Sıfırla</button>
+                        </div>
+                        <script>
+                        (function () {
+                            var q = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SearchQuery ?? ""));
+                            var nt = @((int)(ViewBag.NumberType ?? 10));
+                            var box = document.getElementById('ext-search-box');
+                            var fallback = document.getElementById('ext-empty-fallback');
+                            var titleEl = document.getElementById('ext-search-title');
+                            var descEl = document.getElementById('ext-search-desc');
+                            fetch('/Home/FetchExternalPart?query=' + encodeURIComponent(q) + '&numberType=' + encodeURIComponent(nt), { credentials: 'same-origin' })
+                                .then(function (r) { return r.ok ? r.json() : { found: 0 }; })
+                                .then(function (data) {
+                                    if (data && data.found > 0) {
+                                        if (titleEl) titleEl.textContent = data.found + ' kayıt bulundu, veritabanına eklendi!';
+                                        if (descEl) descEl.textContent = 'Sonuçlar ekrana yükleniyor...';
+                                        var u = new URL(window.location.href);
+                                        u.searchParams.set('ext', '1');
+                                        window.location.replace(u.toString());
+                                    } else {
+                                        if (box) box.style.display = 'none';
+                                        if (fallback) fallback.style.display = '';
+                                    }
+                                })
+                                .catch(function () {
+                                    if (box) box.style.display = 'none';
+                                    if (fallback) fallback.style.display = '';
+                                });
+                        })();
+                        </script>
+                    }
+                    else
+                    {
+                        <div class="velo-prod-card p-5 text-center">
+                            <div class="mb-3"><i class="fas fa-search fa-3x" style="color: var(--v-mut); opacity: 0.45;"></i></div>
+                            <h5 class="fw-bold" style="color: var(--v-ink);">Kriterlerinize uygun ürün bulunamadı.</h5>
+                            <p class="text-muted small">@(extTried ? "Yerel ve uluslararası katalog taramasında eşleşen kayıt bulunamadı. " : "")Lütfen başka bir OE/parça numarası deneyin veya filtreleri temizleyin.</p>
+                            <button type="button" id="btn-reset-filters" class="velo-btn-add mx-auto mt-2"><i class="fas fa-sync-alt"></i>Filtreleri Sıfırla</button>
+                        </div>
+                    }
                 }
                 else
                 {
