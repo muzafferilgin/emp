@@ -4408,3 +4408,7 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .vdw .d2vw td{padding:9px 8px;border-top:1px solid var(--v-ln);color:var(--v-ink);vertical-align:middle}
 .vdw .d2vw td:first-child{width:26px;color:var(--v-gr)}
 .vdw .d2vw td svg{width:18px;height:18px;display:block}
+
+/* Faz 57: gri/kirli beyaz fotoğraf zeminleri kart rengiyle karışsın (açık tonları beyaza çeker) */
+.hmc .hmi>img:not(.hmlg),.velo-app .utw .ukth>img,.vdw .d2img img{filter:brightness(1.1) contrast(1.08)}
+:root[data-theme="dark"] .hmc .hmi>img:not(.hmlg),:root[data-theme="dark"] .velo-app .utw .ukth>img,:root[data-theme="dark"] .vdw .d2img img{filter:none}
