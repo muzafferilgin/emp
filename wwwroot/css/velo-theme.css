@@ -4491,3 +4491,8 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .velo-app .vh-otv .utds .pn{font-size:12.5px;color:var(--v-mut);margin-top:3px}
 .velo-app .vh-otv .utds .nm{font-size:14.5px;font-weight:700;color:var(--v-ink)}
 .velo-app .vh-otv tbody tr{border-top:1px solid var(--v-ln)}
+
+/* ===== Faz 61: gölgelendirme/bulanık zemin kaldırıldı — gerçek fotoğraflı tüm kutular düz beyaz, fotoğraf beyazı kartla bütünleşir ===== */
+.hmc .hmi.hasbg::before,.velo-app .utw .ukth.hasbg::before,.vdw .d2img.hasbg::before{content:none!important;display:none!important;background:none!important;filter:none!important}
+.hmc .hmi.hasbg,.velo-app .utw .ukth.hasbg,.velo-app .vh-otv .utw .ukth.hasbg,.vdw .d2img.hasbg{background:#fff!important;background-image:none!important}
+.hmc .hmi.hasbg>img:not(.hmlg),.velo-app .utw .ukth.hasbg>img,.vdw .d2img.hasbg img{mix-blend-mode:multiply!important;filter:brightness(1.07) contrast(1.06)!important;background:transparent!important}
