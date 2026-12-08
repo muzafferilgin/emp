@@ -795,7 +795,15 @@
     function strip(elId, tab, demo) {
         var el = document.getElementById(elId);
         if (!el) return;
-        function draw() { var list = REAL[tab] || demo; el.innerHTML = list.map(renderCard).join(''); hydrateCart(); }
+        function draw() {
+            var list = REAL[tab];
+            if (!list || !list.length) {
+                // Starline: gerçek Starline ürünü yoksa şerit gösterilmez (başka marka ürünleri çıkmaz)
+                if (tab === 'starline') { var sec = el.closest('.vh-starline'); if (sec) sec.style.display = 'none'; return; }
+                list = demo;
+            }
+            el.innerHTML = list.map(renderCard).join(''); hydrateCart();
+        }
         el.innerHTML = '<div class="vh-sec-sub" style="padding:18px 4px">Ürünler yükleniyor…</div>';
         loadReal(tab, draw);
     }

@@ -147,8 +147,11 @@ public class HomeController : Controller
             }
             else if (tab == "starline")
             {
-                picked = await src.Where(p => p.BrandName != null && EF.Functions.ILike(p.BrandName, "%starline%") && (p.QuantityInStock ?? 0) > 0)
-                    .OrderByDescending(p => p.QuantityInStock).Take(10).ToListAsync();
+                // Yalnızca Starline markalı ürünler (marka adı veya üretici adı); stoktakiler önce
+                picked = await src.Where(p => (p.BrandName != null && EF.Functions.ILike(p.BrandName, "%starline%"))
+                                           || (p.Manufacturer != null && EF.Functions.ILike(p.Manufacturer.CompanyName, "%starline%")))
+                    .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenByDescending(p => p.QuantityInStock).Take(10).ToListAsync();
+                if (picked.Count == 0) return Json(new List<object>());
             }
             else if (tab == "yeni")
             {
