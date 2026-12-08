@@ -153,6 +153,9 @@ public class PortalController : Controller
         public string Description { get; set; } = "";
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
+        public string Kind { get; set; } = "";
+        public DateTime? Due { get; set; }
+        public bool Paid { get; set; }
     }
 
     public class EkstreVm
@@ -240,23 +243,35 @@ public class PortalController : Controller
             if (ids.Count > 0)
             {
                 var tx = await _context.AccountTransactions.AsNoTracking()
+                    .Include(t => t.Invoice)
                     .Where(t => t.AccountId.HasValue && ids.Contains(t.AccountId.Value))
                     .OrderByDescending(t => t.TransactionDate ?? DateTime.MinValue)
-                    .Take(200).ToListAsync();
+                    .Take(500).ToListAsync();
                 foreach (var t in tx)
                 {
                     var ty = t.TransactionType ?? "";
-                    bool debit = ty.Contains("Borc", StringComparison.OrdinalIgnoreCase)
-                              || ty.Contains("Invoice", StringComparison.OrdinalIgnoreCase)
-                              || ty.Contains("Satis", StringComparison.OrdinalIgnoreCase);
+                    bool has(params string[] k) => k.Any(x => ty.Contains(x, StringComparison.OrdinalIgnoreCase));
+                    string kind;
+                    if (has("iade", "return", "refund")) kind = "iade";
+                    else if (has("odeme", "ödeme", "payment", "tahsil", "havale", "kredi")) kind = "odeme";
+                    else if (has("siparis", "sipariş", "order")) kind = "siparis";
+                    else if (has("borc", "borç", "invoice", "fatura", "satis", "satış", "debit")) kind = "fatura";
+                    else kind = t.InvoiceId.HasValue ? "fatura" : "odeme";
+                    bool debit = kind == "fatura" || kind == "siparis";
+                    var inv = t.Invoice;
+                    var st = (inv?.Status ?? "").ToLowerInvariant();
+                    bool paid = st.Contains("paid") || st.Contains("öden") || st.Contains("oden") || st.Contains("closed") || st.Contains("kapal");
                     vm.Rows.Add(new EkstreRowVm
                     {
                         Date = t.TransactionDate,
                         Type = ty,
-                        DocNo = t.InvoiceId?.ToString() ?? t.PaymentId?.ToString() ?? ("TR-" + t.TransactionId),
+                        Kind = kind,
+                        DocNo = inv?.InvoiceNumber ?? t.InvoiceId?.ToString() ?? t.PaymentId?.ToString() ?? ("TR-" + t.TransactionId),
                         Description = t.Description ?? "",
                         Debit = debit ? t.Amount : 0,
-                        Credit = debit ? 0 : t.Amount
+                        Credit = debit ? 0 : t.Amount,
+                        Due = inv?.DueDate?.ToDateTime(TimeOnly.MinValue),
+                        Paid = paid
                     });
                 }
                 vm.TotalDebit = vm.Rows.Sum(r => r.Debit);
