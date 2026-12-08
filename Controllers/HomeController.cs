@@ -2367,6 +2367,82 @@ public class HomeController : Controller
                 }
             }
 
+            // 3. Hâlâ araç yoksa: muadil ve aynı OEM numarasını paylaşan ürünlerin araç uyumluluğu
+            if (resultList.Count == 0)
+            {
+                var relKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var analogKeys = await _context.ProductAnalogues.AsNoTracking()
+                    .Where(a => a.SourceProductKey != null && targetKeys.Contains(a.SourceProductKey) && a.TargetProductKey != null)
+                    .Select(a => a.TargetProductKey!).Take(80).ToListAsync();
+                foreach (var k in analogKeys) relKeys.Add(k);
+
+                var myOems = await _context.Oemnumbers.AsNoTracking()
+                    .Where(o => o.ProductKey != null && targetKeys.Contains(o.ProductKey) && o.CleanedOemNumber != null)
+                    .Select(o => o.CleanedOemNumber!).Distinct().Take(60).ToListAsync();
+                if (myOems.Count > 0)
+                {
+                    var shared = await _context.Oemnumbers.AsNoTracking()
+                        .Where(o => o.CleanedOemNumber != null && myOems.Contains(o.CleanedOemNumber) && o.ProductKey != null && !targetKeys.Contains(o.ProductKey))
+                        .Select(o => o.ProductKey!).Distinct().Take(120).ToListAsync();
+                    foreach (var k in shared) relKeys.Add(k);
+                }
+                relKeys.RemoveWhere(k => targetKeys.Contains(k));
+
+                if (relKeys.Count > 0)
+                {
+                    var relList = relKeys.Take(200).ToList();
+                    var relCompats = await _context.ProductVehicleCompats.AsNoTracking()
+                        .Include(c => c.Manufacturer).Include(c => c.Model).Include(c => c.Vehicle)
+                        .Where(c => c.ProductKey != null && relList.Contains(c.ProductKey))
+                        .Take(1500).ToListAsync();
+                    foreach (var lc in relCompats)
+                    {
+                        var mfg = (lc.Manufacturer?.CompanyName ?? lc.Manufacturer?.ShortName ?? lc.VehicleBrand ?? "DİĞER").Trim().ToUpperInvariant();
+                        var model = (lc.Model?.ModelName ?? "Diğer Model").Trim();
+                        var engine = (lc.Vehicle?.EShortName ?? lc.Vehicle?.EngineType ?? "Standart Motor").Trim();
+                        var key = $"{mfg}_{model}_{engine}_{lc.VehicleId}";
+                        if (seenKeys.Add(key))
+                        {
+                            resultList.Add(new {
+                                vehicleId = lc.VehicleId ?? 0,
+                                modelId = lc.ModelId ?? 0,
+                                manufacturerName = mfg,
+                                modelName = model,
+                                typeEngineName = engine,
+                                constructionIntervalStart = lc.Vehicle?.ConstructionIntervalStart ?? lc.Vehicle?.ProductionPeriod,
+                                constructionIntervalEnd = lc.Vehicle?.ConstructionIntervalEnd
+                            });
+                        }
+                    }
+
+                    // Yerelde de yoksa katalogdan: TecDoc'ta kayıtlı en fazla 3 ilişkili üründen
+                    if (resultList.Count == 0)
+                    {
+                        var tdcRel = await _context.Products.AsNoTracking()
+                            .Where(p => relList.Contains(p.ProductKey) && p.IsInTdc == true && p.ProductNumber != null && p.AllSupplierId != null && p.AllSupplierId > 0)
+                            .OrderBy(p => p.ProductKey).Take(3).ToListAsync();
+                        foreach (var rp in tdcRel)
+                        {
+                            try
+                            {
+                                var rc = await _catalogService.GetCompatibleVehiclesByNoAsync(rp.ProductNumber!, rp.AllSupplierId ?? 0);
+                                if (rc == null) continue;
+                                foreach (var c in rc)
+                                {
+                                    var mfg = string.IsNullOrWhiteSpace(c.ManufacturerName) ? "DİĞER" : c.ManufacturerName.Trim().ToUpperInvariant();
+                                    var model = string.IsNullOrWhiteSpace(c.ModelName) ? "Diğer Model" : c.ModelName.Trim();
+                                    var engine = string.IsNullOrWhiteSpace(c.TypeEngineName) ? "Standart Motor" : c.TypeEngineName.Trim();
+                                    if (seenKeys.Add($"{mfg}_{model}_{engine}_{c.VehicleId}"))
+                                        resultList.Add(new { vehicleId = c.VehicleId, modelId = c.ModelId, manufacturerName = mfg, modelName = model, typeEngineName = engine, constructionIntervalStart = c.ConstructionIntervalStart, constructionIntervalEnd = c.ConstructionIntervalEnd });
+                                }
+                                if (resultList.Count > 0) break;
+                            }
+                            catch (Exception rex) { _logger.LogWarning(rex, "Related vehicle lookup failed for {Key}", rp.ProductKey); }
+                        }
+                    }
+                }
+            }
+
             return Json(resultList);
         }
         catch (Exception ex)
