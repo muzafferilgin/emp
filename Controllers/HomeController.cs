@@ -2362,7 +2362,11 @@ public class HomeController : Controller
                         modelName = model,
                         typeEngineName = engine,
                         constructionIntervalStart = lc.Vehicle?.ConstructionIntervalStart ?? lc.Vehicle?.ProductionPeriod,
-                        constructionIntervalEnd = lc.Vehicle?.ConstructionIntervalEnd
+                        constructionIntervalEnd = lc.Vehicle?.ConstructionIntervalEnd,
+                        kw = lc.Vehicle?.PowerKw ?? lc.Vehicle?.KWPower,
+                        hp = lc.Vehicle?.PowerPs ?? lc.Vehicle?.Hpower,
+                        cc = lc.Vehicle?.CapacityTech,
+                        code = lc.Vehicle?.EngineType
                     });
                 }
             }
@@ -2410,7 +2414,11 @@ public class HomeController : Controller
                                 modelName = model,
                                 typeEngineName = engine,
                                 constructionIntervalStart = lc.Vehicle?.ConstructionIntervalStart ?? lc.Vehicle?.ProductionPeriod,
-                                constructionIntervalEnd = lc.Vehicle?.ConstructionIntervalEnd
+                                constructionIntervalEnd = lc.Vehicle?.ConstructionIntervalEnd,
+                                kw = lc.Vehicle?.PowerKw ?? lc.Vehicle?.KWPower,
+                                hp = lc.Vehicle?.PowerPs ?? lc.Vehicle?.Hpower,
+                                cc = lc.Vehicle?.CapacityTech,
+                                code = lc.Vehicle?.EngineType
                             });
                         }
                     }

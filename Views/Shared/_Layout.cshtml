@@ -259,21 +259,45 @@
                 if (!VEH) h += '<div class="d2ld"><i></i></div>';
                 else if (!VEH.length) h += '<p class="d2e">Bu ürün için araç kaydı bulunmuyor.</p>';
                 else {
-                    var G = {}, ord = [];
+                    var BR = {}, bo = [];
                     VEH.forEach(function (c) {
-                        var k = (c.manufacturerName || 'DİĞER') + ' ' + (c.modelName || '');
-                        if (!G[k]) { G[k] = []; ord.push(k); }
-                        var nm = c.typeEngineName || c.typeName || c.vehicleName || c.name || c.description || '';
-                        var yr = ''; if (c.constructionIntervalStart || c.yearFrom) { var a = String(c.constructionIntervalStart || c.yearFrom), b = String(c.constructionIntervalEnd || c.yearTo || ''); yr = fy(a) + ' – ' + (b ? fy(b) : '…'); }
-                        G[k].push((nm + (yr ? ' (' + yr + ')' : '')).trim() || '—');
+                        var bn = c.manufacturerName || 'DİĞER', mn = c.modelName || 'Diğer Model';
+                        if (!BR[bn]) { BR[bn] = { m: {}, mo: [], n: 0 }; bo.push(bn); }
+                        if (!BR[bn].m[mn]) { BR[bn].m[mn] = []; BR[bn].mo.push(mn); }
+                        BR[bn].m[mn].push(c); BR[bn].n++;
                     });
-                    ord.sort(); h += ord.slice(0, 80).map(function (k) { return '<div class="d2vg"><b>' + esc(k) + '</b><div>' + G[k].slice(0, 40).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div></div>'; }).join('');
+                    bo.sort();
+                    h += '<div class="d2vq">' + VEH.length + ' araç kaydı · ' + bo.length + ' marka</div>';
+                    bo.forEach(function (bn, bi) {
+                        var bk = 'b' + bi, bopen = !!OPV[bk] || (bo.length === 1 && OPV[bk] !== false);
+                        h += '<div class="d2vb"><button type="button" class="d2vh" data-k="' + bk + '" aria-expanded="' + bopen + '"><span>' + esc(bn) + '</span><i>' + (bopen ? '−' : '+') + '</i></button>';
+                        if (bopen) {
+                            BR[bn].mo.sort().forEach(function (mn, mi) {
+                                var mk2 = bk + 'm' + mi, mopen = !!OPV[mk2] || (BR[bn].mo.length === 1 && OPV[mk2] !== false), rows = BR[bn].m[mn];
+                                h += '<div class="d2vm"><button type="button" class="d2vt" data-k="' + mk2 + '" aria-expanded="' + mopen + '"><span>' + esc(mn) + '</span><em>' + rows.length + '</em><i>' + (mopen ? '−' : '+') + '</i></button>';
+                                if (mopen) {
+                                    rows = rows.slice().sort(function (x, y) { return String(x.constructionIntervalStart || '').localeCompare(String(y.constructionIntervalStart || '')); });
+                                    var hasKw = rows.some(function (r) { return r.kw; }), hasHp = rows.some(function (r) { return r.hp; }), hasCc = rows.some(function (r) { return r.cc; }), hasCd = rows.some(function (r) { return r.code; }), hasKb = rows.some(function (r) { return r.kba; });
+                                    h += '<div class="d2vw"><table><thead><tr><th></th><th>Tip</th><th>Üretim yılı</th>' + (hasKw ? '<th>KW</th>' : '') + (hasHp ? '<th>BG</th>' : '') + (hasCc ? '<th>CC</th>' : '') + (hasCd ? '<th>Motor kodu</th>' : '') + (hasKb ? '<th>KBA</th>' : '') + '</tr></thead><tbody>';
+                                    rows.slice(0, 200).forEach(function (r) {
+                                        var yr = (r.constructionIntervalStart || r.constructionIntervalEnd) ? fy2(r.constructionIntervalStart) + ' – ' + (r.constructionIntervalEnd ? fy2(r.constructionIntervalEnd) : '…') : '—';
+                                        h += '<tr><td><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></td><td>' + esc(r.typeEngineName || r.typeName || '—') + '</td><td>' + yr + '</td>' + (hasKw ? '<td>' + esc(r.kw || '') + '</td>' : '') + (hasHp ? '<td>' + esc(r.hp || '') + '</td>' : '') + (hasCc ? '<td>' + esc(r.cc || '') + '</td>' : '') + (hasCd ? '<td>' + esc(r.code || '') + '</td>' : '') + (hasKb ? '<td>' + esc(r.kba || '') + '</td>' : '') + '</tr>';
+                                    });
+                                    h += '</tbody></table></div>';
+                                }
+                                h += '</div>';
+                            });
+                        }
+                        h += '</div>';
+                    });
                 }
             }
             h += '</div>';
             if (o.key) h += '<a class="d2all" href="/Home/Details?productKey=' + encodeURIComponent(o.key) + '">Tüm teknik bilgiler ve karşılaştırma →</a>';
             return h;
         }
+        function fy2(s) { s = String(s || ''); return s.length >= 6 ? s.substring(4, 6) + '.' + s.substring(0, 4) : s; }
+        var OPV = {};
         function fy(s) { s = String(s); return s.length >= 6 ? s.substring(4, 6) + '/' + s.substring(0, 4) : s; }
         function render() {
             var tb = dw.querySelector('.vdb'); if (!tb) return;
@@ -283,7 +307,7 @@
         function sync() { var q = dw.querySelector('#vdq'), v = dw.querySelector('#vdqv'); if (q && v) v.value = Math.max(1, parseInt(q.value, 10) || 1); }
         function toast(m) { try { if (window.veloToast) { window.veloToast(m); return; } } catch (e) {} }
         function open(o) {
-            mk(); cur = o; TAB = 'o'; DATA = null; VEH = null;
+            mk(); cur = o; TAB = 'o'; DATA = null; VEH = null; OPV = {};
             if (!dw.classList.contains('on')) { lastF = document.activeElement; document.body.style.overflow = 'hidden'; }
             dw.innerHTML = '<div class="vdh"><b>Ürün detayı</b><button type="button" class="vdx" aria-label="Kapat">×</button></div><div class="vdb"></div>';
             dw.querySelector('.vdx').onclick = close;
@@ -298,6 +322,7 @@
         document.addEventListener('click', function (e) {
             var t = e.target; if (!t || !t.closest) return;
             if (dw && dw.contains(t)) {
+                var vt = t.closest('.d2vh, .d2vt'); if (vt) { var kk = vt.getAttribute('data-k'); OPV[kk] = vt.getAttribute('aria-expanded') !== 'true'; render(); return; }
                 var tb = t.closest('.d2tb button'); if (tb) { TAB = tb.getAttribute('data-t'); render(); return; }
                 var qb = t.closest('.d2ac .q button'); if (qb) { var qi = dw.querySelector('#vdq'); qi.value = Math.max(1, (parseInt(qi.value, 10) || 1) + parseInt(qb.getAttribute('data-q'), 10)); sync(); return; }
                 var cp = t.closest('.d2cp'); if (cp) { var c = cp.getAttribute('data-c'); try { navigator.clipboard.writeText(c); } catch (x) {} cp.style.color = 'var(--v-gr)'; setTimeout(function () { cp.style.color = ''; }, 900); return; }
