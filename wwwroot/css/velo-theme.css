@@ -4380,3 +4380,114 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .vh-camp-logo.banner{width:128px;padding:0}
 .vh-camp-logo.banner img{width:100%;height:100%;object-fit:cover}
 .vh-camp-ico{width:26px;height:26px;color:var(--v-gr)}
+
+/* Faz 55: tablo görünümü ürün görseli = kart görünümüyle uyumlu, üzerine gelince büyür */
+.velo-app .utw .ukth{position:relative;transition:transform .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s;transform-origin:0 50%;will-change:transform}
+.velo-app .utw .ukth>img{display:block;width:100%;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;padding:5px;box-sizing:border-box;mix-blend-mode:multiply;border-radius:inherit}
+.velo-app .utw .ukth:has(>img):hover{transform:scale(2.1);z-index:25;box-shadow:0 16px 34px -10px rgba(11,37,69,.5);cursor:zoom-in}
+.velo-app .utw .ukth:has(>img):hover>img{mix-blend-mode:normal;background:#fff}
+:root[data-theme="dark"] .velo-app .utw .ukth>img{mix-blend-mode:normal;background:#fff}
+.velo-app .utw .ukth:not(:has(>img)):hover{transform:scale(1.08)}
+.velo-app .utw .ukth:has(>img):hover~*{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.velo-app .utw .ukth{transition:none}.velo-app .utw .ukth:has(>img):hover{transform:none}}
+
+/* Faz 56: Uyumlu araçlar açılır menü (Marka → Model → tablo) */
+.vdw .d2vq{font-size:12px;color:var(--v-mut);margin:0 0 8px}
+.vdw .d2vb{border:1px solid var(--v-ln);border-radius:10px;overflow:hidden;margin-bottom:8px;background:var(--v-sf)}
+.vdw .d2vh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:0;background:var(--v-nv);color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;text-align:left}
+.vdw .d2vh i,.vdw .d2vt i{font-style:normal;font-size:20px;line-height:1;font-weight:400}
+.vdw .d2vh:hover{filter:brightness(1.12)}
+.vdw .d2vm{border-top:1px solid var(--v-ln)}
+.vdw .d2vt{width:100%;display:flex;align-items:center;gap:8px;padding:11px 14px;border:0;background:var(--v-sf);color:var(--v-gr);font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
+.vdw .d2vt span{flex:1}
+.vdw .d2vt em{font-style:normal;font-size:11px;font-weight:600;color:var(--v-mut);background:var(--v-bg);border-radius:99px;padding:2px 8px}
+.vdw .d2vt:hover{background:var(--v-bg)}
+.vdw .d2vw{overflow-x:auto;margin:0 10px 10px;border:1px solid var(--v-ln);border-radius:8px}
+.vdw .d2vw table{width:100%;border-collapse:collapse;font-size:12px;min-width:340px}
+.vdw .d2vw th{background:var(--v-bg);color:var(--v-mut);font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.03em;text-align:left;padding:8px 8px;white-space:nowrap}
+.vdw .d2vw td{padding:9px 8px;border-top:1px solid var(--v-ln);color:var(--v-ink);vertical-align:middle}
+.vdw .d2vw td:first-child{width:26px;color:var(--v-gr)}
+.vdw .d2vw td svg{width:18px;height:18px;display:block}
+
+/* Faz 57: gri/kirli beyaz fotoğraf zeminleri kart rengiyle karışsın (açık tonları beyaza çeker) */
+.hmc .hmi>img:not(.hmlg),.velo-app .utw .ukth>img,.vdw .d2img img{filter:brightness(1.1) contrast(1.08)}
+:root[data-theme="dark"] .hmc .hmi>img:not(.hmlg),:root[data-theme="dark"] .velo-app .utw .ukth>img,:root[data-theme="dark"] .vdw .d2img img{filter:none}
+
+/* ===== Faz 58: Arama geçmişi paneli (orijinal) ===== */
+.ush{margin-top:16px;background:var(--v-sf);color:var(--v-ink);border-radius:14px;padding:16px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ush[hidden]{display:none}
+.ushh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ushh b{font-size:17px;font-weight:800}
+.ushh span{font-size:13px;color:var(--v-mut);flex:1}
+.ushx{width:32px;height:32px;border-radius:8px;background:var(--v-bg);border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--v-mut)}
+.ushx:hover{color:var(--v-rd)}
+.ushf{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid var(--v-ln)}
+.ushp{display:flex;flex-wrap:wrap;gap:6px}
+.ushp button{padding:7px 13px;border:1px solid var(--v-ln);border-radius:99px;background:var(--v-sf);font-weight:700;font-size:13px;font-family:inherit;color:var(--v-ink);cursor:pointer}
+.ushp button.on{background:var(--v-nv);border-color:var(--v-nv);color:#fff}
+.ushp button:not(.on):hover{border-color:var(--v-gr);color:var(--v-gr)}
+.ushd{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--v-mut);text-transform:uppercase;letter-spacing:.04em}
+.ush input,.ush select{padding:8px 10px;border:1px solid var(--v-ln);border-radius:9px;background:var(--v-bg);color:var(--v-ink);font-weight:600;font-size:13px;font-family:inherit}
+.ushs{flex:1 1 150px;min-width:178px}
+.ushl{max-height:560px;overflow:auto;margin-top:6px}
+.ushg{position:sticky;top:0;background:var(--v-sf);font-size:12px;font-weight:800;color:var(--v-mut);text-transform:uppercase;letter-spacing:.04em;padding:12px 0 6px}
+.ushr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--v-ln)}
+.ushtm{font-size:13px;color:var(--v-mut);font-variant-numeric:tabular-nums;width:44px;flex:none}
+.ushq{background:none;border:0;padding:0;font-weight:800;font-size:15px;font-family:inherit;color:var(--v-ink);cursor:pointer;text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ushq:hover{color:var(--v-gr);text-decoration:underline}
+.ushn{font-size:12.5px;color:var(--v-mut);white-space:nowrap}
+.ushgo{padding:6px 12px;border-radius:8px;border:1px solid var(--v-gr);background:transparent;color:var(--v-gr);font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ushgo:hover{background:var(--v-gr);color:#fff}
+.ushdl{width:28px;height:28px;border:0;background:none;color:var(--v-mut);font-size:18px;cursor:pointer;border-radius:7px}
+.ushdl:hover{background:var(--v-bg);color:var(--v-rd)}
+.ushe{padding:28px 0;text-align:center;color:var(--v-mut);font-size:14px}
+.ushb2{display:flex;justify-content:flex-end;padding-top:10px}
+.ushcl{background:none;border:0;color:var(--v-rd);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+.ushcl:disabled{opacity:.4;cursor:default}
+@media(max-width:640px){.ushn{display:none}
+.ushd{flex:1 1 40%}}
+.ushc{margin:6px 0 4px}
+.ush .ushc .ukc{animation:none}
+.ushm{font-size:13px;color:var(--v-mut);padding:2px 0 8px}
+.ushgo2{background:none;border:0;color:var(--v-gr);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.ushr{margin-top:4px}
+@media(max-width:1000px){.ush .ushc{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.ush .ushc{grid-template-columns:1fr}}
+.ushp button small{opacity:.7;margin-left:3px}
+@media(max-width:760px){.xce td.xact .ushgo{width:100%}}
+.xszp .xhh em,.xszp .ushp em{font-style:normal}
+.xszp .ushp em{font-size:12px;opacity:.7;margin-left:3px}
+@media(max-width:700px){.xoa .ushgo{flex:1 1 auto}}
+.ushgo:disabled{opacity:.5;cursor:not-allowed;background:transparent!important;color:var(--v-mut)!important;border-color:var(--v-ln)!important}
+.iabar .ushs{flex:1 1 240px;max-width:340px}
+@media(max-width:700px){.iabar .ushs{max-width:none}}
+#vspHist.ush{margin-top:14px}
+
+/* ===== Faz 59: ürün görseli "ambient" zemin — fotoğrafın kendi bulanık kopyası arkada, kenar/zemin farkı görünmez ===== */
+.hmc .hmi.hasbg::before,.velo-app .utw .ukth.hasbg::before,.vdw .d2img.hasbg::before{content:"";position:absolute;inset:-18px;z-index:0;background:var(--hmbg) center/cover no-repeat;filter:blur(20px) saturate(1.1) brightness(1.04);transform:scale(1.08);pointer-events:none}
+.velo-app .utw .ukth.hasbg,.vdw .d2img.hasbg{overflow:hidden}
+.velo-app .utw .ukth.hasbg::before{inset:-6px;filter:blur(8px) saturate(1.1) brightness(1.04)}
+.hmc .hmi.hasbg>img:not(.hmlg),.velo-app .utw .ukth.hasbg>img,.vdw .d2img.hasbg img{position:absolute;z-index:1;mix-blend-mode:normal!important;filter:none!important;background:transparent!important}
+.velo-app .utw .ukth.hasbg>img{position:absolute;inset:0}
+.vdw .d2img.hasbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hmc .hmi.hasbg>.fv,.hmc .hmi.hasbg>.hmbr,.hmc .hmi.hasbg>.hmtg{z-index:3}
+.velo-app .utw .ukth.hasbg:hover>img{background:transparent!important}
+.vdw .d2img.hasbg>span{z-index:3}
+
+/* ===== Faz 60: tablo görünümü — orijinal (velo-b2b-v4) ile birebir ölçüler ===== */
+.velo-app .vh-otv .tw thead th,.velo-app .vh-otv table thead th{background:var(--v-bg);color:var(--v-ink);font-weight:700;font-size:11.5px;border-bottom:1px solid var(--v-ln)}
+.velo-app .vh-otv .utw .ukth{width:50px;height:50px;border-radius:12px}
+.velo-app .vh-otv .utw .fv{position:absolute;right:-7px;bottom:-7px;top:auto;left:auto;width:22px;height:22px;min-width:0;padding:0;border:0;border-radius:50%;background:var(--v-sf);box-shadow:0 1px 4px rgba(0,0,0,.28);display:grid;place-items:center;z-index:3;color:var(--v-mut)}
+.velo-app .vh-otv .utw .fv svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.velo-app .vh-otv .utw .fv.on,.velo-app .vh-otv .utw .fv[aria-pressed="true"]{color:var(--v-rd)}
+.velo-app .vh-otv .utw .fv.on svg,.velo-app .vh-otv .utw .fv[aria-pressed="true"] svg{fill:var(--v-rd);stroke:var(--v-rd)}
+.velo-app .vh-otv .utg{width:104px}
+.velo-app .vh-otv .utgt{margin-top:6px;gap:4px}
+.velo-app .vh-otv .ukdi span{text-transform:lowercase;font-size:13px}
+.velo-app .vh-otv .ukdi span::first-letter{text-transform:uppercase}
+.velo-app .vh-otv td.utbr .utlg{height:26px;max-width:84px}
+.velo-app .vh-otv td.utbr b{font-size:12.5px;font-weight:700;color:var(--v-mut);margin-top:2px}
+.velo-app .vh-otv .ukrc,.velo-app .vh-otv .ukrc a{font-size:15.5px;font-weight:800;color:var(--v-ink);text-decoration:none;letter-spacing:.02em}
+.velo-app .vh-otv .utds .pn{font-size:12.5px;color:var(--v-mut);margin-top:3px}
+.velo-app .vh-otv .utds .nm{font-size:14.5px;font-weight:700;color:var(--v-ink)}
+.velo-app .vh-otv tbody tr{border-top:1px solid var(--v-ln)}
