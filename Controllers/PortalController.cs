@@ -30,6 +30,8 @@ public class PortalController : Controller
         public DateTime? ValidTo { get; set; }
         public string? BrandName { get; set; }
         public string? BrandLogo { get; set; }
+        public string? BannerUrl { get; set; }
+        public List<string> Brands { get; set; } = new();
         public int? MinQuantity { get; set; }
         public decimal? MinOrderAmount { get; set; }
         public int ProductCount { get; set; }
@@ -117,6 +119,22 @@ public class PortalController : Controller
             var brand = d.DiscountBrands.Select(b => b.Manufacturer).FirstOrDefault(m => m != null);
             var isPercent = (d.DiscountType ?? "").Contains("Percent", StringComparison.OrdinalIgnoreCase)
                             || (d.DiscountType ?? "").Contains("Yüzde", StringComparison.OrdinalIgnoreCase);
+            var brandList = d.DiscountBrands.Select(b => b.Manufacturer).Where(m => m != null)
+                .Select(m => (m!.ShortName ?? m.CompanyName ?? "").Trim()).Where(n => n.Length > 0).ToList();
+            if (!string.IsNullOrWhiteSpace(d.ApplicableBrands))
+                brandList.AddRange(d.ApplicableBrands.Split(new[] { ',', ';', '|' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0));
+            if (brandList.Count == 0 && !string.IsNullOrWhiteSpace(d.ApplicableProducts))
+            {
+                var toks = d.ApplicableProducts.Split(new[] { ',', ';', '|', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0).Take(60).ToList();
+                if (toks.Count > 0)
+                {
+                    var pb = await _context.Products.AsNoTracking()
+                        .Where(p => (toks.Contains(p.ProductKey) || (p.ProductNumber != null && toks.Contains(p.ProductNumber))) && p.BrandName != null)
+                        .Select(p => p.BrandName!).Distinct().Take(4).ToListAsync();
+                    brandList.AddRange(pb);
+                }
+            }
+            brandList = brandList.Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToList();
             vm.Active.Add(new CampaignCardVm
             {
                 Id = d.DiscountId,
@@ -126,8 +144,10 @@ public class PortalController : Controller
                 ValueText = isPercent ? $"%{d.DiscountValue:0.##}'e varan" : $"{d.DiscountValue:N2} ₺ indirim",
                 ValidTo = d.ValidTo,
                 DaysLeft = d.ValidTo == null ? null : Math.Max(0, (int)Math.Ceiling((d.ValidTo.Value - now).TotalDays)),
-                BrandName = brand?.ShortName ?? brand?.CompanyName,
+                BrandName = brandList.FirstOrDefault() ?? brand?.ShortName ?? brand?.CompanyName,
                 BrandLogo = brand?.LogoPath,
+                BannerUrl = string.IsNullOrWhiteSpace(d.BannerImageUrl) ? null : d.BannerImageUrl,
+                Brands = brandList,
                 MinQuantity = d.MinQuantity,
                 MinOrderAmount = d.MinOrderAmount
             });

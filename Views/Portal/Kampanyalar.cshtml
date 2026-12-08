@@ -87,14 +87,30 @@
                 var logo = KmLogo(c.BrandName);
                 <button type="button" class="vh-camp-card" data-kmbr="@(c.BrandName ?? "")" aria-pressed="false">
                     <div class="vh-camp-top">
-                        <div class="vh-camp-logo">
-                            @if (!string.IsNullOrEmpty(logo))
+                        @{
+                            var kind = (c.Name + " " + c.Description).ToLowerInvariant();
+                            var ico = kind.Contains("kargo") || kind.Contains("sevkiyat") ? "<path d=\"M3 6h11v10H3zM14 9h4l3 3v4h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z\"/>"
+                                : kind.Contains(" al ") && kind.Contains(" öde") ? "<path d=\"M4 8h16v12H4zM4 8l2-4h12l2 4M12 8v12\"/>"
+                                : "<path d=\"M20 12l-8 8-9-9V4h7zM8 8h.01\"/>";
+                            var multi = c.Brands.Count > 1;
+                        }
+                        <div class="vh-camp-logo@(multi ? " multi" : "")@(!string.IsNullOrEmpty(c.BannerUrl) ? " banner" : "")">
+                            @if (!string.IsNullOrEmpty(c.BannerUrl))
                             {
-                                <img src="@logo" alt="@c.BrandName logo" onerror="this.style.display='none'" />
+                                <img src="@c.BannerUrl" alt="@c.Name" onerror="this.style.display='none'" />
                             }
-                            else if (!string.IsNullOrEmpty(c.BrandName))
+                            else if (c.Brands.Count > 0)
                             {
-                                <b>@c.BrandName</b>
+                                foreach (var bn in c.Brands.Take(3))
+                                {
+                                    var bl = KmLogo(bn);
+                                    if (!string.IsNullOrEmpty(bl)) { <img src="@bl" alt="@bn logo" onerror="this.style.display='none'" /> }
+                                    else { <b>@bn</b> }
+                                }
+                            }
+                            else
+                            {
+                                <svg class="vh-camp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(ico)</svg>
                             }
                         </div>
                         <span class="vh-camp-pill">@c.ValueText</span>
