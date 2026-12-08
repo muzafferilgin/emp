@@ -147,8 +147,11 @@ public class HomeController : Controller
             }
             else if (tab == "starline")
             {
-                picked = await src.Where(p => p.BrandName != null && EF.Functions.ILike(p.BrandName, "%starline%") && (p.QuantityInStock ?? 0) > 0)
-                    .OrderByDescending(p => p.QuantityInStock).Take(10).ToListAsync();
+                // Yalnızca Starline markalı ürünler (marka adı veya üretici adı); stoktakiler önce
+                picked = await src.Where(p => (p.BrandName != null && EF.Functions.ILike(p.BrandName, "%starline%"))
+                                           || (p.Manufacturer != null && EF.Functions.ILike(p.Manufacturer.CompanyName, "%starline%")))
+                    .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenByDescending(p => p.QuantityInStock).Take(10).ToListAsync();
+                if (picked.Count == 0) return Json(new List<object>());
             }
             else if (tab == "yeni")
             {
@@ -254,16 +257,17 @@ public class HomeController : Controller
         string? brands = null, 
         string? categories = null, 
         int page = 1, 
-        int pageSize = 25)
+        int pageSize = 12,
+        string? stock = null,
+        int? warehouse = null,
+        string? sort = null,
+        bool bought = false)
     {
         try
         {
             query = query ?? "";
-            if (string.IsNullOrWhiteSpace(query) && string.IsNullOrWhiteSpace(brands) && string.IsNullOrWhiteSpace(categories))
-            {
-                ViewBag.NumberType = numberType;
-                return View(new ProductListViewModel());
-            }
+            // Arama/filtre yoksa: portal "Ürün Arama" varsayılan listesi (stoktaki ürünler)
+            bool defaultListing = string.IsNullOrWhiteSpace(query) && string.IsNullOrWhiteSpace(brands) && string.IsNullOrWhiteSpace(categories);
 
         string cleanedQuery = "";
         string term = "";
@@ -425,6 +429,36 @@ public class HomeController : Controller
         }
 
         baseQuery = baseQuery.Where(p => p.IsActive == true && !p.IsDeleted);
+        if (defaultListing && !string.Equals((stock ?? "").Trim(), "t", StringComparison.OrdinalIgnoreCase)) baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
+
+        // Portal filtreleri: stok durumu, depo, daha önce alınanlar, sıralama
+        stock = (stock ?? "").Trim().ToLowerInvariant();
+        sort = (sort ?? "").Trim().ToLowerInvariant();
+        if (stock == "s") baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
+        else if (stock == "l") baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0 && (p.QuantityInStock ?? 0) <= 5);
+        else if (stock == "t") baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) <= 0);
+        if (warehouse.HasValue && warehouse.Value > 0)
+        {
+            var whId = warehouse.Value;
+            baseQuery = baseQuery.Where(p => _context.Inventories.Any(i => i.ProductKey == p.ProductKey && i.WarehouseId == whId && (i.StockQuantity ?? 0) > 0));
+        }
+        if (bought)
+        {
+            int boughtUid = int.TryParse(User.FindFirst("UserId")?.Value, out var buid) ? buid : 0;
+            var boughtKeys = boughtUid > 0
+                ? await _context.OrderItems.AsNoTracking()
+                    .Where(i => i.ProductKey != null && i.Order != null && i.Order.UserId == boughtUid)
+                    .Select(i => i.ProductKey!).Distinct().Take(5000).ToListAsync()
+                : new List<string>();
+            baseQuery = baseQuery.Where(p => boughtKeys.Contains(p.ProductKey));
+        }
+        ViewBag.FStock = stock; ViewBag.FWarehouse = warehouse; ViewBag.FSort = sort; ViewBag.FBought = bought;
+
+        IOrderedQueryable<Product> ApplySort(IQueryable<Product> q) =>
+            sort == "a" ? q.OrderBy(p => (p.BasePrice ?? 0m) <= 0m).ThenBy(p => p.BasePrice).ThenBy(p => p.ProductKey)
+            : sort == "d" ? q.OrderBy(p => (p.BasePrice ?? 0m) <= 0m).ThenByDescending(p => p.BasePrice).ThenBy(p => p.ProductKey)
+            : sort == "s" ? q.OrderByDescending(p => p.QuantityInStock ?? 0).ThenBy(p => p.ProductKey)
+            : q.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.IsInTdc).ThenBy(p => p.ProductKey);
         baseQuery = baseQuery.Include(p => p.Manufacturer);
 
         // Step 2: Fallback to RapidAPI search & auto-cache (Self-Healing) (DISABLED for performance and direct DB search)
@@ -673,10 +707,7 @@ public class HomeController : Controller
 
         if (!string.IsNullOrWhiteSpace(query))
         {
-            var allMatchedProducts = await baseQuery
-                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
-                .ThenBy(p => p.IsInTdc)
-                .ThenBy(p => p.ProductKey)
+            var allMatchedProducts = await ApplySort(baseQuery)
                 .Take(2000)
                 .ToListAsync();
 
@@ -689,6 +720,13 @@ public class HomeController : Controller
                 .OrderBy(b => b)
                 .ToList();
 
+            uniqueCategories = allMatchedProducts
+                .Where(p => !string.IsNullOrWhiteSpace(p.ProductGroupDescription))
+                .Select(p => p.ProductGroupDescription!.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c)
+                .ToList();
+            if (!uniqueCategories.Any())
             uniqueCategories = allMatchedProducts
                 .Where(p => !string.IsNullOrWhiteSpace(p.ProductName)
                          && p.ProductName != p.ProductNumber
@@ -709,7 +747,8 @@ public class HomeController : Controller
                 var catSet = new HashSet<string>(selectedCategoriesList, StringComparer.OrdinalIgnoreCase);
                 filteredList = filteredList.Where(p =>
                     (p.ProductName != null && catSet.Contains(p.ProductName.Trim())) ||
-                    (p.ProductGroup != null && catSet.Contains(p.ProductGroup.Trim())));
+                    (p.ProductGroup != null && catSet.Contains(p.ProductGroup.Trim())) ||
+                    (p.ProductGroupDescription != null && catSet.Contains(p.ProductGroupDescription.Trim())));
             }
 
             var materializedFiltered = filteredList.ToList();
@@ -726,30 +765,47 @@ public class HomeController : Controller
             }
             if (selectedCategoriesList.Any())
             {
-                matchingQuery = matchingQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)));
+                matchingQuery = matchingQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)) || (p.ProductGroupDescription != null && selectedCategoriesList.Contains(p.ProductGroupDescription)));
             }
 
             matchingCount = await matchingQuery.CountAsync();
 
-            uniqueBrands = (await matchingQuery
+            // Filtre seçenekleri: seçili marka/grup daraltmasından etkilenmez (çoklu seçim çalışsın)
+            uniqueBrands = (await baseQuery
                 .Where(p => p.BrandName != null && p.BrandName != "")
                 .Select(p => p.BrandName)
                 .Distinct()
+                .Take(600)
                 .ToListAsync())
                 .Select(b => b!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(b => b)
                 .ToList();
 
-            uniqueCategories = (await matchingQuery
-                .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
-                .Select(p => p.ProductName)
+            // Ürün grubu: gerçek ürün grupları (ProductGroupDescription); yoksa ürün adlarına düş
+            uniqueCategories = (await baseQuery
+                .Where(p => p.ProductGroupDescription != null && p.ProductGroupDescription != "")
+                .Select(p => p.ProductGroupDescription)
                 .Distinct()
+                .Take(600)
                 .ToListAsync())
                 .Select(c => c!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(c => c)
                 .ToList();
+            if (!uniqueCategories.Any())
+            {
+                uniqueCategories = (await baseQuery
+                    .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
+                    .Select(p => p.ProductName)
+                    .Distinct()
+                    .Take(400)
+                    .ToListAsync())
+                    .Select(c => c!.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(c => c)
+                    .ToList();
+            }
 
             filteredCount = matchingCount;
             actualTotalCount = filteredCount;
@@ -764,10 +820,7 @@ public class HomeController : Controller
                 if (page < 1) page = 1;
             }
 
-            products = await matchingQuery
-                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
-                .ThenBy(p => p.IsInTdc)
-                .ThenBy(p => p.ProductKey)
+            products = await ApplySort(matchingQuery)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
@@ -843,6 +896,53 @@ public class HomeController : Controller
     }
 
     [HttpGet("Home/Details")]
+    /// <summary>Ürün kartındaki "›" detay paneli için hafif veri: OEM numaraları, muadiller, depo stokları, açıklama.</summary>
+    [HttpGet]
+    public async Task<IActionResult> ProductDrawer(string? productKey)
+    {
+        if (string.IsNullOrWhiteSpace(productKey)) return BadRequest();
+        try
+        {
+            var p = await _context.Products.AsNoTracking()
+                .Where(x => x.ProductKey == productKey)
+                .Select(x => new { x.ProductKey, x.ProductNumber, x.ProductName, x.BrandName, x.ProductGroupDescription })
+                .FirstOrDefaultAsync();
+            if (p == null) return NotFound();
+
+            var oems = await _context.Oemnumbers.AsNoTracking()
+                .Where(o => o.ProductKey == productKey && o.OemNumber != null)
+                .OrderBy(o => o.Manufacturer).ThenBy(o => o.OemNumber)
+                .Select(o => new { m = o.Manufacturer ?? "", n = o.OemNumber })
+                .Take(60).ToListAsync();
+
+            var eq = await _context.ProductAnalogues.AsNoTracking()
+                .Where(a => a.SourceProductKey == productKey)
+                .Select(a => new
+                {
+                    key = a.TargetProduct.ProductKey,
+                    brand = a.TargetProduct.BrandName,
+                    code = a.TargetProduct.ProductNumber,
+                    name = a.TargetProduct.ProductName,
+                    stock = a.TargetProduct.QuantityInStock
+                })
+                .Take(30).ToListAsync();
+
+            var depots = await (from inv in _context.Inventories.AsNoTracking()
+                                join w in _context.SupplierWarehouses.AsNoTracking() on inv.WarehouseId equals w.WarehouseId
+                                where inv.ProductKey == productKey
+                                group inv by w.WarehouseName into g
+                                select new { name = g.Key, qty = g.Sum(z => z.StockQuantity ?? 0) })
+                               .OrderBy(x => x.name).Take(10).ToListAsync();
+
+            return Json(new { key = p.ProductKey, oem = oems, equiv = eq, depots, group = p.ProductGroupDescription });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "ProductDrawer failed for {Key}", productKey);
+            return Json(new { key = productKey, oem = new object[0], equiv = new object[0], depots = new object[0], group = (string?)null });
+        }
+    }
+
     [HttpGet("Home/Details/{*id}")]
     public async Task<IActionResult> Details(string? id, string? productKey, bool print = false)
     {
