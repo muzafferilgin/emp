@@ -4380,3 +4380,13 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .vh-camp-logo.banner{width:128px;padding:0}
 .vh-camp-logo.banner img{width:100%;height:100%;object-fit:cover}
 .vh-camp-ico{width:26px;height:26px;color:var(--v-gr)}
+
+/* Faz 55: tablo görünümü ürün görseli = kart görünümüyle uyumlu, üzerine gelince büyür */
+.velo-app .utw .ukth{position:relative;transition:transform .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s;transform-origin:0 50%;will-change:transform}
+.velo-app .utw .ukth>img{display:block;width:100%;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;padding:5px;box-sizing:border-box;mix-blend-mode:multiply;border-radius:inherit}
+.velo-app .utw .ukth:has(>img):hover{transform:scale(2.1);z-index:25;box-shadow:0 16px 34px -10px rgba(11,37,69,.5);cursor:zoom-in}
+.velo-app .utw .ukth:has(>img):hover>img{mix-blend-mode:normal;background:#fff}
+:root[data-theme="dark"] .velo-app .utw .ukth>img{mix-blend-mode:normal;background:#fff}
+.velo-app .utw .ukth:not(:has(>img)):hover{transform:scale(1.08)}
+.velo-app .utw .ukth:has(>img):hover~*{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.velo-app .utw .ukth{transition:none}.velo-app .utw .ukth:has(>img):hover{transform:none}}
