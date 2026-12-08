@@ -429,7 +429,8 @@ public class HomeController : Controller
         }
 
         baseQuery = baseQuery.Where(p => p.IsActive == true && !p.IsDeleted);
-        if (defaultListing && !string.Equals((stock ?? "").Trim(), "t", StringComparison.OrdinalIgnoreCase)) baseQuery = baseQuery.Where(p => (p.QuantityInStock ?? 0) > 0);
+        // Marka / ürün grubu seçenekleri stok, depo ve marka daraltmasından etkilenmez: tüm markalar listelensin
+        var optionsQuery = baseQuery;
 
         // Portal filtreleri: stok durumu, depo, daha önce alınanlar, sıralama
         stock = (stock ?? "").Trim().ToLowerInvariant();
@@ -458,7 +459,9 @@ public class HomeController : Controller
             sort == "a" ? q.OrderBy(p => (p.BasePrice ?? 0m) <= 0m).ThenBy(p => p.BasePrice).ThenBy(p => p.ProductKey)
             : sort == "d" ? q.OrderBy(p => (p.BasePrice ?? 0m) <= 0m).ThenByDescending(p => p.BasePrice).ThenBy(p => p.ProductKey)
             : sort == "s" ? q.OrderByDescending(p => p.QuantityInStock ?? 0).ThenBy(p => p.ProductKey)
-            : q.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.IsInTdc).ThenBy(p => p.ProductKey);
+            : defaultListing
+                ? q.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.ProductId % 9973).ThenBy(p => p.ProductKey)
+                : q.OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenBy(p => p.IsInTdc).ThenBy(p => p.ProductKey);
         baseQuery = baseQuery.Include(p => p.Manufacturer);
 
         // Step 2: Fallback to RapidAPI search & auto-cache (Self-Healing) (DISABLED for performance and direct DB search)
@@ -705,58 +708,6 @@ public class HomeController : Controller
         if (page < 1) page = 1;
         if (pageSize < 5) pageSize = 25;
 
-        if (!string.IsNullOrWhiteSpace(query))
-        {
-            var allMatchedProducts = await ApplySort(baseQuery)
-                .Take(2000)
-                .ToListAsync();
-
-            matchingCount = allMatchedProducts.Count;
-
-            uniqueBrands = allMatchedProducts
-                .Where(p => !string.IsNullOrWhiteSpace(p.BrandName))
-                .Select(p => p.BrandName!.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(b => b)
-                .ToList();
-
-            uniqueCategories = allMatchedProducts
-                .Where(p => !string.IsNullOrWhiteSpace(p.ProductGroupDescription))
-                .Select(p => p.ProductGroupDescription!.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(c => c)
-                .ToList();
-            if (!uniqueCategories.Any())
-            uniqueCategories = allMatchedProducts
-                .Where(p => !string.IsNullOrWhiteSpace(p.ProductName)
-                         && p.ProductName != p.ProductNumber
-                         && p.ProductName != p.BrandName + " " + p.ProductNumber)
-                .Select(p => p.ProductName!.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(c => c)
-                .ToList();
-
-            IEnumerable<Product> filteredList = allMatchedProducts;
-            if (selectedBrandsList.Any())
-            {
-                var brandSet = new HashSet<string>(selectedBrandsList, StringComparer.OrdinalIgnoreCase);
-                filteredList = filteredList.Where(p => p.BrandName != null && brandSet.Contains(p.BrandName.Trim()));
-            }
-            if (selectedCategoriesList.Any())
-            {
-                var catSet = new HashSet<string>(selectedCategoriesList, StringComparer.OrdinalIgnoreCase);
-                filteredList = filteredList.Where(p =>
-                    (p.ProductName != null && catSet.Contains(p.ProductName.Trim())) ||
-                    (p.ProductGroup != null && catSet.Contains(p.ProductGroup.Trim())) ||
-                    (p.ProductGroupDescription != null && catSet.Contains(p.ProductGroupDescription.Trim())));
-            }
-
-            var materializedFiltered = filteredList.ToList();
-            actualTotalCount = materializedFiltered.Count;
-            filteredCount = actualTotalCount;
-            products = materializedFiltered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
-        }
-        else
         {
             var matchingQuery = baseQuery;
             if (selectedBrandsList.Any())
@@ -768,14 +719,17 @@ public class HomeController : Controller
                 matchingQuery = matchingQuery.Where(p => selectedCategoriesList.Contains(p.ProductName) || (p.ProductGroup != null && selectedCategoriesList.Contains(p.ProductGroup)) || (p.ProductGroupDescription != null && selectedCategoriesList.Contains(p.ProductGroupDescription)));
             }
 
-            matchingCount = await matchingQuery.CountAsync();
+            int filteredN = await matchingQuery.CountAsync();
+            matchingCount = (!string.IsNullOrWhiteSpace(query) && (selectedBrandsList.Any() || selectedCategoriesList.Any()))
+                ? await baseQuery.CountAsync()
+                : filteredN;
 
             // Filtre seçenekleri: seçili marka/grup daraltmasından etkilenmez (çoklu seçim çalışsın)
-            uniqueBrands = (await baseQuery
+            uniqueBrands = (await optionsQuery
                 .Where(p => p.BrandName != null && p.BrandName != "")
                 .Select(p => p.BrandName)
                 .Distinct()
-                .Take(600)
+                .Take(3000)
                 .ToListAsync())
                 .Select(b => b!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -783,11 +737,11 @@ public class HomeController : Controller
                 .ToList();
 
             // Ürün grubu: gerçek ürün grupları (ProductGroupDescription); yoksa ürün adlarına düş
-            uniqueCategories = (await baseQuery
+            uniqueCategories = (await optionsQuery
                 .Where(p => p.ProductGroupDescription != null && p.ProductGroupDescription != "")
                 .Select(p => p.ProductGroupDescription)
                 .Distinct()
-                .Take(600)
+                .Take(3000)
                 .ToListAsync())
                 .Select(c => c!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -795,7 +749,7 @@ public class HomeController : Controller
                 .ToList();
             if (!uniqueCategories.Any())
             {
-                uniqueCategories = (await baseQuery
+                uniqueCategories = (await optionsQuery
                     .Where(p => p.ProductName != null && p.ProductName != "" && p.ProductName != p.ProductNumber && p.ProductName != p.BrandName + " " + p.ProductNumber)
                     .Select(p => p.ProductName)
                     .Distinct()
@@ -807,7 +761,7 @@ public class HomeController : Controller
                     .ToList();
             }
 
-            filteredCount = matchingCount;
+            filteredCount = filteredN;
             actualTotalCount = filteredCount;
             if (filteredCount > 5000)
             {
