@@ -158,7 +158,7 @@
     var HUE = { 'tint-blue': 215, 'tint-pink': 350, 'tint-amber': 30, 'tint-mint': 165, 'tint-purple': 265, 'tint-peach': 18 };
     var CAT = { filter: 'Filtreler', brake: 'Fren Sistemi', oil: 'Yağlar & Sıvılar', susp: 'Süspansiyon & Sönümleme', bearing: 'Debriyaj & Rulman', engine: 'Motor Parçaları', bolt: 'Diğer' };
     var $ = function (i) { return document.getElementById(i); };
-    var D = [], S = { q: '', br: '', cg: '', so: '', f: 'all', v: 'c', uk: 0, pg: 1 }, PS = 8;
+    var D = [], S = { q: '', br: '', cg: '', so: '', f: 'all', v: 'c', uk: 0, pg: 1 }, PS = 6;
     var CP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
     function num(t) { return parseFloat(String(t || '0').replace(/\./g, '').replace(',', '.')) || 0; }
     function cat(p) { return p.group || CAT[p.icon] || 'Diğer'; }
