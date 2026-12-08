@@ -186,6 +186,128 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
     })();
     </script>
+    <script>
+    /* Ürün detay paneli: kart "›" butonu ve ürün adı (portal DRAWER2) */
+    (function () {
+        var ov, dw, lastF = null, cur = null, TAB = 'o', DATA = null, VEH = null;
+        function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function txt(r, sel) { var e = r.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+        var CP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+        function cb(t) { return '<button type="button" class="d2cp" data-c="' + esc(t) + '" aria-label="Kopyala" title="Kopyala">' + CP + '</button>'; }
+        function mk() {
+            if (dw) return;
+            ov = document.createElement('div'); ov.className = 'vdov'; ov.id = 'vdov';
+            dw = document.createElement('aside'); dw.className = 'vdw'; dw.id = 'vdw'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true'); dw.setAttribute('aria-label', 'Ürün detayı');
+            document.body.appendChild(ov); document.body.appendChild(dw);
+            ov.addEventListener('click', close);
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dw.classList.contains('on')) close(); });
+        }
+        function ctxOf(el) {
+            var r = el.closest('.hmc') || el.closest('tr'); if (!r) return null;
+            var card = r.classList.contains('hmc'), o = { card: card };
+            var inp = r.querySelector('input[name="productKey"]'), tr = r.querySelector('.global-number-trigger');
+            o.key = (inp && inp.value) || r.getAttribute('data-key') || (tr && tr.getAttribute('data-key')) || '';
+            if (card) {
+                o.code = txt(r, '.hmpn b'); o.brand = txt(r, '.hmbr'); o.name = txt(r, '.hmnm'); o.desc = txt(r, '.hmvh');
+                var im = r.querySelector('.hmi img'); o.img = im && im.getAttribute('src') && im.style.display !== 'none' ? im.getAttribute('src') : '';
+                var lg = r.querySelector('img.hmlg'); o.logo = lg && lg.style.visibility !== 'hidden' ? lg.getAttribute('src') : '';
+                var pr = r.querySelector('.hmpr'); o.price = pr ? pr.innerHTML : '';
+                var dp = r.querySelector('.hmdp'); o.depots = dp ? dp.innerHTML : '';
+                o.hue = (r.querySelector('.hmi') || {}).style ? (r.querySelector('.hmi').style.getPropertyValue('--h') || '215') : '215';
+                var sub = r.querySelector('.ad'); o.canBuy = !!sub && !sub.disabled && !sub.classList.contains('nf');
+                o.hasForm = !!r.querySelector('form.add-to-cart-form');
+            } else {
+                o.code = (tr && tr.getAttribute('data-number')) || txt(r, '.global-number-trigger'); o.brand = (tr && tr.getAttribute('data-brand')) || '';
+                o.name = txt(r, 'a.nm'); o.desc = ''; var ti = r.querySelector('.ukth img'); o.img = ti ? ti.getAttribute('src') : '';
+                var lg2 = r.querySelector('img.utlg'); o.logo = lg2 ? lg2.getAttribute('src') : '';
+                o.price = '<div class="hmx hmh"><span>Bayi alış <small>KDV dahil</small></span><b>' + esc(txt(r, '.utpr b')) + '</b></div>'; o.depots = ''; o.hue = '215';
+                var sub2 = r.querySelector('button.ad'); o.canBuy = !!sub2 && !sub2.disabled; o.hasForm = !!r.querySelector('form.add-to-cart-form');
+            }
+            return o;
+        }
+        function token() { var t = document.querySelector('input[name="__RequestVerificationToken"]'); return t ? t.value : ''; }
+        function body() {
+            var o = cur, d = DATA;
+            var h = '<div class="d2img" style="--h:' + esc(o.hue) + '">' + (o.img ? '<img src="' + esc(o.img) + '" alt="' + esc(o.name) + '" onerror="this.style.display=\'none\'">' : '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 3L8 18h7l-2 11 11-16h-7z"/></svg>') + '<span>Görsel temsildir</span></div>';
+            h += '<div class="d2h"><div class="d2br">' + (o.logo ? '<img src="' + esc(o.logo) + '" alt="" onerror="this.style.display=\'none\'">' : '<i>' + esc((o.brand || '?').charAt(0)) + '</i>') + '<b>' + esc(o.brand) + '</b></div><h2>' + esc(o.name) + '</h2><div class="d2pn"><b>' + esc(o.code) + '</b>' + cb(o.code) + '</div>' + (o.desc ? '<div class="d2v">' + esc(o.desc) + '</div>' : (d && d.group ? '<div class="d2v">' + esc(d.group) + '</div>' : '')) + '</div>';
+            h += '<div class="d2pr">' + o.price + '</div>';
+            if (o.key && o.canBuy) {
+                h += '<div class="d2ac"><div class="q"><button type="button" data-q="-1" aria-label="Azalt">−</button><input type="number" id="vdq" value="1" min="1" aria-label="Adet"><button type="button" data-q="1" aria-label="Artır">+</button></div>'
+                    + '<form action="/Cart/AddToCart" method="post"><input type="hidden" name="__RequestVerificationToken" value="' + esc(token()) + '"><input type="hidden" name="productKey" value="' + esc(o.key) + '"><input type="hidden" name="quantity" id="vdqv" value="1"><button type="submit" class="ad">Sepete ekle</button></form></div>';
+            } else {
+                h += '<div class="d2ac"><button type="button" class="ad" disabled>' + (o.key ? 'Stokta yok' : 'Sepete eklemek için ürünü arayın') + '</button></div>';
+            }
+            var dep = '';
+            if (d && d.depots && d.depots.length) {
+                dep = d.depots.map(function (x) { var q = x.qty || 0, c = q <= 0 ? 'bad' : q < 5 ? 'wn' : 'ok'; return '<div class="' + c + '"><i></i><span>' + esc(x.name) + '</span><em></em><b>' + (q <= 0 ? 'Yok' : q < 5 ? 'Sınırlı' : 'Uygun') + '</b></div>'; }).join('');
+            } else if (o.depots) { dep = o.depots.replace(/<small>[^<]*<\/small>/, ''); }
+            if (dep) h += '<div class="d2dp"><small>Depo stokları</small>' + dep + '</div>';
+            var no = d ? d.oem.length : '…', ne = d ? d.equiv.length : '…', nv = VEH ? VEH.length : '…';
+            var T = [['o', 'OEM numaraları', no], ['e', 'Muadil ürünler', ne], ['v', 'Uyumlu araçlar', nv]];
+            h += '<div class="d2tb" role="tablist">' + T.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '" class="' + (TAB === t[0] ? 'on' : '') + '">' + t[1] + '<small>' + t[2] + '</small></button>'; }).join('') + '</div><div class="d2pn2" role="tabpanel">';
+            if (TAB === 'o') {
+                if (!d) h += '<div class="d2ld"><i></i></div>';
+                else h += d.oem.length ? d.oem.map(function (r) { return '<div class="d2r"><span>' + esc(r.m) + '</span><code>' + esc(r.n) + '</code>' + cb(r.n) + '</div>'; }).join('') : '<p class="d2e">Bu ürün için OEM kaydı bulunmuyor.</p>';
+            } else if (TAB === 'e') {
+                if (!d) h += '<div class="d2ld"><i></i></div>';
+                else h += d.equiv.length ? d.equiv.map(function (r) {
+                    return '<div class="d2r d2m"><i>' + esc(String(r.brand || '?').charAt(0)) + '</i><div><b>' + esc(r.brand) + '</b><code>' + esc(r.code) + '</code><em>' + esc(r.name) + '</em></div>' + cb(r.code) + '<a class="d2go" href="/Home/Details?productKey=' + encodeURIComponent(r.key || '') + '">Detay</a></div>';
+                }).join('') : '<p class="d2e">Bu ürün için muadil kaydı bulunmuyor.</p>';
+            } else {
+                if (!VEH) h += '<div class="d2ld"><i></i></div>';
+                else if (!VEH.length) h += '<p class="d2e">Bu ürün için araç kaydı bulunmuyor.</p>';
+                else {
+                    var G = {}, ord = [];
+                    VEH.forEach(function (c) {
+                        var k = (c.manufacturerName || 'DİĞER') + ' ' + (c.modelName || '');
+                        if (!G[k]) { G[k] = []; ord.push(k); }
+                        var nm = c.typeEngineName || c.typeName || c.vehicleName || c.name || c.description || '';
+                        var yr = ''; if (c.constructionIntervalStart || c.yearFrom) { var a = String(c.constructionIntervalStart || c.yearFrom), b = String(c.constructionIntervalEnd || c.yearTo || ''); yr = fy(a) + ' – ' + (b ? fy(b) : '…'); }
+                        G[k].push((nm + (yr ? ' (' + yr + ')' : '')).trim() || '—');
+                    });
+                    ord.sort(); h += ord.slice(0, 80).map(function (k) { return '<div class="d2vg"><b>' + esc(k) + '</b><div>' + G[k].slice(0, 40).map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div></div>'; }).join('');
+                }
+            }
+            h += '</div>';
+            if (o.key) h += '<a class="d2all" href="/Home/Details?productKey=' + encodeURIComponent(o.key) + '">Tüm teknik bilgiler ve karşılaştırma →</a>';
+            return h;
+        }
+        function fy(s) { s = String(s); return s.length >= 6 ? s.substring(4, 6) + '/' + s.substring(0, 4) : s; }
+        function render() {
+            var tb = dw.querySelector('.vdb'); if (!tb) return;
+            var qv = dw.querySelector('#vdq'), keep = qv ? qv.value : '1', sc = dw.scrollTop;
+            tb.innerHTML = body(); var q2 = dw.querySelector('#vdq'); if (q2) { q2.value = keep; sync(); } dw.scrollTop = sc;
+        }
+        function sync() { var q = dw.querySelector('#vdq'), v = dw.querySelector('#vdqv'); if (q && v) v.value = Math.max(1, parseInt(q.value, 10) || 1); }
+        function toast(m) { try { if (window.veloToast) { window.veloToast(m); return; } } catch (e) {} }
+        function open(o) {
+            mk(); cur = o; TAB = 'o'; DATA = null; VEH = null;
+            if (!dw.classList.contains('on')) { lastF = document.activeElement; document.body.style.overflow = 'hidden'; }
+            dw.innerHTML = '<div class="vdh"><b>Ürün detayı</b><button type="button" class="vdx" aria-label="Kapat">×</button></div><div class="vdb"></div>';
+            dw.querySelector('.vdx').onclick = close;
+            render(); dw.classList.add('on'); ov.classList.add('on'); dw.querySelector('.vdx').focus();
+            if (o.key) {
+                var k = o.key;
+                fetch('/Home/ProductDrawer?productKey=' + encodeURIComponent(k), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { if (cur && cur.key === k) { DATA = j || { oem: [], equiv: [], depots: [], group: null }; render(); } });
+                fetch('/Home/GetCompatibleVehicles?productKey=' + encodeURIComponent(k), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (j) { if (cur && cur.key === k) { VEH = Array.isArray(j) ? j : []; render(); } });
+            } else { DATA = { oem: [], equiv: [], depots: [], group: null }; VEH = []; render(); }
+        }
+        function close() { if (!dw) return; document.body.style.overflow = ''; dw.classList.remove('on'); ov.classList.remove('on'); cur = null; if (lastF && lastF.focus) lastF.focus(); }
+        document.addEventListener('click', function (e) {
+            var t = e.target; if (!t || !t.closest) return;
+            if (dw && dw.contains(t)) {
+                var tb = t.closest('.d2tb button'); if (tb) { TAB = tb.getAttribute('data-t'); render(); return; }
+                var qb = t.closest('.d2ac .q button'); if (qb) { var qi = dw.querySelector('#vdq'); qi.value = Math.max(1, (parseInt(qi.value, 10) || 1) + parseInt(qb.getAttribute('data-q'), 10)); sync(); return; }
+                var cp = t.closest('.d2cp'); if (cp) { var c = cp.getAttribute('data-c'); try { navigator.clipboard.writeText(c); } catch (x) {} cp.style.color = 'var(--v-gr)'; setTimeout(function () { cp.style.color = ''; }, 900); return; }
+                return;
+            }
+            var trg = t.closest('.hmc .hmd, .hmc a.hmnm, .vh-otv a.nm'); if (!trg) return;
+            var o = ctxOf(trg); if (!o) return;
+            e.preventDefault(); e.stopPropagation(); open(o);
+        }, true);
+        document.addEventListener('input', function (e) { if (e.target && e.target.id === 'vdq') sync(); });
+    })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

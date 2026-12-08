@@ -896,6 +896,53 @@ public class HomeController : Controller
     }
 
     [HttpGet("Home/Details")]
+    /// <summary>Ürün kartındaki "›" detay paneli için hafif veri: OEM numaraları, muadiller, depo stokları, açıklama.</summary>
+    [HttpGet]
+    public async Task<IActionResult> ProductDrawer(string? productKey)
+    {
+        if (string.IsNullOrWhiteSpace(productKey)) return BadRequest();
+        try
+        {
+            var p = await _context.Products.AsNoTracking()
+                .Where(x => x.ProductKey == productKey)
+                .Select(x => new { x.ProductKey, x.ProductNumber, x.ProductName, x.BrandName, x.ProductGroupDescription })
+                .FirstOrDefaultAsync();
+            if (p == null) return NotFound();
+
+            var oems = await _context.Oemnumbers.AsNoTracking()
+                .Where(o => o.ProductKey == productKey && o.OemNumber != null)
+                .OrderBy(o => o.Manufacturer).ThenBy(o => o.OemNumber)
+                .Select(o => new { m = o.Manufacturer ?? "", n = o.OemNumber })
+                .Take(60).ToListAsync();
+
+            var eq = await _context.ProductAnalogues.AsNoTracking()
+                .Where(a => a.SourceProductKey == productKey)
+                .Select(a => new
+                {
+                    key = a.TargetProduct.ProductKey,
+                    brand = a.TargetProduct.BrandName,
+                    code = a.TargetProduct.ProductNumber,
+                    name = a.TargetProduct.ProductName,
+                    stock = a.TargetProduct.QuantityInStock
+                })
+                .Take(30).ToListAsync();
+
+            var depots = await (from inv in _context.Inventories.AsNoTracking()
+                                join w in _context.SupplierWarehouses.AsNoTracking() on inv.WarehouseId equals w.WarehouseId
+                                where inv.ProductKey == productKey
+                                group inv by w.WarehouseName into g
+                                select new { name = g.Key, qty = g.Sum(z => z.StockQuantity ?? 0) })
+                               .OrderBy(x => x.name).Take(10).ToListAsync();
+
+            return Json(new { key = p.ProductKey, oem = oems, equiv = eq, depots, group = p.ProductGroupDescription });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "ProductDrawer failed for {Key}", productKey);
+            return Json(new { key = productKey, oem = new object[0], equiv = new object[0], depots = new object[0], group = (string?)null });
+        }
+    }
+
     [HttpGet("Home/Details/{*id}")]
     public async Task<IActionResult> Details(string? id, string? productKey, bool print = false)
     {
