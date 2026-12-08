@@ -760,7 +760,7 @@
                 var b = document.createElement('button');
                 b.type = 'submit'; b.className = a.className; b.innerHTML = a.innerHTML;
                 b.setAttribute('aria-label', 'Sepete ekle');
-                if (info.stock > 0) b.title = 'Sepete ekle'; else { b.disabled = true; b.title = 'Stokta yok'; }
+                b.title = info.stock > 0 ? 'Sepete ekle' : 'Stokta yok: sipariş (bakiye) olarak eklenir';
                 if (q) { q.parentNode.insertBefore(f, q); f.appendChild(q); } else { wrap.insertBefore(f, a); }
                 f.appendChild(b);
                 a.remove();

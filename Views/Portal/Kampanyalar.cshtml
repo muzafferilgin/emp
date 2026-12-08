@@ -174,9 +174,9 @@
         return '<ul class="ukdv" aria-label="Depo bazlı uygunluk">' + w.map(function (st, i) { var c = st === 'ok' ? 'ok' : st === 'low' ? 'wn' : 'bad', t = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok'; return '<li class="ukdi ' + c + '"><i>' + ic[c] + '</i><span>' + esc(n[i] || ('Depo ' + (i + 1))) + '</span><em>' + t + '</em></li>'; }).join('') + '</ul>';
     }
     function buyForm(p, big) {
-        if (!p.key || !(p.stock > 0)) return '<div class="ac hmac"><button type="button" class="ad nf" disabled>Stokta yok</button></div>';
+        if (!p.key) return '<div class="ac hmac"><button type="button" class="ad nf" disabled>Ürün bulunamadı</button></div>';
         return '<div class="ac' + (big ? ' hmac' : '') + '"><div class="q"><button type="button" class="dec-qty" aria-label="Azalt">−</button><input type="number" class="qty-input" value="1" min="1" aria-label="Adet" /><button type="button" class="inc-qty" aria-label="Artır">+</button></div>'
-            + '<form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0" style="display:contents"><input type="hidden" name="__RequestVerificationToken" value="' + esc(token()) + '" /><input type="hidden" name="productKey" value="' + esc(p.key) + '" /><input type="hidden" name="quantity" class="form-qty-val" value="1" /><button type="submit" class="ad" aria-label="Sepete ekle">Sepete ekle</button></form>'
+            + '<form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0" style="display:contents"><input type="hidden" name="__RequestVerificationToken" value="' + esc(token()) + '" /><input type="hidden" name="productKey" value="' + esc(p.key) + '" /><input type="hidden" name="quantity" class="form-qty-val" value="1" /><button type="submit" class="ad" aria-label="Sepete ekle" title="' + (p.stock > 0 ? 'Sepete ekle' : 'Stokta yok: sipariş (bakiye) olarak eklenir') + '">Sepete ekle</button></form>'
             + (big ? '<a href="/Home/Details?productKey=' + encodeURIComponent(p.key) + '" class="hmd nm" title="Teknik detaylar" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' : '') + '</div>';
     }
     function card(p) {

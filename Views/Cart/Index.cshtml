@@ -53,7 +53,7 @@
             var up = it.UnitPrice ?? 0;
             if (bp > up) listSavings += (bp - up) * (it.Quantity ?? 0) * (1 + ((it.TaxRate ?? 0) / 100));
             var st = it.Product?.QuantityInStock ?? 0;
-            if ((it.Quantity ?? 0) > st) stockIssues++;
+            if ((it.Quantity ?? 0) > st) stockIssues++; // bakiye kalemi
         }
         decimal remainingFreeShipping = Math.Max(0, FreeShippingThreshold - initialGrandTotal);
         int progressPercent = Math.Min(100, (int)((initialGrandTotal / FreeShippingThreshold) * 100));
@@ -62,7 +62,7 @@
             <div class="vh-ck-main">
                 @if (stockIssues > 0)
                 {
-                    <div class="vh-ck-warn" role="alert">Sepetindeki bazı ürünlerde stok sorunu var. Devam etmeden önce adetleri düzelt.</div>
+                    <div class="vh-ck-warn" role="alert">Sepetindeki @stockIssues kalemde stok yetersiz. Stokta olmayan miktar bakiye olarak siparişinde kalır, mevcut stok hemen hazırlanır.</div>
                 }
                 <div class="vh-ck-box vh-ck-ship">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
@@ -145,7 +145,7 @@
                                     <td class="vh-c3">
                                         <div class="velo-qty-join vh-ck-q">
                                             <button type="button" class="btn-cart-dec" onclick="updateCartItemQty(@item.CartItemId, -1)" aria-label="Azalt">−</button>
-                                            <input type="number" id="qty-input-@item.CartItemId" value="@item.Quantity" min="1" max="@(stock > 0 ? stock : 999)" class="cart-qty-input" onchange="onQtyDirectChange(@item.CartItemId, this.value, @stock)" aria-label="Adet" />
+                                            <input type="number" id="qty-input-@item.CartItemId" value="@item.Quantity" min="1" max="999" class="cart-qty-input" onchange="onQtyDirectChange(@item.CartItemId, this.value, 0)" aria-label="Adet" />
                                             <button type="button" class="btn-cart-inc" onclick="updateCartItemQty(@item.CartItemId, 1)" aria-label="Artır">+</button>
                                         </div>
                                     </td>

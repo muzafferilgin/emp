@@ -214,14 +214,16 @@
                 var pr = r.querySelector('.hmpr'); o.price = pr ? pr.innerHTML : '';
                 var dp = r.querySelector('.hmdp'); o.depots = dp ? dp.innerHTML : '';
                 o.hue = (r.querySelector('.hmi') || {}).style ? (r.querySelector('.hmi').style.getPropertyValue('--h') || '215') : '215';
-                var sub = r.querySelector('.ad'); o.canBuy = !!sub && !sub.disabled && !sub.classList.contains('nf');
+                var sub = r.querySelector('.ad'); o.canBuy = !!sub && !sub.disabled;
                 o.hasForm = !!r.querySelector('form.add-to-cart-form');
+                o.noStock = !!r.querySelector('.hmdp') && !r.querySelector('.hmdp .ok, .hmdp .wn');
             } else {
                 o.code = (tr && tr.getAttribute('data-number')) || txt(r, '.global-number-trigger'); o.brand = (tr && tr.getAttribute('data-brand')) || '';
                 o.name = txt(r, 'a.nm'); o.desc = ''; var ti = r.querySelector('.ukth img'); o.img = ti ? ti.getAttribute('src') : '';
                 var lg2 = r.querySelector('img.utlg'); o.logo = lg2 ? lg2.getAttribute('src') : '';
                 o.price = '<div class="hmx hmh"><span>Bayi alış <small>KDV dahil</small></span><b>' + esc(txt(r, '.utpr b')) + '</b></div>'; o.depots = ''; o.hue = '215';
                 var sub2 = r.querySelector('button.ad'); o.canBuy = !!sub2 && !sub2.disabled; o.hasForm = !!r.querySelector('form.add-to-cart-form');
+                o.noStock = !!r.querySelector('.ukdi') && !r.querySelector('.ukdi.ok, .ukdi.wn');
             }
             return o;
         }
@@ -233,7 +235,7 @@
             h += '<div class="d2pr">' + o.price + '</div>';
             if (o.key && o.canBuy) {
                 h += '<div class="d2ac"><div class="q"><button type="button" data-q="-1" aria-label="Azalt">−</button><input type="number" id="vdq" value="1" min="1" aria-label="Adet"><button type="button" data-q="1" aria-label="Artır">+</button></div>'
-                    + '<form action="/Cart/AddToCart" method="post"><input type="hidden" name="__RequestVerificationToken" value="' + esc(token()) + '"><input type="hidden" name="productKey" value="' + esc(o.key) + '"><input type="hidden" name="quantity" id="vdqv" value="1"><button type="submit" class="ad">Sepete ekle</button></form></div>';
+                    + '<form action="/Cart/AddToCart" method="post"><input type="hidden" name="__RequestVerificationToken" value="' + esc(token()) + '"><input type="hidden" name="productKey" value="' + esc(o.key) + '"><input type="hidden" name="quantity" id="vdqv" value="1"><button type="submit" class="ad">Sepete ekle</button></form></div>' + (o.noStock ? '<p class="d2e" style="padding:0">Bu ürün şu an stokta yok. Sepete eklerseniz sipariş bakiye olarak kayda geçer.</p>' : '');
             } else {
                 h += '<div class="d2ac"><button type="button" class="ad" disabled>' + (o.key ? 'Stokta yok' : 'Sepete eklemek için ürünü arayın') + '</button></div>';
             }

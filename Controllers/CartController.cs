@@ -124,17 +124,8 @@ public class CartController : Controller
             return NotFound();
         }
 
-        // 1. Stock Check
+        // 1. Stok kontrolü yok: stoksuz ürünler de sipariş (bakiye) olarak sepete eklenebilir
         int stockAvailable = product.QuantityInStock ?? 0;
-        if (stockAvailable < quantity)
-        {
-            string msg = stockAvailable <= 0 
-                ? "Ürün şu anda stokta bulunmamaktadır." 
-                : $"Yetersiz stok! Mevcut stok adedi: {stockAvailable}";
-            if (isAjax) return Json(new { success = false, message = msg, availableStock = stockAvailable });
-            TempData["Error"] = msg;
-            return RedirectBackOrToCart(productKey);
-        }
 
         // 2. Calculate correct B2B Price
         var priceResult = await _priceService.CalculatePriceAsync(productKey, userId);
@@ -144,15 +135,7 @@ public class CartController : Controller
 
         if (existingItem != null)
         {
-            // Update quantity with stock check
-            if (stockAvailable < (existingItem.Quantity + quantity))
-            {
-                string msg = $"Sepetinizdeki miktar ({existingItem.Quantity}) ile eklenen miktar ({quantity}) mevcut stoku ({stockAvailable}) aşıyor!";
-                if (isAjax) return Json(new { success = false, message = msg, availableStock = stockAvailable });
-                TempData["Error"] = msg;
-                return RedirectBackOrToCart(productKey);
-            }
-
+            // Mevcut kalemin miktarı artırılır (stok yetmezse fark bakiye olarak kalır)
             existingItem.Quantity += quantity;
             existingItem.UnitPrice = priceResult.DiscountedPrice;
             existingItem.TaxRate = priceResult.TaxRate;
@@ -221,19 +204,6 @@ public class CartController : Controller
         if (cartItem == null)
         {
             return Json(new { success = false, message = "Sepet kalemi bulunamadı." });
-        }
-
-        // Stock check
-        int stockAvailable = cartItem.Product?.QuantityInStock ?? 0;
-        if (stockAvailable < quantity)
-        {
-            return Json(new
-            {
-                success = false,
-                message = $"Yetersiz stok! En fazla {stockAvailable} adet alabilirsiniz.",
-                maxStock = stockAvailable,
-                currentQuantity = cartItem.Quantity
-            });
         }
 
         // Recalculate price if needed
@@ -379,13 +349,6 @@ public class CartController : Controller
         var cartItem = await _context.CartItems.Include(i => i.Product).FirstOrDefaultAsync(i => i.CartItemId == cartItemId);
         if (cartItem != null)
         {
-            int stock = cartItem.Product?.QuantityInStock ?? 0;
-            if (stock < quantity)
-            {
-                TempData["Error"] = $"Yetersiz stok! En fazla {stock} adet alabilirsiniz.";
-                return RedirectToAction(nameof(Index));
-            }
-
             cartItem.Quantity = quantity;
             cartItem.UpdatedAt = DateTime.Now;
             await _context.SaveChangesAsync();

@@ -413,7 +413,7 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="productKey" value="@item.ProductKey" />
                                             <input type="hidden" name="quantity" class="form-qty-val" value="1" />
-                                            <button type="submit" class="ad" aria-label="Sepete ekle" @(isAvailable && isStocked ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete ekle" : "Stokta yok")">Sepete ekle</button>
+                                            <button type="submit" class="ad" aria-label="Sepete ekle" @(isAvailable ? "" : "disabled") title="@(isAvailable && isStocked ? "Sepete ekle" : (isAvailable ? "Stokta yok: sipariş (bakiye) olarak sepete eklenir" : "Fiyat bulunamadı"))">Sepete ekle</button>
                                         </form>
                                         <a href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" class="hmd nm" title="Teknik detaylar" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
                                     </div>
@@ -547,7 +547,7 @@
                                                         @Html.AntiForgeryToken()
                                                         <input type="hidden" name="productKey" value="@item.ProductKey" />
                                                         <input type="hidden" name="quantity" class="form-qty-val" value="1" />
-                                                        <button type="submit" class="ad" @(isAvailable && isStocked ? "" : "disabled")>@(isAvailable && isStocked ? "Sepete ekle" : "Stokta yok")</button>
+                                                        <button type="submit" class="ad" @(isAvailable ? "" : "disabled") title="@(isStocked ? "Sepete ekle" : "Stokta yok: sipariş (bakiye) olarak eklenir")">Sepete ekle</button>
                                                     </form>
                                                 </div>
                                             </td>

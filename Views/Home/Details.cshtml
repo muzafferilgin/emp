@@ -261,9 +261,9 @@
                                     </div>
 
                                     <!-- Sepete Ekle Butonu -->
-                                    <button type="submit" class="velo-btn-add px-4" style="height: 44px; font-size: 14.5px;" @(inStock ? "" : "disabled")>
+                                    <button type="submit" class="velo-btn-add px-4" style="height: 44px; font-size: 14.5px;" title="@(inStock ? "Sepete Ekle" : "Stokta yok: sipariş (bakiye) olarak eklenir")">
                                         <i class="fas fa-shopping-cart"></i>
-                                        <span>@(inStock ? "Sepete Ekle" : "Stokta Yok")</span>
+                                        <span>@(inStock ? "Sepete Ekle" : "Bakiye Olarak Ekle")</span>
                                     </button>
                                 </div>
                             </form>
