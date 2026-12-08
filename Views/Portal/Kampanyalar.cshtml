@@ -1,4 +1,52 @@
 @model EMP.Controllers.PortalController.CampaignPageVm
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@functions {
+    static System.Collections.Generic.Dictionary<string, string>? _kmLogos;
+    static readonly object _kmLock = new object();
+    static string KmSlug(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return "";
+        var d = s.Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder();
+        foreach (var ch in d) if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(ch);
+        return System.Text.RegularExpressions.Regex.Replace(sb.ToString().Replace('ı', 'i'), "[^a-z0-9]+", "-").Trim('-');
+    }
+    System.Collections.Generic.Dictionary<string, string> KmLogos()
+    {
+        if (_kmLogos == null)
+        {
+            lock (_kmLock)
+            {
+                if (_kmLogos == null)
+                {
+                    var m = new System.Collections.Generic.Dictionary<string, string>();
+                    try
+                    {
+                        var dir = System.IO.Path.Combine(Env.WebRootPath, "img", "logos");
+                        foreach (var f in System.IO.Directory.GetFiles(dir))
+                        {
+                            var ext = System.IO.Path.GetExtension(f).ToLowerInvariant();
+                            if (ext != ".png" && ext != ".svg" && ext != ".webp" && ext != ".jpg" && ext != ".jpeg") continue;
+                            var key = KmSlug(System.IO.Path.GetFileNameWithoutExtension(f));
+                            if (!m.ContainsKey(key) || ext == ".png") m[key] = "/img/logos/" + System.IO.Path.GetFileName(f);
+                        }
+                    }
+                    catch { }
+                    _kmLogos = m;
+                }
+            }
+        }
+        return _kmLogos;
+    }
+    string KmLogo(string? brand)
+    {
+        var map = KmLogos(); var k = KmSlug(brand);
+        if (k == "") return "";
+        if (map.TryGetValue(k, out var v)) return v;
+        foreach (var kv in map) if (k.StartsWith(kv.Key + "-") || kv.Key.StartsWith(k + "-")) return kv.Value;
+        return "";
+    }
+}
 @{
     ViewData["Title"] = "Kampanyalar";
     string Slug(string? s) => string.IsNullOrWhiteSpace(s) ? "" : System.Text.RegularExpressions.Regex.Replace(s.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
@@ -15,12 +63,14 @@
         </div>
     </div>
 
+    @if (Model.EndedCount > 0)
+    {
+        <div class="vh-camp-endrow"><span class="vh-camp-ended">Sona eren kampanyalar (@Model.EndedCount)</span></div>
+    }
+
     <div class="vh-camp-head">
         <h2>Marka kampanyaları</h2>
-        @if (Model.EndedCount > 0)
-        {
-            <span class="vh-camp-ended">Sona eren kampanyalar (@Model.EndedCount)</span>
-        }
+        <span class="vh-camp-hint">Markaya dokun, ürünleri listele</span>
     </div>
 
     @if (!Model.Active.Any())
@@ -32,13 +82,17 @@
         <div class="vh-camp-grid">
             @foreach (var c in Model.Active)
             {
-                var slug = Slug(c.BrandName);
-                <a class="vh-camp-card" href="/Home/Search?query=@Uri.EscapeDataString(string.IsNullOrEmpty(c.BrandName) ? c.Name : c.BrandName)">
+                var logo = KmLogo(c.BrandName);
+                <button type="button" class="vh-camp-card" data-kmbr="@(c.BrandName ?? "")" aria-pressed="false">
                     <div class="vh-camp-top">
                         <div class="vh-camp-logo">
-                            @if (!string.IsNullOrEmpty(slug))
+                            @if (!string.IsNullOrEmpty(logo))
                             {
-                                <img src="/img/logos/@(slug).png" alt="@c.BrandName" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='/img/logos/@(slug).svg';}else{this.style.display='none';}" />
+                                <img src="@logo" alt="@c.BrandName logo" onerror="this.style.display='none'" />
+                            }
+                            else if (!string.IsNullOrEmpty(c.BrandName))
+                            {
+                                <b>@c.BrandName</b>
                             }
                         </div>
                         <span class="vh-camp-pill">@c.ValueText</span>
@@ -47,14 +101,173 @@
                     <p>@c.Description</p>
                     <div class="vh-camp-foot">
                         <span>
-                            @if (c.MinQuantity.HasValue) { <b>@c.MinQuantity adet</b> <text>ve üzeri</text> }
+                            @if (c.ProductCount > 0) { <b>@c.ProductCount</b> <text>ürün</text> }
+                            @if (c.MinQuantity.HasValue) { if (c.ProductCount > 0) { <text> · </text> } <b>@c.MinQuantity adet</b> <text>ve üzeri</text> }
                             @if (c.DaysLeft.HasValue) { <text> · @c.DaysLeft gün kaldı</text> }
-                            @if (!c.MinQuantity.HasValue && !c.DaysLeft.HasValue) { <text>Kod: <b>@c.Code</b></text> }
+                            @if (c.ProductCount == 0 && !c.MinQuantity.HasValue && !c.DaysLeft.HasValue) { <text>Kod: <b>@c.Code</b></text> }
                         </span>
                         <span class="vh-camp-go">Ürünleri gör →</span>
                     </div>
-                </a>
+                </button>
             }
         </div>
     }
+
+    <!-- KAMPANYALI ÜRÜNLER (portal: arama + filtre + kart/liste + KDV + sayfalama), veriler gerçek veritabanından -->
+    <div class="kmwrap" id="kmpg">
+        <div class="kmbox">
+            <div class="kmhh"><h2>Kampanyalı ürünler</h2><span id="kmcn" class="kmcn"></span></div>
+            <div class="kmtb">
+                <label class="kmsr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="kmq" type="search" placeholder="Ürün adı, parça no, marka veya araç ara" aria-label="Kampanyalı ürünlerde ara" autocomplete="off" /></label>
+                <select id="kmbr" class="km-sel" aria-label="Marka"><option value="">Tüm markalar</option></select>
+                <select id="kmcg" class="km-sel" aria-label="Ürün kategorisi"><option value="">Tüm kategoriler</option></select>
+                <select id="kmso" class="km-sel" aria-label="Sıralama">
+                    <option value="">Önerilen sıra</option><option value="a">Fiyat: artan</option><option value="d">Fiyat: azalan</option><option value="s">Stok: çoktan aza</option><option value="n">Ürün adı: A–Z</option>
+                </select>
+            </div>
+            <div class="kmtb2">
+                <div class="ushp" id="kmf" role="group" aria-label="Ürün filtresi"></div>
+                <span class="kmtr">
+                    <button type="button" class="kmlk" id="kmcl" hidden>Filtreleri temizle</button>
+                    <span class="vh-seg" id="kmw" role="group" aria-label="Liste görünümü"><button type="button" data-kv="c" class="on">Kart</button><button type="button" data-kv="t">Liste</button></span>
+                    <span class="vh-seg" id="kmv" role="group" aria-label="Fiyat görünümü"><button type="button" data-uk="0" class="on">KDV hariç</button><button type="button" data-uk="1">KDV dahil</button></span>
+                </span>
+            </div>
+            <div id="kml" aria-live="polite"><div class="kmld">Kampanyalı ürünler yükleniyor…</div></div>
+            <div class="pg kmpgn" id="kmpgn" role="navigation" aria-label="Sayfalar" hidden></div>
+        </div>
+        <p class="kmn">Kampanya koşulları ve ürünler veritabanından listelenir. İndirimler ödeme adımında hesaplanır; fiyat ve stok bilgileri değişebilir.</p>
+    </div>
+    @Html.AntiForgeryToken()
 </div>
+
+@section Scripts {
+<script>
+(function () {
+    var LG = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(KmLogos()));
+    function slug(s) { return String(s || '').toLowerCase().replace(/\u0131/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+    function logo(b) { var k = slug(b); if (LG[k]) return LG[k]; for (var x in LG) { if (k.indexOf(x + '-') === 0 || x.indexOf(k + '-') === 0) return LG[x]; } return ''; }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var ICONS = {
+        filter: '<path d="M5 8h22l-8 10v8l-6-3v-5z"/>', brake: '<path d="M6 6l20 20M16 4a12 12 0 100 24 12 12 0 000-24zM16 12a4 4 0 100 8 4 4 0 000-8z"/>',
+        bolt: '<path d="M18 3L8 18h7l-2 11 11-16h-7z"/>', engine: '<path d="M4 12h24v13H4zM9 12V8h5v4M18 12V8h5v4"/>',
+        bearing: '<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4"/>', oil: '<path d="M16 4c5 7 8 10 8 14a8 8 0 01-16 0c0-4 3-7 8-14z"/>', susp: '<path d="M16 4v24M10 8h12M10 14h12M10 20h12"/>'
+    };
+    var HUE = { 'tint-blue': 215, 'tint-pink': 350, 'tint-amber': 30, 'tint-mint': 165, 'tint-purple': 265, 'tint-peach': 18 };
+    var CAT = { filter: 'Filtreler', brake: 'Fren Sistemi', oil: 'Yağlar & Sıvılar', susp: 'Süspansiyon & Sönümleme', bearing: 'Debriyaj & Rulman', engine: 'Motor Parçaları', bolt: 'Diğer' };
+    var $ = function (i) { return document.getElementById(i); };
+    var D = [], S = { q: '', br: '', cg: '', so: '', f: 'all', v: 'c', uk: 0, pg: 1 }, PS = 8;
+    var CP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+    function num(t) { return parseFloat(String(t || '0').replace(/\./g, '').replace(',', '.')) || 0; }
+    function cat(p) { return p.group || CAT[p.icon] || 'Diğer'; }
+    function token() { var t = document.querySelector('input[name="__RequestVerificationToken"]'); return t ? t.value : ''; }
+    function dep(p) {
+        var n = p.whNames || [], w = p.wh || [];
+        if (!w.length) return '<div class="no"><i></i><span>Depo</span><b>Tanımsız</b></div>';
+        return w.map(function (st, i) { var c = st === 'ok' ? 'ok' : st === 'low' ? 'wn' : 'no', t = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok'; return '<div class="' + c + '"><i></i><span>' + esc(n[i] || ('Depo ' + (i + 1))) + '</span><b>' + t + '</b></div>'; }).join('');
+    }
+    function depT(p) {
+        var n = p.whNames || [], w = p.wh || [];
+        var ic = { ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>', wn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>', bad: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>' };
+        return '<ul class="ukdv" aria-label="Depo bazlı uygunluk">' + w.map(function (st, i) { var c = st === 'ok' ? 'ok' : st === 'low' ? 'wn' : 'bad', t = st === 'ok' ? 'Uygun' : st === 'low' ? 'Sınırlı' : 'Yok'; return '<li class="ukdi ' + c + '"><i>' + ic[c] + '</i><span>' + esc(n[i] || ('Depo ' + (i + 1))) + '</span><em>' + t + '</em></li>'; }).join('') + '</ul>';
+    }
+    function buyForm(p, big) {
+        if (!p.key || !(p.stock > 0)) return '<div class="ac hmac"><button type="button" class="ad nf" disabled>Stokta yok</button></div>';
+        return '<div class="ac' + (big ? ' hmac' : '') + '"><div class="q"><button type="button" class="dec-qty" aria-label="Azalt">−</button><input type="number" class="qty-input" value="1" min="1" aria-label="Adet" /><button type="button" class="inc-qty" aria-label="Artır">+</button></div>'
+            + '<form action="/Cart/AddToCart" method="post" class="add-to-cart-form m-0" style="display:contents"><input type="hidden" name="__RequestVerificationToken" value="' + esc(token()) + '" /><input type="hidden" name="productKey" value="' + esc(p.key) + '" /><input type="hidden" name="quantity" class="form-qty-val" value="1" /><button type="submit" class="ad" aria-label="Sepete ekle">Sepete ekle</button></form>'
+            + (big ? '<a href="/Home/Details?productKey=' + encodeURIComponent(p.key) + '" class="hmd nm" title="Teknik detaylar" aria-label="Ürün detayı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>' : '') + '</div>';
+    }
+    function card(p) {
+        var c = p.cur || '₺', lg = logo(p.brand), main = S.uk ? p.gross : p.net, sub = S.uk ? p.net : p.gross, mainL = S.uk ? 'KDV dahil' : 'KDV hariç', subL = S.uk ? 'KDV hariç' : 'KDV dahil';
+        var d = p.desc || '', lbl = p.brandLabel || p.brand, dsc = d.toLowerCase().indexOf(String(lbl).toLowerCase()) === 0 ? d : (lbl + ' ' + (p.title || p.name) + (d ? ' – ' + d : ''));
+        return '<li class="hmc" data-key="' + esc(p.key) + '"><div class="hmi" style="--h:' + (HUE[p.tint] || 215) + '">'
+            + (p.img ? '<img src="' + esc(p.img) + '" alt="" style="max-height:80px;max-width:80%;object-fit:contain" onerror="this.onerror=null;this.style.display=\'none\'">' : '<svg class="hmic" viewBox="0 0 32 32" aria-hidden="true">' + (ICONS[p.icon] || ICONS.bolt) + '</svg>')
+            + '<span class="hmtg"><span class="ukg y">Kampanyalı</span></span><span class="hmbr">' + esc(p.brandLabel || p.brand) + '</span></div>'
+            + '<div class="hmb"><div class="hmcd"><div class="hmpn"><b>' + esc(p.code) + '</b><button type="button" class="ukcp" data-cp="' + esc(p.code) + '" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala">' + CP + '</button></div>'
+            + (lg ? '<img class="hmlg" src="' + esc(lg) + '" alt="' + esc(p.brand) + '" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="this.style.visibility=\'hidden\'">' : '') + '</div>'
+            + '<a class="nm hmnm" href="/Home/Details?productKey=' + encodeURIComponent(p.key || '') + '" title="' + esc(p.title || p.name) + '">' + esc(p.title || p.name) + '</a>'
+            + '<div class="hmvh" title="' + esc(dsc) + '">' + esc(dsc) + '</div>'
+            + (p.demand ? '<div class="hmsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.1 1.6 2.4C10 8.3 10.6 5.5 12 3z"/></svg><span>Bu hafta <b>' + p.demand + '</b> bayi sipariş etti</span></div>' : '')
+            + '<div class="hmdp" aria-label="Depo stokları"><small>Depo stokları</small>' + dep(p) + '</div>'
+            + '<div class="hmpr"><div class="hmx"><span>Liste</span>' + (p.disc > 0 ? '<span class="hml"><s>' + p.list + ' ' + c + '</s><em class="hmch">%' + p.disc + '</em></span>' : '<span class="hml">' + p.list + ' ' + c + '</span>') + '</div>'
+            + '<div class="hmx hmh"><span>' + mainL + '</span><b>' + main + ' ' + c + '</b></div><div class="hmx hmd2"><span>' + subL + '</span><b>' + sub + ' ' + c + '</b></div></div>'
+            + buyForm(p, true) + '</div></li>';
+    }
+    function row(p) {
+        var c = p.cur || '₺', lg = logo(p.brand), hi = S.uk ? 'utpx' : '';
+        return '<tr><td class="utg"><div class="utgi"><div class="utw"><span class="ukth" style="--h:' + (HUE[p.tint] || 215) + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" onerror="this.style.display=\'none\'">' : '<svg viewBox="0 0 32 32" aria-hidden="true">' + (ICONS[p.icon] || ICONS.bolt) + '</svg>') + '</span></div></div><div class="utgt"><span class="kmsk">Kampanyalı</span>' + (p.isNew ? '<span class="kmyn">Yeni</span>' : '') + '</div></td>'
+            + '<td class="utbr">' + (lg ? '<img class="utlg" src="' + esc(lg) + '" alt="' + esc(p.brand) + ' logo" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '') + '<b>' + esc(p.brand) + '</b></td>'
+            + '<td class="utcd"><div class="ukpn ukrc"><span class="global-number-trigger" data-number="' + esc(p.code) + '" data-brand="' + esc(p.brand) + '" data-key="' + esc(p.key) + '">' + esc(p.code) + '</span><button type="button" class="ukcp" data-cp="' + esc(p.code) + '" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala">' + CP + '</button></div></td>'
+            + '<td class="utds"><a class="nm" href="/Home/Details?productKey=' + encodeURIComponent(p.key || '') + '">' + esc(p.title || p.name) + '</a><div class="pn">' + esc(p.desc || '') + '</div></td>'
+            + '<td class="ukdp utdp">' + depT(p) + '</td><td class="utcu"><span class="ukcu"><i aria-hidden="true">' + esc(c) + '</i></span></td>'
+            + '<td class="utpr"><span class="utl">' + (p.disc > 0 ? '<s>' + p.list + ' ' + c + '</s>' : p.list + ' ' + c) + '</span></td>'
+            + '<td class="utpr"><span class="utpv"><b>' + p.net + ' ' + c + '</b>' + (p.disc > 0 ? '<small class="utd">%' + p.disc + ' indirim</small>' : '') + '</span></td><td class="utpr"><b>' + p.gross + ' ' + c + '</b></td>'
+            + '<td>' + buyForm(p, false) + '</td></tr>';
+    }
+    function filtered() {
+        var q = S.q.toLowerCase().trim(), a = D.filter(function (p) {
+            if (S.br && p.brand !== S.br) return false;
+            if (S.cg && cat(p) !== S.cg) return false;
+            if (S.f === 's' && !(p.stock > 0)) return false;
+            if (S.f === 'l' && !(p.stock > 0 && p.stock <= 5)) return false;
+            if (S.f === 'y' && !p.isNew) return false;
+            if (q && (p.code + ' ' + p.title + ' ' + p.name + ' ' + p.brand + ' ' + (p.desc || '')).toLowerCase().indexOf(q) < 0) return false;
+            return true;
+        });
+        var k = S.uk ? 'gross' : 'net';
+        if (S.so === 'a') a.sort(function (x, y) { return num(x[k]) - num(y[k]); });
+        else if (S.so === 'd') a.sort(function (x, y) { return num(y[k]) - num(x[k]); });
+        else if (S.so === 's') a.sort(function (x, y) { return y.stock - x.stock; });
+        else if (S.so === 'n') a.sort(function (x, y) { return String(x.title).localeCompare(String(y.title), 'tr'); });
+        return a;
+    }
+    function chips() {
+        var c = { all: D.length, s: D.filter(function (p) { return p.stock > 0; }).length, l: D.filter(function (p) { return p.stock > 0 && p.stock <= 5; }).length, y: D.filter(function (p) { return p.isNew; }).length };
+        var L = [['all', 'Tümü'], ['s', 'Stokta var'], ['l', 'Son adetler'], ['y', 'Yeni']];
+        $('kmf').innerHTML = L.filter(function (x) { return x[0] === 'all' || c[x[0]] > 0; }).map(function (x) { return '<button type="button" data-f="' + x[0] + '" class="' + (S.f === x[0] ? 'on' : '') + '" aria-pressed="' + (S.f === x[0]) + '">' + x[1] + ' <em>' + c[x[0]] + '</em></button>'; }).join('');
+    }
+    function render() {
+        var a = filtered(), tp = Math.max(1, Math.ceil(a.length / PS)); if (S.pg > tp) S.pg = tp;
+        var pageItems = a.slice((S.pg - 1) * PS, S.pg * PS);
+        $('kmcn').textContent = a.length + ' ürün';
+        $('kmcl').hidden = !(S.q || S.br || S.cg || S.f !== 'all' || S.so);
+        chips();
+        var h;
+        if (!a.length) h = '<div class="kmld">' + (D.length ? 'Filtrelere uygun kampanyalı ürün bulunamadı.' : 'Şu anda kampanyalı ürün bulunmuyor.') + '</div>';
+        else if (S.v === 't') h = '<div class="vh-otv"><div class="tw"><table><thead><tr><th class="utg">Görsel</th><th>Marka</th><th>Ürün kodu</th><th>Ürün açıklaması</th><th>Depo</th><th class="utcu">Para birimi</th><th class="utpr">Liste fiyatı</th><th class="utpr">Bayi alış<small>KDV hariç</small></th><th class="utpr">Bayi alış<small>KDV dahil</small></th><th>Sepet</th></tr></thead><tbody>' + pageItems.map(row).join('') + '</tbody></table></div></div>';
+        else h = '<ul class="vh-prod-grid vh-search-grid km-grid list-unstyled p-0 m-0">' + pageItems.map(card).join('') + '</ul>';
+        $('kml').innerHTML = h;
+        var pg = $('kmpgn');
+        if (tp > 1) {
+            var f = Math.max(1, S.pg - 2), t = Math.min(tp, S.pg + 2), b = '<button type="button" data-pg="' + (S.pg - 1) + '" ' + (S.pg <= 1 ? 'disabled' : '') + ' aria-label="Önceki sayfa">‹</button>';
+            for (var i = f; i <= t; i++) b += '<button type="button" data-pg="' + i + '" class="' + (i === S.pg ? 'on' : '') + '">' + i + '</button>';
+            pg.innerHTML = b + '<button type="button" data-pg="' + (S.pg + 1) + '" ' + (S.pg >= tp ? 'disabled' : '') + ' aria-label="Sonraki sayfa">›</button>'; pg.hidden = false;
+        } else { pg.hidden = true; pg.innerHTML = ''; }
+        document.querySelectorAll('.vh-camp-card').forEach(function (b) { b.setAttribute('aria-pressed', String(!!S.br && b.getAttribute('data-kmbr') === S.br)); });
+    }
+    function opts() {
+        var bm = {}, cm = {}; D.forEach(function (p) { bm[p.brand] = (bm[p.brand] || 0) + 1; var k = cat(p); cm[k] = (cm[k] || 0) + 1; });
+        $('kmbr').innerHTML = '<option value="">Tüm markalar</option>' + Object.keys(bm).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + bm[k] + ')</option>'; }).join('');
+        $('kmcg').innerHTML = '<option value="">Tüm kategoriler</option>' + Object.keys(cm).sort(function (a, b) { return a.localeCompare(b, 'tr'); }).map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + cm[k] + ')</option>'; }).join('');
+    }
+    function brandKey(name) { var k = String(name || '').toLowerCase(); for (var i = 0; i < D.length; i++) { if (String(D[i].brand).toLowerCase() === k) return D[i].brand; } return ''; }
+    $('kmq').addEventListener('input', function () { S.q = this.value; S.pg = 1; render(); });
+    $('kmbr').addEventListener('change', function () { S.br = this.value; S.pg = 1; render(); });
+    $('kmcg').addEventListener('change', function () { S.cg = this.value; S.pg = 1; render(); });
+    $('kmso').addEventListener('change', function () { S.so = this.value; S.pg = 1; render(); });
+    $('kmcl').addEventListener('click', function () { S = { q: '', br: '', cg: '', so: '', f: 'all', v: S.v, uk: S.uk, pg: 1 }; $('kmq').value = ''; $('kmbr').value = ''; $('kmcg').value = ''; $('kmso').value = ''; render(); });
+    $('kmf').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (!b) return; S.f = b.getAttribute('data-f'); S.pg = 1; render(); });
+    $('kmw').addEventListener('click', function (e) { var b = e.target.closest('button[data-kv]'); if (!b) return; S.v = b.getAttribute('data-kv'); [].forEach.call($('kmw').children, function (x) { x.classList.toggle('on', x === b); }); render(); });
+    $('kmv').addEventListener('click', function (e) { var b = e.target.closest('button[data-uk]'); if (!b) return; S.uk = +b.getAttribute('data-uk'); [].forEach.call($('kmv').children, function (x) { x.classList.toggle('on', x === b); }); render(); });
+    $('kmpgn').addEventListener('click', function (e) { var b = e.target.closest('button[data-pg]'); if (!b || b.disabled) return; S.pg = +b.getAttribute('data-pg'); render(); var t = $('kmpg'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    document.addEventListener('click', function (e) {
+        var cb = e.target.closest('#kmpg .ukcp'); if (cb) { var c = cb.getAttribute('data-cp'); try { navigator.clipboard.writeText(c); } catch (x) { } return; }
+        var qb = e.target.closest('#kmpg .dec-qty, #kmpg .inc-qty'); if (qb) { var box = qb.closest('.ac'), i = box.querySelector('.qty-input'), v = Math.max(1, (parseInt(i.value, 10) || 1) + (qb.classList.contains('inc-qty') ? 1 : -1)); i.value = v; box.querySelector('.form-qty-val').value = v; return; }
+        var cc = e.target.closest('.vh-camp-card');
+        if (cc) { var bn = brandKey(cc.getAttribute('data-kmbr')); S.br = (S.br && S.br === bn) ? '' : bn; $('kmbr').value = S.br; S.pg = 1; render(); var t2 = $('kmpg'); if (t2) t2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    document.addEventListener('input', function (e) { var i = e.target; if (i && i.classList && i.classList.contains('qty-input') && i.closest('#kmpg')) { var f = i.closest('.ac').querySelector('.form-qty-val'); if (f) f.value = Math.max(1, parseInt(i.value, 10) || 1); } });
+    fetch('/Home/ForYouProducts?tab=kampanya', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (j) { D = Array.isArray(j) ? j : []; opts(); render(); });
+})();
+</script>
+}

@@ -158,6 +158,20 @@ public class HomeController : Controller
                 picked = await src.Where(p => (p.QuantityInStock ?? 0) > 0)
                     .OrderByDescending(p => p.CreatedAt).Take(10).ToListAsync();
             }
+            else if (tab == "kampanya")
+            {
+                // Kampanyalar sayfası: geçerli kampanyası olan markaların ürünleri (stoktakiler önce)
+                var nowK = DateTime.Now;
+                var campBrands = await _context.Discounts.AsNoTracking()
+                    .Where(d => d.IsActive == true && (d.ValidFrom == null || d.ValidFrom <= nowK) && (d.ValidTo == null || d.ValidTo >= nowK))
+                    .SelectMany(d => d.DiscountBrands.Where(b => b.Manufacturer != null).Select(b => b.Manufacturer!.ShortName ?? b.Manufacturer!.CompanyName))
+                    .Distinct().ToListAsync();
+                var lowBrands = campBrands.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!.Trim().ToLower()).Distinct().ToList();
+                if (lowBrands.Count == 0) return Json(new List<object>());
+                picked = await src.Where(p => p.BrandName != null && lowBrands.Contains(p.BrandName.ToLower()))
+                    .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0).ThenByDescending(p => p.QuantityInStock).Take(120).ToListAsync();
+                if (picked.Count == 0) return Json(new List<object>());
+            }
             else if (tab == "firsatlar")
             {
                 var cand = await src.Where(p => (p.QuantityInStock ?? 0) > 0)
@@ -187,6 +201,8 @@ public class HomeController : Controller
                 .Select(g => new { Key = g.Key, N = g.Select(x => x.OrderId).Distinct().Count() })
                 .ToListAsync();
 
+            var groupOf = picked.Where(p => p.ProductKey != null).GroupBy(p => p.ProductKey!).ToDictionary(g => g.Key, g => g.First().ProductGroupDescription);
+            var createdOf = picked.Where(p => p.ProductKey != null).GroupBy(p => p.ProductKey!).ToDictionary(g => g.Key, g => (DateTime?)g.First().CreatedAt);
             var result = vm.Products.Select(x =>
             {
                 var cur = (x.Price?.Currency ?? "TRY").ToUpperInvariant();
@@ -238,10 +254,17 @@ public class HomeController : Controller
                     gross = gross.ToString("N2", tr),
                     cur = sym,
                     tint,
-                    icon
+                    icon,
+                    group = groupOf.TryGetValue(x.ProductKey ?? "", out var gdesc) ? gdesc : null,
+                    isNew = createdOf.TryGetValue(x.ProductKey ?? "", out var cdt) && cdt.HasValue && cdt.Value >= DateTime.Now.AddDays(-30)
                 };
             }).ToList();
 
+            if (tab == "kampanya")
+            {
+                var onlyDisc = result.Where(r => r.disc > 0).ToList();
+                return Json(onlyDisc.Count > 0 ? onlyDisc : result);
+            }
             return Json(result);
         }
         catch (Exception)

@@ -32,6 +32,7 @@ public class PortalController : Controller
         public string? BrandLogo { get; set; }
         public int? MinQuantity { get; set; }
         public decimal? MinOrderAmount { get; set; }
+        public int ProductCount { get; set; }
     }
 
     public class CampaignPageVm
@@ -130,6 +131,13 @@ public class PortalController : Controller
                 MinQuantity = d.MinQuantity,
                 MinOrderAmount = d.MinOrderAmount
             });
+        }
+        // Marka kartlarındaki "N ürün": markaya ait aktif ve stoktaki ürün sayısı
+        foreach (var c in vm.Active.Where(x => !string.IsNullOrWhiteSpace(x.BrandName)))
+        {
+            var bn = c.BrandName!.Trim().ToLower();
+            c.ProductCount = await _context.Products.AsNoTracking()
+                .CountAsync(p => p.IsActive == true && !p.IsDeleted && (p.QuantityInStock ?? 0) > 0 && p.BrandName != null && p.BrandName.ToLower() == bn);
         }
         return View(vm);
     }
