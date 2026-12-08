@@ -1,4 +1,52 @@
 @model EMP.Models.ProductListViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@functions {
+    // Marka adı -> /img/logos/ altındaki gerçek dosya (aksan/ek kelime farklarına dayanıklı)
+    static System.Collections.Generic.Dictionary<string, string>? _logoMap;
+    static readonly object _logoLock = new object();
+    static string LogoSlug(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return "";
+        var d = s.Trim().Replace('ı', 'i').Replace('İ', 'I').Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder();
+        foreach (var ch in d) { if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(ch); }
+        return System.Text.RegularExpressions.Regex.Replace(sb.ToString().ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+    }
+    string ResolveLogo(string? brand)
+    {
+        if (_logoMap == null)
+        {
+            lock (_logoLock)
+            {
+                if (_logoMap == null)
+                {
+                    var m = new System.Collections.Generic.Dictionary<string, string>();
+                    try
+                    {
+                        var dir = System.IO.Path.Combine(Env.WebRootPath, "img", "logos");
+                        foreach (var f in System.IO.Directory.GetFiles(dir))
+                        {
+                            var ext = System.IO.Path.GetExtension(f).ToLowerInvariant();
+                            if (ext != ".png" && ext != ".svg" && ext != ".webp" && ext != ".jpg" && ext != ".jpeg") continue;
+                            var key = LogoSlug(System.IO.Path.GetFileNameWithoutExtension(f));
+                            if (!m.ContainsKey(key) || ext == ".png") m[key] = "/img/logos/" + System.IO.Path.GetFileName(f);
+                        }
+                    }
+                    catch { }
+                    _logoMap = m;
+                }
+            }
+        }
+        var slug = LogoSlug(brand);
+        if (slug == "") return "";
+        if (_logoMap.TryGetValue(slug, out var hit)) return hit;
+        foreach (var tok in slug.Split('-'))
+        {
+            if (tok.Length >= 2 && _logoMap.TryGetValue(tok, out var t)) return t;
+        }
+        return "";
+    }
+}
 @{
     ViewData["Title"] = "Arama Sonuçları";
 }
@@ -315,9 +363,10 @@
                                             <a href="javascript:void(0)" class="global-number-trigger" data-number="@item.ProductNumber" data-key="@item.ProductKey" data-brand="@item.BrandName" data-name="@item.ProductName"><b>@item.ProductNumber</b></a>
                                             <button type="button" class="ukcp" aria-label="Parça numarasını kopyala" title="Parça numarasını kopyala" data-copy="@item.ProductNumber" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
                                         </div>
-                                        @if (!string.IsNullOrEmpty(cardSlug))
+                                        @{ var cardLogo = ResolveLogo(item.BrandName); }
+                                        @if (!string.IsNullOrEmpty(cardLogo))
                                         {
-                                            <img src="/img/logos/@(cardSlug).png" alt="@item.BrandName" class="hmlg" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='/img/logos/@(cardSlug).svg';}else{this.style.visibility='hidden';}" />
+                                            <img src="@cardLogo" alt="@item.BrandName" class="hmlg" loading="lazy" style="width:73px;height:21px;max-width:none;object-fit:contain" onerror="this.style.visibility='hidden'" />
                                         }
                                     </div>
                                     <a class="nm hmnm" href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")" title="@item.ProductName">@item.ProductName</a>
@@ -434,9 +483,10 @@
                                                 }
                                             </td>
                                             <td class="utbr">
-                                                @if (!string.IsNullOrWhiteSpace(brandSlug))
+                                                @{ var tblLogo = ResolveLogo(item.BrandName); }
+                                                @if (!string.IsNullOrEmpty(tblLogo))
                                                 {
-                                                    <img class="utlg" src="/img/logos/@(brandSlug).png" alt="@item.BrandName logo" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='/img/logos/@(brandSlug).svg';}else{this.style.visibility='hidden';}">
+                                                    <img class="utlg" src="@tblLogo" alt="@item.BrandName logo" loading="lazy" onerror="this.style.visibility='hidden'">
                                                 }
                                                 <b>@(string.IsNullOrWhiteSpace(item.BrandName) ? "LOKAL" : item.BrandName)</b>
                                             </td>
