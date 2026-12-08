@@ -4462,3 +4462,32 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .iabar .ushs{flex:1 1 240px;max-width:340px}
 @media(max-width:700px){.iabar .ushs{max-width:none}}
 #vspHist.ush{margin-top:14px}
+
+/* ===== Faz 59: ürün görseli "ambient" zemin — fotoğrafın kendi bulanık kopyası arkada, kenar/zemin farkı görünmez ===== */
+.hmc .hmi.hasbg::before,.velo-app .utw .ukth.hasbg::before,.vdw .d2img.hasbg::before{content:"";position:absolute;inset:-18px;z-index:0;background:var(--hmbg) center/cover no-repeat;filter:blur(20px) saturate(1.1) brightness(1.04);transform:scale(1.08);pointer-events:none}
+.velo-app .utw .ukth.hasbg,.vdw .d2img.hasbg{overflow:hidden}
+.velo-app .utw .ukth.hasbg::before{inset:-6px;filter:blur(8px) saturate(1.1) brightness(1.04)}
+.hmc .hmi.hasbg>img:not(.hmlg),.velo-app .utw .ukth.hasbg>img,.vdw .d2img.hasbg img{position:absolute;z-index:1;mix-blend-mode:normal!important;filter:none!important;background:transparent!important}
+.velo-app .utw .ukth.hasbg>img{position:absolute;inset:0}
+.vdw .d2img.hasbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hmc .hmi.hasbg>.fv,.hmc .hmi.hasbg>.hmbr,.hmc .hmi.hasbg>.hmtg{z-index:3}
+.velo-app .utw .ukth.hasbg:hover>img{background:transparent!important}
+.vdw .d2img.hasbg>span{z-index:3}
+
+/* ===== Faz 60: tablo görünümü — orijinal (velo-b2b-v4) ile birebir ölçüler ===== */
+.velo-app .vh-otv .tw thead th,.velo-app .vh-otv table thead th{background:var(--v-bg);color:var(--v-ink);font-weight:700;font-size:11.5px;border-bottom:1px solid var(--v-ln)}
+.velo-app .vh-otv .utw .ukth{width:50px;height:50px;border-radius:12px}
+.velo-app .vh-otv .utw .fv{position:absolute;right:-7px;bottom:-7px;top:auto;left:auto;width:22px;height:22px;min-width:0;padding:0;border:0;border-radius:50%;background:var(--v-sf);box-shadow:0 1px 4px rgba(0,0,0,.28);display:grid;place-items:center;z-index:3;color:var(--v-mut)}
+.velo-app .vh-otv .utw .fv svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.velo-app .vh-otv .utw .fv.on,.velo-app .vh-otv .utw .fv[aria-pressed="true"]{color:var(--v-rd)}
+.velo-app .vh-otv .utw .fv.on svg,.velo-app .vh-otv .utw .fv[aria-pressed="true"] svg{fill:var(--v-rd);stroke:var(--v-rd)}
+.velo-app .vh-otv .utg{width:104px}
+.velo-app .vh-otv .utgt{margin-top:6px;gap:4px}
+.velo-app .vh-otv .ukdi span{text-transform:lowercase;font-size:13px}
+.velo-app .vh-otv .ukdi span::first-letter{text-transform:uppercase}
+.velo-app .vh-otv td.utbr .utlg{height:26px;max-width:84px}
+.velo-app .vh-otv td.utbr b{font-size:12.5px;font-weight:700;color:var(--v-mut);margin-top:2px}
+.velo-app .vh-otv .ukrc,.velo-app .vh-otv .ukrc a{font-size:15.5px;font-weight:800;color:var(--v-ink);text-decoration:none;letter-spacing:.02em}
+.velo-app .vh-otv .utds .pn{font-size:12.5px;color:var(--v-mut);margin-top:3px}
+.velo-app .vh-otv .utds .nm{font-size:14.5px;font-weight:700;color:var(--v-ink)}
+.velo-app .vh-otv tbody tr{border-top:1px solid var(--v-ln)}

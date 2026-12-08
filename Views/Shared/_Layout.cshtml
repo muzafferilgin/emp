@@ -360,6 +360,30 @@
     })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script>
+    /* Ürün görseli ambient zemin: yüklenen her görselin bulanık kopyası kutunun arkasına konur (kart, tablo, panel; sonradan eklenenler dahil) */
+    (function () {
+        var SEL = '.hmc .hmi>img:not(.hmlg), .utw .ukth>img, .vdw .d2img img';
+        function arm(img) {
+            if (!img || img.dataset.bgd === '1') return;
+            var box = img.parentElement; if (!box) return;
+            function set() {
+                var src = img.currentSrc || img.getAttribute('src'); if (!src) return;
+                img.dataset.bgd = '1';
+                box.style.setProperty('--hmbg', 'url("' + String(src).replace(/"/g, '%22') + '")');
+                box.classList.add('hasbg');
+            }
+            if (img.complete && img.naturalWidth) set(); else img.addEventListener('load', set, { once: true });
+        }
+        function sweep(root) { [].forEach.call((root.querySelectorAll ? root : document).querySelectorAll(SEL), arm); }
+        function start() {
+            sweep(document);
+            var t = 0;
+            new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = 0; sweep(document); }, 60); }).observe(document.body, { childList: true, subtree: true });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
+    </script>
 </body>
 
 </html>

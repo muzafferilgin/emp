@@ -500,7 +500,11 @@
                                             </td>
                                             <td class="utds">
                                                 <a class="nm" href="/Home/Details?productKey=@Uri.EscapeDataString(item.ProductKey ?? "")">@item.ProductName</a>
-                                                <div class="pn">@(item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? (string.IsNullOrWhiteSpace(item.FoundVia) ? "OE referansı detayda" : item.FoundVia.Replace("Şunun aracılığıyla bulundu ", "")))</div>
+                                                @{
+                                                    var subRaw = item.Criteria.FirstOrDefault(c => c.Contains("OE")) ?? (string.IsNullOrWhiteSpace(item.FoundVia) ? "" : item.FoundVia.Replace("Şunun aracılığıyla bulundu ", ""));
+                                                    var subTxt = (string.IsNullOrWhiteSpace(subRaw) || string.Equals(subRaw.Trim(), item.ProductName?.Trim(), StringComparison.OrdinalIgnoreCase) || string.Equals(subRaw.Trim(), item.ProductNumber?.Trim(), StringComparison.OrdinalIgnoreCase)) ? "Çoklu araç uyumu" : subRaw;
+                                                }
+                                                <div class="pn">@subTxt</div>
                                             </td>
                                             <td class="utun"><span class="utu @unitCls" title="@(unitCls == "tk" ? "Takım" : "Adet")">@unitLabel</span></td>
                                             <td class="ukdp utdp">
@@ -518,7 +522,7 @@
                                                                     else if (stockQty > 0) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg> }
                                                                     else { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg> }
                                                                 </i>
-                                                                <span>@wh.WarehouseName</span><em>@dTxt</em>
+                                                                <span lang="tr">@wh.WarehouseName</span><em>@dTxt</em>
                                                             </li>
                                                         }
                                                     }
