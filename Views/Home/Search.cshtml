@@ -1211,31 +1211,71 @@
                 if (r) { r.checked = true; $(r).trigger('change'); }
             });
 
-            // arama geçmişi (tarayıcıda)
-            var HK = 'velo_search_hist', hist = [];
-            try { hist = JSON.parse(localStorage.getItem(HK) || '[]') || []; } catch (e) { hist = []; }
-            var q = (document.getElementById('vspQuery') || {}).value || '';
-            q = q.trim();
-            if (q) { hist = [q].concat(hist.filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); })).slice(0, 20); try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (e) { } }
+            // arama geçmişi (tarayıcıda, kayıtlı: sorgu + zaman + sonuç sayısı)
+            var SHK = 'velo_sh', SH = [], SHS = { o: false, pre: 'all', f: '', t: '', q: '', ord: 'd' };
             function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-            var n = document.getElementById('vspHistN'); if (n) n.textContent = hist.length;
-            var rec = document.getElementById('vspRecent');
-            if (rec && hist.length) {
-                rec.hidden = false;
-                rec.innerHTML = '<span>Son aramalar:</span>' + hist.slice(0, 3).map(function (h) { return '<button type="button" data-q="' + esc(h) + '">' + esc(h) + '</button>'; }).join('');
+            function nz(x) { return String(x || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim(); }
+            function shSave() { try { localStorage.setItem(SHK, JSON.stringify(SH.slice(0, 500))); } catch (e) { } }
+            (function load() {
+                try { var r = localStorage.getItem(SHK); if (r) { SH = JSON.parse(r) || []; return; } } catch (e) { }
+                try { var old = JSON.parse(localStorage.getItem('velo_search_hist') || '[]') || [], n0 = Date.now(); SH = old.map(function (x, i) { return { q: x, t: n0 - (i + 1) * 36e5, n: null }; }); if (SH.length) shSave(); } catch (e) { SH = []; }
+            })();
+            var q = ((document.getElementById('vspQuery') || {}).value || '').trim();
+            if (q) {
+                var now = Date.now(), last = SH[0];
+                if (last && nz(last.q) === nz(q) && now - last.t < 120000) { if (last.n == null) { last.n = @Model.TotalItems; shSave(); } }
+                else { SH.unshift({ q: q, t: now, n: @Model.TotalItems }); shSave(); }
             }
+            var nBadge = document.getElementById('vspHistN'), rec = document.getElementById('vspRecent');
+            function badge() { if (nBadge) nBadge.textContent = SH.length; }
+            function recent() {
+                if (!rec) return; var seen = {}, u = [];
+                SH.forEach(function (x) { var k = nz(x.q); if (!seen[k]) { seen[k] = 1; u.push(x.q); } });
+                rec.hidden = !u.length;
+                rec.innerHTML = u.length ? '<span>Son aramalar:</span>' + u.slice(0, 3).map(function (h) { return '<button type="button" data-q="' + esc(h) + '">' + esc(h) + '</button>'; }).join('') : '';
+            }
+            badge(); recent();
             var hp = document.getElementById('vspHist'), hb = document.getElementById('vspHistBtn');
             function go(t) { window.location.href = '/Home/Search?query=' + encodeURIComponent(t); }
             document.getElementById('vsp').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) go(b.getAttribute('data-q')); });
-            if (hb && hp) hb.addEventListener('click', function () {
-                var open = hp.hidden; hp.hidden = !open; hb.setAttribute('aria-expanded', open ? 'true' : 'false');
-                if (open) hp.innerHTML = '<div class="ushh"><b>Arama geçmişi</b><span>' + (hist.length ? 'Bir aramaya tıklayarak tekrar çalıştır.' : 'Henüz arama yapmadın.') + '</span><button type="button" class="ushx" id="vspHistX" aria-label="Kapat">×</button></div>'
-                    + (hist.length ? '<div class="uasg">' + hist.map(function (h) { return '<button type="button" data-q="' + esc(h) + '">' + esc(h) + '</button>'; }).join('') + '<button type="button" id="vspHistClr" class="lk">Geçmişi temizle</button></div>' : '');
-            });
-            hp && hp.addEventListener('click', function (e) {
-                if (e.target.id === 'vspHistX') { hp.hidden = true; hb.setAttribute('aria-expanded', 'false'); }
-                if (e.target.id === 'vspHistClr') { try { localStorage.removeItem(HK); } catch (x) { } hist = []; hp.hidden = true; if (n) n.textContent = 0; if (rec) rec.hidden = true; }
-            });
+            function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+            function range() {
+                var n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), D = 864e5, f = 0, t = Infinity;
+                if (SHS.pre === 't') f = t0; else if (SHS.pre === 'y') { f = t0 - D; t = t0; } else if (SHS.pre === '7') f = t0 - 6 * D; else if (SHS.pre === '30') f = t0 - 29 * D;
+                else if (SHS.pre === 'c') { f = SHS.f ? new Date(SHS.f + 'T00:00:00').getTime() : 0; t = SHS.t ? new Date(SHS.t + 'T00:00:00').getTime() + D : Infinity; }
+                return [f, t];
+            }
+            function list() { var r = range(), qq = nz(SHS.q); var l = SH.filter(function (x) { return x.t >= r[0] && x.t < r[1] && (!qq || nz(x.q).indexOf(qq) > -1); }); l.sort(function (a, b) { return SHS.ord === 'd' ? b.t - a.t : a.t - b.t; }); return l; }
+            function dayLb(t) {
+                var d = new Date(t), n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), df = Math.round((a - b) / 864e5),
+                    lb = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+                return df === 0 ? 'Bugün · ' + lb : df === 1 ? 'Dün · ' + lb : lb;
+            }
+            function render() {
+                var l = list(), o = '', lastG = '', pre = [['all', 'Tümü'], ['t', 'Bugün'], ['y', 'Dün'], ['7', 'Son 7 gün'], ['30', 'Son 30 gün']];
+                l.forEach(function (x) {
+                    var g = dayLb(x.t); if (g !== lastG) { o += '<div class="ushg">' + esc(g) + '</div>'; lastG = g; }
+                    var tm = new Date(x.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                    o += '<div class="ushr"><span class="ushtm">' + tm + '</span><button type="button" class="ushq" data-sq="' + esc(x.q) + '">' + esc(x.q) + '</button>' + (x.n == null ? '' : '<span class="ushn">' + x.n + ' sonuç</span>') + '<button type="button" class="ushgo" data-sq="' + esc(x.q) + '">Tekrar ara</button><button type="button" class="ushdl" data-st="' + x.t + '" aria-label="Kaydı sil" title="Kaydı sil">×</button></div>';
+                });
+                if (!o) o = '<div class="ushe">' + (SH.length ? 'Seçili tarih aralığında arama kaydı yok.' : 'Henüz arama yapmadın.') + '</div>';
+                hp.innerHTML = '<div class="ushh"><b>Arama geçmişi</b><span>' + l.length + ' / ' + SH.length + ' kayıt</span><button type="button" class="ushx" id="ushc" aria-label="Kapat">×</button></div>' +
+                    '<div class="ushf"><div class="ushp" role="group" aria-label="Tarih aralığı">' + pre.map(function (x) { return '<button type="button" data-sp="' + x[0] + '" class="' + (SHS.pre === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+                    '<label class="ushd">Başlangıç<input type="date" id="shf" value="' + SHS.f + '" max="' + ymd(new Date()) + '"></label><label class="ushd">Bitiş<input type="date" id="sht" value="' + SHS.t + '" max="' + ymd(new Date()) + '"></label>' +
+                    '<input type="search" id="shq" class="ushs" placeholder="Geçmişte ara" value="' + esc(SHS.q) + '" aria-label="Geçmişte ara"><select id="sho" aria-label="Sıralama"><option value="d"' + (SHS.ord === 'd' ? ' selected' : '') + '>Yeniden eskiye</option><option value="a"' + (SHS.ord === 'a' ? ' selected' : '') + '>Eskiden yeniye</option></select></div>' +
+                    '<div class="ushl">' + o + '</div><div class="ushb2"><button type="button" class="ushcl" id="shcl"' + (SH.length ? '' : ' disabled') + '>Tüm geçmişi temizle</button></div>';
+                document.getElementById('ushc').onclick = function () { tog(false); };
+                [].forEach.call(hp.querySelectorAll('[data-sp]'), function (b) { b.onclick = function () { SHS.pre = b.getAttribute('data-sp'); if (SHS.pre !== 'c') { SHS.f = ''; SHS.t = ''; } render(); }; });
+                document.getElementById('shf').onchange = function () { SHS.f = this.value; SHS.pre = 'c'; render(); };
+                document.getElementById('sht').onchange = function () { SHS.t = this.value; SHS.pre = 'c'; render(); };
+                document.getElementById('shq').oninput = function () { SHS.q = this.value; var p = this.selectionStart; render(); var e = document.getElementById('shq'); e.focus(); try { e.setSelectionRange(p, p); } catch (x) { } };
+                document.getElementById('sho').onchange = function () { SHS.ord = this.value; render(); };
+                [].forEach.call(hp.querySelectorAll('[data-sq]'), function (b) { b.onclick = function () { go(b.getAttribute('data-sq')); }; });
+                [].forEach.call(hp.querySelectorAll('[data-st]'), function (b) { b.onclick = function () { var t = +b.getAttribute('data-st'); SH = SH.filter(function (x) { return x.t !== t; }); shSave(); badge(); recent(); var y = hp.querySelector('.ushl').scrollTop; render(); hp.querySelector('.ushl').scrollTop = y; }; });
+                document.getElementById('shcl').onclick = function () { if (!SH.length) return; if (!confirm('Tüm arama geçmişi silinsin mi?')) return; SH = []; shSave(); badge(); recent(); render(); };
+            }
+            function tog(v) { SHS.o = v; hp.hidden = !v; hb.setAttribute('aria-expanded', v ? 'true' : 'false'); if (v) render(); }
+            if (hb && hp) hb.addEventListener('click', function () { tog(!SHS.o); });
 
             $('#uba').on('change', function () { $('#product-table-container .utck').prop('checked', this.checked); });
 
