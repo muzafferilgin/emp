@@ -34,11 +34,13 @@ node_modules/
 *.xlsx
 *.xlsm
 *.csv
+csv_imports/
 wwwroot/*.json
 !wwwroot/json/**
 wwwroot/*.xlsx
 wwwroot/*.xlsm
 wwwroot/*.csv
+csv_imports/
 wwwroot/*.sql
 wwwroot/*.txt
 !wwwroot/img/logos/placeholder.txt
