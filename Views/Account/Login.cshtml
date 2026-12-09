@@ -682,6 +682,17 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
     $('lgPass').addEventListener('blur', function () { $('lgCaps').hidden = true; });
     // Çarklı yükleme animasyonu (giriş bilgileri geçerliyse)
     function showGears() { var g = $('lgGears'); if (g) g.classList.add('on'); }
+    // Giriş sayfasındaki bağlantılar (Şifremi unuttum, Başvuru yapın...) için de çarklı geçiş
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+        var h = a.getAttribute('href') || '';
+        if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h) || (a.target && a.target !== '_self')) return;
+        var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+        if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+        showGears();
+        setTimeout(function () { var g = $('lgGears'); if (g) g.classList.remove('on'); }, 10000);
+    }, false);
     window.addEventListener('pageshow', function (e) { var g = $('lgGears'); if (g && e.persisted) { g.classList.remove('on'); var b = $('lgGo'); b.disabled = false; b.innerHTML = '<span class="lg_inn">Giriş yap</span>'; } });
     // Gönderim: boş alan kontrolü + yükleniyor durumu (sunucuya normal POST)
     function err(m, f) {
