@@ -4489,3 +4489,39 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 @keyframes veloVccw{to{transform:rotate(-360deg)}}
 @keyframes veloVbar{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
 @media(prefers-reduced-motion:reduce){#veloPt.on .vg1,#veloPt.on .vg2,#veloPt.on .vg3{animation-duration:24s}}
+
+/* ===== Faz 65: ÜRÜN GÖRSELİ — TEK KAYNAK (kart, tablo, çekmece, detay, favori, kampanya)
+   Kural: fotoğraf içeren her görsel kutusu düz beyaz; gölge/gradyan/bulanık arka plan YOK; fotoğraf beyazı kutuyla bütünleşir.
+   Yeni bir görsel kutusu eklenirse sadece class="v-photo" vermek yeterli (aşağıdaki kuralı otomatik alır). ===== */
+:root{--v-photo-bg:#fff}
+.v-photo,
+.hmc .hmi:has(>img:not(.hmlg)),
+.velo-app .utw .ukth:has(>img),
+#uzm .ukth:has(>img),
+.vdw .d2img:has(img),
+.velo-prod-imgbox:has(img),
+.vh-fv-otv .ukth:has(>img){
+  background:var(--v-photo-bg)!important;background-image:none!important;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hmc .hmi:has(>img:not(.hmlg))::before,.hmc .hmi:has(>img:not(.hmlg))::after,
+.velo-app .utw .ukth:has(>img)::before,.velo-app .utw .ukth:has(>img)::after,
+#uzm .ukth:has(>img)::before,#uzm .ukth:has(>img)::after,
+.vdw .d2img:has(img)::before{content:none!important;display:none!important}
+.v-photo>img,
+.hmc .hmi>img:not(.hmlg),
+.velo-app .utw .ukth>img,
+#uzm .ukth>img,
+.vdw .d2img img,
+.velo-prod-imgbox img,
+#mainProductImage{
+  background:transparent!important;mix-blend-mode:multiply!important;filter:brightness(1.07) contrast(1.06)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;object-fit:contain}
+/* görselin hemen altındaki sarmalayıcılar da beyaz olsun (detay sayfası, küçük resimler) */
+#mainProductImage{background:transparent!important}
+.thumbnail-item{background:var(--v-photo-bg)!important}
+.thumbnail-item img{mix-blend-mode:multiply;background:transparent}
+/* hover/zoom durumunda da aynı beyaz (önceki 'normal blend' kuralları gölge/leke yaratıyordu) */
+.velo-app .utw .ukth:has(>img):hover>img,
+:root[data-theme="dark"] .hmc .hmi>img:not(.hmlg),
+:root[data-theme="dark"] .velo-app .utw .ukth>img,
+:root[data-theme="dark"] .vdw .d2img img,
+:root[data-theme="dark"] #uzm .ukth>img{mix-blend-mode:multiply!important;background:transparent!important;filter:brightness(1.07) contrast(1.06)!important}
