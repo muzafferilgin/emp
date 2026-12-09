@@ -4467,3 +4467,25 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 .hmc .hmi:has(>img:not(.hmlg)),.velo-app .utw .ukth:has(>img),.vdw .d2img:has(img){background:#fff!important;background-image:none!important}
 .hmc .hmi:has(>img:not(.hmlg))::before,.velo-app .utw .ukth:has(>img)::before,.vdw .d2img:has(img)::before{content:none!important;display:none!important}
 .hmc .hmi>img:not(.hmlg),.velo-app .utw .ukth>img,.vdw .d2img img{mix-blend-mode:multiply!important;filter:brightness(1.07) contrast(1.06)!important;background:transparent!important}
+
+/* ===== Faz 64: Sayfa geçişi — kurumsal 3 dişli animasyon (orijinal tasarım) ===== */
+#veloPt{--vg1:#0B2545;--vg2:#128058;--vg3:#9AA8BA;position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--v-bg) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s}
+:root[data-theme="dark"] #veloPt{--vg1:#6F93C6;--vg2:#2FB583;--vg3:#51647E}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #veloPt{--vg1:#6F93C6;--vg2:#2FB583;--vg3:#51647E}}
+#veloPt.on{opacity:1;visibility:visible;pointer-events:auto}
+#veloPt .vtc{display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.94);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#veloPt.on .vtc{transform:scale(1)}
+#veloPt .vtsv{width:clamp(120px,11vw,150px);height:auto;aspect-ratio:1;overflow:visible;filter:drop-shadow(0 8px 14px rgba(11,37,69,.22))}
+#veloPt .vg{transform-box:fill-box;transform-origin:center}
+#veloPt .vg1 path{fill:var(--vg1)}#veloPt .vg2 path{fill:var(--vg2)}#veloPt .vg3 path{fill:var(--vg3)}
+#veloPt.on .vg1{animation:veloVcw 7.2s linear infinite}
+#veloPt.on .vg2{animation:veloVccw 4.8s linear infinite}
+#veloPt.on .vg3{animation:veloVccw 3.6s linear infinite}
+#veloPt .vtb{width:120px;height:3px;border-radius:3px;background:var(--v-ln);overflow:hidden}
+#veloPt .vtb i{display:block;height:100%;width:45%;background:var(--v-gr);border-radius:3px}
+#veloPt.on .vtb i{animation:veloVbar .9s cubic-bezier(.4,.1,.2,1) infinite}
+#veloPt .vtt{font:700 11px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.32em;color:var(--v-mut);text-indent:.32em}
+@keyframes veloVcw{to{transform:rotate(360deg)}}
+@keyframes veloVccw{to{transform:rotate(-360deg)}}
+@keyframes veloVbar{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+@media(prefers-reduced-motion:reduce){#veloPt.on .vg1,#veloPt.on .vg2,#veloPt.on .vg3{animation-duration:24s}}

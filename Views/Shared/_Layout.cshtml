@@ -360,6 +360,32 @@
     })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
+    <div id="veloPt" aria-hidden="true"><div class="vtc"><svg class="vtsv" focusable="false" viewBox="-60 -90 150 150" aria-hidden="true"><g transform="rotate(25)"><g class="vg vg1"><path d="M-5.0 -32.6L-4.2 -41.8L4.2 -41.8L5.0 -32.6L12.0 -30.7L17.3 -38.3L24.5 -34.1L20.6 -25.8L25.8 -20.6L34.1 -24.5L38.3 -17.3L30.7 -12.0L32.6 -5.0L41.8 -4.2L41.8 4.2L32.6 5.0L30.7 12.0L38.3 17.3L34.1 24.5L25.8 20.6L20.6 25.8L24.5 34.1L17.3 38.3L12.0 30.7L5.0 32.6L4.2 41.8L-4.2 41.8L-5.0 32.6L-12.0 30.7L-17.3 38.3L-24.5 34.1L-20.6 25.8L-25.8 20.6L-34.1 24.5L-38.3 17.3L-30.7 12.0L-32.6 5.0L-41.8 4.2L-41.8 -4.2L-32.6 -5.0L-30.7 -12.0L-38.3 -17.3L-34.1 -24.5L-25.8 -20.6L-20.6 -25.8L-24.5 -34.1L-17.3 -38.3L-12.0 -30.7ZM-13.0 0a13.0 13.0 0 1 0 26.0 0a13.0 13.0 0 1 0 -26.0 0Z" fill-rule="evenodd"/></g></g><g transform="translate(47.9 -33.6) rotate(32.5)"><g class="vg vg2"><path d="M-4.5 -19.5L-4.0 -26.7L4.0 -26.7L4.5 -19.5L10.6 -17.0L16.0 -21.7L21.7 -16.0L17.0 -10.6L19.5 -4.5L26.7 -4.0L26.7 4.0L19.5 4.5L17.0 10.6L21.7 16.0L16.0 21.7L10.6 17.0L4.5 19.5L4.0 26.7L-4.0 26.7L-4.5 19.5L-10.6 17.0L-16.0 21.7L-21.7 16.0L-17.0 10.6L-19.5 4.5L-26.7 4.0L-26.7 -4.0L-19.5 -4.5L-17.0 -10.6L-21.7 -16.0L-16.0 -21.7L-10.6 -17.0ZM-8.0 0a8.0 8.0 0 1 0 16.0 0a8.0 8.0 0 1 0 -16.0 0Z" fill-rule="evenodd"/></g></g><g transform="translate(-29.5 42.2) rotate(0.0)"><g class="vg vg3"><path d="M-3.4 -11.0L-3.2 -15.7L3.2 -15.7L3.4 -11.0L7.8 -8.5L12.0 -10.6L15.2 -5.1L11.2 -2.5L11.2 2.5L15.2 5.1L12.0 10.6L7.8 8.5L3.4 11.0L3.2 15.7L-3.2 15.7L-3.4 11.0L-7.8 8.5L-12.0 10.6L-15.2 5.1L-11.2 2.5L-11.2 -2.5L-15.2 -5.1L-12.0 -10.6L-7.8 -8.5ZM-5.0 0a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0Z" fill-rule="evenodd"/></g></g></svg><div class="vtb"><i></i></div><span class="vtt">GLOBAL VELO</span></div></div>
+    <script>
+    /* Sayfa geçişi: aynı site içi bağlantıya / form gönderimine tıklanınca çarklı animasyon; yeni sayfa yüklenince kendiliğinden kapanır (ek bekleme yok) */
+    (function () {
+        var o = document.getElementById('veloPt'); if (!o) return;
+        var tm = 0;
+        function on() { o.classList.add('on'); clearTimeout(tm); tm = setTimeout(off, 10000); }
+        function off() { o.classList.remove('on'); clearTimeout(tm); }
+        document.addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+            var h = a.getAttribute('href') || '';
+            if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel|blob|data):/i.test(h)) return;
+            if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-bs-toggle') || a.hasAttribute('data-no-pt')) return;
+            var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+            if (u.origin !== location.origin) return;
+            if (u.pathname === location.pathname && u.search === location.search) return;
+            on();
+        }, false);
+        document.addEventListener('submit', function (e) {
+            var f = e.target; if (!f || f.hasAttribute('data-no-pt') || f.classList.contains('add-to-cart-form') || (f.target && f.target !== '_self')) return;
+            setTimeout(function () { if (!e.defaultPrevented) on(); }, 0);
+        }, false);
+        window.addEventListener('pageshow', off);
+    })();
+    </script>
 </body>
 
 </html>
