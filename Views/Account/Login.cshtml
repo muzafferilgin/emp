@@ -565,21 +565,26 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
 @@media(max-width:900px){#lgx .lg_s2{display:none}}
 @@media(prefers-reduced-motion:reduce){#lgx.lg_b .lg_p2{animation:none;transform:none}}
 
-/* ===== Giriş: çarklı yükleme animasyonu ===== */
-#lgx .lg_card{position:relative}
-#lgx .lg_cark{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,16,34,.78);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+/* ===== Giriş: kurumsal çarklı geçiş animasyonu (orijinal sayfa geçişi ile aynı: 3 dişli, ilerleme çubuğu, GLOBAL VELO) ===== */
+#lgx .lg_cark{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(6,16,34,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s}
 #lgx .lg_cark.on{opacity:1;visibility:visible}
-#lgx .lg_cark svg{width:clamp(220px,24vw,320px);height:auto;aspect-ratio:170/150;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
-#lgx .lg_cark .gA,#lgx .lg_cark .gB,#lgx .lg_cark .gC{transform-box:fill-box;transform-origin:center}
-#lgx .lg_cark.on .gA{animation:lgSpin 3.6s linear infinite}
-#lgx .lg_cark.on .gB{animation:lgSpin 2.4s linear infinite reverse}
-#lgx .lg_cark.on .gC{animation:lgSpin 1.8s linear infinite reverse}
-#lgx .lg_cark .gt{font:700 clamp(15px,1.3vw,19px) "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.04em;color:#EAF2F9}
-#lgx .lg_cark .gt i{font-style:normal;display:inline-block;animation:lgDot 1.2s ease-in-out infinite}
-#lgx .lg_cark .gt i:nth-child(2){animation-delay:.2s}#lgx .lg_cark .gt i:nth-child(3){animation-delay:.4s}
-@@keyframes lgSpin{to{transform:rotate(360deg)}}
-@@keyframes lgDot{0%,100%{opacity:.25}50%{opacity:1}}
-@@media(prefers-reduced-motion:reduce){#lgx .lg_cark.on .gA,#lgx .lg_cark.on .gB,#lgx .lg_cark.on .gC{animation-duration:12s}}
+#lgx .lg_cark .vtc{display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.94);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#lgx .lg_cark.on .vtc{transform:scale(1)}
+#lgx .lg_cark .vtsv{width:clamp(130px,12vw,170px);height:auto;aspect-ratio:1;overflow:visible;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+#lgx .lg_cark .vg{transform-box:fill-box;transform-origin:center}
+#lgx .lg_cark .vg1 path{fill:#6F93C6}#lgx .lg_cark .vg2 path{fill:#2FB583}#lgx .lg_cark .vg3 path{fill:#8DA0BD}
+#lgx .lg_cark.on .vg1{animation:lgVcw 7.2s linear infinite}
+#lgx .lg_cark.on .vg2{animation:lgVccw 4.8s linear infinite}
+#lgx .lg_cark.on .vg3{animation:lgVcw 3.6s linear infinite}
+#lgx .lg_cark .vtb{width:130px;height:3px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#lgx .lg_cark .vtb i{display:block;height:100%;width:45%;background:#2FB583;border-radius:3px}
+#lgx .lg_cark.on .vtb i{animation:lgVbar 1.3s cubic-bezier(.4,.1,.2,1) infinite}
+#lgx .lg_cark .vtt{font:700 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.32em;color:#EAF2F9;text-indent:.32em}
+#lgx .lg_cark .vts{font:500 12.5px/1 Inter,system-ui,sans-serif;color:#A9B9D3;margin-top:-4px}
+@@keyframes lgVcw{to{transform:rotate(360deg)}}
+@@keyframes lgVccw{to{transform:rotate(-360deg)}}
+@@keyframes lgVbar{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_cark.on .vg1,#lgx .lg_cark.on .vg2,#lgx .lg_cark.on .vg3,#lgx .lg_cark.on .vtb i{animation-duration:20s}}
 </style>
 </head>
 <body>
@@ -652,7 +657,7 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
             <p class="lg_legal lg_a" style="animation-delay:.7s"><button type="button" class="lg_lnk" data-doc="kvkk">KVKK Aydınlatma Metni</button><i aria-hidden="true">·</i><button type="button" class="lg_lnk" data-doc="cookie">Çerez Politikası</button></p>
         </div>
     </main>
-    <div class="lg_cark" id="lgGears" role="status" aria-live="polite"><svg viewBox="0 0 170 150" focusable="false"></svg><span class="gt">Giriş yapılıyor<i>.</i><i>.</i><i>.</i></span></div>
+    <div class="lg_cark" id="lgGears" role="status" aria-live="polite"><div class="vtc"><svg class="vtsv" focusable="false" viewBox="-60 -90 150 150" aria-hidden="true"><g transform="rotate(25)"><g class="vg vg1"><path d="M-5.0 -32.6L-4.2 -41.8L4.2 -41.8L5.0 -32.6L12.0 -30.7L17.3 -38.3L24.5 -34.1L20.6 -25.8L25.8 -20.6L34.1 -24.5L38.3 -17.3L30.7 -12.0L32.6 -5.0L41.8 -4.2L41.8 4.2L32.6 5.0L30.7 12.0L38.3 17.3L34.1 24.5L25.8 20.6L20.6 25.8L24.5 34.1L17.3 38.3L12.0 30.7L5.0 32.6L4.2 41.8L-4.2 41.8L-5.0 32.6L-12.0 30.7L-17.3 38.3L-24.5 34.1L-20.6 25.8L-25.8 20.6L-34.1 24.5L-38.3 17.3L-30.7 12.0L-32.6 5.0L-41.8 4.2L-41.8 -4.2L-32.6 -5.0L-30.7 -12.0L-38.3 -17.3L-34.1 -24.5L-25.8 -20.6L-20.6 -25.8L-24.5 -34.1L-17.3 -38.3L-12.0 -30.7ZM-13.0 0a13.0 13.0 0 1 0 26.0 0a13.0 13.0 0 1 0 -26.0 0Z" fill-rule="evenodd"/></g></g><g transform="translate(47.9 -33.6) rotate(32.5)"><g class="vg vg2"><path d="M-4.5 -19.5L-4.0 -26.7L4.0 -26.7L4.5 -19.5L10.6 -17.0L16.0 -21.7L21.7 -16.0L17.0 -10.6L19.5 -4.5L26.7 -4.0L26.7 4.0L19.5 4.5L17.0 10.6L21.7 16.0L16.0 21.7L10.6 17.0L4.5 19.5L4.0 26.7L-4.0 26.7L-4.5 19.5L-10.6 17.0L-16.0 21.7L-21.7 16.0L-17.0 10.6L-19.5 4.5L-26.7 4.0L-26.7 -4.0L-19.5 -4.5L-17.0 -10.6L-21.7 -16.0L-16.0 -21.7L-10.6 -17.0ZM-8.0 0a8.0 8.0 0 1 0 16.0 0a8.0 8.0 0 1 0 -16.0 0Z" fill-rule="evenodd"/></g></g><g transform="translate(-29.5 42.2) rotate(0.0)"><g class="vg vg3"><path d="M-3.4 -11.0L-3.2 -15.7L3.2 -15.7L3.4 -11.0L7.8 -8.5L12.0 -10.6L15.2 -5.1L11.2 -2.5L11.2 2.5L15.2 5.1L12.0 10.6L7.8 8.5L3.4 11.0L3.2 15.7L-3.2 15.7L-3.4 11.0L-7.8 8.5L-12.0 10.6L-15.2 5.1L-11.2 2.5L-11.2 -2.5L-15.2 -5.1L-12.0 -10.6L-7.8 -8.5ZM-5.0 0a5.0 5.0 0 1 0 10.0 0a5.0 5.0 0 1 0 -10.0 0Z" fill-rule="evenodd"/></g></g></svg><div class="vtb"><i></i></div><span class="vtt">GLOBAL VELO</span><span class="vts">Giriş yapılıyor</span></div></div>
     <p class="sx_cp">&copy; @DateTime.Now.Year Global Velo Spare Parts</p>
     <div class="lg_cb" id="lgCb" role="region" aria-label="Çerez bildirimi" hidden><p>Bu portal yalnızca oturumunuzu sürdürmek ve tercihlerinizi hatırlamak için zorunlu çerez ve tarayıcı depolaması kullanır. Reklam veya izleme amaçlı çerez kullanılmaz.</p><div class="lg_cbb"><button type="button" class="lg_lnk" data-doc="cookie">Çerez Politikası</button><button type="button" class="lg_ok" id="lgCbOk">Anladım</button></div></div>
     <div class="lg_md" id="lgMd" hidden><div class="lg_mdb" role="dialog" aria-modal="true" aria-labelledby="lgMdT" tabindex="-1"><div class="lg_mdh"><h2 id="lgMdT"></h2><button type="button" class="lg_mdx" id="lgMdX" aria-label="Kapat">&times;</button></div><div class="lg_mdc" id="lgMdC"></div></div></div>
@@ -676,19 +681,7 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
     $('lgPass').addEventListener('keyup', caps); $('lgPass').addEventListener('keydown', caps);
     $('lgPass').addEventListener('blur', function () { $('lgCaps').hidden = true; });
     // Çarklı yükleme animasyonu (giriş bilgileri geçerliyse)
-    function gear(cx, cy, n, rp, fill, ph) {
-        var ro = rp + 4.2, ri = rp - 4.6, d = '', step = Math.PI * 2 / n;
-        for (var k = 0; k < n; k++) {
-            var a = ph + k * step, p = [[a - step * .5 + step * .05, ri], [a - step * .22, ro], [a + step * .22, ro], [a + step * .5 - step * .05, ri]];
-            p.forEach(function (q, j) { d += (k === 0 && j === 0 ? 'M' : 'L') + (cx + Math.cos(q[0]) * q[1]).toFixed(2) + ' ' + (cy + Math.sin(q[0]) * q[1]).toFixed(2); });
-        }
-        return '<g class="' + fill[0] + '"><path d="' + d + 'Z" fill="' + fill[1] + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (rp * .42) + '" fill="rgba(7,20,40,.9)"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (rp * .2) + '" fill="' + fill[1] + '"/></g>';
-    }
-    function showGears() {
-        var g = $('lgGears'); if (!g) return;
-        g.querySelector('svg').innerHTML = gear(62, 58, 12, 38, ['gA', '#8DC63F'], 0) + gear(134, 40, 8, 25, ['gB', '#4CC3FF'], .2) + gear(118, 112, 7, 21, ['gC', '#EAF2F9'], .1);
-        g.classList.add('on');
-    }
+    function showGears() { var g = $('lgGears'); if (g) g.classList.add('on'); }
     window.addEventListener('pageshow', function (e) { var g = $('lgGears'); if (g && e.persisted) { g.classList.remove('on'); var b = $('lgGo'); b.disabled = false; b.innerHTML = '<span class="lg_inn">Giriş yap</span>'; } });
     // Gönderim: boş alan kontrolü + yükleniyor durumu (sunucuya normal POST)
     function err(m, f) {
