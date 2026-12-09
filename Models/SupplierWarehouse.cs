@@ -36,6 +36,10 @@ public partial class SupplierWarehouse
     [Column("createdat")]
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+    [StringLength(50)]
+    [Column("erp_warehouse_code")]
+    public string? ErpWarehouseCode { get; set; }
+
     [ForeignKey("SupplierId")]
     public virtual Supplier? Supplier { get; set; }
 

@@ -64,6 +64,18 @@ public partial class Customer
     public string? SalePriceCalculationType { get; set; } = "PurchasePrice";
     public bool? ShowOutOfStockActivePartsAsInStock { get; set; } = false;
 
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_customer_code")]
+    public string? ErpCustomerCode { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_ref_id")]
+    public string? ErpRefId { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_sync_status")]
+    public string? ErpSyncStatus { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_last_synced_at")]
+    public DateTime? ErpLastSyncedAt { get; set; }
+
     public virtual Country? Country { get; set; }
     public virtual City? CityNavigation { get; set; }
     public virtual District? District { get; set; }

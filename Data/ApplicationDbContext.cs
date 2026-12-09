@@ -90,6 +90,10 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<Engine> Engines { get; set; }
     public virtual DbSet<Vehicle> Vehicles { get; set; }
 
+    public virtual DbSet<ErpProductMapping> ErpProductMappings { get; set; }
+    public virtual DbSet<ErpSyncLog> ErpSyncLogs { get; set; }
+    public virtual DbSet<ErpIntegrationConfig> ErpIntegrationConfigs { get; set; }
+
 
     public virtual DbSet<ExchangeRate> ExchangeRates { get; set; }
 

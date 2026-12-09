@@ -29,6 +29,15 @@ public partial class OrderItem
 
     public decimal? ExchangeRate { get; set; }
 
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_line_no")]
+    public int? ErpLineNo { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_item_code")]
+    public string? ErpItemCode { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("backorder_quantity")]
+    public int BackorderQuantity { get; set; } = 0;
+
     public virtual ICollection<DiscountApplication> DiscountApplications { get; set; } = new List<DiscountApplication>();
 
     public virtual Order? Order { get; set; }

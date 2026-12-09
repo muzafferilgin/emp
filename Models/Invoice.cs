@@ -29,6 +29,18 @@ public partial class Invoice
 
     public string? Status { get; set; }
 
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_invoice_no")]
+    public string? ErpInvoiceNo { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_ref_id")]
+    public string? ErpRefId { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("ettn_uuid")]
+    public string? EttnUuid { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_last_synced_at")]
+    public DateTime? ErpLastSyncedAt { get; set; }
+
     public virtual ICollection<AccountTransaction> AccountTransactions { get; set; } = new List<AccountTransaction>();
 
     public virtual Order? Order { get; set; }

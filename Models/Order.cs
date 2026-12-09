@@ -39,6 +39,24 @@ public partial class Order
 
     public string? Notes { get; set; }
 
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_order_no")]
+    public string? ErpOrderNo { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_ref_id")]
+    public string? ErpRefId { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_sync_status")]
+    public string? ErpSyncStatus { get; set; } = "Pending";
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_last_synced_at")]
+    public DateTime? ErpLastSyncedAt { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_error_message")]
+    public string? ErpErrorMessage { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("idempotency_key")]
+    public string? IdempotencyKey { get; set; }
+
     public virtual Address? BillingAddress { get; set; }
 
     public virtual ICollection<DiscountApplication> DiscountApplications { get; set; } = new List<DiscountApplication>();

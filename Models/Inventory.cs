@@ -27,6 +27,12 @@ public partial class Inventory
 
     public int? ShelfId { get; set; }
 
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_item_code")]
+    public string? ErpItemCode { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_last_synced_at")]
+    public DateTime? ErpLastSyncedAt { get; set; }
+
     public virtual Manufacturer? Manufacturer { get; set; }
 
     public virtual Product? Product { get; set; }

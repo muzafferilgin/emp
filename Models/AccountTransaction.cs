@@ -25,6 +25,15 @@ public partial class AccountTransaction
 
     public DateTime? TransactionDate { get; set; }
 
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_doc_no")]
+    public string? ErpDocNo { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_ref_id")]
+    public string? ErpRefId { get; set; }
+
+    [System.ComponentModel.DataAnnotations.Schema.Column("erp_last_synced_at")]
+    public DateTime? ErpLastSyncedAt { get; set; }
+
     public virtual CustomerAccount? Account { get; set; }
 
     public virtual Invoice? Invoice { get; set; }
