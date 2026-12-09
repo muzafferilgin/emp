@@ -564,6 +564,22 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
 @@keyframes lgUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @@media(max-width:900px){#lgx .lg_s2{display:none}}
 @@media(prefers-reduced-motion:reduce){#lgx.lg_b .lg_p2{animation:none;transform:none}}
+
+/* ===== Giriş: çarklı yükleme animasyonu ===== */
+#lgx .lg_card{position:relative}
+#lgx .lg_cark{position:absolute;inset:0;z-index:6;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(7,20,40,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+#lgx .lg_cark.on{opacity:1;visibility:visible}
+#lgx .lg_cark svg{width:170px;height:150px;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+#lgx .lg_cark .gA,#lgx .lg_cark .gB,#lgx .lg_cark .gC{transform-box:fill-box;transform-origin:center}
+#lgx .lg_cark.on .gA{animation:lgSpin 3.6s linear infinite}
+#lgx .lg_cark.on .gB{animation:lgSpin 2.4s linear infinite reverse}
+#lgx .lg_cark.on .gC{animation:lgSpin 1.8s linear infinite reverse}
+#lgx .lg_cark .gt{font:700 14.5px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.04em;color:#EAF2F9}
+#lgx .lg_cark .gt i{font-style:normal;display:inline-block;animation:lgDot 1.2s ease-in-out infinite}
+#lgx .lg_cark .gt i:nth-child(2){animation-delay:.2s}#lgx .lg_cark .gt i:nth-child(3){animation-delay:.4s}
+@@keyframes lgSpin{to{transform:rotate(360deg)}}
+@@keyframes lgDot{0%,100%{opacity:.25}50%{opacity:1}}
+@@media(prefers-reduced-motion:reduce){#lgx .lg_cark.on .gA,#lgx .lg_cark.on .gB,#lgx .lg_cark.on .gC{animation-duration:12s}}
 </style>
 </head>
 <body>
@@ -585,6 +601,7 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
     </div>
     <main class="lg_main">
         <div class="lg_card" id="lgCard">
+            <div class="lg_cark" id="lgGears" role="status" aria-live="polite"><svg viewBox="0 0 170 150" focusable="false"></svg><span class="gt">Giriş yapılıyor<i>.</i><i>.</i><i>.</i></span></div>
             <div class="lg_a" style="animation-delay:.15s">
                 <div class="lg_eb">Bayi ve Yönetim Portalı</div>
                 <h1>Portal Girişi</h1>
@@ -658,6 +675,21 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
     function caps(e) { try { $('lgCaps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); } catch (x) { } }
     $('lgPass').addEventListener('keyup', caps); $('lgPass').addEventListener('keydown', caps);
     $('lgPass').addEventListener('blur', function () { $('lgCaps').hidden = true; });
+    // Çarklı yükleme animasyonu (giriş bilgileri geçerliyse)
+    function gear(cx, cy, n, rp, fill, ph) {
+        var ro = rp + 4.2, ri = rp - 4.6, d = '', step = Math.PI * 2 / n;
+        for (var k = 0; k < n; k++) {
+            var a = ph + k * step, p = [[a - step * .5 + step * .05, ri], [a - step * .22, ro], [a + step * .22, ro], [a + step * .5 - step * .05, ri]];
+            p.forEach(function (q, j) { d += (k === 0 && j === 0 ? 'M' : 'L') + (cx + Math.cos(q[0]) * q[1]).toFixed(2) + ' ' + (cy + Math.sin(q[0]) * q[1]).toFixed(2); });
+        }
+        return '<g class="' + fill[0] + '"><path d="' + d + 'Z" fill="' + fill[1] + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (rp * .42) + '" fill="rgba(7,20,40,.9)"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (rp * .2) + '" fill="' + fill[1] + '"/></g>';
+    }
+    function showGears() {
+        var g = $('lgGears'); if (!g) return;
+        g.querySelector('svg').innerHTML = gear(62, 58, 12, 38, ['gA', '#8DC63F'], 0) + gear(134, 40, 8, 25, ['gB', '#4CC3FF'], .2) + gear(118, 112, 7, 21, ['gC', '#EAF2F9'], .1);
+        g.classList.add('on');
+    }
+    window.addEventListener('pageshow', function (e) { var g = $('lgGears'); if (g && e.persisted) { g.classList.remove('on'); var b = $('lgGo'); b.disabled = false; b.innerHTML = '<span class="lg_inn">Giriş yap</span>'; } });
     // Gönderim: boş alan kontrolü + yükleniyor durumu (sunucuya normal POST)
     function err(m, f) {
         var e = $('lgErr'); e.hidden = !m; e.textContent = m || '';
@@ -674,6 +706,7 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
             shake(); return;
         }
         err('');
+        showGears();
         var b = $('lgGo');
         setTimeout(function () { b.disabled = true; }, 0);
         b.innerHTML = '<span class="lg_inn"><span class="lg_spin" aria-hidden="true"></span>Giriş yapılıyor…</span><span class="lg_bar" aria-hidden="true"></span>';
