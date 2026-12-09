@@ -567,14 +567,14 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
 
 /* ===== Giriş: çarklı yükleme animasyonu ===== */
 #lgx .lg_card{position:relative}
-#lgx .lg_cark{position:absolute;inset:0;z-index:6;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(7,20,40,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+#lgx .lg_cark{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,16,34,.78);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
 #lgx .lg_cark.on{opacity:1;visibility:visible}
-#lgx .lg_cark svg{width:170px;height:150px;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+#lgx .lg_cark svg{width:clamp(220px,24vw,320px);height:auto;aspect-ratio:170/150;overflow:visible;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
 #lgx .lg_cark .gA,#lgx .lg_cark .gB,#lgx .lg_cark .gC{transform-box:fill-box;transform-origin:center}
 #lgx .lg_cark.on .gA{animation:lgSpin 3.6s linear infinite}
 #lgx .lg_cark.on .gB{animation:lgSpin 2.4s linear infinite reverse}
 #lgx .lg_cark.on .gC{animation:lgSpin 1.8s linear infinite reverse}
-#lgx .lg_cark .gt{font:700 14.5px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.04em;color:#EAF2F9}
+#lgx .lg_cark .gt{font:700 clamp(15px,1.3vw,19px) "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.04em;color:#EAF2F9}
 #lgx .lg_cark .gt i{font-style:normal;display:inline-block;animation:lgDot 1.2s ease-in-out infinite}
 #lgx .lg_cark .gt i:nth-child(2){animation-delay:.2s}#lgx .lg_cark .gt i:nth-child(3){animation-delay:.4s}
 @@keyframes lgSpin{to{transform:rotate(360deg)}}
@@ -601,7 +601,6 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
     </div>
     <main class="lg_main">
         <div class="lg_card" id="lgCard">
-            <div class="lg_cark" id="lgGears" role="status" aria-live="polite"><svg viewBox="0 0 170 150" focusable="false"></svg><span class="gt">Giriş yapılıyor<i>.</i><i>.</i><i>.</i></span></div>
             <div class="lg_a" style="animation-delay:.15s">
                 <div class="lg_eb">Bayi ve Yönetim Portalı</div>
                 <h1>Portal Girişi</h1>
@@ -653,6 +652,7 @@ html.lg-on,html.lg-on body{overflow:hidden!important;max-width:100%}
             <p class="lg_legal lg_a" style="animation-delay:.7s"><button type="button" class="lg_lnk" data-doc="kvkk">KVKK Aydınlatma Metni</button><i aria-hidden="true">·</i><button type="button" class="lg_lnk" data-doc="cookie">Çerez Politikası</button></p>
         </div>
     </main>
+    <div class="lg_cark" id="lgGears" role="status" aria-live="polite"><svg viewBox="0 0 170 150" focusable="false"></svg><span class="gt">Giriş yapılıyor<i>.</i><i>.</i><i>.</i></span></div>
     <p class="sx_cp">&copy; @DateTime.Now.Year Global Velo Spare Parts</p>
     <div class="lg_cb" id="lgCb" role="region" aria-label="Çerez bildirimi" hidden><p>Bu portal yalnızca oturumunuzu sürdürmek ve tercihlerinizi hatırlamak için zorunlu çerez ve tarayıcı depolaması kullanır. Reklam veya izleme amaçlı çerez kullanılmaz.</p><div class="lg_cbb"><button type="button" class="lg_lnk" data-doc="cookie">Çerez Politikası</button><button type="button" class="lg_ok" id="lgCbOk">Anladım</button></div></div>
     <div class="lg_md" id="lgMd" hidden><div class="lg_mdb" role="dialog" aria-modal="true" aria-labelledby="lgMdT" tabindex="-1"><div class="lg_mdh"><h2 id="lgMdT"></h2><button type="button" class="lg_mdx" id="lgMdX" aria-label="Kapat">&times;</button></div><div class="lg_mdc" id="lgMdC"></div></div></div>
