@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using EMP.Models;
 using EMP.Services;
@@ -12,6 +13,15 @@ public partial class ApplicationDbContext : DbContext
 {
     private readonly ITenantService? _tenantService;
     private readonly IConfiguration? _configuration;
+
+    /// <summary>
+    /// Aktif kiracının PostgreSQL şema adı (ör. global_velo_parts, deneme_velo_parts).
+    /// TenantModelCacheKeyFactory tarafından EF Core model önbellek anahtarı olarak kullanılır.
+    /// </summary>
+    public string CurrentTenantSchema =>
+        !string.IsNullOrWhiteSpace(_tenantService?.GetCurrentTenant()?.SchemaName)
+            ? _tenantService!.GetCurrentTenant()!.SchemaName!.Trim()
+            : "dbo";
 
     public ApplicationDbContext()
     {
@@ -217,7 +227,8 @@ public partial class ApplicationDbContext : DbContext
                     }
                 }
 
-                optionsBuilder.UseNpgsql(connStr);
+                optionsBuilder.UseNpgsql(connStr)
+                    .ReplaceService<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
                 return;
             }
         }
@@ -227,8 +238,13 @@ public partial class ApplicationDbContext : DbContext
             var fallbackConn = Environment.GetEnvironmentVariable("EMP_DEFAULT_CONNECTION");
             if (!string.IsNullOrWhiteSpace(fallbackConn))
             {
-                optionsBuilder.UseNpgsql(fallbackConn);
+                optionsBuilder.UseNpgsql(fallbackConn)
+                    .ReplaceService<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
             }
+        }
+        else
+        {
+            optionsBuilder.ReplaceService<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
         }
     }
 
@@ -2423,6 +2439,44 @@ public partial class ApplicationDbContext : DbContext
             entity.ToTable("OurCustomers", "dbo");
         });
 
+        // =========================================================================
+        // MULTI-TENANT ŞEMA İZOLASYONU (TenantModelCacheKeyFactory ile dinamik)
+        // =========================================================================
+        var tenantSchema = CurrentTenantSchema;
+
+        // 1. Yeni ERP tabloları TÜM kiracılarda kendi şemasında tam izole çalışır
+        modelBuilder.Entity<ErpIntegrationConfig>().ToTable("ErpIntegrationConfigs", tenantSchema);
+        modelBuilder.Entity<ErpProductMapping>().ToTable("ErpProductMappings", tenantSchema);
+        modelBuilder.Entity<ErpSyncLog>().ToTable("ErpSyncLogs", tenantSchema);
+
+        // 2. Yeni açılan tüm kurumsal kiracılar (deneme_velo_parts, sabanci_pilot vb.)
+        //    operasyonel tablolarını tamamen kendi şemasında izole çalıştırır.
+        //    (Mevcut canlı global_velo_parts'ın dbo'daki 3.078 Inventory / Users / Discounts
+        //     verisi bakım penceresinde taşınana kadar kesintisiz korunur.)
+        bool fullTenantIsolation = !string.Equals(tenantSchema, "dbo", StringComparison.OrdinalIgnoreCase)
+                                && !string.Equals(tenantSchema, "global_velo_parts", StringComparison.OrdinalIgnoreCase);
+        if (fullTenantIsolation)
+        {
+            modelBuilder.Entity<User>().ToTable("Users", tenantSchema);
+            modelBuilder.Entity<Customer>().ToTable("Customers", tenantSchema);
+            modelBuilder.Entity<CustomerAccount>().ToTable("CustomerAccounts", tenantSchema);
+            modelBuilder.Entity<CustomerGroup>().ToTable("CustomerGroups", tenantSchema);
+            modelBuilder.Entity<CustomerGroupPricing>().ToTable("CustomerGroupPricing", tenantSchema);
+            modelBuilder.Entity<Order>().ToTable("Orders", tenantSchema);
+            modelBuilder.Entity<OrderItem>().ToTable("OrderItems", tenantSchema);
+            modelBuilder.Entity<Invoice>().ToTable("Invoices", tenantSchema);
+            modelBuilder.Entity<AccountTransaction>().ToTable("AccountTransactions", tenantSchema);
+            modelBuilder.Entity<Payment>().ToTable("Payments", tenantSchema);
+            modelBuilder.Entity<Address>().ToTable("Addresses", tenantSchema);
+            modelBuilder.Entity<Inventory>().ToTable("Inventory", tenantSchema);
+            modelBuilder.Entity<SupplierWarehouse>().ToTable("SupplierWarehouses", tenantSchema);
+            modelBuilder.Entity<SupplierWarehouseShelf>().ToTable("SupplierWarehouseShelves", tenantSchema);
+            modelBuilder.Entity<Discount>().ToTable("Discounts", tenantSchema);
+            modelBuilder.Entity<DiscountBrand>().ToTable("DiscountBrands", tenantSchema);
+            modelBuilder.Entity<DiscountCategory>().ToTable("DiscountCategories", tenantSchema);
+            modelBuilder.Entity<DiscountCustomerGroup>().ToTable("DiscountCustomerGroups", tenantSchema);
+        }
+
         modelBuilder.Entity<CustomerTarget>(entity =>
         {
             entity.HasKey(e => e.TargetId).HasName("CustomerTargets_pkey");
@@ -2511,4 +2565,19 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("fk_city");
         });
     }
+}
+
+/// <summary>
+/// EF Core model önbelleğini kiracı şemasına (CurrentTenantSchema) göre ayırır;
+/// böylece her kiracı (global_velo_parts, deneme_velo_parts, vb.) kendi izole tablo haritasıyla çalışır.
+/// </summary>
+public sealed class TenantModelCacheKeyFactory : IModelCacheKeyFactory
+{
+    public object Create(DbContext context, bool designTime)
+        => context is ApplicationDbContext appCtx
+            ? (context.GetType(), appCtx.CurrentTenantSchema, designTime)
+            : (object)(context.GetType(), designTime);
+
+    public object Create(DbContext context)
+        => Create(context, false);
 }
