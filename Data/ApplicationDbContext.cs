@@ -187,7 +187,8 @@ public partial class ApplicationDbContext : DbContext
                 if (string.IsNullOrEmpty(connStr))
                 {
                     var defaultConnStr = _configuration.GetConnectionString("DefaultConnection") 
-                                         ?? "Host=localhost;Port=5432;Database=AutoPartsDB;Username=postgres;Password=Qazwsx1111.!;SearchPath=dbo,public";
+                                         ?? Environment.GetEnvironmentVariable("EMP_DEFAULT_CONNECTION")
+                                         ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
 
                     if (!string.IsNullOrEmpty(tenant.SchemaName))
                     {
@@ -223,7 +224,11 @@ public partial class ApplicationDbContext : DbContext
 
         if (!optionsBuilder.IsConfigured)
         {
-            optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=AutoPartsDB;Username=postgres;Password=Qazwsx1111.!;SearchPath=dbo,public");
+            var fallbackConn = Environment.GetEnvironmentVariable("EMP_DEFAULT_CONNECTION");
+            if (!string.IsNullOrWhiteSpace(fallbackConn))
+            {
+                optionsBuilder.UseNpgsql(fallbackConn);
+            }
         }
     }
 

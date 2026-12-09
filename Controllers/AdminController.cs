@@ -1242,7 +1242,11 @@ public class AdminController : Controller
             var targetTenant = tenantService.GetTenantById(request.TargetTenantId);
             if (targetTenant != null && !string.IsNullOrEmpty(targetTenant.SchemaName))
             {
-                await _context.Database.ExecuteSqlRawAsync($"SET search_path TO {targetTenant.SchemaName}, dbo, public;");
+                if (System.Text.RegularExpressions.Regex.IsMatch(targetTenant.SchemaName, "^[a-zA-Z_][a-zA-Z0-9_]*$"))
+                {
+                    var safeSearchPath = $"{targetTenant.SchemaName}, dbo, public";
+                    await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT set_config('search_path', {safeSearchPath}, false);");
+                }
             }
         }
 
@@ -4439,7 +4443,11 @@ public class AdminController : Controller
             var targetTenant = tenantService.GetTenantById(request.TargetTenantId);
             if (targetTenant != null && !string.IsNullOrEmpty(targetTenant.SchemaName))
             {
-                await _context.Database.ExecuteSqlRawAsync($"SET search_path TO {targetTenant.SchemaName}, dbo, public;");
+                if (System.Text.RegularExpressions.Regex.IsMatch(targetTenant.SchemaName, "^[a-zA-Z_][a-zA-Z0-9_]*$"))
+                {
+                    var safeSearchPath = $"{targetTenant.SchemaName}, dbo, public";
+                    await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT set_config('search_path', {safeSearchPath}, false);");
+                }
             }
         }
 
