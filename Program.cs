@@ -106,7 +106,17 @@ app.Use(async (context, next) =>
     if (tenant == null)
     {
         // Fallback: Resolve by Host header for unauthenticated visits / local development
+        if (context.Request.Path.StartsWithSegments("/api/v1/erp"))
+        {
+            context.Request.EnableBuffering();
+            var headerTenant = context.Request.Headers["X-Tenant-Code"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(headerTenant))
+            {
+                tenant = tenantService.GetTenantById(headerTenant.Trim());
+            }
+        }
         var host = context.Request.Host.Value;
+        if (tenant == null)
         tenant = tenantService.GetTenantByHost(host);
     }
 
