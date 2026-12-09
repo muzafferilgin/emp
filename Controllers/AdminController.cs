@@ -7317,6 +7317,134 @@ public class AdminController : Controller
         }
         return list;
     }
+
+    // =========================================================================
+    // ERP ENTEGRASYON YÖNETİMİ (/Admin/ErpIntegration)
+    // =========================================================================
+
+    [HttpGet]
+    [Route("ErpIntegration")]
+    public async Task<IActionResult> ErpIntegration()
+    {
+        var cfg = await _context.ErpIntegrationConfigs.OrderBy(c => c.ConfigId).FirstOrDefaultAsync()
+                  ?? new ErpIntegrationConfig();
+
+        var logs = await _context.ErpSyncLogs.AsNoTracking()
+            .OrderByDescending(l => l.CreatedAt)
+            .Take(50)
+            .ToListAsync();
+
+        var mappingCount = await _context.ErpProductMappings.AsNoTracking().CountAsync();
+        var pendingOrders = await _context.Orders.AsNoTracking()
+            .CountAsync(o => !o.IsDeleted && (o.ErpSyncStatus == null || o.ErpSyncStatus == "Pending" || o.ErpSyncStatus == "Retrying"));
+        var syncedOrders = await _context.Orders.AsNoTracking()
+            .CountAsync(o => !o.IsDeleted && o.ErpSyncStatus == "Synced");
+
+        var tenantService = HttpContext.RequestServices.GetService<ITenantService>();
+        ViewBag.TenantCode = tenantService?.GetCurrentTenant()?.TenantId ?? "global_velo_parts";
+        ViewBag.BaseUrl = $"{Request.Scheme}://{Request.Host}";
+        ViewBag.SyncLogs = logs;
+        ViewBag.MappingCount = mappingCount;
+        ViewBag.PendingOrders = pendingOrders;
+        ViewBag.SyncedOrders = syncedOrders;
+
+        return View(cfg);
+    }
+
+    [HttpPost]
+    [Route("SaveErpConfig")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveErpConfig(
+        string erpType,
+        string? allowedIps,
+        string? webhookUrl,
+        string sourceOfTruthPrice,
+        string sourceOfTruthStock,
+        string vatRoundingMode,
+        string backorderErpStatus,
+        bool isActive)
+    {
+        var cfg = await _context.ErpIntegrationConfigs.OrderBy(c => c.ConfigId).FirstOrDefaultAsync();
+        var now = DateTime.Now;
+        if (cfg == null)
+        {
+            cfg = new ErpIntegrationConfig { CreatedAt = now };
+            _context.ErpIntegrationConfigs.Add(cfg);
+        }
+
+        cfg.ErpType = string.IsNullOrWhiteSpace(erpType) ? "Custom" : erpType.Trim();
+        cfg.AllowedIps = string.IsNullOrWhiteSpace(allowedIps) ? null : allowedIps.Trim();
+        cfg.WebhookUrl = string.IsNullOrWhiteSpace(webhookUrl) ? null : webhookUrl.Trim();
+        cfg.SourceOfTruthPrice = string.IsNullOrWhiteSpace(sourceOfTruthPrice) ? "ERP" : sourceOfTruthPrice.Trim();
+        cfg.SourceOfTruthStock = string.IsNullOrWhiteSpace(sourceOfTruthStock) ? "ERP" : sourceOfTruthStock.Trim();
+        cfg.VatRoundingMode = string.IsNullOrWhiteSpace(vatRoundingMode) ? "PerLine" : vatRoundingMode.Trim();
+        cfg.BackorderErpStatus = string.IsNullOrWhiteSpace(backorderErpStatus) ? "PENDING_APPROVAL" : backorderErpStatus.Trim();
+        cfg.IsActive = isActive;
+        cfg.UpdatedAt = now;
+
+        await _context.SaveChangesAsync();
+        TempData["Success"] = "ERP entegrasyon ayarları kaydedildi.";
+        return RedirectToAction(nameof(ErpIntegration));
+    }
+
+    [HttpPost]
+    [Route("GenerateErpApiKey")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GenerateErpApiKey()
+    {
+        var cfg = await _context.ErpIntegrationConfigs.OrderBy(c => c.ConfigId).FirstOrDefaultAsync();
+        var now = DateTime.Now;
+        if (cfg == null)
+        {
+            cfg = new ErpIntegrationConfig { CreatedAt = now, IsActive = true };
+            _context.ErpIntegrationConfigs.Add(cfg);
+        }
+
+        var rawBytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+        var plainKey = "emp_erp_" + Convert.ToHexString(rawBytes).ToLowerInvariant();
+        var hashBytes = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(plainKey));
+        cfg.ApiKeyHash = Convert.ToHexString(hashBytes).ToLowerInvariant();
+        cfg.UpdatedAt = now;
+
+        await _context.SaveChangesAsync();
+        TempData["NewErpApiKey"] = plainKey;
+        TempData["Success"] = "Yeni ERP API Anahtarı üretildi. Lütfen aşağıdan kopyalayıp güvenli yere kaydedin (yalnızca bir kez gösterilir).";
+        return RedirectToAction(nameof(ErpIntegration));
+    }
+
+    [HttpPost]
+    [Route("GenerateErpHmacSecret")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GenerateErpHmacSecret(bool clear = false)
+    {
+        var cfg = await _context.ErpIntegrationConfigs.OrderBy(c => c.ConfigId).FirstOrDefaultAsync();
+        var now = DateTime.Now;
+        if (cfg == null)
+        {
+            cfg = new ErpIntegrationConfig { CreatedAt = now };
+            _context.ErpIntegrationConfigs.Add(cfg);
+        }
+
+        if (clear)
+        {
+            cfg.HmacSecretEnc = null;
+            cfg.UpdatedAt = now;
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "HMAC imza doğrulaması devre dışı bırakıldı (yalnızca X-Api-Key aktif).";
+        }
+        else
+        {
+            var rawBytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+            var secret = "emp_hmac_" + Convert.ToHexString(rawBytes).ToLowerInvariant();
+            cfg.HmacSecretEnc = secret;
+            cfg.UpdatedAt = now;
+            await _context.SaveChangesAsync();
+            TempData["NewErpHmacSecret"] = secret;
+            TempData["Success"] = "Yeni HMAC-SHA256 gizli anahtarı üretildi.";
+        }
+
+        return RedirectToAction(nameof(ErpIntegration));
+    }
 }
 
 public class ImportRequest<T>

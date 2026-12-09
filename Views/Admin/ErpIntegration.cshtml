@@ -1,0 +1,304 @@
+@model EMP.Models.ErpIntegrationConfig
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "ERP Entegrasyon Yönetimi";
+    var logs = ViewBag.SyncLogs as List<EMP.Models.ErpSyncLog> ?? new List<EMP.Models.ErpSyncLog>();
+    var tenantCode = (string?)ViewBag.TenantCode ?? "global_velo_parts";
+    var baseUrl = (string?)ViewBag.BaseUrl ?? "https://b2b.globalveloparts.com";
+    int mappingCount = (int)(ViewBag.MappingCount ?? 0);
+    int pendingOrders = (int)(ViewBag.PendingOrders ?? 0);
+    int syncedOrders = (int)(ViewBag.SyncedOrders ?? 0);
+    var newApiKey = TempData["NewErpApiKey"] as string;
+    var newHmac = TempData["NewErpHmacSecret"] as string;
+    var successMsg = TempData["Success"] as string;
+    bool hasApiKey = !string.IsNullOrWhiteSpace(Model.ApiKeyHash);
+    bool hasHmac = !string.IsNullOrWhiteSpace(Model.HmacSecretEnc);
+}
+
+<div class="container-fluid py-3">
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold mb-1"><i class="fas fa-plug me-2 text-primary"></i>ERP Entegrasyon Yönetimi</h4>
+            <p class="text-muted small mb-0">SAP, Logo Tiger/Go, Mikro, Netsis, Dia ve özel ERP sistemleri için standart REST API (<code>/api/v1/erp/*</code>) ayarları ve senkronizasyon izleme.</p>
+        </div>
+        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary") px-3 py-2 fs-6">
+            <i class="fas @(Model.IsActive ? "fa-check-circle" : "fa-pause-circle") me-1"></i>
+            @(Model.IsActive ? "Entegrasyon Aktif" : "Entegrasyon Pasif")
+        </span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(successMsg))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(newApiKey))
+    {
+        <div class="alert alert-warning border-warning shadow-sm" role="alert">
+            <div class="fw-bold mb-2"><i class="fas fa-key me-2"></i>Yeni ERP API Anahtarı (Yalnızca Bir Kez Gösterilir — Güvenli Yere Kaydedin!)</div>
+            <div class="input-group">
+                <input type="text" id="newApiKeyInput" class="form-control font-monospace fw-bold" value="@newApiKey" readonly />
+                <button type="button" class="btn btn-dark" onclick="copyField('newApiKeyInput', this)"><i class="far fa-copy me-1"></i>Kopyala</button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(newHmac))
+    {
+        <div class="alert alert-info border-info shadow-sm" role="alert">
+            <div class="fw-bold mb-2"><i class="fas fa-shield-alt me-2"></i>Yeni HMAC-SHA256 Gizli Anahtarı (Yalnızca Bir Kez Gösterilir!)</div>
+            <div class="input-group">
+                <input type="text" id="newHmacInput" class="form-control font-monospace fw-bold" value="@newHmac" readonly />
+                <button type="button" class="btn btn-dark" onclick="copyField('newHmacInput', this)"><i class="far fa-copy me-1"></i>Kopyala</button>
+            </div>
+        </div>
+    }
+
+    <!-- KPI CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Aktif ERP Profili</div>
+                    <div class="fs-4 fw-bold mt-1 text-primary">@Model.ErpType</div>
+                    <div class="small text-muted mt-1">Kiracı: <code>@tenantCode</code></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Son ERP Bağlantısı (Heartbeat)</div>
+                    <div class="fs-5 fw-bold mt-1">
+                        @(Model.LastHeartbeatAt.HasValue ? Model.LastHeartbeatAt.Value.ToString("dd.MM.yyyy HH:mm:ss") : "Henüz bağlantı yok")
+                    </div>
+                    <div class="small text-muted mt-1">API Key: @(hasApiKey ? "Tanımlı" : "Üretilmedi") · HMAC: @(hasHmac ? "Açık" : "Kapalı")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Eşleşmiş Stok Kodu</div>
+                    <div class="fs-4 fw-bold mt-1">@mappingCount.ToString("N0")</div>
+                    <div class="small text-muted mt-1"><code>ErpProductMappings</code></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">Sipariş Senkronizasyonu</div>
+                    <div class="fs-4 fw-bold mt-1">
+                        <span class="text-warning">@pendingOrders</span> <span class="fs-6 text-muted">bekleyen</span> /
+                        <span class="text-success">@syncedOrders</span> <span class="fs-6 text-muted">aktarılan</span>
+                    </div>
+                    <div class="small text-muted mt-1"><code>GET /api/v1/erp/orders/pending</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- CONFIG FORM -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="fas fa-sliders-h me-2 text-primary"></i>ERP Konfigürasyon ve Tutarlılık Kuralları
+                </div>
+                <div class="card-body">
+                    <form asp-controller="Admin" asp-action="SaveErpConfig" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">ERP Sistemi</label>
+                                <select name="erpType" class="form-select">
+                                    @foreach (var opt in new[] { "SAP", "Logo", "Mikro", "Netsis", "Dia", "Custom" })
+                                    {
+                                        <option value="@opt" selected="@(Model.ErpType == opt)">@opt</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Entegrasyon Durumu</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" id="erpActiveSwitch" name="isActive" value="true" @(Model.IsActive ? "checked" : "") />
+                                    <label class="form-check-label fw-semibold" for="erpActiveSwitch">REST API Uçlarını Etkinleştir</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Fiyat Otoritesi</label>
+                                <select name="sourceOfTruthPrice" class="form-select">
+                                    <option value="ERP" selected="@(Model.SourceOfTruthPrice == "ERP")">ERP (Önerilen)</option>
+                                    <option value="B2B" selected="@(Model.SourceOfTruthPrice == "B2B")">B2B Portal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Stok Otoritesi</label>
+                                <select name="sourceOfTruthStock" class="form-select">
+                                    <option value="ERP" selected="@(Model.SourceOfTruthStock == "ERP")">ERP (Önerilen)</option>
+                                    <option value="B2B" selected="@(Model.SourceOfTruthStock == "B2B")">B2B Portal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">KDV Yuvarlama Modu</label>
+                                <select name="vatRoundingMode" class="form-select">
+                                    <option value="PerLine" selected="@(Model.VatRoundingMode == "PerLine")">Satır Bazlı (PerLine)</option>
+                                    <option value="Total" selected="@(Model.VatRoundingMode == "Total")">Toplam Bazlı (Total)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Bakiye (Stoksuz) Sipariş ERP Statüsü</label>
+                                <input type="text" name="backorderErpStatus" class="form-control" value="@Model.BackorderErpStatus" placeholder="PENDING_APPROVAL" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Webhook URL (Opsiyonel)</label>
+                                <input type="url" name="webhookUrl" class="form-control" value="@Model.WebhookUrl" placeholder="https://erp.firmaniz.com/webhook/emp" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">İzinli IP Adresleri (Allowlist — virgülle ayırın, boşsa tüm IP'lere açık)</label>
+                                <input type="text" name="allowedIps" class="form-control font-monospace" value="@Model.AllowedIps" placeholder="Örn: 88.247.10.25, 195.142.33.12" />
+                            </div>
+                            <div class="col-12 d-flex justify-content-end pt-2">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save me-1"></i>Ayarları Kaydet
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECURITY KEYS & QUICK TEST -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="fas fa-key me-2 text-warning"></i>API Anahtarı &amp; HMAC Güvenliği
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                        <div>
+                            <div class="fw-semibold small">X-Api-Key (SHA-256 Özetli)</div>
+                            <div class="text-muted small">@(hasApiKey ? "Anahtar aktif (yenilenirse eski anahtar geçersiz olur)." : "Henüz anahtar üretilmedi.")</div>
+                        </div>
+                        <form asp-controller="Admin" asp-action="GenerateErpApiKey" method="post" onsubmit="return confirm('Yeni API anahtarı üretilsin mi? Mevcut anahtar geçersiz kalacaktır.');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+                                <i class="fas fa-sync-alt me-1"></i>@(hasApiKey ? "Yenile" : "Üret")
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold small">HMAC-SHA256 İmza Doğrulaması</div>
+                            <div class="text-muted small">@(hasHmac ? "Aktif (X-Timestamp + X-Signature zorunlu)." : "Kapalı (opsiyonel ekstra güvenlik).")</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <form asp-controller="Admin" asp-action="GenerateErpHmacSecret" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-primary">@(hasHmac ? "Yenile" : "Aktifleştir")</button>
+                            </form>
+                            @if (hasHmac)
+                            {
+                                <form asp-controller="Admin" asp-action="GenerateErpHmacSecret" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="clear" value="true" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Kapat</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="fas fa-terminal me-2 text-success"></i>Hızlı Bağlantı Testi (cURL)
+                </div>
+                <div class="card-body">
+                    <pre id="erpCurlSample" class="bg-dark text-light p-3 rounded small mb-2" style="white-space:pre-wrap;">curl -H "X-Tenant-Code: @tenantCode" -H "X-Api-Key: @(newApiKey ?? "BURAYA_API_ANAHTARI")" @baseUrl/api/v1/erp/health</pre>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyPre('erpCurlSample', this)">
+                        <i class="far fa-copy me-1"></i>Komutu Kopyala
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYNC LOGS TABLE -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-history me-2 text-info"></i>Son 50 Senkronizasyon Kaydı (<code>ErpSyncLogs</code>)</span>
+            <span class="badge bg-light text-dark border">@logs.Count kayıt</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Yön</th>
+                        <th>Varlık</th>
+                        <th>Kayıt / Adet</th>
+                        <th>ERP Ref</th>
+                        <th>Idempotency Key</th>
+                        <th>Durum</th>
+                        <th>Hata / Not</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!logs.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">Henüz ERP senkronizasyon hareketi kaydedilmedi.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var l in logs)
+                        {
+                            var badgeCls = l.Status == "Success" || l.Status == "Synced" ? "bg-success"
+                                : l.Status == "Failed" ? "bg-danger"
+                                : "bg-warning text-dark";
+                            <tr>
+                                <td class="small text-nowrap">@l.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                <td><span class="badge @(l.Direction == "IN" ? "bg-info text-dark" : "bg-primary")">@l.Direction</span></td>
+                                <td class="fw-semibold small">@l.EntityType</td>
+                                <td class="small font-monospace">@l.EntityId</td>
+                                <td class="small font-monospace">@l.ErpRefId</td>
+                                <td class="small font-monospace text-muted">@l.IdempotencyKey</td>
+                                <td><span class="badge @badgeCls">@l.Status</span></td>
+                                <td class="small text-danger">@l.ErrorMessage</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyField(id, btn) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    navigator.clipboard.writeText(el.value).then(function () {
+        var old = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check me-1"></i>Kopyalandı';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+    });
+}
+function copyPre(id, btn) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+        var old = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check me-1"></i>Kopyalandı';
+        setTimeout(function () { btn.innerHTML = old; }, 1800);
+    });
+}
+</script>
