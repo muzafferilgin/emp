@@ -4463,31 +4463,65 @@ button.vh-camp-card[aria-pressed="true"]{border-color:var(--v-gr);box-shadow:0 0
 @media(max-width:700px){.iabar .ushs{max-width:none}}
 #vspHist.ush{margin-top:14px}
 
-/* ===== Faz 59: ürün görseli "ambient" zemin — fotoğrafın kendi bulanık kopyası arkada, kenar/zemin farkı görünmez ===== */
-.hmc .hmi.hasbg::before,.velo-app .utw .ukth.hasbg::before,.vdw .d2img.hasbg::before{content:"";position:absolute;inset:-18px;z-index:0;background:var(--hmbg) center/cover no-repeat;filter:blur(20px) saturate(1.1) brightness(1.04);transform:scale(1.08);pointer-events:none}
-.velo-app .utw .ukth.hasbg,.vdw .d2img.hasbg{overflow:hidden}
-.velo-app .utw .ukth.hasbg::before{inset:-6px;filter:blur(8px) saturate(1.1) brightness(1.04)}
-.hmc .hmi.hasbg>img:not(.hmlg),.velo-app .utw .ukth.hasbg>img,.vdw .d2img.hasbg img{position:absolute;z-index:1;mix-blend-mode:normal!important;filter:none!important;background:transparent!important}
-.velo-app .utw .ukth.hasbg>img{position:absolute;inset:0}
-.vdw .d2img.hasbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hmc .hmi.hasbg>.fv,.hmc .hmi.hasbg>.hmbr,.hmc .hmi.hasbg>.hmtg{z-index:3}
-.velo-app .utw .ukth.hasbg:hover>img{background:transparent!important}
-.vdw .d2img.hasbg>span{z-index:3}
+/* ===== Faz 63: gerçek fotoğraflı görsel kutuları — düz beyaz zemin (JS gerektirmez), fotoğraf beyazı kutuyla bütünleşir ===== */
+.hmc .hmi:has(>img:not(.hmlg)),.velo-app .utw .ukth:has(>img),.vdw .d2img:has(img){background:#fff!important;background-image:none!important}
+.hmc .hmi:has(>img:not(.hmlg))::before,.velo-app .utw .ukth:has(>img)::before,.vdw .d2img:has(img)::before{content:none!important;display:none!important}
+.hmc .hmi>img:not(.hmlg),.velo-app .utw .ukth>img,.vdw .d2img img{mix-blend-mode:multiply!important;filter:brightness(1.07) contrast(1.06)!important;background:transparent!important}
 
-/* ===== Faz 60: tablo görünümü — orijinal (velo-b2b-v4) ile birebir ölçüler ===== */
-.velo-app .vh-otv .tw thead th,.velo-app .vh-otv table thead th{background:var(--v-bg);color:var(--v-ink);font-weight:700;font-size:11.5px;border-bottom:1px solid var(--v-ln)}
-.velo-app .vh-otv .utw .ukth{width:50px;height:50px;border-radius:12px}
-.velo-app .vh-otv .utw .fv{position:absolute;right:-7px;bottom:-7px;top:auto;left:auto;width:22px;height:22px;min-width:0;padding:0;border:0;border-radius:50%;background:var(--v-sf);box-shadow:0 1px 4px rgba(0,0,0,.28);display:grid;place-items:center;z-index:3;color:var(--v-mut)}
-.velo-app .vh-otv .utw .fv svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
-.velo-app .vh-otv .utw .fv.on,.velo-app .vh-otv .utw .fv[aria-pressed="true"]{color:var(--v-rd)}
-.velo-app .vh-otv .utw .fv.on svg,.velo-app .vh-otv .utw .fv[aria-pressed="true"] svg{fill:var(--v-rd);stroke:var(--v-rd)}
-.velo-app .vh-otv .utg{width:104px}
-.velo-app .vh-otv .utgt{margin-top:6px;gap:4px}
-.velo-app .vh-otv .ukdi span{text-transform:lowercase;font-size:13px}
-.velo-app .vh-otv .ukdi span::first-letter{text-transform:uppercase}
-.velo-app .vh-otv td.utbr .utlg{height:26px;max-width:84px}
-.velo-app .vh-otv td.utbr b{font-size:12.5px;font-weight:700;color:var(--v-mut);margin-top:2px}
-.velo-app .vh-otv .ukrc,.velo-app .vh-otv .ukrc a{font-size:15.5px;font-weight:800;color:var(--v-ink);text-decoration:none;letter-spacing:.02em}
-.velo-app .vh-otv .utds .pn{font-size:12.5px;color:var(--v-mut);margin-top:3px}
-.velo-app .vh-otv .utds .nm{font-size:14.5px;font-weight:700;color:var(--v-ink)}
-.velo-app .vh-otv tbody tr{border-top:1px solid var(--v-ln)}
+/* ===== Faz 64: Sayfa geçişi — kurumsal 3 dişli animasyon (orijinal tasarım) ===== */
+#veloPt{--vg1:#0B2545;--vg2:#128058;--vg3:#9AA8BA;position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--v-bg) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s}
+:root[data-theme="dark"] #veloPt{--vg1:#6F93C6;--vg2:#2FB583;--vg3:#51647E}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #veloPt{--vg1:#6F93C6;--vg2:#2FB583;--vg3:#51647E}}
+#veloPt.on{opacity:1;visibility:visible;pointer-events:auto}
+#veloPt .vtc{display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.94);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#veloPt.on .vtc{transform:scale(1)}
+#veloPt .vtsv{width:clamp(120px,11vw,150px);height:auto;aspect-ratio:1;overflow:visible;filter:drop-shadow(0 8px 14px rgba(11,37,69,.22))}
+#veloPt .vg{transform-box:fill-box;transform-origin:center}
+#veloPt .vg1 path{fill:var(--vg1)}#veloPt .vg2 path{fill:var(--vg2)}#veloPt .vg3 path{fill:var(--vg3)}
+#veloPt.on .vg1{animation:veloVcw 7.2s linear infinite}
+#veloPt.on .vg2{animation:veloVccw 4.8s linear infinite}
+#veloPt.on .vg3{animation:veloVccw 3.6s linear infinite}
+#veloPt .vtb{width:120px;height:3px;border-radius:3px;background:var(--v-ln);overflow:hidden}
+#veloPt .vtb i{display:block;height:100%;width:45%;background:var(--v-gr);border-radius:3px}
+#veloPt.on .vtb i{animation:veloVbar .9s cubic-bezier(.4,.1,.2,1) infinite}
+#veloPt .vtt{font:700 11px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.32em;color:var(--v-mut);text-indent:.32em}
+@keyframes veloVcw{to{transform:rotate(360deg)}}
+@keyframes veloVccw{to{transform:rotate(-360deg)}}
+@keyframes veloVbar{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+@media(prefers-reduced-motion:reduce){#veloPt.on .vg1,#veloPt.on .vg2,#veloPt.on .vg3{animation-duration:24s}}
+
+/* ===== Faz 65: ÜRÜN GÖRSELİ — TEK KAYNAK (kart, tablo, çekmece, detay, favori, kampanya)
+   Kural: fotoğraf içeren her görsel kutusu düz beyaz; gölge/gradyan/bulanık arka plan YOK; fotoğraf beyazı kutuyla bütünleşir.
+   Yeni bir görsel kutusu eklenirse sadece class="v-photo" vermek yeterli (aşağıdaki kuralı otomatik alır). ===== */
+:root{--v-photo-bg:#fff}
+.v-photo,
+.hmc .hmi:has(>img:not(.hmlg)),
+.velo-app .utw .ukth:has(>img),
+#uzm .ukth:has(>img),
+.vdw .d2img:has(img),
+.velo-prod-imgbox:has(img),
+.vh-fv-otv .ukth:has(>img){
+  background:var(--v-photo-bg)!important;background-image:none!important;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hmc .hmi:has(>img:not(.hmlg))::before,.hmc .hmi:has(>img:not(.hmlg))::after,
+.velo-app .utw .ukth:has(>img)::before,.velo-app .utw .ukth:has(>img)::after,
+#uzm .ukth:has(>img)::before,#uzm .ukth:has(>img)::after,
+.vdw .d2img:has(img)::before{content:none!important;display:none!important}
+.v-photo>img,
+.hmc .hmi>img:not(.hmlg),
+.velo-app .utw .ukth>img,
+#uzm .ukth>img,
+.vdw .d2img img,
+.velo-prod-imgbox img,
+#mainProductImage{
+  background:transparent!important;mix-blend-mode:multiply!important;filter:brightness(1.07) contrast(1.06)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;object-fit:contain}
+/* görselin hemen altındaki sarmalayıcılar da beyaz olsun (detay sayfası, küçük resimler) */
+#mainProductImage{background:transparent!important}
+.thumbnail-item{background:var(--v-photo-bg)!important}
+.thumbnail-item img{mix-blend-mode:multiply;background:transparent}
+/* hover/zoom durumunda da aynı beyaz (önceki 'normal blend' kuralları gölge/leke yaratıyordu) */
+.velo-app .utw .ukth:has(>img):hover>img,
+:root[data-theme="dark"] .hmc .hmi>img:not(.hmlg),
+:root[data-theme="dark"] .velo-app .utw .ukth>img,
+:root[data-theme="dark"] .vdw .d2img img,
+:root[data-theme="dark"] #uzm .ukth>img{mix-blend-mode:multiply!important;background:transparent!important;filter:brightness(1.07) contrast(1.06)!important}
