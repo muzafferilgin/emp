@@ -230,6 +230,73 @@
         </div>
     </div>
 
+    <!-- ERP PROGRAMI BAZLI HIZLI KURULUM SEKMELERİ (TEK MENÜDE TEMİZ YAPI) -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="fas fa-book-open me-2 text-primary"></i>Muhasebe Programı Bazlı Hızlı Bağlantı Rehberi</span>
+            <ul class="nav nav-pills nav-sm" id="erpGuideTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-logo" type="button">Logo Tiger / Go3</button></li>
+                <li class="nav-item"><button class="nav-link py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-mikro" type="button">Mikro</button></li>
+                <li class="nav-item"><button class="nav-link py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-netsis" type="button">Netsis</button></li>
+                <li class="nav-item"><button class="nav-link py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-sap" type="button">SAP</button></li>
+            </ul>
+        </div>
+        <div class="card-body tab-content">
+            <div class="tab-pane fade show active" id="tab-logo">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-2">1. Kurulum Adımları (Logo Sunucusu — Salt-Okunur Güvenli Köprü)</h6>
+                        <ol class="small mb-2 ps-3">
+                            <li><code>ErpBridge/LogoBridge</code> klasörünü Logo sunucusuna kopyalayın.</li>
+                            <li><code>pip install pyodbc</code> komutunu çalıştırın.</li>
+                            <li>Sağdaki hazır <code>config.json</code> içeriğini kaydedip Logo SQL bilgilerini girin.</li>
+                            <li>Önce <code>python logo_bridge.py --mode health</code>, sonra <code>--mode all --dry-run</code> ile test edin.</li>
+                            <li>Otomatik 5 dakikalık senkronizasyon için <code>.\install_windows_task.ps1</code> çalıştırın.</li>
+                        </ol>
+                        <div class="alert alert-light border small mb-0">
+                            <i class="fas fa-shield-alt text-success me-1"></i>
+                            Logo MSSQL'e asla doğrudan yazılmaz; yeni siparişler ve POS tahsilatları resmi <strong>Logo XML (<code>SALES_ORDERS</code> / <code>ARP_VOUCHERS</code>)</strong> formatında çıktı klasörüne bırakılır.
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-semibold">Hazır <code>config.json</code> Şablonu</span>
+                            <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" onclick="copyPre('logoConfigSample', this)"><i class="far fa-copy me-1"></i>Kopyala</button>
+                        </div>
+                        <pre id="logoConfigSample" class="bg-dark text-light p-2 rounded small mb-0" style="max-height:220px;overflow:auto;">{
+  "emp": {
+    "base_url": "@baseUrl",
+    "tenant_code": "@tenantCode",
+    "api_key": "@(newApiKey ?? "BURAYA_URETILEN_API_ANAHTARI")",
+    "hmac_secret": "@(newHmac ?? "")"
+  },
+  "logo": {
+    "server": "127.0.0.1\\SQLEXPRESS",
+    "database": "GO3DB",
+    "username": "logo_readonly",
+    "password": "SQL_SIFRESI",
+    "firm_no": "001",
+    "period_no": "01"
+  }
+}</pre>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab-mikro">
+                <p class="small mb-2"><strong>Mikro Jump / Fly (MSSQL):</strong> <code>STOKLAR</code>, <code>CARI_HESAPLAR</code>, <code>STOK_HAREKETLERI</code> tablolarından okuyan köprü aynı <code>/api/v1/erp/*</code> uçlarına (<code>products/map</code>, <code>stock/batch</code>, <code>prices/batch</code>, <code>customers/upsert</code>, <code>orders/pending</code>, <code>payments/pending</code>) bağlanır.</p>
+                <div class="small text-muted">Tenant Kodu: <code>@tenantCode</code> · Uç Nokta: <code>@baseUrl/api/v1/erp/</code></div>
+            </div>
+            <div class="tab-pane fade" id="tab-netsis">
+                <p class="small mb-2"><strong>Logo Netsis (NetOpenX / REST):</strong> <code>TBLSTSABIT</code>, <code>TBLCASABIT</code>, <code>TBLSTHAR</code> verileri aynı standart <code>/api/v1/erp/*</code> uçlarıyla çift yönlü senkronize edilir.</p>
+                <div class="small text-muted">Tenant Kodu: <code>@tenantCode</code> · Uç Nokta: <code>@baseUrl/api/v1/erp/</code></div>
+            </div>
+            <div class="tab-pane fade" id="tab-sap">
+                <p class="small mb-2"><strong>SAP S/4HANA / ECC (PI-PO / CPI / OData):</strong> Ekstra Windows servisi gerekmez. SAP middleware ekibi doğrudan <code>ERP_INTEGRATION_SPEC.md</code> sözleşmesiyle <code>X-Tenant-Code</code> + <code>X-Api-Key</code> + <code>HMAC-SHA256</code> üzerinden <code>@baseUrl/api/v1/erp/*</code> uçlarına bağlanır.</p>
+                <div class="small text-muted">Desteklenen uçlar: <code>health</code> · <code>products/map</code> · <code>stock/batch</code> · <code>prices/batch</code> · <code>customers/upsert</code> · <code>orders/pending</code> · <code>orders/{id}/ack</code> · <code>invoices/upsert</code> · <code>transactions/batch</code> · <code>payments/pending</code></div>
+            </div>
+        </div>
+    </div>
+
     <!-- SYNC LOGS TABLE -->
     <div class="card border-0 shadow-sm mt-4">
         <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center">

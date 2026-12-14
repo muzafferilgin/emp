@@ -19,7 +19,10 @@ __pycache__/
 ## Sensitive Scripts (contain live database & server root passwords)
 scratch/
 *.py
+!ErpBridge/**/*.py
 *.ps1
+!ErpBridge/**/*.ps1
+ErpBridge/**/config.json
 tecdocVeriCek/
 emp/
 

@@ -419,7 +419,8 @@
                                                currentAction == "Roles" || currentAction == "CreateRole" || currentAction == "EditRole" ||
                                                currentAction == "Manufacturers" || currentAction == "CreateManufacturer" || currentAction == "EditManufacturer" ||
                                                currentAction == "UreticiAnaliz" || currentAction == "ManufacturerStats" ||
-                                               currentAction == "UreticiDokumanlar" || currentAction == "ManufacturerDocuments") ||
+                                               currentAction == "UreticiDokumanlar" || currentAction == "ManufacturerDocuments" ||
+                                               currentAction == "ErpIntegration") ||
                                                ViewContext.RouteData.Values["Controller"]?.ToString() == "Brand";
                     }
                     <li class="pcoded-hasmenu @(isSettingsActive ? "active open pcoded-trigger" : "")">

@@ -1,0 +1,28 @@
+{
+  "emp": {
+    "base_url": "https://b2b.globalveloparts.com",
+    "tenant_code": "global_velo",
+    "api_key": "BURAYA_ADMIN_PANELINDEN_URETILEN_API_ANAHTARI",
+    "hmac_secret": "",
+    "timeout_seconds": 30
+  },
+  "logo": {
+    "odbc_driver": "ODBC Driver 17 for SQL Server",
+    "server": "127.0.0.1\\SQLEXPRESS",
+    "database": "GO3DB",
+    "username": "logo_readonly_user",
+    "password": "BURAYA_LOGO_SQL_SIFRESI",
+    "firm_no": "001",
+    "period_no": "01",
+    "brand_column": "SPECODE",
+    "part_number_column": "PRODUCERCODE",
+    "batch_size": 500,
+    "sync_days_back": 30,
+    "warehouse_map": {
+      "0": "MERKEZ",
+      "1": "SUBE1"
+    },
+    "order_xml_out_dir": "C:\\LogoSync\\OrdersOut",
+    "payment_xml_out_dir": "C:\\LogoSync\\PaymentsOut"
+  }
+}

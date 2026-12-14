@@ -643,6 +643,72 @@ public class ErpApiController : ControllerBase
     }
 
     // =========================================================================
+    // 9. PENDING PAYMENTS PULL (EMP -> ERP Sanal POS / Tahsilat Fişi) & ACK
+    // =========================================================================
+
+    [HttpGet("payments/pending")]
+    public async Task<IActionResult> GetPendingPayments([FromQuery] int take = 50)
+    {
+        var (cfg, err) = await AuthorizeErpRequestAsync();
+        if (err != null) return err;
+
+        take = Math.Clamp(take, 1, 200);
+        var syncedIds = await _context.ErpSyncLogs.AsNoTracking()
+            .Where(l => l.EntityType == "Payment" && (l.Status == "Synced" || l.Status == "Success") && l.EntityId != null)
+            .Select(l => l.EntityId!)
+            .Distinct()
+            .ToListAsync();
+
+        var syncedIntIds = syncedIds.Select(s => int.TryParse(s, out var v) ? v : -1).Where(v => v > 0).ToHashSet();
+
+        var payments = await _context.Payments.AsNoTracking()
+            .Include(p => p.Order).ThenInclude(o => o.User).ThenInclude(u => u!.Customer)
+            .Where(p => p.Status != null && (p.Status == "Completed" || p.Status == "Paid" || p.Status == "Success"))
+            .OrderBy(p => p.PaymentId)
+            .Take(take + syncedIntIds.Count)
+            .ToListAsync();
+
+        var pending = payments
+            .Where(p => !syncedIntIds.Contains(p.PaymentId))
+            .Take(take)
+            .Select(p =>
+            {
+                var cust = p.Order?.User?.Customer;
+                return new
+                {
+                    paymentId = p.PaymentId,
+                    orderId = p.OrderId,
+                    erpOrderNo = p.Order?.ErpOrderNo,
+                    erpCustomerCode = cust?.ErpCustomerCode ?? cust?.AccountingNo ?? cust?.CustomerNo,
+                    customerName = cust?.CompanyName,
+                    amount = p.Amount ?? 0m,
+                    currency = p.Currency ?? "TRY",
+                    exchangeRate = p.ExchangeRate ?? 1m,
+                    paymentMethod = p.PaymentMethod,
+                    paymentDate = p.PaymentDate,
+                    transactionId = p.TransactionId,
+                    notes = p.Notes
+                };
+            }).ToList();
+
+        return Ok(new { count = pending.Count, payments = pending });
+    }
+
+    [HttpPost("payments/{paymentId:int}/ack")]
+    public async Task<IActionResult> AcknowledgePayment(int paymentId, [FromBody] ErpOrderAckDto dto)
+    {
+        var (cfg, err) = await AuthorizeErpRequestAsync();
+        if (err != null) return err;
+
+        var exists = await _context.Payments.AsNoTracking().AnyAsync(p => p.PaymentId == paymentId);
+        if (!exists) return NotFound(new { error = "payment_not_found" });
+
+        var st = string.IsNullOrWhiteSpace(dto.Status) ? "Synced" : dto.Status.Trim();
+        await LogSyncAsync(GetIdempotencyKey(), "OUT", "Payment", paymentId.ToString(), dto.ErpRefId ?? dto.ErpOrderNo, st, dto.ErrorMessage);
+        return Ok(new { status = "ok", paymentId, erpSyncStatus = st });
+    }
+
+    // =========================================================================
     // SECURITY & IDEMPOTENCY HELPERS
     // =========================================================================
 
