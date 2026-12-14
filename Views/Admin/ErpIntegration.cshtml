@@ -3,8 +3,10 @@
     Layout = "_AdminLayout";
     ViewData["Title"] = "ERP Entegrasyon Yönetimi";
     var logs = ViewBag.SyncLogs as List<EMP.Models.ErpSyncLog> ?? new List<EMP.Models.ErpSyncLog>();
-    var tenantCode = (string?)ViewBag.TenantCode ?? "global_velo_parts";
-    var baseUrl = (string?)ViewBag.BaseUrl ?? "https://b2b.globalveloparts.com";
+    var tenantCode = (string?)ViewBag.TenantCode ?? "global_velo";
+    var rawHost = (Context.Request.Host.Value ?? "b2b.globalveloparts.com").Replace("www.", "");
+    var scheme = rawHost.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) ? Context.Request.Scheme : "https";
+    var baseUrl = $"{scheme}://{rawHost}";
     int mappingCount = (int)(ViewBag.MappingCount ?? 0);
     int pendingOrders = (int)(ViewBag.PendingOrders ?? 0);
     int syncedOrders = (int)(ViewBag.SyncedOrders ?? 0);
@@ -15,200 +17,523 @@
     bool hasHmac = !string.IsNullOrWhiteSpace(Model.HmacSecretEnc);
 }
 
-<div class="container-fluid py-3">
-    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-        <div>
-            <h4 class="fw-bold mb-1"><i class="fas fa-plug me-2 text-primary"></i>ERP Entegrasyon Yönetimi</h4>
-            <p class="text-muted small mb-0">SAP, Logo Tiger/Go, Mikro, Netsis, Dia ve özel ERP sistemleri için standart REST API (<code>/api/v1/erp/*</code>) ayarları ve senkronizasyon izleme.</p>
+@section Styles {
+<style>
+    .erp-page {
+        padding: 28px 32px 48px;
+        max-width: 1480px;
+        margin: 0 auto;
+        color: var(--text-primary);
+    }
+    .erp-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 22px 26px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(127, 86, 217, 0.14) 0%, rgba(0, 134, 201, 0.10) 60%, rgba(16, 24, 40, 0.65) 100%);
+        border: 1px solid rgba(127, 86, 217, 0.25);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+        margin-bottom: 24px;
+    }
+    .erp-hero-left { display: flex; align-items: center; gap: 16px; }
+    .erp-hero-ico {
+        width: 52px; height: 52px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #7f56d9, #0086c9);
+        color: #fff; font-size: 22px;
+        box-shadow: 0 8px 20px rgba(127, 86, 217, 0.35);
+        flex-shrink: 0;
+    }
+    .erp-hero h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .erp-hero p { font-size: 13.5px; color: var(--text-secondary); margin: 0; }
+    .erp-hero code {
+        background: rgba(56, 189, 248, 0.12); color: #38bdf8;
+        padding: 2px 7px; border-radius: 6px; font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .erp-status-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 16px; border-radius: 999px;
+        font-size: 13px; font-weight: 600;
+    }
+    .erp-status-pill.on {
+        background: rgba(18, 183, 106, 0.14); color: #34d399;
+        border: 1px solid rgba(18, 183, 106, 0.35);
+    }
+    .erp-status-pill.off {
+        background: rgba(152, 162, 179, 0.12); color: #cbd5e1;
+        border: 1px solid rgba(152, 162, 179, 0.25);
+    }
+    .erp-status-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: currentColor; box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Alerts */
+    .erp-alert {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+        padding: 15px 18px; border-radius: 14px; margin-bottom: 18px;
+        font-size: 13.5px; backdrop-filter: blur(10px);
+    }
+    .erp-alert.ok { background: rgba(18, 183, 106, 0.12); border: 1px solid rgba(18, 183, 106, 0.35); color: #a7f3d0; }
+    .erp-alert.warn { background: rgba(247, 144, 9, 0.12); border: 1px solid rgba(247, 144, 9, 0.4); color: #fde68a; }
+    .erp-alert.info { background: rgba(0, 134, 201, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .erp-secret-row {
+        display: flex; gap: 10px; margin-top: 10px; width: 100%;
+    }
+    .erp-secret-row input {
+        flex: 1; background: #090d16; color: #f8fafc;
+        border: 1px solid rgba(255,255,255,0.16); border-radius: 10px;
+        padding: 10px 14px; font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+    }
+
+    /* KPI Grid */
+    .erp-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .erp-kpi {
+        background: rgba(16, 24, 40, 0.72);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 18px 20px;
+        display: flex; flex-direction: column; gap: 8px;
+        transition: border-color 0.2s, transform 0.2s;
+    }
+    .erp-kpi:hover { border-color: rgba(127, 86, 217, 0.4); transform: translateY(-2px); }
+    .erp-kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .erp-kpi-lbl { font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+    .erp-kpi-ico {
+        width: 34px; height: 34px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .erp-kpi-ico.pur { background: rgba(127,86,217,0.16); color: #a78bfa; }
+    .erp-kpi-ico.sky { background: rgba(56,189,248,0.14); color: #38bdf8; }
+    .erp-kpi-ico.grn { background: rgba(18,183,106,0.14); color: #34d399; }
+    .erp-kpi-ico.amb { background: rgba(247,144,9,0.15); color: #fbbf24; }
+    .erp-kpi-val { font-size: 24px; font-weight: 700; color: #fff; line-height: 1.15; }
+    .erp-kpi-val.sm { font-size: 17px; }
+    .erp-kpi-sub { font-size: 12px; color: var(--text-secondary); }
+    .erp-kpi-sub code { color: #38bdf8; background: rgba(56,189,248,0.08); padding: 1px 6px; border-radius: 5px; font-size: 11.5px; }
+
+    /* Main 2-col layout */
+    .erp-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+    .erp-card {
+        background: rgba(16, 24, 40, 0.72);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    .erp-card + .erp-card { margin-top: 20px; }
+    .erp-card-hd {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.02);
+        font-size: 15px; font-weight: 600; color: #fff;
+    }
+    .erp-card-hd i { color: #a78bfa; margin-right: 8px; }
+    .erp-card-bd { padding: 22px; }
+
+    /* Form Grid */
+    .erp-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .erp-form-grid .col-3-wrap {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .erp-form-grid .full { grid-column: 1 / -1; }
+    .erp-field label {
+        display: block; font-size: 12.5px; font-weight: 500;
+        color: #cbd5e1; margin-bottom: 7px;
+    }
+    .erp-input, .erp-select {
+        width: 100%;
+        background: #0b1120;
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 10px 13px;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .erp-input:focus, .erp-select:focus {
+        border-color: #7f56d9;
+        box-shadow: 0 0 0 3px rgba(127, 86, 217, 0.22);
+    }
+    .erp-input.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+
+    /* Toggle Switch */
+    .erp-switch-box {
+        display: flex; align-items: center; justify-content: space-between;
+        background: #0b1120;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 9px 14px;
+    }
+    .erp-switch {
+        position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0;
+    }
+    .erp-switch input { opacity: 0; width: 0; height: 0; }
+    .erp-slider {
+        position: absolute; cursor: pointer; inset: 0;
+        background: rgba(152, 162, 179, 0.3); border-radius: 999px; transition: 0.25s;
+    }
+    .erp-slider:before {
+        content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+        background: #fff; border-radius: 50%; transition: 0.25s;
+    }
+    .erp-switch input:checked + .erp-slider { background: #12b76a; }
+    .erp-switch input:checked + .erp-slider:before { transform: translateX(20px); }
+
+    /* Buttons */
+    .erp-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+        border: 1px solid transparent; cursor: pointer; transition: all 0.2s;
+        text-decoration: none;
+    }
+    .erp-btn-primary {
+        background: linear-gradient(135deg, #7f56d9 0%, #6941c6 100%);
+        color: #fff; box-shadow: 0 6px 16px rgba(127, 86, 217, 0.32);
+    }
+    .erp-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(127, 86, 217, 0.45); }
+    .erp-btn-warn {
+        background: rgba(247, 144, 9, 0.16); color: #fbbf24;
+        border-color: rgba(247, 144, 9, 0.4);
+    }
+    .erp-btn-warn:hover { background: rgba(247, 144, 9, 0.26); }
+    .erp-btn-sky {
+        background: rgba(56, 189, 248, 0.14); color: #38bdf8;
+        border-color: rgba(56, 189, 248, 0.35);
+    }
+    .erp-btn-sky:hover { background: rgba(56, 189, 248, 0.24); }
+    .erp-btn-danger {
+        background: rgba(240, 68, 56, 0.14); color: #f87171;
+        border-color: rgba(240, 68, 56, 0.35);
+    }
+    .erp-btn-danger:hover { background: rgba(240, 68, 56, 0.25); }
+    .erp-btn-ghost {
+        background: rgba(255, 255, 255, 0.05); color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+    .erp-btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+    .erp-btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 8px; }
+
+    /* Key Rows */
+    .erp-key-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        padding: 14px 0;
+    }
+    .erp-key-row + .erp-key-row { border-top: 1px solid var(--border-color); }
+    .erp-key-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+    .erp-key-desc { font-size: 12.5px; color: var(--text-secondary); }
+
+    /* Code Blocks */
+    .erp-pre {
+        background: #070b14;
+        border: 1px solid rgba(56, 189, 248, 0.18);
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-all;
+        margin: 0 0 12px;
+    }
+
+    /* Tabs */
+    .erp-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .erp-tab-btn {
+        background: rgba(255, 255, 255, 0.04);
+        color: #cbd5e1;
+        border: 1px solid var(--border-color);
+        padding: 7px 14px; border-radius: 999px;
+        font-size: 12.5px; font-weight: 600; cursor: pointer;
+        transition: all 0.2s;
+    }
+    .erp-tab-btn:hover { color: #fff; border-color: rgba(127, 86, 217, 0.4); }
+    .erp-tab-btn.active {
+        background: linear-gradient(135deg, #7f56d9, #0086c9);
+        color: #fff; border-color: transparent;
+        box-shadow: 0 4px 14px rgba(127, 86, 217, 0.35);
+    }
+    .erp-tab-pane { display: none; }
+    .erp-tab-pane.active { display: block; }
+    .erp-guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .erp-steps { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
+    .erp-steps li {
+        display: flex; align-items: flex-start; gap: 10px;
+        font-size: 13.5px; color: #e2e8f0; line-height: 1.5;
+    }
+    .erp-step-num {
+        width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+        background: rgba(127, 86, 217, 0.22); color: #c4b5fd;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 11.5px; font-weight: 700; margin-top: 2px;
+    }
+    .erp-note {
+        background: rgba(18, 183, 106, 0.08);
+        border: 1px solid rgba(18, 183, 106, 0.25);
+        border-radius: 10px; padding: 12px 14px;
+        font-size: 12.5px; color: #a7f3d0; line-height: 1.5;
+    }
+
+    /* Table */
+    .erp-table-wrap { overflow-x: auto; }
+    .erp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .erp-table th {
+        text-align: left; padding: 12px 16px;
+        font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+        color: var(--text-secondary);
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid var(--border-color);
+    }
+    .erp-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #e2e8f0; vertical-align: middle;
+    }
+    .erp-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .erp-badge {
+        display: inline-flex; align-items: center; padding: 3px 9px;
+        border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .erp-badge.ok { background: rgba(18,183,106,0.15); color: #34d399; }
+    .erp-badge.err { background: rgba(240,68,56,0.15); color: #f87171; }
+    .erp-badge.warn { background: rgba(247,144,9,0.16); color: #fbbf24; }
+    .erp-badge.in { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .erp-badge.out { background: rgba(127,86,217,0.2); color: #c4b5fd; }
+
+    @@media (max-width: 1100px) {
+        .erp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .erp-grid, .erp-guide-grid { grid-template-columns: 1fr; }
+    }
+    @@media (max-width: 640px) {
+        .erp-page { padding: 16px; }
+        .erp-kpis, .erp-form-grid, .erp-form-grid .col-3-wrap { grid-template-columns: 1fr; }
+    }
+</style>
+}
+
+<div class="erp-page">
+    <!-- HERO -->
+    <div class="erp-hero">
+        <div class="erp-hero-left">
+            <div class="erp-hero-ico"><i class="fas fa-plug"></i></div>
+            <div>
+                <h1>ERP &amp; Muhasebe Entegrasyon Merkezi</h1>
+                <p>SAP, Logo Tiger/Go3, Mikro, Netsis ve Dia için standart <code>/api/v1/erp/*</code> REST API yönetimi, güvenlik anahtarları ve canlı senkronizasyon izleme.</p>
+            </div>
         </div>
-        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary") px-3 py-2 fs-6">
-            <i class="fas @(Model.IsActive ? "fa-check-circle" : "fa-pause-circle") me-1"></i>
+        <span class="erp-status-pill @(Model.IsActive ? "on" : "off")">
+            <span class="erp-status-dot"></span>
             @(Model.IsActive ? "Entegrasyon Aktif" : "Entegrasyon Pasif")
         </span>
     </div>
 
     @if (!string.IsNullOrWhiteSpace(successMsg))
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i>@successMsg
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="erp-alert ok">
+            <div><i class="fas fa-check-circle" style="margin-right:8px;"></i>@successMsg</div>
         </div>
     }
 
     @if (!string.IsNullOrWhiteSpace(newApiKey))
     {
-        <div class="alert alert-warning border-warning shadow-sm" role="alert">
-            <div class="fw-bold mb-2"><i class="fas fa-key me-2"></i>Yeni ERP API Anahtarı (Yalnızca Bir Kez Gösterilir — Güvenli Yere Kaydedin!)</div>
-            <div class="input-group">
-                <input type="text" id="newApiKeyInput" class="form-control font-monospace fw-bold" value="@newApiKey" readonly />
-                <button type="button" class="btn btn-dark" onclick="copyField('newApiKeyInput', this)"><i class="far fa-copy me-1"></i>Kopyala</button>
+        <div class="erp-alert warn" style="flex-direction:column;">
+            <div style="font-weight:700;"><i class="fas fa-key" style="margin-right:8px;"></i>Yeni ERP API Anahtarı (Yalnızca Bir Kez Gösterilir — Güvenli Yere Kaydedin!)</div>
+            <div class="erp-secret-row">
+                <input type="text" id="newApiKeyInput" value="@newApiKey" readonly />
+                <button type="button" class="erp-btn erp-btn-warn erp-btn-sm" onclick="copyField('newApiKeyInput', this)"><i class="far fa-copy"></i>Kopyala</button>
             </div>
         </div>
     }
 
     @if (!string.IsNullOrWhiteSpace(newHmac))
     {
-        <div class="alert alert-info border-info shadow-sm" role="alert">
-            <div class="fw-bold mb-2"><i class="fas fa-shield-alt me-2"></i>Yeni HMAC-SHA256 Gizli Anahtarı (Yalnızca Bir Kez Gösterilir!)</div>
-            <div class="input-group">
-                <input type="text" id="newHmacInput" class="form-control font-monospace fw-bold" value="@newHmac" readonly />
-                <button type="button" class="btn btn-dark" onclick="copyField('newHmacInput', this)"><i class="far fa-copy me-1"></i>Kopyala</button>
+        <div class="erp-alert info" style="flex-direction:column;">
+            <div style="font-weight:700;"><i class="fas fa-shield-alt" style="margin-right:8px;"></i>Yeni HMAC-SHA256 Gizli Anahtarı (Yalnızca Bir Kez Gösterilir!)</div>
+            <div class="erp-secret-row">
+                <input type="text" id="newHmacInput" value="@newHmac" readonly />
+                <button type="button" class="erp-btn erp-btn-sky erp-btn-sm" onclick="copyField('newHmacInput', this)"><i class="far fa-copy"></i>Kopyala</button>
             </div>
         </div>
     }
 
     <!-- KPI CARDS -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small fw-semibold">Aktif ERP Profili</div>
-                    <div class="fs-4 fw-bold mt-1 text-primary">@Model.ErpType</div>
-                    <div class="small text-muted mt-1">Kiracı: <code>@tenantCode</code></div>
-                </div>
+    <div class="erp-kpis">
+        <div class="erp-kpi">
+            <div class="erp-kpi-top">
+                <span class="erp-kpi-lbl">Aktif ERP Profili</span>
+                <span class="erp-kpi-ico pur"><i class="fas fa-server"></i></span>
             </div>
+            <div class="erp-kpi-val">@Model.ErpType</div>
+            <div class="erp-kpi-sub">Kiracı Kodu: <code>@tenantCode</code></div>
         </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small fw-semibold">Son ERP Bağlantısı (Heartbeat)</div>
-                    <div class="fs-5 fw-bold mt-1">
-                        @(Model.LastHeartbeatAt.HasValue ? Model.LastHeartbeatAt.Value.ToString("dd.MM.yyyy HH:mm:ss") : "Henüz bağlantı yok")
-                    </div>
-                    <div class="small text-muted mt-1">API Key: @(hasApiKey ? "Tanımlı" : "Üretilmedi") · HMAC: @(hasHmac ? "Açık" : "Kapalı")</div>
-                </div>
+        <div class="erp-kpi">
+            <div class="erp-kpi-top">
+                <span class="erp-kpi-lbl">Son ERP Bağlantısı (Heartbeat)</span>
+                <span class="erp-kpi-ico sky"><i class="fas fa-heartbeat"></i></span>
             </div>
+            <div class="erp-kpi-val sm">
+                @(Model.LastHeartbeatAt.HasValue ? Model.LastHeartbeatAt.Value.ToString("dd.MM.yyyy HH:mm") : "Henüz bağlantı yok")
+            </div>
+            <div class="erp-kpi-sub">API Key: <strong>@(hasApiKey ? "Tanımlı" : "Yok")</strong> · HMAC: <strong>@(hasHmac ? "Açık" : "Kapalı")</strong></div>
         </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small fw-semibold">Eşleşmiş Stok Kodu</div>
-                    <div class="fs-4 fw-bold mt-1">@mappingCount.ToString("N0")</div>
-                    <div class="small text-muted mt-1"><code>ErpProductMappings</code></div>
-                </div>
+        <div class="erp-kpi">
+            <div class="erp-kpi-top">
+                <span class="erp-kpi-lbl">Eşleşmiş Stok Kodu</span>
+                <span class="erp-kpi-ico grn"><i class="fas fa-link"></i></span>
             </div>
+            <div class="erp-kpi-val">@mappingCount.ToString("N0")</div>
+            <div class="erp-kpi-sub"><code>ErpProductMappings</code></div>
         </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small fw-semibold">Sipariş Senkronizasyonu</div>
-                    <div class="fs-4 fw-bold mt-1">
-                        <span class="text-warning">@pendingOrders</span> <span class="fs-6 text-muted">bekleyen</span> /
-                        <span class="text-success">@syncedOrders</span> <span class="fs-6 text-muted">aktarılan</span>
-                    </div>
-                    <div class="small text-muted mt-1"><code>GET /api/v1/erp/orders/pending</code></div>
-                </div>
+        <div class="erp-kpi">
+            <div class="erp-kpi-top">
+                <span class="erp-kpi-lbl">Sipariş Senkronizasyonu</span>
+                <span class="erp-kpi-ico amb"><i class="fas fa-exchange-alt"></i></span>
             </div>
+            <div class="erp-kpi-val">
+                <span style="color:#fbbf24;">@pendingOrders</span> <span style="font-size:13px;color:var(--text-secondary);font-weight:500;">bekleyen</span>
+                <span style="color:var(--border-color);margin:0 4px;">/</span>
+                <span style="color:#34d399;">@syncedOrders</span> <span style="font-size:13px;color:var(--text-secondary);font-weight:500;">aktarılan</span>
+            </div>
+            <div class="erp-kpi-sub"><code>GET /api/v1/erp/orders/pending</code></div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- CONFIG FORM -->
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-bold py-3">
-                    <i class="fas fa-sliders-h me-2 text-primary"></i>ERP Konfigürasyon ve Tutarlılık Kuralları
-                </div>
-                <div class="card-body">
-                    <form asp-controller="Admin" asp-action="SaveErpConfig" method="post">
-                        @Html.AntiForgeryToken()
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold small">ERP Sistemi</label>
-                                <select name="erpType" class="form-select">
-                                    @foreach (var opt in new[] { "SAP", "Logo", "Mikro", "Netsis", "Dia", "Custom" })
-                                    {
-                                        <option value="@opt" selected="@(Model.ErpType == opt)">@opt</option>
-                                    }
-                                </select>
+    <!-- MAIN 2-COLUMN GRID -->
+    <div class="erp-grid">
+        <!-- LEFT: CONFIG FORM -->
+        <div class="erp-card">
+            <div class="erp-card-hd">
+                <span><i class="fas fa-sliders-h"></i>ERP Konfigürasyon ve Tutarlılık Kuralları</span>
+            </div>
+            <div class="erp-card-bd">
+                <form asp-controller="Admin" asp-action="SaveErpConfig" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="erp-form-grid">
+                        <div class="erp-field">
+                            <label>ERP / Muhasebe Sistemi</label>
+                            <select name="erpType" class="erp-select">
+                                @foreach (var opt in new[] { "Logo", "SAP", "Mikro", "Netsis", "Dia", "Custom" })
+                                {
+                                    <option value="@opt" selected="@(Model.ErpType == opt)">@opt</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label>REST API Erişim Durumu</label>
+                            <div class="erp-switch-box">
+                                <span style="font-size:13.5px;color:#e2e8f0;font-weight:500;">API Uçlarını Etkinleştir</span>
+                                <label class="erp-switch" style="margin:0;">
+                                    <input type="checkbox" id="erpActiveSwitch" name="isActive" value="true" @(Model.IsActive ? "checked" : "") />
+                                    <span class="erp-slider"></span>
+                                </label>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Entegrasyon Durumu</label>
-                                <div class="form-check form-switch mt-2">
-                                    <input class="form-check-input" type="checkbox" id="erpActiveSwitch" name="isActive" value="true" @(Model.IsActive ? "checked" : "") />
-                                    <label class="form-check-label fw-semibold" for="erpActiveSwitch">REST API Uçlarını Etkinleştir</label>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold small">Fiyat Otoritesi</label>
-                                <select name="sourceOfTruthPrice" class="form-select">
+                        </div>
+
+                        <div class="col-3-wrap">
+                            <div class="erp-field">
+                                <label>Fiyat Otoritesi</label>
+                                <select name="sourceOfTruthPrice" class="erp-select">
                                     <option value="ERP" selected="@(Model.SourceOfTruthPrice == "ERP")">ERP (Önerilen)</option>
                                     <option value="B2B" selected="@(Model.SourceOfTruthPrice == "B2B")">B2B Portal</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold small">Stok Otoritesi</label>
-                                <select name="sourceOfTruthStock" class="form-select">
+                            <div class="erp-field">
+                                <label>Stok Otoritesi</label>
+                                <select name="sourceOfTruthStock" class="erp-select">
                                     <option value="ERP" selected="@(Model.SourceOfTruthStock == "ERP")">ERP (Önerilen)</option>
                                     <option value="B2B" selected="@(Model.SourceOfTruthStock == "B2B")">B2B Portal</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold small">KDV Yuvarlama Modu</label>
-                                <select name="vatRoundingMode" class="form-select">
+                            <div class="erp-field">
+                                <label>KDV Yuvarlama Modu</label>
+                                <select name="vatRoundingMode" class="erp-select">
                                     <option value="PerLine" selected="@(Model.VatRoundingMode == "PerLine")">Satır Bazlı (PerLine)</option>
                                     <option value="Total" selected="@(Model.VatRoundingMode == "Total")">Toplam Bazlı (Total)</option>
                                 </select>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Bakiye (Stoksuz) Sipariş ERP Statüsü</label>
-                                <input type="text" name="backorderErpStatus" class="form-control" value="@Model.BackorderErpStatus" placeholder="PENDING_APPROVAL" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold small">Webhook URL (Opsiyonel)</label>
-                                <input type="url" name="webhookUrl" class="form-control" value="@Model.WebhookUrl" placeholder="https://erp.firmaniz.com/webhook/emp" />
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold small">İzinli IP Adresleri (Allowlist — virgülle ayırın, boşsa tüm IP'lere açık)</label>
-                                <input type="text" name="allowedIps" class="form-control font-monospace" value="@Model.AllowedIps" placeholder="Örn: 88.247.10.25, 195.142.33.12" />
-                            </div>
-                            <div class="col-12 d-flex justify-content-end pt-2">
-                                <button type="submit" class="btn btn-primary px-4">
-                                    <i class="fas fa-save me-1"></i>Ayarları Kaydet
-                                </button>
-                            </div>
                         </div>
-                    </form>
-                </div>
+
+                        <div class="erp-field">
+                            <label>Bakiye (Stoksuz) Sipariş ERP Statüsü</label>
+                            <input type="text" name="backorderErpStatus" class="erp-input mono" value="@Model.BackorderErpStatus" placeholder="PENDING_APPROVAL" />
+                        </div>
+                        <div class="erp-field">
+                            <label>Webhook URL (Opsiyonel)</label>
+                            <input type="url" name="webhookUrl" class="erp-input" value="@Model.WebhookUrl" placeholder="https://erp.firmaniz.com/webhook/emp" />
+                        </div>
+                        <div class="erp-field full">
+                            <label>İzinli IP Adresleri (Allowlist — virgülle ayırın, boşsa tüm IP'lere açık)</label>
+                            <input type="text" name="allowedIps" class="erp-input mono" value="@Model.AllowedIps" placeholder="Örn: 88.247.10.25, 195.142.33.12" />
+                        </div>
+                        <div class="full" style="display:flex;justify-content:flex-end;padding-top:6px;">
+                            <button type="submit" class="erp-btn erp-btn-primary">
+                                <i class="fas fa-save"></i>Ayarları Kaydet
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
 
-        <!-- SECURITY KEYS & QUICK TEST -->
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white fw-bold py-3">
-                    <i class="fas fa-key me-2 text-warning"></i>API Anahtarı &amp; HMAC Güvenliği
+        <!-- RIGHT: KEYS + QUICK TEST -->
+        <div>
+            <div class="erp-card">
+                <div class="erp-card-hd">
+                    <span><i class="fas fa-key" style="color:#fbbf24;"></i>API Anahtarı &amp; HMAC Güvenliği</span>
                 </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                <div class="erp-card-bd">
+                    <div class="erp-key-row" style="padding-top:0;">
                         <div>
-                            <div class="fw-semibold small">X-Api-Key (SHA-256 Özetli)</div>
-                            <div class="text-muted small">@(hasApiKey ? "Anahtar aktif (yenilenirse eski anahtar geçersiz olur)." : "Henüz anahtar üretilmedi.")</div>
+                            <div class="erp-key-title">X-Api-Key (SHA-256 Özetli)</div>
+                            <div class="erp-key-desc">@(hasApiKey ? "Anahtar aktif. Yenilenirse eski anahtar geçersiz olur." : "Henüz anahtar üretilmedi.")</div>
                         </div>
                         <form asp-controller="Admin" asp-action="GenerateErpApiKey" method="post" onsubmit="return confirm('Yeni API anahtarı üretilsin mi? Mevcut anahtar geçersiz kalacaktır.');">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-warning fw-semibold">
-                                <i class="fas fa-sync-alt me-1"></i>@(hasApiKey ? "Yenile" : "Üret")
+                            <button type="submit" class="erp-btn erp-btn-warn erp-btn-sm">
+                                <i class="fas fa-sync-alt"></i>@(hasApiKey ? "Yenile" : "Üret")
                             </button>
                         </form>
                     </div>
-
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="erp-key-row" style="padding-bottom:0;">
                         <div>
-                            <div class="fw-semibold small">HMAC-SHA256 İmza Doğrulaması</div>
-                            <div class="text-muted small">@(hasHmac ? "Aktif (X-Timestamp + X-Signature zorunlu)." : "Kapalı (opsiyonel ekstra güvenlik).")</div>
+                            <div class="erp-key-title">HMAC-SHA256 İmza Doğrulaması</div>
+                            <div class="erp-key-desc">@(hasHmac ? "Aktif (X-Timestamp + X-Signature zorunlu)." : "Kapalı — kurumsal güvenlik için açılabilir.")</div>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div style="display:flex;gap:8px;flex-shrink:0;">
                             <form asp-controller="Admin" asp-action="GenerateErpHmacSecret" method="post">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-outline-primary">@(hasHmac ? "Yenile" : "Aktifleştir")</button>
+                                <button type="submit" class="erp-btn erp-btn-sky erp-btn-sm">@(hasHmac ? "Yenile" : "Aktifleştir")</button>
                             </form>
                             @if (hasHmac)
                             {
                                 <form asp-controller="Admin" asp-action="GenerateErpHmacSecret" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="clear" value="true" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Kapat</button>
+                                    <button type="submit" class="erp-btn erp-btn-danger erp-btn-sm">Kapat</button>
                                 </form>
                             }
                         </div>
@@ -216,54 +541,53 @@
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-bold py-3">
-                    <i class="fas fa-terminal me-2 text-success"></i>Hızlı Bağlantı Testi (cURL)
-                </div>
-                <div class="card-body">
-                    <pre id="erpCurlSample" class="bg-dark text-light p-3 rounded small mb-2" style="white-space:pre-wrap;">curl -H "X-Tenant-Code: @tenantCode" -H "X-Api-Key: @(newApiKey ?? "BURAYA_API_ANAHTARI")" @baseUrl/api/v1/erp/health</pre>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyPre('erpCurlSample', this)">
-                        <i class="far fa-copy me-1"></i>Komutu Kopyala
+            <div class="erp-card">
+                <div class="erp-card-hd">
+                    <span><i class="fas fa-terminal" style="color:#34d399;"></i>Hızlı Bağlantı Testi (cURL)</span>
+                    <button type="button" class="erp-btn erp-btn-ghost erp-btn-sm" onclick="copyPre('erpCurlSample', this)">
+                        <i class="far fa-copy"></i>Kopyala
                     </button>
+                </div>
+                <div class="erp-card-bd">
+                    <pre id="erpCurlSample" class="erp-pre" style="margin-bottom:0;">curl -H "X-Tenant-Code: @tenantCode" -H "X-Api-Key: @(newApiKey ?? "BURAYA_API_ANAHTARI")" @baseUrl/api/v1/erp/health</pre>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ERP PROGRAMI BAZLI HIZLI KURULUM SEKMELERİ (TEK MENÜDE TEMİZ YAPI) -->
-    <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span><i class="fas fa-book-open me-2 text-primary"></i>Muhasebe Programı Bazlı Hızlı Bağlantı Rehberi</span>
-            <ul class="nav nav-pills nav-sm" id="erpGuideTabs" role="tablist">
-                <li class="nav-item"><button class="nav-link active py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-logo" type="button">Logo Tiger / Go3</button></li>
-                <li class="nav-item"><button class="nav-link py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-mikro" type="button">Mikro</button></li>
-                <li class="nav-item"><button class="nav-link py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-netsis" type="button">Netsis</button></li>
-                <li class="nav-item"><button class="nav-link py-1 px-3 small" data-bs-toggle="pill" data-bs-target="#tab-sap" type="button">SAP</button></li>
-            </ul>
+    <!-- ERP PROGRAMI BAZLI HIZLI KURULUM SEKMELERİ -->
+    <div class="erp-card" style="margin-bottom:24px;">
+        <div class="erp-card-hd">
+            <span><i class="fas fa-book-open" style="color:#38bdf8;"></i>Muhasebe Programı Bazlı Hızlı Bağlantı Rehberi</span>
+            <div class="erp-tabs" role="tablist">
+                <button type="button" class="erp-tab-btn active" onclick="switchErpTab('tab-logo', this)">Logo Tiger / Go3</button>
+                <button type="button" class="erp-tab-btn" onclick="switchErpTab('tab-mikro', this)">Mikro</button>
+                <button type="button" class="erp-tab-btn" onclick="switchErpTab('tab-netsis', this)">Netsis</button>
+                <button type="button" class="erp-tab-btn" onclick="switchErpTab('tab-sap', this)">SAP</button>
+            </div>
         </div>
-        <div class="card-body tab-content">
-            <div class="tab-pane fade show active" id="tab-logo">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <h6 class="fw-bold mb-2">1. Kurulum Adımları (Logo Sunucusu — Salt-Okunur Güvenli Köprü)</h6>
-                        <ol class="small mb-2 ps-3">
-                            <li><code>ErpBridge/LogoBridge</code> klasörünü Logo sunucusuna kopyalayın.</li>
-                            <li><code>pip install pyodbc</code> komutunu çalıştırın.</li>
-                            <li>Sağdaki hazır <code>config.json</code> içeriğini kaydedip Logo SQL bilgilerini girin.</li>
-                            <li>Önce <code>python logo_bridge.py --mode health</code>, sonra <code>--mode all --dry-run</code> ile test edin.</li>
-                            <li>Otomatik 5 dakikalık senkronizasyon için <code>.\install_windows_task.ps1</code> çalıştırın.</li>
+        <div class="erp-card-bd">
+            <div id="tab-logo" class="erp-tab-pane active">
+                <div class="erp-guide-grid">
+                    <div>
+                        <ol class="erp-steps">
+                            <li><span class="erp-step-num">1</span><span><code>ErpBridge/LogoBridge</code> klasörünü Logo sunucusuna kopyalayın.</span></li>
+                            <li><span class="erp-step-num">2</span><span><code>pip install pyodbc</code> komutunu çalıştırın (Python 3.10+ &amp; ODBC 17).</span></li>
+                            <li><span class="erp-step-num">3</span><span>Sağdaki hazır <code>config.json</code> şablonunu kaydedip salt-okunur Logo SQL bilgilerini girin.</span></li>
+                            <li><span class="erp-step-num">4</span><span>Önce <code>python logo_bridge.py --mode health</code>, ardından <code>--mode all --dry-run</code> ile test edin.</span></li>
+                            <li><span class="erp-step-num">5</span><span>5 dakikada bir otomatik çalışma için <code>.\install_windows_task.ps1</code> çalıştırın.</span></li>
                         </ol>
-                        <div class="alert alert-light border small mb-0">
-                            <i class="fas fa-shield-alt text-success me-1"></i>
-                            Logo MSSQL'e asla doğrudan yazılmaz; yeni siparişler ve POS tahsilatları resmi <strong>Logo XML (<code>SALES_ORDERS</code> / <code>ARP_VOUCHERS</code>)</strong> formatında çıktı klasörüne bırakılır.
+                        <div class="erp-note">
+                            <i class="fas fa-shield-alt" style="margin-right:6px;"></i>
+                            Logo MSSQL veritabanına asla doğrudan yazılmaz; yeni siparişler ve POS tahsilatları resmi <strong>Logo XML (SALES_ORDERS / ARP_VOUCHERS)</strong> formatında çıktı klasörüne yazılır.
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-semibold">Hazır <code>config.json</code> Şablonu</span>
-                            <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" onclick="copyPre('logoConfigSample', this)"><i class="far fa-copy me-1"></i>Kopyala</button>
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span style="font-size:13px;font-weight:600;color:#cbd5e1;">Hazır <code>config.json</code> Şablonu</span>
+                            <button type="button" class="erp-btn erp-btn-ghost erp-btn-sm" onclick="copyPre('logoConfigSample', this)"><i class="far fa-copy"></i>Kopyala</button>
                         </div>
-                        <pre id="logoConfigSample" class="bg-dark text-light p-2 rounded small mb-0" style="max-height:220px;overflow:auto;">{
+                        <pre id="logoConfigSample" class="erp-pre" style="margin-bottom:0;max-height:240px;overflow:auto;">{
   "emp": {
     "base_url": "@baseUrl",
     "tenant_code": "@tenantCode",
@@ -282,30 +606,33 @@
                     </div>
                 </div>
             </div>
-            <div class="tab-pane fade" id="tab-mikro">
-                <p class="small mb-2"><strong>Mikro Jump / Fly (MSSQL):</strong> <code>STOKLAR</code>, <code>CARI_HESAPLAR</code>, <code>STOK_HAREKETLERI</code> tablolarından okuyan köprü aynı <code>/api/v1/erp/*</code> uçlarına (<code>products/map</code>, <code>stock/batch</code>, <code>prices/batch</code>, <code>customers/upsert</code>, <code>orders/pending</code>, <code>payments/pending</code>) bağlanır.</p>
-                <div class="small text-muted">Tenant Kodu: <code>@tenantCode</code> · Uç Nokta: <code>@baseUrl/api/v1/erp/</code></div>
+
+            <div id="tab-mikro" class="erp-tab-pane">
+                <p style="font-size:14px;color:#e2e8f0;margin-bottom:10px;"><strong>Mikro Jump / Fly (MSSQL):</strong> <code>STOKLAR</code>, <code>CARI_HESAPLAR</code> ve <code>STOK_HAREKETLERI</code> tablolarından okuyan köprü aynı standart <code>/api/v1/erp/*</code> uçlarına bağlanır.</p>
+                <div style="font-size:13px;color:var(--text-secondary);">Kiracı Kodu: <code>@tenantCode</code> · Uç Nokta: <code>@baseUrl/api/v1/erp/</code></div>
             </div>
-            <div class="tab-pane fade" id="tab-netsis">
-                <p class="small mb-2"><strong>Logo Netsis (NetOpenX / REST):</strong> <code>TBLSTSABIT</code>, <code>TBLCASABIT</code>, <code>TBLSTHAR</code> verileri aynı standart <code>/api/v1/erp/*</code> uçlarıyla çift yönlü senkronize edilir.</p>
-                <div class="small text-muted">Tenant Kodu: <code>@tenantCode</code> · Uç Nokta: <code>@baseUrl/api/v1/erp/</code></div>
+
+            <div id="tab-netsis" class="erp-tab-pane">
+                <p style="font-size:14px;color:#e2e8f0;margin-bottom:10px;"><strong>Logo Netsis (NetOpenX / REST):</strong> <code>TBLSTSABIT</code>, <code>TBLCASABIT</code> ve <code>TBLSTHAR</code> verileri aynı standart <code>/api/v1/erp/*</code> uçlarıyla çift yönlü senkronize edilir.</p>
+                <div style="font-size:13px;color:var(--text-secondary);">Kiracı Kodu: <code>@tenantCode</code> · Uç Nokta: <code>@baseUrl/api/v1/erp/</code></div>
             </div>
-            <div class="tab-pane fade" id="tab-sap">
-                <p class="small mb-2"><strong>SAP S/4HANA / ECC (PI-PO / CPI / OData):</strong> Ekstra Windows servisi gerekmez. SAP middleware ekibi doğrudan <code>ERP_INTEGRATION_SPEC.md</code> sözleşmesiyle <code>X-Tenant-Code</code> + <code>X-Api-Key</code> + <code>HMAC-SHA256</code> üzerinden <code>@baseUrl/api/v1/erp/*</code> uçlarına bağlanır.</p>
-                <div class="small text-muted">Desteklenen uçlar: <code>health</code> · <code>products/map</code> · <code>stock/batch</code> · <code>prices/batch</code> · <code>customers/upsert</code> · <code>orders/pending</code> · <code>orders/{id}/ack</code> · <code>invoices/upsert</code> · <code>transactions/batch</code> · <code>payments/pending</code></div>
+
+            <div id="tab-sap" class="erp-tab-pane">
+                <p style="font-size:14px;color:#e2e8f0;margin-bottom:10px;"><strong>SAP S/4HANA / ECC (PI-PO / CPI / OData):</strong> Ekstra Windows servisi gerekmez. SAP middleware ekibi doğrudan <code>ERP_INTEGRATION_SPEC.md</code> sözleşmesiyle <code>X-Tenant-Code</code> + <code>X-Api-Key</code> + <code>HMAC-SHA256</code> üzerinden <code>@baseUrl/api/v1/erp/*</code> uçlarına bağlanır.</p>
+                <div style="font-size:13px;color:var(--text-secondary);">Uçlar: <code>health</code> · <code>products/map</code> · <code>stock/batch</code> · <code>prices/batch</code> · <code>customers/upsert</code> · <code>orders/pending</code> · <code>orders/{id}/ack</code> · <code>invoices/upsert</code> · <code>transactions/batch</code> · <code>payments/pending</code></div>
             </div>
         </div>
     </div>
 
     <!-- SYNC LOGS TABLE -->
-    <div class="card border-0 shadow-sm mt-4">
-        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-history me-2 text-info"></i>Son 50 Senkronizasyon Kaydı (<code>ErpSyncLogs</code>)</span>
-            <span class="badge bg-light text-dark border">@logs.Count kayıt</span>
+    <div class="erp-card">
+        <div class="erp-card-hd">
+            <span><i class="fas fa-history" style="color:#38bdf8;"></i>Son 50 Senkronizasyon Kaydı</span>
+            <span class="erp-badge in">@logs.Count kayıt</span>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover table-sm align-middle mb-0">
-                <thead class="table-light">
+        <div class="erp-table-wrap">
+            <table class="erp-table">
+                <thead>
                     <tr>
                         <th>Tarih</th>
                         <th>Yön</th>
@@ -321,25 +648,27 @@
                     @if (!logs.Any())
                     {
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">Henüz ERP senkronizasyon hareketi kaydedilmedi.</td>
+                            <td colspan="8" style="text-align:center;color:var(--text-secondary);padding:32px;">
+                                <i class="fas fa-inbox" style="font-size:22px;display:block;margin-bottom:8px;opacity:0.4;"></i>
+                                Henüz ERP senkronizasyon hareketi kaydedilmedi.
+                            </td>
                         </tr>
                     }
                     else
                     {
                         foreach (var l in logs)
                         {
-                            var badgeCls = l.Status == "Success" || l.Status == "Synced" ? "bg-success"
-                                : l.Status == "Failed" ? "bg-danger"
-                                : "bg-warning text-dark";
+                            var bCls = l.Status == "Success" || l.Status == "Synced" ? "ok"
+                                : l.Status == "Failed" ? "err" : "warn";
                             <tr>
-                                <td class="small text-nowrap">@l.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
-                                <td><span class="badge @(l.Direction == "IN" ? "bg-info text-dark" : "bg-primary")">@l.Direction</span></td>
-                                <td class="fw-semibold small">@l.EntityType</td>
-                                <td class="small font-monospace">@l.EntityId</td>
-                                <td class="small font-monospace">@l.ErpRefId</td>
-                                <td class="small font-monospace text-muted">@l.IdempotencyKey</td>
-                                <td><span class="badge @badgeCls">@l.Status</span></td>
-                                <td class="small text-danger">@l.ErrorMessage</td>
+                                <td style="white-space:nowrap;">@l.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                <td><span class="erp-badge @(l.Direction == "IN" ? "in" : "out")">@l.Direction</span></td>
+                                <td style="font-weight:600;">@l.EntityType</td>
+                                <td style="font-family:monospace;">@l.EntityId</td>
+                                <td style="font-family:monospace;">@l.ErpRefId</td>
+                                <td style="font-family:monospace;color:var(--text-secondary);">@l.IdempotencyKey</td>
+                                <td><span class="erp-badge @bCls">@l.Status</span></td>
+                                <td style="color:#f87171;">@l.ErrorMessage</td>
                             </tr>
                         }
                     }
@@ -350,12 +679,19 @@
 </div>
 
 <script>
+function switchErpTab(tabId, btn) {
+    document.querySelectorAll('.erp-tab-pane').forEach(function (el) { el.classList.remove('active'); });
+    document.querySelectorAll('.erp-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+    var target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+    if (btn) btn.classList.add('active');
+}
 function copyField(id, btn) {
     var el = document.getElementById(id);
     if (!el) return;
     navigator.clipboard.writeText(el.value).then(function () {
         var old = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-check me-1"></i>Kopyalandı';
+        btn.innerHTML = '<i class="fas fa-check"></i>Kopyalandı';
         setTimeout(function () { btn.innerHTML = old; }, 1800);
     });
 }
@@ -364,7 +700,7 @@ function copyPre(id, btn) {
     if (!el) return;
     navigator.clipboard.writeText(el.textContent.trim()).then(function () {
         var old = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-check me-1"></i>Kopyalandı';
+        btn.innerHTML = '<i class="fas fa-check"></i>Kopyalandı';
         setTimeout(function () { btn.innerHTML = old; }, 1800);
     });
 }
