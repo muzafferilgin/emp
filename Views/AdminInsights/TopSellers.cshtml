@@ -1,0 +1,119 @@
+@model EMP.Models.TopSellersViewModel
+@{
+    ViewData["Title"] = "En Çok Satanlar";
+    Layout = "_AdminLayout";
+    var periods = new[] { ("7", "7 gün"), ("30", "30 gün"), ("90", "90 gün"), ("yil", "Bu yıl"), ("tum", "Tümü") };
+    var metrics = new[] { ("qty", "Adet"), ("revenue", "Ciro"), ("profit", "Brüt kâr") };
+    var classes = new[] { "A+", "A", "B", "C" };
+    string Tl(decimal v) => v.ToString("N0") + " ₺";
+    string Badge(string c) => c == "A+" ? "bg-success" : c == "A" ? "bg-primary" : c == "B" ? "bg-info text-dark" : "bg-secondary";
+    var maxMetric = Model.Rows.Count == 0 ? 1m : Model.Rows.Max(r => Model.Metric == "revenue" ? r.Revenue : Model.Metric == "profit" ? r.Profit : (decimal)r.Qty);
+    if (maxMetric <= 0) { maxMetric = 1m; }
+}
+
+<div class="p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">En Çok Satanlar</h1>
+            <p class="text-muted mb-0">Dönemde en çok satan kalemden en az satana. Sınıf: seçili ölçütün birikimli payına göre A+ (ilk %50), A (%50–75), B (%75–90), C (kalan).</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-success" asp-action="TopSellersExport" asp-route-share="true" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query"
+               title="Fiyat, maliyet ve müşteri bilgisi içermez; sıra, sınıf, marka, ürün kodu ve OEM numaralarını içerir."><i class="fas fa-share-square me-1"></i> Paylaşılabilir liste (OEM)</a>
+            <a class="btn btn-outline-secondary" asp-action="TopSellersExport" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-dir="@Model.Direction" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query"><i class="fas fa-file-csv me-1"></i> Excel (CSV)</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Satılan adet</div><div class="kpi-v">@Model.TotalQty.ToString("N0")</div><div class="kpi-s">iptal hariç</div></div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Satılan ürün çeşidi</div><div class="kpi-v">@Model.SoldProducts</div><div class="kpi-s">@Model.OrderCount sipariş</div></div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Ciro (KDV hariç)</div><div class="kpi-v">@Tl(Model.TotalRevenue)</div><div class="kpi-s">seçili dönem</div></div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Hiç satılmayan</div><div class="kpi-v">@Model.UnsoldProducts</div><div class="kpi-s">stoğu olup dönemde satışı olmayan ürün</div></div></div>
+    </div>
+
+    <form method="get" class="mb-3">
+        <input type="hidden" name="period" value="@Model.Period" />
+        <input type="hidden" name="metric" value="@Model.Metric" />
+        <input type="hidden" name="dir" value="@Model.Direction" />
+        <input type="hidden" name="abc" value="@Model.AbcFilter" />
+        <div class="input-group" style="max-width:520px">
+            <input type="search" class="form-control" name="q" value="@Model.Query" placeholder="Ürün kodu, ürün adı veya marka ara" />
+            <button class="btn btn-dark" type="submit"><i class="fas fa-search"></i></button>
+        </div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <div class="btn-group btn-group-sm">
+            @foreach (var p in periods) { <a class="btn @(Model.Period == p.Item1 ? "btn-dark" : "btn-outline-secondary")" asp-action="TopSellers" asp-route-period="@p.Item1" asp-route-metric="@Model.Metric" asp-route-dir="@Model.Direction" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query">@p.Item2</a> }
+        </div>
+        <div class="btn-group btn-group-sm">
+            @foreach (var m in metrics) { <a class="btn @(Model.Metric == m.Item1 ? "btn-dark" : "btn-outline-secondary")" asp-action="TopSellers" asp-route-period="@Model.Period" asp-route-metric="@m.Item1" asp-route-dir="@Model.Direction" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query">@m.Item2</a> }
+        </div>
+        <div class="btn-group btn-group-sm">
+            <a class="btn @(Model.Direction == "desc" ? "btn-dark" : "btn-outline-secondary")" asp-action="TopSellers" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-dir="desc" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query">En çok → en az</a>
+            <a class="btn @(Model.Direction == "asc" ? "btn-dark" : "btn-outline-secondary")" asp-action="TopSellers" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-dir="asc" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query">En az → en çok</a>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <a class="btn btn-sm @(Model.AbcFilter == "" ? "btn-dark" : "btn-outline-secondary") rounded-pill" asp-action="TopSellers" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query">Tümü <span class="badge bg-light text-dark">@Model.SoldProducts</span></a>
+        @foreach (var c in classes)
+        {
+            <a class="btn btn-sm @(Model.AbcFilter == c ? "btn-dark" : "btn-outline-secondary") rounded-pill" asp-action="TopSellers" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-dir="@Model.Direction" asp-route-abc="@c" asp-route-q="@Model.Query">@c <span class="badge bg-light text-dark">@Model.ClassCounts[c]</span></a>
+        }
+        <span class="text-muted small ms-2">
+            @foreach (var c in classes) { <span class="me-3"><b>@c</b> @Model.ClassCounts[c] ürün · %@Model.ClassShares[c].ToString("0")</span> }
+        </span>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="text-muted small text-uppercase">
+                    <tr><th>#</th><th>Sınıf</th><th>Marka</th><th>Ürün kodu</th><th>Ürün açıklaması</th><th class="text-end">Satılan adet</th><th class="text-end">Sipariş</th><th class="text-end">Müşteri</th><th class="text-end">Ciro</th><th class="text-end">Brüt kâr · marj</th><th class="text-end">Stok</th></tr>
+                </thead>
+                <tbody>
+                @{ var i = 0; }
+                @foreach (var r in Model.Rows)
+                {
+                    i++;
+                    var mv = Model.Metric == "revenue" ? r.Revenue : Model.Metric == "profit" ? r.Profit : (decimal)r.Qty;
+                    var w = Math.Max(mv > 0 ? 3m : 0m, Math.Abs(mv) / maxMetric * 100m);
+                    <tr>
+                        <td>@i</td>
+                        <td><span class="badge @Badge(r.AbcClass)">@r.AbcClass</span></td>
+                        <td>@r.Brand</td>
+                        <td class="font-monospace fw-bold">@r.Code</td>
+                        <td>@r.Name</td>
+                        <td class="text-end" style="min-width:150px"><div class="d-inline-block align-middle me-2" style="width:70px;height:8px;background:#eef0f4;border-radius:5px;overflow:hidden"><div style="height:100%;width:@(w.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%;background:#128058"></div></div><b>@r.Qty</b></td>
+                        <td class="text-end">@r.OrderCount</td>
+                        <td class="text-end">@r.CustomerCount</td>
+                        <td class="text-end">@Tl(r.Revenue)</td>
+                        <td class="text-end">@if (r.Margin.HasValue) { <b class="@(r.Profit >= 0 ? "text-success" : "text-danger")">@Tl(r.Profit)</b><br /><small class="text-muted">%@r.Margin.Value.ToString("0.0")</small> } else { <span class="text-muted">—</span> }</td>
+                        <td class="text-end">@(r.Stock <= 0 ? "Yok" : r.Stock.ToString())</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0) { <tr><td colspan="11" class="text-center text-muted py-4">Bu dönemde kayıt yok.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+        <span class="text-muted small">@Model.Rows.Count / @Model.FilteredCount ürün gösteriliyor</span>
+        @if (Model.FilteredCount > Model.Rows.Count)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-action="TopSellers" asp-route-period="@Model.Period" asp-route-metric="@Model.Metric" asp-route-dir="@Model.Direction" asp-route-abc="@Model.AbcFilter" asp-route-q="@Model.Query" asp-route-limit="@(Model.Limit + 50)">Daha fazla göster</a>
+        }
+    </div>
+    <p class="text-muted small mt-3">Brüt kâr, stok girişlerinden hesaplanan ortalama maliyet ile KDV hariç satış tutarının farkıdır; maliyeti girilmemiş ürünlerde "—" görünür. "Paylaşılabilir liste" fiyat, maliyet, kâr ve müşteri bilgisi içermez.</p>
+</div>
+
+@section Styles {
+    <style>
+        .kpi { background:#fff; border:1px solid #eef0f4; border-radius:16px; padding:18px 20px; height:100%; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+        .kpi-l { font-size:12px; color:#667085; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+        .kpi-v { font-size:26px; font-weight:800; margin:4px 0 2px; color:#0b2545; }
+        .kpi-s { font-size:12.5px; color:#667085; }
+    </style>
+}

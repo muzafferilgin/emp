@@ -33,6 +33,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ENDER1 yönetim paneli: wwwroot dışında, yayın klasörüne kopyalanır -->
+    <Content Include="AdminApp\**" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Update="wwwroot\**\*.sql" CopyToPublishDirectory="Never" />
     <Content Update="wwwroot\**\*.xlsx" CopyToPublishDirectory="Never" />
     <Content Update="wwwroot\**\*.csv" CopyToPublishDirectory="Never" />

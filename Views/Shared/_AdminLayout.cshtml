@@ -44,6 +44,21 @@
                             <span class="pcoded-mtext">Dashboard</span>
                         </a>
                     </li>
+                    @if (User.IsInRole("SuperAdmin"))
+                    {
+                        <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminApp" ? "active" : "")">
+                            <a asp-controller="AdminApp" asp-action="Index">
+                                <span class="pcoded-micon"><i class="fas fa-gauge-high"></i></span>
+                                <span class="pcoded-mtext">Yönetim Paneli (ENDER1)</span>
+                            </a>
+                        </li>
+                        <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminInsights" && ViewContext.RouteData.Values["Action"]?.ToString() == "Dashboard" ? "active" : "")">
+                            <a asp-controller="AdminInsights" asp-action="Dashboard">
+                                <span class="pcoded-micon"><i class="fas fa-chart-pie"></i></span>
+                                <span class="pcoded-mtext">Panel · gerçek veri</span>
+                            </a>
+                        </li>
+                    }
                     @{
                         var isStockActive = ViewContext.RouteData.Values["Controller"]?.ToString() == "Stock" ||
                                            (ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && 
@@ -180,6 +195,13 @@
                                         <span class="pcoded-mcaret"></span>
                                     </a>
                                 </li>
+                                <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminInsights" && ViewContext.RouteData.Values["Action"]?.ToString() == "OemTop" ? "active" : "")">
+                                    <a asp-controller="AdminInsights" asp-action="OemTop">
+                                        <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                        <span class="pcoded-mtext">OEM Top Liste</span>
+                                        <span class="pcoded-mcaret"></span>
+                                    </a>
+                                </li>
                             }
                             <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Admin" && (ViewContext.RouteData.Values["Action"]?.ToString() == "Warehouses" || ViewContext.RouteData.Values["Action"]?.ToString() == "CreateWarehouse" || ViewContext.RouteData.Values["Action"]?.ToString() == "EditWarehouse") ? "active" : "")">
                                 <a asp-controller="Admin" asp-action="Warehouses">
@@ -229,6 +251,13 @@
                                 <a asp-controller="Admin" asp-action="Orders">
                                     <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
                                     <span class="pcoded-mtext">Cari Siparişleri</span>
+                                    <span class="pcoded-mcaret"></span>
+                                </a>
+                            </li>
+                            <li class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "AdminInsights" && (ViewContext.RouteData.Values["Action"]?.ToString() == "TopSellers") ? "active" : "")">
+                                <a asp-controller="AdminInsights" asp-action="TopSellers">
+                                    <span class="pcoded-micon"><i class="fas fa-chevron-right"></i></span>
+                                    <span class="pcoded-mtext">En Çok Satanlar</span>
                                     <span class="pcoded-mcaret"></span>
                                 </a>
                             </li>

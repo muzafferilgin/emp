@@ -1,0 +1,113 @@
+@model EMP.Models.OemTopViewModel
+@{
+    ViewData["Title"] = "OEM Top Liste";
+    Layout = "_AdminLayout";
+    var periods = new[] { ("7", "7 gün"), ("30", "30 gün"), ("90", "90 gün"), ("tum", "Tümü") };
+    var maxCount = Model.Rows.Count == 0 ? 1 : Math.Max(1, Model.Rows.Max(r => r.SearchCount));
+    var maxCompany = Model.Companies.Count == 0 ? 1 : Math.Max(1, Model.Companies.Max(c => c.SearchCount));
+}
+
+<div class="p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">OEM Top Liste</h1>
+            <p class="text-muted mb-0">Firmaların en çok aradığı OEM numaraları. Varsayılan sıralama en çok arananden en az arananadır.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" asp-action="OemTopExport" asp-route-period="@Model.Period" asp-route-status="@Model.Status" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query"><i class="fas fa-file-csv me-1"></i> Excel (CSV)</a>
+            <a class="btn btn-outline-primary" asp-controller="Admin" asp-action="OemSearches"><i class="fas fa-search me-1"></i> OEM aramaları</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Toplam arama</div><div class="kpi-v">@Model.TotalSearches</div><div class="kpi-s">seçili dönem</div></div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Farklı OEM numarası</div><div class="kpi-v">@Model.DistinctOems</div><div class="kpi-s">@Model.FoundOems katalogda var</div></div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Katalogda olmayan</div><div class="kpi-v text-danger">@Model.MissingOems</div><div class="kpi-s">tedarik fırsatı</div></div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-l">Arayan firma</div><div class="kpi-v">@Model.CompanyCount</div><div class="kpi-s">aramayı yapan müşteri</div></div></div>
+    </div>
+
+    <form method="get" class="mb-3">
+        <input type="hidden" name="period" value="@Model.Period" />
+        <input type="hidden" name="status" value="@Model.Status" />
+        <input type="hidden" name="dir" value="@Model.Direction" />
+        <div class="input-group" style="max-width:420px">
+            <input type="search" class="form-control" name="q" value="@Model.Query" placeholder="OEM numarası ara" />
+            <button class="btn btn-dark" type="submit"><i class="fas fa-search"></i></button>
+        </div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <div class="btn-group btn-group-sm">
+            @foreach (var p in periods) { <a class="btn @(Model.Period == p.Item1 ? "btn-dark" : "btn-outline-secondary")" asp-action="OemTop" asp-route-period="@p.Item1" asp-route-status="@Model.Status" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query">@p.Item2</a> }
+        </div>
+        <div class="btn-group btn-group-sm">
+            <a class="btn @(Model.Status == "" ? "btn-dark" : "btn-outline-secondary")" asp-action="OemTop" asp-route-period="@Model.Period" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query">Tümü @Model.DistinctOems</a>
+            <a class="btn @(Model.Status == "var" ? "btn-dark" : "btn-outline-secondary")" asp-action="OemTop" asp-route-period="@Model.Period" asp-route-status="var" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query">Katalogda var @Model.FoundOems</a>
+            <a class="btn @(Model.Status == "yok" ? "btn-dark" : "btn-outline-secondary")" asp-action="OemTop" asp-route-period="@Model.Period" asp-route-status="yok" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query">Katalogda yok @Model.MissingOems</a>
+        </div>
+        <div class="btn-group btn-group-sm">
+            <a class="btn @(Model.Direction == "desc" ? "btn-dark" : "btn-outline-secondary")" asp-action="OemTop" asp-route-period="@Model.Period" asp-route-status="@Model.Status" asp-route-dir="desc" asp-route-q="@Model.Query">En çok → en az</a>
+            <a class="btn @(Model.Direction == "asc" ? "btn-dark" : "btn-outline-secondary")" asp-action="OemTop" asp-route-period="@Model.Period" asp-route-status="@Model.Status" asp-route-dir="asc" asp-route-q="@Model.Query">En az → en çok</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="text-muted small text-uppercase">
+                    <tr><th>#</th><th>OEM numarası</th><th class="text-end">Arama</th><th class="text-end">Firma</th><th>En çok arayan firma</th><th>Son arama</th><th>Katalog</th><th></th></tr>
+                </thead>
+                <tbody>
+                @{ var i = 0; }
+                @foreach (var r in Model.Rows)
+                {
+                    i++;
+                    var w = Math.Max(3, r.SearchCount * 100 / maxCount);
+                    <tr>
+                        <td>@i</td>
+                        <td class="font-monospace fw-bold">@r.Oem</td>
+                        <td class="text-end" style="min-width:150px"><div class="d-inline-block align-middle me-2" style="width:70px;height:8px;background:#eef0f4;border-radius:5px;overflow:hidden"><div style="height:100%;width:@(w)%;background:#128058"></div></div><b>@r.SearchCount</b></td>
+                        <td class="text-end">@r.CompanyCount</td>
+                        <td>@r.TopCompany<br /><small class="text-muted">@r.TopCompanyCount arama</small></td>
+                        <td>@r.LastSearch.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@if (r.IsFound) { <span class="badge bg-success">Var · @r.ResultCount ürün</span> } else { <span class="badge bg-danger">Katalogda yok</span> }</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-controller="Admin" asp-action="OemSearches" asp-route-oemNumber="@r.Oem">Aramalar</a></td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0) { <tr><td colspan="8" class="text-center text-muted py-4">Bu filtrede OEM araması yok.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
+        <span class="text-muted small">@Model.Rows.Count / @Model.FilteredCount OEM numarası</span>
+        @if (Model.FilteredCount > Model.Rows.Count)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-action="OemTop" asp-route-period="@Model.Period" asp-route-status="@Model.Status" asp-route-dir="@Model.Direction" asp-route-q="@Model.Query" asp-route-limit="@(Model.Limit + 50)">Daha fazla göster</a>
+        }
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4"><div class="card-body p-4">
+        <h5 class="fw-bold mb-3">En çok arama yapan firmalar</h5>
+        @foreach (var c in Model.Companies)
+        {
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div style="width:220px" class="text-truncate" title="@c.Name">@c.Name</div>
+                <div class="flex-grow-1" style="height:10px;background:#eef0f4;border-radius:6px;overflow:hidden"><div style="height:100%;width:@(Math.Max(2, c.SearchCount * 100 / maxCompany))%;background:#3B6FB6"></div></div>
+                <b style="width:90px" class="text-end">@c.SearchCount arama</b><span class="text-muted small" style="width:70px">@c.OemCount OEM</span>
+            </div>
+        }
+        @if (Model.Companies.Count == 0) { <div class="text-muted small">Kayıt yok.</div> }
+    </div></div>
+    <p class="text-muted small mt-3">Numaralar boşluk ve tire farkı gözetilmeden birleştirilir. "Katalogda yok" olanlar tedarik için fırsattır.</p>
+</div>
+
+@section Styles {
+    <style>
+        .kpi { background:#fff; border:1px solid #eef0f4; border-radius:16px; padding:18px 20px; height:100%; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+        .kpi-l { font-size:12px; color:#667085; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+        .kpi-v { font-size:26px; font-weight:800; margin:4px 0 2px; color:#0b2545; }
+        .kpi-s { font-size:12.5px; color:#667085; }
+    </style>
+}
