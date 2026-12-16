@@ -814,6 +814,11 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        // Tarayıcı Geri/İleri (bfcache) dönüşünde 'Sonuçlar Hazırlanıyor' katmanının takılı kalmasını önle
+        window.addEventListener('pageshow', function () {
+            var ov = document.getElementById('search-loading-overlay');
+            if (ov) ov.style.display = 'none';
+        });
         $(document).ready(function() {
             // Setup Number Type select selected value
             var currentType = "@(ViewBag.NumberType ?? 10)";
