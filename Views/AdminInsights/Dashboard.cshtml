@@ -1,0 +1,201 @@
+@model EMP.Models.InsightsDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    Layout = "_AdminLayout";
+    var periods = new[] { ("7", "7 gün"), ("30", "30 gün"), ("90", "90 gün"), ("yil", "Bu yıl") };
+    string Tl(decimal v) => v.ToString("N0") + " ₺";
+    string Pc(decimal v) => "%" + v.ToString("0.0");
+    string Delta(decimal now, decimal before) => before > 0 ? ((now - before) / before * 100).ToString("+0.0;-0.0") + "%" : "";
+    var statusNames = new Dictionary<string, string> {
+        ["Pending"] = "Bekliyor", ["Confirmed"] = "Onaylandı", ["Shipped"] = "Kargoda", ["Delivered"] = "Teslim edildi", ["Cancelled"] = "İptal"
+    };
+    var statusColors = new Dictionary<string, string> {
+        ["Pending"] = "#f59e0b", ["Confirmed"] = "#3b82f6", ["Shipped"] = "#8b5cf6", ["Delivered"] = "#10b981", ["Cancelled"] = "#ef4444"
+    };
+    var statusTotal = Math.Max(1, Model.StatusCounts.Values.Sum());
+}
+
+<div class="p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">Yönetim Paneli</h1>
+            <p class="text-muted mb-0">Ciro, brüt kâr, kâr marjı, stok maliyeti ve cari durum · @Model.PeriodLabel · maliyet esası: @(Model.CostBasis == "last" ? "son alış maliyeti" : "ortalama maliyet")</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="btn-group btn-group-sm">
+                @foreach (var p in periods)
+                {
+                    <a class="btn @(Model.Period == p.Item1 ? "btn-dark" : "btn-outline-secondary")" asp-action="Dashboard" asp-route-period="@p.Item1" asp-route-basis="@Model.CostBasis">@p.Item2</a>
+                }
+            </div>
+            <div class="btn-group btn-group-sm">
+                <a class="btn @(Model.CostBasis == "avg" ? "btn-dark" : "btn-outline-secondary")" asp-action="Dashboard" asp-route-period="@Model.Period" asp-route-basis="avg">Ortalama maliyet</a>
+                <a class="btn @(Model.CostBasis == "last" ? "btn-dark" : "btn-outline-secondary")" asp-action="Dashboard" asp-route-period="@Model.Period" asp-route-basis="last">Son alış maliyeti</a>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" asp-controller="Admin" asp-action="Index" asp-route-classic="true">Klasik panel</a>
+        </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Ciro (KDV hariç)</div><div class="kpi-v">@Tl(Model.Revenue)</div>
+            <div class="kpi-s">@Model.OrderCount sipariş</div>
+            @if (Model.HasPrev) { <div class="kpi-d @(Model.Revenue >= Model.PrevRevenue ? "up" : "dn")">@Delta(Model.Revenue, Model.PrevRevenue) önceki döneme göre</div> }
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Brüt kâr</div><div class="kpi-v text-success">@Tl(Model.Profit)</div>
+            <div class="kpi-s">Satılan mal maliyeti @Tl(Model.Cost)</div>
+            @if (Model.HasPrev) { <div class="kpi-d @(Model.Profit >= Model.PrevProfit ? "up" : "dn")">@Delta(Model.Profit, Model.PrevProfit) önceki döneme göre</div> }
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Brüt kâr marjı</div><div class="kpi-v">@Pc(Model.Margin)</div>
+            <div class="kpi-s">@(Model.UncostedLines > 0 ? Model.UncostedLines + " kalemde maliyet yok, dışarıda" : "Tüm kalemlerde maliyet var")</div>
+            @if (Model.HasPrev) { <div class="kpi-d @(Model.Margin >= Model.PrevMargin ? "up" : "dn")">@((Model.Margin - Model.PrevMargin).ToString("+0.0;-0.0")) puan</div> }
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Tahsil edilen</div><div class="kpi-v">@Tl(Model.Collected)</div>
+            <div class="kpi-s">Siparişlerin ödenen tutarı</div>
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Toplam alacak</div><div class="kpi-v text-danger">@Tl(Model.Receivable)</div>
+            <div class="kpi-s">Cari bakiyesi eksi olan müşteriler</div>
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Stok maliyet değeri</div><div class="kpi-v">@Tl(Model.StockCostValue)</div>
+            <div class="kpi-s">@Model.StockQty adet · satış değeri @Tl(Model.StockSaleValue)</div>
+            <div class="kpi-d up">Potansiyel kâr @Tl(Model.StockSaleValue - Model.StockCostValue)</div>
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Hareketsiz stok</div><div class="kpi-v">@Tl(Model.DeadStockCost)</div>
+            <div class="kpi-s">@Model.DeadStockProducts ürün · 90 gündür satış yok</div>
+        </div></div>
+        <div class="col-xl-3 col-md-6"><div class="kpi">
+            <div class="kpi-l">Bekleyen sipariş</div><div class="kpi-v">@Model.PendingOrders</div>
+            <div class="kpi-s">@Tl(Model.PendingOrderAmount) · kritik stok @Model.LowStock · stokta yok @Model.OutOfStock</div>
+        </div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Ciro ve brüt kâr <small class="text-muted fw-normal">@Model.PeriodLabel · KDV hariç</small></h5>
+                <div style="height:280px"><canvas id="trendChart"></canvas></div>
+            </div></div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Sipariş durumları</h5>
+                <div class="progress mb-3" style="height:14px">
+                    @foreach (var kv in Model.StatusCounts)
+                    {
+                        <div class="progress-bar" title="@(statusNames.ContainsKey(kv.Key) ? statusNames[kv.Key] : kv.Key): @kv.Value" style="width:@((kv.Value * 100.0 / statusTotal).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%;background:@(statusColors.ContainsKey(kv.Key) ? statusColors[kv.Key] : "#94a3b8")"></div>
+                    }
+                </div>
+                <ul class="list-unstyled small mb-3">
+                    @foreach (var kv in Model.StatusCounts)
+                    {
+                        <li class="d-flex justify-content-between py-1"><span><i class="fas fa-circle me-2" style="color:@(statusColors.ContainsKey(kv.Key) ? statusColors[kv.Key] : "#94a3b8");font-size:9px"></i>@(statusNames.ContainsKey(kv.Key) ? statusNames[kv.Key] : kv.Key)</span><b>@kv.Value</b></li>
+                    }
+                </ul>
+                <dl class="row small mb-0">
+                    <dt class="col-7 text-muted fw-normal">Stoklu ürün çeşidi</dt><dd class="col-5 text-end fw-bold">@Model.StockProducts ürün</dd>
+                    <dt class="col-7 text-muted fw-normal">Ort. maliyetle stok</dt><dd class="col-5 text-end fw-bold">@Tl(Model.StockAvgValue)</dd>
+                    <dt class="col-7 text-muted fw-normal">Son maliyetle stok</dt><dd class="col-5 text-end fw-bold">@Tl(Model.StockLastValue)</dd>
+                    <dt class="col-7 text-muted fw-normal">Maliyeti girilmemiş ürün</dt><dd class="col-5 text-end fw-bold">@Model.MissingCostProducts</dd>
+                </dl>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Marka kârlılığı</h5>
+                @if (Model.Brands.Any())
+                {
+                    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                        <thead class="text-muted small"><tr><th>Marka</th><th class="text-end">Adet</th><th class="text-end">Ciro</th><th class="text-end">Maliyet</th><th class="text-end">Brüt kâr</th><th class="text-end">Marj</th></tr></thead>
+                        <tbody>
+                        @foreach (var b in Model.Brands)
+                        {
+                            <tr><td class="fw-bold">@b.Name</td><td class="text-end">@b.Qty</td><td class="text-end">@Tl(b.Revenue)</td><td class="text-end">@Tl(b.Cost)</td>
+                                <td class="text-end fw-bold @(b.Profit >= 0 ? "text-success" : "text-danger")">@Tl(b.Profit)</td><td class="text-end">@Pc(b.Margin)</td></tr>
+                        }
+                        </tbody></table></div>
+                }
+                else { <div class="text-muted small">Bu dönemde maliyeti bilinen satış yok.</div> }
+            </div></div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Ürün kârlılığı</h5><a asp-action="TopSellers" class="btn btn-sm btn-outline-primary rounded-pill">En çok satanlar</a></div>
+                <div class="small text-muted text-uppercase fw-bold mb-1">En çok kâr getiren</div>
+                @foreach (var p in Model.TopProducts)
+                {
+                    <div class="d-flex justify-content-between py-1 border-bottom"><div><span class="font-monospace fw-bold">@p.Code</span> <span class="text-muted small">@p.Brand · @p.Qty adet</span></div><div class="text-success fw-bold">@Tl(p.Profit) <small class="text-muted">@Pc(p.Margin ?? 0)</small></div></div>
+                }
+                @if (!Model.TopProducts.Any()) { <div class="text-muted small">Veri yok.</div> }
+                <div class="small text-muted text-uppercase fw-bold mt-3 mb-1">En düşük marjlı</div>
+                @foreach (var p in Model.LowMarginProducts)
+                {
+                    <div class="d-flex justify-content-between py-1 border-bottom"><div><span class="font-monospace fw-bold">@p.Code</span> <span class="text-muted small">@p.Brand · @p.Qty adet</span></div><div class="@(p.Profit >= 0 ? "text-success" : "text-danger") fw-bold">@Tl(p.Profit) <small class="text-muted">@Pc(p.Margin ?? 0)</small></div></div>
+                }
+                @if (!Model.LowMarginProducts.Any()) { <div class="text-muted small">Veri yok.</div> }
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-3"><div class="card-body p-4">
+        <h5 class="fw-bold mb-3">Müşteri kârlılığı <small class="text-muted fw-normal">ciroya göre ilk @Model.Customers.Count</small></h5>
+        @if (Model.Customers.Any())
+        {
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead class="text-muted small"><tr><th>Müşteri</th><th class="text-end">Sipariş</th><th class="text-end">Ciro</th><th class="text-end">Brüt kâr</th><th class="text-end">Marj</th><th class="text-end">Cari bakiye</th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Customers)
+                {
+                    <tr><td><a asp-controller="Admin" asp-action="CustomerDetails" asp-route-id="@c.CustomerId" class="fw-bold text-decoration-none">@c.Name</a></td><td class="text-end">@c.Orders</td><td class="text-end">@Tl(c.Revenue)</td>
+                        <td class="text-end fw-bold @(c.Profit >= 0 ? "text-success" : "text-danger")">@(c.Margin.HasValue ? Tl(c.Profit) : "—")</td><td class="text-end">@(c.Margin.HasValue ? Pc(c.Margin.Value) : "—")</td>
+                        <td class="text-end @(c.Balance < 0 ? "text-danger" : "")">@Tl(c.Balance)</td></tr>
+                }
+                </tbody></table></div>
+        }
+        else { <div class="text-muted small">Bu dönemde sipariş yok.</div> }
+    </div></div>
+
+    <p class="text-muted small">Kâr; sipariş satırının KDV hariç satış tutarı ile seçilen maliyet esasının (stok girişlerinden hesaplanan ortalama veya son alış maliyeti, TL) farkıdır. Maliyeti girilmemiş kalemler kâr hesabına katılmaz. Kargo hariçtir. Alacak: cari bakiyesi eksi olan hesapların toplamı.</p>
+</div>
+
+@section Styles {
+    <style>
+        .kpi { background:#fff; border:1px solid #eef0f4; border-radius:16px; padding:18px 20px; height:100%; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+        .kpi-l { font-size:12px; color:#667085; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+        .kpi-v { font-size:26px; font-weight:800; margin:4px 0 2px; color:#0b2545; }
+        .kpi-s { font-size:12.5px; color:#667085; }
+        .kpi-d { font-size:12px; font-weight:700; margin-top:4px; }
+        .kpi-d.up { color:#12b76a; } .kpi-d.dn { color:#f04438; }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var el = document.getElementById('trendChart');
+            if (!el || typeof Chart === 'undefined') return;
+            new Chart(el.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.TrendLabels)),
+                    datasets: [
+                        { label: 'Ciro', data: @Html.Raw(Json.Serialize(Model.TrendRevenue)), backgroundColor: '#9fb3d1', borderRadius: 4 },
+                        { label: 'Brüt kâr', data: @Html.Raw(Json.Serialize(Model.TrendProfit)), backgroundColor: '#128058', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f1f1' } }, x: { grid: { display: false } } } }
+            });
+        });
+    </script>
+}

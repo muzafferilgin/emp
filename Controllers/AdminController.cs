@@ -900,8 +900,12 @@ public class AdminController : Controller
 
     [Route("")]
     [Route("Index")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(bool classic = false)
     {
+        // Süper admin ENDER1 yönetim paneline yönlenir; ?classic=true eski genel bakışı gösterir.
+        if (!classic && User.IsInRole("SuperAdmin"))
+            return RedirectToAction("Index", "AdminApp");
+
         var today = DateTime.Today;
         var firstDayOfMonth = new DateTime(today.Year, today.Month, 1);
 
