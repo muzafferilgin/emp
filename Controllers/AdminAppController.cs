@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using System.Text.Json;
 using EMP.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +23,8 @@ public class AdminAppController : Controller
     private readonly ApplicationDbContext _context;
     private readonly ILogger<AdminAppController> _log;
 
-    private const int MaxProducts = 3000;
+    private const string BuildStamp = "20261216-5 tum-urunler";
+    private const int MaxProducts = 1_000_000;   // güvenlik sınırı; tüm ürünler gelir
     private const int MaxOemPerProduct = 12;
     private const int MaxSearches = 5000;
     private const int MaxOrders = 2000;
@@ -45,15 +47,48 @@ public class AdminAppController : Controller
         "background:#0B2545;color:#fff;font:600 12.5px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;" +
         "text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)\">&larr; Gerçek admin</a>";
 
-    private const string PillCss =
-        "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483000;" +
-        "font:600 12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;";
+    // Veriyi yükler; yüklenemezse window.__DB tanımsız kalır ve panel demo veriyle açılır.
+    private const string LoaderScript =
+        "<script>try{var x=new XMLHttpRequest();x.open(\"GET\",\"/Admin/Yonetim/veri\",false);x.send();" +
+        "if(x.status==200){var d=JSON.parse(x.responseText);if(d&&d.p&&d.p.length)window.__DB=d}}catch(e){}</script>";
 
-    private const string LivePill =
-        "<div style=\"" + PillCss + "background:#128058;color:#fff\">Ürün/stok/maliyet ve OEM aramaları: GERÇEK veri (salt okunur): ürün, stok, OEM, müşteri, sipariş, cari</div>";
+    // Alttaki bilgi rozeti: gerçek veri mi demo mu olduğunu gösterir.
+    private const string PillScript =
+        "<script>(function(){var d=document.createElement(\"div\"),on=!!window.__DBON;" +
+        "d.style.cssText=\"position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483000;" +
+        "font:600 12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);" +
+        "pointer-events:none;color:#fff;background:\"+(on?\"#128058\":\"#C8102E\");" +
+        "d.textContent=on?\"GERÇEK veri · \"+window.__DB.p.length+\" ürün · \"+(function(){var o={};window.__DB.p.forEach(function(p){if(p[3])o[p[3]]=1});return Object.keys(o).length})()+\" marka · sürüm \"+(window.__DB.v||\"eski\"):" +
+        "\"Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo\";document.body.appendChild(d)})()</script>";
 
-    private const string DemoPill =
-        "<div style=\"" + PillCss + "background:#C8102E;color:#fff\">Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo</div>";
+    /// <summary>Panelin gerçek verisi (gzip JSON). Yalnızca SuperAdmin.</summary>
+    [HttpGet("veri")]
+    public async Task Data()
+    {
+        object? db = null;
+        try
+        {
+            db = await BuildDbAsync();
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "AdminApp: gerçek veri yüklenemedi, demo veriyle açılacak");
+        }
+
+        Response.Headers["Cache-Control"] = "no-store";
+        Response.ContentType = "application/json; charset=utf-8";
+        var gz = Request.Headers["Accept-Encoding"].ToString().Contains("gzip", StringComparison.OrdinalIgnoreCase);
+        if (gz)
+        {
+            Response.Headers["Content-Encoding"] = "gzip";
+            await using var z = new System.IO.Compression.GZipStream(Response.Body, System.IO.Compression.CompressionLevel.Fastest, leaveOpen: true);
+            await JsonSerializer.SerializeAsync(z, db ?? new { });
+        }
+        else
+        {
+            await JsonSerializer.SerializeAsync(Response.Body, db ?? new { });
+        }
+    }
 
     [HttpGet("")]
     public async Task<IActionResult> Index()
@@ -64,24 +99,14 @@ public class AdminAppController : Controller
 
         var html = await System.IO.File.ReadAllTextAsync(path);
 
-        string dbScript = "";
-        try
-        {
-            dbScript = await BuildDbScriptAsync();
-        }
-        catch (Exception ex)
-        {
-            // Veritabanı okunamazsa panel demo veriyle açılır.
-            _log.LogWarning(ex, "AdminApp: gerçek veri yüklenemedi, demo veriyle açılıyor");
-        }
-
+        // Veri ayrı bir uçtan (gzip) senkron çekilir: sayfa içine gömmek yüzbinlerce ürün için çok büyük olurdu.
         var head = html.IndexOf("<head>", StringComparison.Ordinal);
         if (head >= 0)
-            html = html.Insert(head + "<head>".Length, HeadScript + dbScript);
+            html = html.Insert(head + "<head>".Length, HeadScript + LoaderScript);
 
         var body = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
         if (body >= 0)
-            html = html.Insert(body, BackLink + (dbScript.Length > 0 ? LivePill : DemoPill));
+            html = html.Insert(body, BackLink + PillScript);
 
         Response.Headers["Cache-Control"] = "no-store";
         return Content(html, "text/html; charset=utf-8");
@@ -105,7 +130,7 @@ public class AdminAppController : Controller
     /// pm: kod -> {avg,last,cur,fx,fxp,bc}; oe: kod -> [{b,o}]; oq: arama kayıtları.
     /// Panel 20'den az ürünle gerçek moda geçmez (demo sipariş verisi çökmesin diye).
     /// </summary>
-    private async Task<string> BuildDbScriptAsync()
+    private async Task<object?> BuildDbAsync()
     {
         var inv = CultureInfo.InvariantCulture;
 
@@ -115,12 +140,6 @@ public class AdminAppController : Controller
         var rates = rateList
             .GroupBy(r => r.CurrencyCode.ToUpperInvariant())
             .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.RateDate).First().RateValue);
-
-        // Stoku olan veya hareket görmüş ürünler (silinmemiş)
-        var withMoves = _context.StockMovements
-            .Where(m => m.ProductKey != null)
-            .Select(m => m.ProductKey!)
-            .Distinct();
 
         // Son siparişler ve kalemleri (ürün kartları da buradan tamamlanır)
         var orderRows = await _context.Orders
@@ -145,43 +164,24 @@ public class AdminAppController : Controller
 
         var products = await _context.Products
             .AsNoTracking()
-            .Where(p => !p.IsDeleted && p.ProductKey != null
-                        && ((p.QuantityInStock ?? 0) > 0 || withMoves.Contains(p.ProductKey)))
-            .OrderByDescending(p => p.QuantityInStock ?? 0)
-            .ThenBy(p => p.ProductKey)
+            .Where(p => !p.IsDeleted && p.ProductKey != null)
+            .OrderBy(p => p.ProductKey)
             .Take(MaxProducts)
             .Select(p => new
             {
                 p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
-                p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber
+                p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber, p.IsActive,
+                SupplierName = p.AllSupplier != null ? p.AllSupplier.SupplierName : null
             })
             .ToListAsync();
 
-        if (products.Count < 20) return "";
+        if (products.Count < 20) return null;
 
-        // Siparişlerde geçen ama listede olmayan ürünleri de ekle (panel satırı eşleyebilsin)
-        var have = new HashSet<string>(products.Select(x => x.ProductKey!));
-        var missing = orderKeys.Where(k => !have.Contains(k)).ToList();
-        if (missing.Count > 0)
-        {
-            var extra = await _context.Products
-                .AsNoTracking()
-                .Where(p => !p.IsDeleted && p.ProductKey != null && missing.Contains(p.ProductKey))
-                .Select(p => new
-                {
-                    p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
-                    p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber
-                })
-                .ToListAsync();
-            products.AddRange(extra);
-        }
-
-        var keys = products.Select(p => p.ProductKey!).ToList();
-
+        
         // Ortalama / son alış maliyeti (TL) — AdminController.StockDetails ile aynı mantık
         var moves = await _context.StockMovements
             .AsNoTracking()
-            .Where(m => keys.Contains(m.ProductKey!)
+            .Where(m => m.ProductKey != null
                         && (m.MovementType == "Giriş" || m.MovementType == "SatınAlma" || m.MovementType == "Devir")
                         && (m.UnitCost ?? 0) > 0 && (m.Quantity ?? 0) > 0)
             .Select(m => new { m.ProductKey, m.Quantity, m.UnitCost, m.Currency, m.ExchangeRate, m.MovementDate })
@@ -201,6 +201,7 @@ public class AdminAppController : Controller
         }
 
         var pRows = new List<object[]>();
+        var offCodes = new List<string>();
         var pmMap = new Dictionary<string, object>();
         var codeByKey = new Dictionary<string, string>();
         var usedCodes = new HashSet<string>();
@@ -209,14 +210,18 @@ public class AdminAppController : Controller
             var code = string.IsNullOrWhiteSpace(x.ProductNumber) ? x.ProductKey! : x.ProductNumber!.Trim();
             if (!usedCodes.Add(code)) { code = x.ProductKey!; usedCodes.Add(code); }   // aynı kod iki ürüne düşmesin
             codeByKey[x.ProductKey!] = code;
+            if (x.IsActive != true) offCodes.Add(code);   // satışa kapalı (müşteri aramasında görünmez)
 
+            // Marka: ürün kartındaki marka; boşsa tedarikçi (TecDoc markası) adı
+            var brand = !string.IsNullOrWhiteSpace(x.BrandName) ? x.BrandName!.Trim()
+                      : !string.IsNullOrWhiteSpace(x.SupplierName) ? x.SupplierName!.Trim() : "";
             var price = R2(x.BasePrice ?? 0);
             var desc = (x.ProDescription ?? "").Trim();
             if (desc.Length > 120) desc = desc.Substring(0, 120);
             pRows.Add(new object[]
             {
-                x.ProductName ?? code, code, desc, x.BrandName ?? "", x.QuantityInStock ?? 0,
-                "Ana depo", "Aynı gün", price, price, "s"
+                x.ProductName ?? code, code, desc, brand, x.QuantityInStock ?? 0,
+                "Ana depo", "Aynı gün", price, price, "s", x.ProductKey!
             });
 
             var cm = new Dictionary<string, object> { ["cur"] = "TRY", ["fx"] = 1, ["fxp"] = 0 };
@@ -232,7 +237,7 @@ public class AdminAppController : Controller
         // OEM numaraları (ürün başına en fazla MaxOemPerProduct)
         var oemRows = await _context.Oemnumbers
             .AsNoTracking()
-            .Where(o => o.ProductKey != null && o.OemNumber != null && keys.Contains(o.ProductKey))
+            .Where(o => o.ProductKey != null && o.OemNumber != null)
             .Select(o => new { o.ProductKey, o.OemNumber, o.Manufacturer })
             .ToListAsync();
         var oeMap = new Dictionary<string, List<object>>();
@@ -385,8 +390,97 @@ public class AdminAppController : Controller
             });
         }
 
-        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList });
-        // Varsayılan kodlayıcı < > & karakterlerini kaçırdığı için </script> kırılması olmaz.
-        return "<script>window.__DB=" + json + ";</script>";
+        return new { p = pRows, pm = pmMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList, off = offCodes, v = BuildStamp };
     }
+
+    /// <summary>
+    /// Panelden gelen fiyat / stok / satış durumu değişikliklerini veritabanına yazar.
+    /// Liste fiyatı -> Product.BasePrice, stok -> Product.QuantityInStock (+ envanter satırları), satışa kapat -> Product.IsActive.
+    /// Müşteri ürün arama sayfası bu alanlardan okur.
+    /// </summary>
+    [HttpPost("guncelle")]
+    public async Task<IActionResult> Update([FromBody] AdminAppUpdateRequest? req)
+    {
+        // Özel başlık: başka sitelerden form ile yapılan istekleri (CSRF) reddeder, çünkü tarayıcı bu başlığı çapraz sitede ön kontrolsüz gönderemez.
+        if (Request.Headers["X-Velo-Admin"] != "1") return BadRequest(new { error = "Geçersiz istek." });
+        if (req?.Items == null || req.Items.Count == 0) return Ok(new { ok = new string[0], fail = new object[0] });
+        if (req.Items.Count > 500) return BadRequest(new { error = "En fazla 500 ürün." });
+
+        var okList = new List<string>();
+        var failList = new List<object>();
+        var who = User?.Identity?.Name ?? "?";
+
+        var keys = req.Items.Where(i => !string.IsNullOrWhiteSpace(i.Key)).Select(i => i.Key!).Distinct().ToList();
+        var prods = await _context.Products
+            .Where(p => p.ProductKey != null && keys.Contains(p.ProductKey) && !p.IsDeleted)
+            .ToDictionaryAsync(p => p.ProductKey!);
+        var invs = await _context.Inventories
+            .Where(i => i.ProductKey != null && keys.Contains(i.ProductKey))
+            .ToListAsync();
+        var invByKey = invs.GroupBy(i => i.ProductKey!).ToDictionary(g => g.Key, g => g.OrderBy(i => i.InventoryId).ToList());
+
+        foreach (var it in req.Items)
+        {
+            var key = it.Key ?? "";
+            if (!prods.TryGetValue(key, out var p)) { failList.Add(new { key, reason = "Ürün bulunamadı" }); continue; }
+            if (it.ListPrice.HasValue && (it.ListPrice.Value < 0 || it.ListPrice.Value > 1_000_000_000m)) { failList.Add(new { key, reason = "Fiyat geçersiz" }); continue; }
+            if (it.Stock.HasValue && (it.Stock.Value < 0 || it.Stock.Value > 10_000_000)) { failList.Add(new { key, reason = "Stok geçersiz" }); continue; }
+
+            var before = $"fiyat={p.BasePrice}, stok={p.QuantityInStock}, aktif={p.IsActive}";
+            if (it.ListPrice.HasValue) p.BasePrice = Math.Round(it.ListPrice.Value, 2, MidpointRounding.AwayFromZero);
+            if (it.Off.HasValue) p.IsActive = !it.Off.Value;
+            if (it.Stock.HasValue)
+            {
+                p.QuantityInStock = it.Stock.Value;
+                if (invByKey.TryGetValue(key, out var rows) && rows.Count > 0)
+                {
+                    // Envanter satırlarının toplamı ürün stokuna eşit kalsın: fark ilk satıra, eksiye düşerse sondan satırlardan alınır.
+                    var sum = rows.Sum(r => r.StockQuantity ?? 0);
+                    var diff = it.Stock.Value - sum;
+                    if (diff > 0)
+                    {
+                        rows[0].StockQuantity = (rows[0].StockQuantity ?? 0) + diff;
+                    }
+                    else if (diff < 0)
+                    {
+                        var need = -diff;
+                        for (var k = rows.Count - 1; k >= 0 && need > 0; k--)
+                        {
+                            var have = rows[k].StockQuantity ?? 0;
+                            var take = Math.Min(have, need);
+                            rows[k].StockQuantity = have - take;
+                            need -= take;
+                        }
+                    }
+                }
+            }
+            _log.LogInformation("AdminApp güncelle: {User} {Key} önce[{Before}] sonra[fiyat={Price}, stok={Stock}, aktif={Active}]",
+                who, key, before, p.BasePrice, p.QuantityInStock, p.IsActive);
+            okList.Add(key);
+        }
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "AdminApp güncelle: kayıt başarısız");
+            return StatusCode(500, new { error = "Veritabanına yazılamadı.", ok = new string[0], fail = req.Items.Select(i => new { key = i.Key, reason = "Kaydedilemedi" }) });
+        }
+        return Ok(new { ok = okList, fail = failList });
+    }
+}
+
+public class AdminAppUpdateRequest
+{
+    [JsonPropertyName("items")] public List<AdminAppUpdateItem>? Items { get; set; }
+}
+
+public class AdminAppUpdateItem
+{
+    [JsonPropertyName("key")] public string? Key { get; set; }
+    [JsonPropertyName("l")] public decimal? ListPrice { get; set; }
+    [JsonPropertyName("s")] public int? Stock { get; set; }
+    [JsonPropertyName("off")] public bool? Off { get; set; }
 }
