@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using EMP.Data;
+using EMP.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -61,7 +63,7 @@ public class AdminAppController : Controller
         "font:600 12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;";
 
     private const string LivePill =
-        "<div id=\"emp-adm-pill\" style=\"" + PillCss + "background:#128058;color:#fff\">Ürün/stok/maliyet ve OEM aramaları: GERÇEK veri (salt okunur): ürün, stok, OEM, müşteri, sipariş, cari</div>";
+        "<div id=\"emp-adm-pill\" style=\"" + PillCss + "background:#128058;color:#fff\">Stok kartı &amp; Katalog: CANLI veritabanı bağlantısı aktif (PostgreSQL)</div>";
 
     private const string DemoPill =
         "<div id=\"emp-adm-pill\" style=\"" + PillCss + "background:#C8102E;color:#fff\">Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo</div>";
@@ -164,7 +166,8 @@ public class AdminAppController : Controller
             .Select(p => new
             {
                 p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
-                p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber
+                p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
+                p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit
             })
             .ToListAsync();
 
@@ -181,7 +184,8 @@ public class AdminAppController : Controller
                 .Select(p => new
                 {
                     p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
-                    p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber
+                    p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
+                    p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit
                 })
                 .ToListAsync();
             products.AddRange(extra);
@@ -189,16 +193,42 @@ public class AdminAppController : Controller
 
         var keys = products.Select(p => p.ProductKey!).ToList();
 
-        // Ortalama / son alış maliyeti (TL) — AdminController.StockDetails ile aynı mantık
-        var moves = await _context.StockMovements
+        // Kayıtlı genişletilmiş stok kartı meta verileri (ProductCardMeta)
+        var metaMap = new Dictionary<string, Dictionary<string, JsonElement>>();
+        try
+        {
+            var metaRows = await _context.ProductCardMetas
+                .AsNoTracking()
+                .Where(m => keys.Contains(m.ProductKey))
+                .ToListAsync();
+            foreach (var mr in metaRows)
+            {
+                try
+                {
+                    var dict = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(mr.MetaJson);
+                    if (dict != null) metaMap[mr.ProductKey] = dict;
+                }
+                catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "ProductCardMeta okunamadı");
+        }
+
+        // Tüm stok hareketleri (maliyet + hareket geçmişi)
+        var allMoves = await _context.StockMovements
             .AsNoTracking()
-            .Where(m => keys.Contains(m.ProductKey!)
-                        && (m.MovementType == "Giriş" || m.MovementType == "SatınAlma" || m.MovementType == "Devir")
-                        && (m.UnitCost ?? 0) > 0 && (m.Quantity ?? 0) > 0)
-            .Select(m => new { m.ProductKey, m.Quantity, m.UnitCost, m.Currency, m.ExchangeRate, m.MovementDate })
+            .Where(m => m.ProductKey != null && keys.Contains(m.ProductKey))
+            .OrderByDescending(m => m.MovementDate)
+            .Select(m => new { m.MovementId, m.ProductKey, m.MovementType, m.Quantity, m.UnitCost, m.Currency, m.ExchangeRate, m.PreviousStock, m.NewStock, m.MovementDate, m.Notes })
             .ToListAsync();
-        var costs = new Dictionary<string, (decimal Avg, decimal Last)>();
-        foreach (var g in moves.GroupBy(m => m.ProductKey!))
+
+        var costs = new Dictionary<string, (decimal Avg, decimal Last, string? LastDate)>();
+        foreach (var g in allMoves.Where(m =>
+                     (m.MovementType == "Giriş" || m.MovementType == "SatınAlma" || m.MovementType == "Devir")
+                     && (m.UnitCost ?? 0) > 0 && (m.Quantity ?? 0) > 0)
+                 .GroupBy(m => m.ProductKey!))
         {
             decimal total = 0; int qty = 0;
             foreach (var m in g)
@@ -208,11 +238,16 @@ public class AdminAppController : Controller
                 qty += q;
             }
             var last = g.OrderByDescending(m => m.MovementDate).First();
-            costs[g.Key] = (qty > 0 ? total / qty : 0, ToTry(last.UnitCost ?? 0, last.Currency, last.ExchangeRate, rates));
+            costs[g.Key] = (qty > 0 ? total / qty : 0,
+                ToTry(last.UnitCost ?? 0, last.Currency, last.ExchangeRate, rates),
+                last.MovementDate?.ToString("yyyy-MM-dd", inv));
         }
 
         var pRows = new List<object[]>();
         var pmMap = new Dictionary<string, object>();
+        var pkMap = new Dictionary<string, string>();
+        var offMap = new Dictionary<string, bool>();
+        var mvMap = new Dictionary<string, List<object>>();
         var codeByKey = new Dictionary<string, string>();
         var usedCodes = new HashSet<string>();
         foreach (var x in products)
@@ -220,24 +255,83 @@ public class AdminAppController : Controller
             var code = string.IsNullOrWhiteSpace(x.ProductNumber) ? x.ProductKey! : x.ProductNumber!.Trim();
             if (!usedCodes.Add(code)) { code = x.ProductKey!; usedCodes.Add(code); }   // aynı kod iki ürüne düşmesin
             codeByKey[x.ProductKey!] = code;
+            pkMap[code] = x.ProductKey!;
 
-            var price = R2(x.BasePrice ?? 0);
+            var netPrice = R2(x.BasePrice ?? 0);
+            var listPrice = netPrice;
+            var mainDepot = "Ana depo";
+
+            var cm = new Dictionary<string, object>
+            {
+                ["cur"] = string.IsNullOrWhiteSpace(x.BaseCurrency) ? "TRY" : x.BaseCurrency!.Trim().ToUpperInvariant(),
+                ["fx"] = 1,
+                ["fxp"] = 0,
+                ["avg"] = 0,
+                ["last"] = 0,
+                ["lastd"] = "",
+                ["unit"] = string.IsNullOrWhiteSpace(x.QuantityUnit) ? "Adet" : x.QuantityUnit!.Trim(),
+                ["ic"] = x.PackagingUnit ?? 1,
+                ["grp"] = x.ProductGroup ?? ""
+            };
+            if (costs.TryGetValue(x.ProductKey!, out var c))
+            {
+                cm["avg"] = R2(c.Avg > 0 ? c.Avg : c.Last);
+                cm["last"] = R2(c.Last > 0 ? c.Last : c.Avg);
+                if (!string.IsNullOrEmpty(c.LastDate)) cm["lastd"] = c.LastDate;
+            }
+            if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
+
+            if (metaMap.TryGetValue(x.ProductKey!, out var savedMeta))
+            {
+                foreach (var kv in savedMeta)
+                {
+                    if (kv.Key == "listPrice" && kv.Value.ValueKind == JsonValueKind.Number && kv.Value.TryGetDecimal(out var lp) && lp > 0)
+                        listPrice = R2(lp);
+                    else if (kv.Key == "mainDepot" && kv.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(kv.Value.GetString()))
+                        mainDepot = kv.Value.GetString()!;
+                    else
+                        cm[kv.Key] = kv.Value;
+                }
+            }
+
+            if (x.IsActive == false) offMap[code] = true;
+
             var desc = (x.ProDescription ?? "").Trim();
             if (desc.Length > 120) desc = desc.Substring(0, 120);
             pRows.Add(new object[]
             {
                 x.ProductName ?? code, code, desc, x.BrandName ?? "", x.QuantityInStock ?? 0,
-                "Ana depo", "Aynı gün", price, price, "s"
+                mainDepot, "Aynı gün", listPrice, netPrice, "s"
             });
-
-            var cm = new Dictionary<string, object> { ["cur"] = "TRY", ["fx"] = 1, ["fxp"] = 0 };
-            if (costs.TryGetValue(x.ProductKey!, out var c))
-            {
-                cm["avg"] = R2(c.Avg > 0 ? c.Avg : c.Last);
-                cm["last"] = R2(c.Last > 0 ? c.Last : c.Avg);
-            }
-            if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
             pmMap[code] = cm;
+        }
+
+        foreach (var g in allMoves.GroupBy(m => m.ProductKey!))
+        {
+            if (!codeByKey.TryGetValue(g.Key, out var code)) continue;
+            mvMap[code] = g.Take(50).Select(m =>
+            {
+                var q = m.Quantity ?? 0;
+                var isOut = (m.MovementType ?? "").Contains("Çıkış", StringComparison.OrdinalIgnoreCase)
+                            || (m.MovementType ?? "").Contains("Satış", StringComparison.OrdinalIgnoreCase)
+                            || (m.NewStock.HasValue && m.PreviousStock.HasValue && m.NewStock.Value < m.PreviousStock.Value);
+                var delta = isOut ? -Math.Abs(q) : Math.Abs(q);
+                var ts = m.MovementDate.HasValue
+                    ? new DateTimeOffset(DateTime.SpecifyKind(m.MovementDate.Value, DateTimeKind.Utc)).ToUnixTimeMilliseconds()
+                    : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                return (object)new
+                {
+                    t = ts,
+                    k = m.MovementType ?? "Hareket",
+                    d = delta,
+                    q = Math.Abs(q),
+                    doc = "SM-" + m.MovementId.ToString(inv),
+                    dep = "Ana depo",
+                    note = m.Notes ?? "",
+                    u = "DB",
+                    c = m.UnitCost.HasValue ? (decimal?)R2(ToTry(m.UnitCost.Value, m.Currency, m.ExchangeRate, rates)) : null
+                };
+            }).ToList();
         }
 
         // OEM numaraları (ürün başına en fazla MaxOemPerProduct)
@@ -396,8 +490,457 @@ public class AdminAppController : Controller
             });
         }
 
-        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList });
+        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, pk = pkMap, off = offMap, mv = mvMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList });
         // Varsayılan kodlayıcı < > & karakterlerini kaçırdığı için </script> kırılması olmaz.
         return "<script>window.__DB=" + json + ";</script>";
+    }
+
+    private static string CleanCode(string? s) =>
+        string.IsNullOrWhiteSpace(s) ? "" : Regex.Replace(s.Trim().ToUpperInvariant(), @"[^A-Z0-9]", "");
+
+    // =========================================================================
+    // CANLI STOK KARTI API UÇLARI (PostgreSQL — Okuma / Arama / Yazma)
+    // =========================================================================
+
+    [HttpGet("api/products/search")]
+    public async Task<IActionResult> SearchProducts([FromQuery] string? q, [FromQuery] string? brand, [FromQuery] int limit = 60)
+    {
+        var query = (q ?? "").Trim();
+        var brandFilter = (brand ?? "").Trim();
+        if (string.IsNullOrEmpty(query) && (string.IsNullOrEmpty(brandFilter) || brandFilter == "Tümü"))
+            return Ok(new { items = Array.Empty<object>() });
+
+        limit = Math.Clamp(limit, 1, 150);
+        var clean = CleanCode(query);
+
+        var pq = _context.Products.AsNoTracking().Where(p => !p.IsDeleted && p.ProductKey != null);
+        if (!string.IsNullOrEmpty(brandFilter) && brandFilter != "Tümü")
+            pq = pq.Where(p => p.BrandName == brandFilter);
+
+        var matchedKeys = new HashSet<string>();
+        if (!string.IsNullOrEmpty(query))
+        {
+            if (clean.Length >= 2)
+            {
+                var oemKeys = await _context.Oemnumbers
+                    .AsNoTracking()
+                    .Where(o => o.ProductKey != null && (o.CleanedOemNumber == clean || (o.OemNumber != null && o.OemNumber == query)))
+                    .Select(o => o.ProductKey!)
+                    .Distinct()
+                    .Take(100)
+                    .ToListAsync();
+                foreach (var k in oemKeys) matchedKeys.Add(k);
+            }
+
+            pq = pq.Where(p =>
+                (clean.Length >= 2 && p.CleanedProductNumber != null && (p.CleanedProductNumber == clean || p.CleanedProductNumber.StartsWith(clean)))
+                || (p.ProductNumber != null && EF.Functions.ILike(p.ProductNumber, "%" + query + "%"))
+                || (p.ProductName != null && EF.Functions.ILike(p.ProductName, "%" + query + "%"))
+                || (matchedKeys.Count > 0 && matchedKeys.Contains(p.ProductKey!)));
+        }
+
+        var rows = await pq
+            .OrderByDescending(p => clean.Length >= 2 && p.CleanedProductNumber == clean)
+            .ThenByDescending(p => (p.QuantityInStock ?? 0) > 0)
+            .ThenByDescending(p => p.QuantityInStock ?? 0)
+            .ThenBy(p => p.ProductNumber)
+            .Take(limit)
+            .Select(p => new
+            {
+                p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
+                p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
+                p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit
+            })
+            .ToListAsync();
+
+        var keys = rows.Select(r => r.ProductKey!).ToList();
+
+        var metaMap = new Dictionary<string, Dictionary<string, JsonElement>>();
+        if (keys.Count > 0)
+        {
+            try
+            {
+                var metas = await _context.ProductCardMetas.AsNoTracking().Where(m => keys.Contains(m.ProductKey)).ToListAsync();
+                foreach (var mr in metas)
+                {
+                    try
+                    {
+                        var d = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(mr.MetaJson);
+                        if (d != null) metaMap[mr.ProductKey] = d;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
+        var oemRows = keys.Count > 0
+            ? await _context.Oemnumbers.AsNoTracking()
+                .Where(o => o.ProductKey != null && o.OemNumber != null && keys.Contains(o.ProductKey))
+                .Select(o => new { o.ProductKey, o.OemNumber, o.Manufacturer })
+                .ToListAsync()
+            : new();
+        var oemByKey = oemRows.GroupBy(o => o.ProductKey!)
+            .ToDictionary(g => g.Key, g => g.GroupBy(x => x.OemNumber!.Trim()).Select(h => h.First())
+                .Take(MaxOemPerProduct)
+                .Select(o => new { b = o.Manufacturer ?? "", o = o.OemNumber!.Trim(), v = "", n = "" }).ToList());
+
+        var mvRows = keys.Count > 0
+            ? await _context.StockMovements.AsNoTracking()
+                .Where(m => m.ProductKey != null && keys.Contains(m.ProductKey))
+                .OrderByDescending(m => m.MovementDate)
+                .Select(m => new { m.MovementId, m.ProductKey, m.MovementType, m.Quantity, m.UnitCost, m.Currency, m.ExchangeRate, m.PreviousStock, m.NewStock, m.MovementDate, m.Notes })
+                .ToListAsync()
+            : new();
+
+        var rateList = await _context.ExchangeRates.Select(r => new { r.CurrencyCode, r.RateValue, r.RateDate }).ToListAsync();
+        var rates = rateList.GroupBy(r => r.CurrencyCode.ToUpperInvariant())
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.RateDate).First().RateValue);
+
+        var items = new List<object>();
+        foreach (var x in rows)
+        {
+            var code = string.IsNullOrWhiteSpace(x.ProductNumber) ? x.ProductKey! : x.ProductNumber!.Trim();
+            var netPrice = R2(x.BasePrice ?? 0);
+            var listPrice = netPrice;
+            var mainDepot = "Ana depo";
+
+            var pMoves = mvRows.Where(m => m.ProductKey == x.ProductKey).ToList();
+            decimal avgCost = 0, lastCost = 0;
+            string lastDate = "";
+            var inMoves = pMoves.Where(m => (m.MovementType == "Giriş" || m.MovementType == "SatınAlma" || m.MovementType == "Devir") && (m.UnitCost ?? 0) > 0 && (m.Quantity ?? 0) > 0).ToList();
+            if (inMoves.Count > 0)
+            {
+                decimal totC = 0; int totQ = 0;
+                foreach (var m in inMoves) { var q0 = m.Quantity ?? 0; totC += q0 * ToTry(m.UnitCost ?? 0, m.Currency, m.ExchangeRate, rates); totQ += q0; }
+                var lm = inMoves.OrderByDescending(m => m.MovementDate).First();
+                avgCost = R2(totQ > 0 ? totC / totQ : 0);
+                lastCost = R2(ToTry(lm.UnitCost ?? 0, lm.Currency, lm.ExchangeRate, rates));
+                lastDate = lm.MovementDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
+            }
+
+            var cm = new Dictionary<string, object>
+            {
+                ["cur"] = string.IsNullOrWhiteSpace(x.BaseCurrency) ? "TRY" : x.BaseCurrency!.Trim().ToUpperInvariant(),
+                ["fx"] = 1, ["fxp"] = 0, ["avg"] = avgCost, ["last"] = lastCost, ["lastd"] = lastDate,
+                ["unit"] = string.IsNullOrWhiteSpace(x.QuantityUnit) ? "Adet" : x.QuantityUnit!.Trim(),
+                ["ic"] = x.PackagingUnit ?? 1,
+                ["grp"] = x.ProductGroup ?? ""
+            };
+            if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
+
+            if (metaMap.TryGetValue(x.ProductKey!, out var sm))
+            {
+                foreach (var kv in sm)
+                {
+                    if (kv.Key == "listPrice" && kv.Value.ValueKind == JsonValueKind.Number && kv.Value.TryGetDecimal(out var lp) && lp > 0)
+                        listPrice = R2(lp);
+                    else if (kv.Key == "mainDepot" && kv.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(kv.Value.GetString()))
+                        mainDepot = kv.Value.GetString()!;
+                    else
+                        cm[kv.Key] = kv.Value;
+                }
+            }
+
+            var desc = (x.ProDescription ?? "").Trim();
+            if (desc.Length > 120) desc = desc.Substring(0, 120);
+
+            var mvList = pMoves.Take(50).Select(m =>
+            {
+                var q0 = m.Quantity ?? 0;
+                var isOut = (m.MovementType ?? "").Contains("Çıkış", StringComparison.OrdinalIgnoreCase)
+                            || (m.MovementType ?? "").Contains("Satış", StringComparison.OrdinalIgnoreCase)
+                            || (m.NewStock.HasValue && m.PreviousStock.HasValue && m.NewStock.Value < m.PreviousStock.Value);
+                var ts = m.MovementDate.HasValue
+                    ? new DateTimeOffset(DateTime.SpecifyKind(m.MovementDate.Value, DateTimeKind.Utc)).ToUnixTimeMilliseconds()
+                    : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                return new
+                {
+                    t = ts, k = m.MovementType ?? "Hareket", d = isOut ? -Math.Abs(q0) : Math.Abs(q0), q = Math.Abs(q0),
+                    doc = "SM-" + m.MovementId.ToString(CultureInfo.InvariantCulture), dep = "Ana depo",
+                    note = m.Notes ?? "", u = "DB",
+                    c = m.UnitCost.HasValue ? (decimal?)R2(ToTry(m.UnitCost.Value, m.Currency, m.ExchangeRate, rates)) : null
+                };
+            }).ToList();
+
+            items.Add(new
+            {
+                productKey = x.ProductKey,
+                row = new object[] { x.ProductName ?? code, code, desc, x.BrandName ?? "", x.QuantityInStock ?? 0, mainDepot, "Aynı gün", listPrice, netPrice, "s" },
+                off = x.IsActive == false,
+                pm = cm,
+                oe = oemByKey.TryGetValue(x.ProductKey!, out var oel) ? (object)oel : Array.Empty<object>(),
+                mv = mvList
+            });
+        }
+
+        return Ok(new { items });
+    }
+
+    public class SaveProductCardRequest
+    {
+        public bool IsNew { get; set; }
+        public string? ProductKey { get; set; }
+        public string Code { get; set; } = "";
+        public string? Name { get; set; }
+        public string? Brand { get; set; }
+        public string? Desc { get; set; }
+        public decimal ListPrice { get; set; }
+        public decimal NetPrice { get; set; }
+        public int Stock { get; set; }
+        public bool Off { get; set; }
+        public string? MainDepot { get; set; }
+        public string? Ean { get; set; }
+        public string? ProductGroup { get; set; }
+        public string? QuantityUnit { get; set; }
+        public int? PackagingUnit { get; set; }
+        public string? Currency { get; set; }
+        public decimal? AvgCost { get; set; }
+        public Dictionary<string, object?>? Meta { get; set; }
+    }
+
+    [HttpPost("api/products/save")]
+    public async Task<IActionResult> SaveProductCard([FromBody] SaveProductCardRequest req)
+    {
+        if (req == null || string.IsNullOrWhiteSpace(req.Code))
+            return BadRequest(new { ok = false, error = "Ürün kodu zorunludur." });
+
+        var code = req.Code.Trim();
+        var clean = CleanCode(code);
+        var brand = (req.Brand ?? "").Trim();
+
+        Product? prod = null;
+        if (!string.IsNullOrWhiteSpace(req.ProductKey))
+            prod = await _context.Products.FirstOrDefaultAsync(p => p.ProductKey == req.ProductKey && !p.IsDeleted);
+        if (prod == null)
+            prod = await _context.Products.FirstOrDefaultAsync(p => !p.IsDeleted && (p.ProductKey == code || p.ProductNumber == code));
+
+        int oldStock = prod?.QuantityInStock ?? 0;
+        bool created = false;
+
+        if (prod == null)
+        {
+            var newKey = !string.IsNullOrEmpty(brand) ? $"{brand}_{clean}" : $"EMP_{clean}";
+            if (await _context.Products.AnyAsync(p => p.ProductKey == newKey))
+                newKey = $"{newKey}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+
+            prod = new Product
+            {
+                ProductKey = newKey,
+                ProductNumber = code,
+                CleanedProductNumber = clean,
+                ProductName = string.IsNullOrWhiteSpace(req.Name) ? code : req.Name.Trim(),
+                BrandName = brand,
+                ProDescription = req.Desc?.Trim(),
+                BasePrice = R2(req.NetPrice),
+                BaseCurrency = string.IsNullOrWhiteSpace(req.Currency) ? "TRY" : req.Currency.Trim().ToUpperInvariant(),
+                QuantityInStock = Math.Max(0, req.Stock),
+                IsActive = !req.Off,
+                IsDeleted = false,
+                IsInTdc = false,
+                EanNumber = string.IsNullOrWhiteSpace(req.Ean) ? null : req.Ean.Trim(),
+                ProductGroup = string.IsNullOrWhiteSpace(req.ProductGroup) ? null : req.ProductGroup.Trim(),
+                QuantityUnit = string.IsNullOrWhiteSpace(req.QuantityUnit) ? "Adet" : req.QuantityUnit.Trim(),
+                PackagingUnit = req.PackagingUnit ?? 1,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Products.Add(prod);
+            created = true;
+        }
+        else
+        {
+            if (!string.IsNullOrWhiteSpace(req.Name)) prod.ProductName = req.Name.Trim();
+            if (!string.IsNullOrWhiteSpace(brand)) prod.BrandName = brand;
+            if (req.Desc != null) prod.ProDescription = req.Desc.Trim();
+            prod.BasePrice = R2(req.NetPrice);
+            if (!string.IsNullOrWhiteSpace(req.Currency)) prod.BaseCurrency = req.Currency.Trim().ToUpperInvariant();
+            prod.QuantityInStock = Math.Max(0, req.Stock);
+            prod.IsActive = !req.Off;
+            if (req.Ean != null) prod.EanNumber = string.IsNullOrWhiteSpace(req.Ean) ? null : req.Ean.Trim();
+            if (!string.IsNullOrWhiteSpace(req.ProductGroup)) prod.ProductGroup = req.ProductGroup.Trim();
+            if (!string.IsNullOrWhiteSpace(req.QuantityUnit)) prod.QuantityUnit = req.QuantityUnit.Trim();
+            if (req.PackagingUnit.HasValue && req.PackagingUnit.Value > 0) prod.PackagingUnit = req.PackagingUnit.Value;
+        }
+
+        var diff = Math.Max(0, req.Stock) - oldStock;
+        if (diff != 0 || (created && req.Stock > 0))
+        {
+            _context.StockMovements.Add(new StockMovement
+            {
+                ProductKey = prod.ProductKey,
+                MovementType = diff >= 0 ? "Giriş" : "Çıkış",
+                Quantity = Math.Abs(diff),
+                UnitCost = req.AvgCost.HasValue && req.AvgCost.Value > 0 ? R2(req.AvgCost.Value) : null,
+                Currency = "TRY",
+                PreviousStock = oldStock,
+                NewStock = Math.Max(0, req.Stock),
+                MovementDate = DateTime.UtcNow,
+                Notes = created ? "Yeni stok kartı açılış stoku (Yönetim paneli)" : "Stok kartı güncellemesi (Yönetim paneli)"
+            });
+        }
+
+        // Genişletilmiş stok kartı meta verisini ProductCardMeta tablosuna yaz
+        var metaDict = req.Meta != null ? new Dictionary<string, object?>(req.Meta) : new Dictionary<string, object?>();
+        metaDict["listPrice"] = R2(req.ListPrice);
+        if (!string.IsNullOrWhiteSpace(req.MainDepot)) metaDict["mainDepot"] = req.MainDepot.Trim();
+        var metaJson = JsonSerializer.Serialize(metaDict);
+
+        var existingMeta = await _context.ProductCardMetas.FirstOrDefaultAsync(m => m.ProductKey == prod.ProductKey);
+        if (existingMeta == null)
+        {
+            _context.ProductCardMetas.Add(new ProductCardMeta
+            {
+                ProductKey = prod.ProductKey!,
+                MetaJson = metaJson,
+                UpdatedAt = DateTime.UtcNow,
+                UpdatedBy = User.Identity?.Name ?? "SuperAdmin"
+            });
+        }
+        else
+        {
+            existingMeta.MetaJson = metaJson;
+            existingMeta.UpdatedAt = DateTime.UtcNow;
+            existingMeta.UpdatedBy = User.Identity?.Name ?? "SuperAdmin";
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(new { ok = true, created, productKey = prod.ProductKey, code = prod.ProductNumber ?? prod.ProductKey });
+    }
+
+    public class UpdateStockRequest
+    {
+        public string? ProductKey { get; set; }
+        public string Code { get; set; } = "";
+        public int Stock { get; set; }
+        public string? Note { get; set; }
+    }
+
+    [HttpPost("api/products/stock")]
+    public async Task<IActionResult> UpdateProductStock([FromBody] UpdateStockRequest req)
+    {
+        if (req == null || (string.IsNullOrWhiteSpace(req.ProductKey) && string.IsNullOrWhiteSpace(req.Code)))
+            return BadRequest(new { ok = false, error = "Ürün bilgisi eksik." });
+
+        var prod = !string.IsNullOrWhiteSpace(req.ProductKey)
+            ? await _context.Products.FirstOrDefaultAsync(p => p.ProductKey == req.ProductKey && !p.IsDeleted)
+            : await _context.Products.FirstOrDefaultAsync(p => !p.IsDeleted && (p.ProductNumber == req.Code || p.ProductKey == req.Code));
+        if (prod == null) return NotFound(new { ok = false, error = "Ürün veritabanında bulunamadı." });
+
+        var oldStock = prod.QuantityInStock ?? 0;
+        var newStock = Math.Max(0, req.Stock);
+        if (oldStock != newStock)
+        {
+            prod.QuantityInStock = newStock;
+            _context.StockMovements.Add(new StockMovement
+            {
+                ProductKey = prod.ProductKey,
+                MovementType = newStock > oldStock ? "Giriş" : "Çıkış",
+                Quantity = Math.Abs(newStock - oldStock),
+                Currency = "TRY",
+                PreviousStock = oldStock,
+                NewStock = newStock,
+                MovementDate = DateTime.UtcNow,
+                Notes = string.IsNullOrWhiteSpace(req.Note) ? "Hızlı stok güncellemesi (Yönetim paneli)" : req.Note.Trim()
+            });
+            await _context.SaveChangesAsync();
+        }
+        return Ok(new { ok = true, productKey = prod.ProductKey, stock = newStock });
+    }
+
+    public class BulkProductRequest
+    {
+        public List<string> Keys { get; set; } = new();
+        public List<string> Codes { get; set; } = new();
+        public string Action { get; set; } = ""; // "on", "off", "price"
+        public decimal Percent { get; set; }
+        public int Direction { get; set; } // 1 or -1
+    }
+
+    [HttpPost("api/products/bulk")]
+    public async Task<IActionResult> BulkUpdateProducts([FromBody] BulkProductRequest req)
+    {
+        if (req == null || (req.Keys.Count == 0 && req.Codes.Count == 0))
+            return BadRequest(new { ok = false, error = "Seçili ürün yok." });
+
+        var prods = await _context.Products
+            .Where(p => !p.IsDeleted && ((req.Keys.Count > 0 && p.ProductKey != null && req.Keys.Contains(p.ProductKey))
+                                         || (req.Codes.Count > 0 && p.ProductNumber != null && req.Codes.Contains(p.ProductNumber))))
+            .ToListAsync();
+
+        foreach (var p in prods)
+        {
+            if (req.Action == "on") p.IsActive = true;
+            else if (req.Action == "off") p.IsActive = false;
+            else if (req.Action == "price" && req.Percent > 0 && req.Percent <= 90)
+            {
+                var cur = p.BasePrice ?? 0;
+                p.BasePrice = R2(Math.Max(0, cur * (1m + req.Direction * req.Percent / 100m)));
+            }
+        }
+        await _context.SaveChangesAsync();
+        return Ok(new { ok = true, updated = prods.Count });
+    }
+
+    public class OemItemDto
+    {
+        public string B { get; set; } = "";
+        public string O { get; set; } = "";
+        public string? V { get; set; }
+        public string? N { get; set; }
+    }
+
+    public class SaveOemRequest
+    {
+        public string? ProductKey { get; set; }
+        public string Code { get; set; } = "";
+        public List<OemItemDto> Oems { get; set; } = new();
+    }
+
+    [HttpPost("api/products/oem")]
+    public async Task<IActionResult> SaveProductOems([FromBody] SaveOemRequest req)
+    {
+        if (req == null || (string.IsNullOrWhiteSpace(req.ProductKey) && string.IsNullOrWhiteSpace(req.Code)))
+            return BadRequest(new { ok = false, error = "Ürün bilgisi eksik." });
+
+        var prod = !string.IsNullOrWhiteSpace(req.ProductKey)
+            ? await _context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.ProductKey == req.ProductKey && !p.IsDeleted)
+            : await _context.Products.AsNoTracking().FirstOrDefaultAsync(p => !p.IsDeleted && (p.ProductNumber == req.Code || p.ProductKey == req.Code));
+        if (prod == null) return NotFound(new { ok = false, error = "Ürün veritabanında bulunamadı." });
+
+        var existing = await _context.Oemnumbers.Where(o => o.ProductKey == prod.ProductKey).ToListAsync();
+        var wanted = req.Oems
+            .Where(x => !string.IsNullOrWhiteSpace(x.O))
+            .Select(x => (Brand: (x.B ?? "").Trim(), Oem: x.O.Trim().ToUpperInvariant(), Clean: CleanCode(x.O)))
+            .GroupBy(x => x.Brand.ToLowerInvariant() + "|" + x.Clean)
+            .Select(g => g.First())
+            .ToList();
+
+        var wantedKeys = new HashSet<string>(wanted.Select(w => w.Brand.ToLowerInvariant() + "|" + w.Clean));
+        foreach (var ex in existing)
+        {
+            var ek = (ex.Manufacturer ?? "").Trim().ToLowerInvariant() + "|" + CleanCode(ex.OemNumber);
+            if (!wantedKeys.Contains(ek))
+                _context.Oemnumbers.Remove(ex);
+        }
+
+        var existingKeys = new HashSet<string>(existing.Select(ex => (ex.Manufacturer ?? "").Trim().ToLowerInvariant() + "|" + CleanCode(ex.OemNumber)));
+        foreach (var w in wanted)
+        {
+            var wk = w.Brand.ToLowerInvariant() + "|" + w.Clean;
+            if (!existingKeys.Contains(wk))
+            {
+                _context.Oemnumbers.Add(new Oemnumber
+                {
+                    ProductKey = prod.ProductKey,
+                    Manufacturer = w.Brand,
+                    OemNumber = w.Oem,
+                    CleanedOemNumber = w.Clean,
+                    ReferenceType = "OEM"
+                });
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(new { ok = true, count = wanted.Count });
     }
 }

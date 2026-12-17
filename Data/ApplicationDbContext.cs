@@ -134,6 +134,7 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<PriceHistory> PriceHistories { get; set; }
 
     public virtual DbSet<Product> Products { get; set; }
+    public virtual DbSet<ProductCardMeta> ProductCardMetas { get; set; }
 
     public virtual DbSet<ProductCriteriaType> ProductCriteriaTypes { get; set; }
 
