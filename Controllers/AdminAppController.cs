@@ -498,6 +498,21 @@ public class AdminAppController : Controller
             });
         }
 
+        // Ürün görselleri (AllImages)
+        var imgRows = await _context.AllImages
+            .AsNoTracking()
+            .Where(im => im.ProductKey != null && keys.Contains(im.ProductKey) && (!string.IsNullOrEmpty(im.S3Url) || !string.IsNullOrEmpty(im.ImageUrl)))
+            .OrderByDescending(im => im.IsPrimary == true)
+            .ThenBy(im => im.DisplayOrder ?? 999)
+            .Select(im => new { im.ProductKey, Url = !string.IsNullOrEmpty(im.S3Url) ? im.S3Url : im.ImageUrl })
+            .ToListAsync();
+        var imgMap = new Dictionary<string, string>();
+        foreach (var im in imgRows)
+        {
+            if (im.ProductKey != null && !string.IsNullOrEmpty(im.Url) && codeByKey.TryGetValue(im.ProductKey, out var c0) && !imgMap.ContainsKey(c0))
+                imgMap[c0] = im.Url!;
+        }
+
         // Tüm aktif parça üreticileri / markalar (Ürün klonla ve marka filtreleri için)
         var allBrands = await _context.AllSuppliers
             .AsNoTracking()
@@ -514,7 +529,7 @@ public class AdminAppController : Controller
         }
         allBrands.Sort(StringComparer.Create(new CultureInfo("tr-TR"), ignoreCase: true));
 
-        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, pk = pkMap, off = offMap, mv = mvMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList, brands = allBrands });
+        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, pk = pkMap, off = offMap, mv = mvMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList, brands = allBrands, img = imgMap });
         // Varsayılan kodlayıcı < > & karakterlerini kaçırdığı için </script> kırılması olmaz.
         return "<script>window.__DB=" + json + ";</script>";
     }
@@ -709,6 +724,27 @@ public class AdminAppController : Controller
                 .ToListAsync()
             : new();
 
+        var searchImgs = oemLookupKeys.Count > 0
+            ? await _context.AllImages.AsNoTracking()
+                .Where(im => im.ProductKey != null && oemLookupKeys.Contains(im.ProductKey) && (!string.IsNullOrEmpty(im.S3Url) || !string.IsNullOrEmpty(im.ImageUrl)))
+                .OrderByDescending(im => im.IsPrimary == true)
+                .ThenBy(im => im.DisplayOrder ?? 999)
+                .Select(im => new { im.ProductKey, Url = !string.IsNullOrEmpty(im.S3Url) ? im.S3Url : im.ImageUrl })
+                .ToListAsync()
+            : new();
+        var imgByKey = new Dictionary<string, string>();
+        foreach (var im in searchImgs)
+            if (im.ProductKey != null && !string.IsNullOrEmpty(im.Url) && !imgByKey.ContainsKey(im.ProductKey))
+                imgByKey[im.ProductKey] = im.Url!;
+
+        var critKeySet = oemLookupKeys.Count > 0
+            ? new HashSet<string>(await _context.ProductCriteriaValues.AsNoTracking()
+                .Where(cv => oemLookupKeys.Contains(cv.ProductKey))
+                .Select(cv => cv.ProductKey)
+                .Distinct()
+                .ToListAsync())
+            : new HashSet<string>();
+
         var rateList = await _context.ExchangeRates.Select(r => new { r.CurrencyCode, r.RateValue, r.RateDate }).ToListAsync();
         var rates = rateList.GroupBy(r => r.CurrencyCode.ToUpperInvariant())
             .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.RateDate).First().RateValue);
@@ -798,6 +834,13 @@ public class AdminAppController : Controller
                     ? cloneOel
                     : Array.Empty<object>());
 
+            if (critKeySet.Contains(x.ProductKey!) || (!string.IsNullOrWhiteSpace(x.CloneProductKey) && critKeySet.Contains(x.CloneProductKey!)))
+                cm["hasCrit"] = true;
+
+            var imgForProduct = imgByKey.TryGetValue(x.ProductKey!, out var iu)
+                ? iu
+                : (!string.IsNullOrWhiteSpace(x.CloneProductKey) && imgByKey.TryGetValue(x.CloneProductKey!, out var ciu) ? ciu : "");
+
             items.Add(new
             {
                 productKey = x.ProductKey,
@@ -805,7 +848,8 @@ public class AdminAppController : Controller
                 off = x.IsActive == false,
                 pm = cm,
                 oe = oemsForProduct,
-                mv = mvList
+                mv = mvList,
+                img = imgForProduct
             });
         }
 
