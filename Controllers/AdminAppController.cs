@@ -23,7 +23,7 @@ public class AdminAppController : Controller
     private readonly ApplicationDbContext _context;
     private readonly ILogger<AdminAppController> _log;
 
-    private const string BuildStamp = "20261216-5 tum-urunler";
+    private const string BuildStamp = "20261217-1 marka-doldur";
     private const int MaxProducts = 1_000_000;   // güvenlik sınırı; tüm ürünler gelir
     private const int MaxOemPerProduct = 12;
     private const int MaxSearches = 5000;
@@ -59,7 +59,14 @@ public class AdminAppController : Controller
         "font:600 12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);" +
         "pointer-events:none;color:#fff;background:\"+(on?\"#128058\":\"#C8102E\");" +
         "d.textContent=on?\"GERÇEK veri · \"+window.__DB.p.length+\" ürün · \"+(function(){var o={};window.__DB.p.forEach(function(p){if(p[3])o[p[3]]=1});return Object.keys(o).length})()+\" marka · sürüm \"+(window.__DB.v||\"eski\"):" +
-        "\"Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo\";document.body.appendChild(d)})()</script>";
+        "\"Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo\";document.body.appendChild(d);" +
+        "if(!on)return;var bt=document.createElement(\"button\");bt.textContent=\"Boş markaları doldur\";" +
+        "bt.style.cssText=\"position:fixed;right:14px;bottom:14px;z-index:2147483000;font:600 12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:0;background:#0B2545;color:#fff;cursor:pointer\";" +
+        "bt.onclick=function(){bt.disabled=true;bt.textContent=\"Kontrol ediliyor…\";fetch(\"/Admin/Yonetim/marka-tani\",{credentials:\"same-origin\"}).then(function(r){return r.json()}).then(function(t){" +
+        "if(!t.fillableFromSupplier){alert(\"Doldurulabilir ürün yok. Markası boş: \"+t.brandEmpty+\" · tedarikçisi de yok.\");bt.disabled=false;bt.textContent=\"Boş markaları doldur\";return}" +
+        "if(!confirm(\"Markası boş \"+t.brandEmpty+\" ürün var; \"+t.fillableFromSupplier+\" tanesine tedarikçi adı marka olarak yazılacak (dolu markalar değişmez). Veritabanı güncellensin mi?\")){bt.disabled=false;bt.textContent=\"Boş markaları doldur\";return}" +
+        "bt.textContent=\"Yazılıyor…\";fetch(\"/Admin/Yonetim/marka-doldur\",{method:\"POST\",credentials:\"same-origin\",headers:{\"X-Velo-Admin\":\"1\"}}).then(function(r){return r.json()}).then(function(j){alert((j.updated||0)+\" ürünün markası dolduruldu. Sayfa yenileniyor.\");location.reload()})" +
+        "}).catch(function(){alert(\"İşlem başarısız.\");bt.disabled=false;bt.textContent=\"Boş markaları doldur\"})};document.body.appendChild(bt)})()</script>";
 
     /// <summary>Panelin gerçek verisi (gzip JSON). Yalnızca SuperAdmin.</summary>
     [HttpGet("veri")]
@@ -391,6 +398,57 @@ public class AdminAppController : Controller
         }
 
         return new { p = pRows, pm = pmMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList, off = offCodes, v = BuildStamp };
+    }
+
+    /// <summary>
+    /// Markası boş ürünlerin durumunu raporlar (veritabanına yazmaz).
+    /// Doldurma kaynağı: ürünün bağlı olduğu tedarikçi (AllSupplier.SupplierName) — arama sayfasının da marka olarak gösterdiği alan.
+    /// </summary>
+    [HttpGet("marka-tani")]
+    public async Task<IActionResult> BrandReport()
+    {
+        var live = _context.Products.Where(p => !p.IsDeleted);
+        var total = await live.CountAsync();
+        var empty = live.Where(p => p.BrandName == null || p.BrandName.Trim() == "");
+        var emptyCount = await empty.CountAsync();
+        var fillable = await empty.CountAsync(p => p.AllSupplier != null && p.AllSupplier.SupplierName != null && p.AllSupplier.SupplierName.Trim() != "");
+        var sample = await empty
+            .Where(p => p.AllSupplier != null && p.AllSupplier.SupplierName != null && p.AllSupplier.SupplierName.Trim() != "")
+            .GroupBy(p => p.AllSupplier!.SupplierName)
+            .Select(g => new { brand = g.Key, count = g.Count() })
+            .OrderByDescending(x => x.count)
+            .Take(30)
+            .ToListAsync();
+        var brandsNow = await live.Where(p => p.BrandName != null && p.BrandName.Trim() != "")
+            .Select(p => p.BrandName!).Distinct().CountAsync();
+        return Ok(new { total, brandEmpty = emptyCount, fillableFromSupplier = fillable, stillEmptyAfter = emptyCount - fillable, brandsNow, topBrandsToAdd = sample });
+    }
+
+    /// <summary>
+    /// Markası boş (null / boşluk) ürünlere tedarikçi adını marka olarak yazar. Dolu markaları ASLA değiştirmez.
+    /// 2000'lik gruplarla, her grup ayrı kaydedilir. Yalnızca SuperAdmin, özel başlık gerekli.
+    /// </summary>
+    [HttpPost("marka-doldur")]
+    public async Task<IActionResult> FillBrands()
+    {
+        if (Request.Headers["X-Velo-Admin"] != "1") return BadRequest(new { error = "Geçersiz istek." });
+        var updated = 0;
+        for (var round = 0; round < 1000; round++)
+        {
+            var batch = await _context.Products
+                .Where(p => !p.IsDeleted && (p.BrandName == null || p.BrandName.Trim() == "")
+                            && p.AllSupplier != null && p.AllSupplier.SupplierName != null && p.AllSupplier.SupplierName.Trim() != "")
+                .Select(p => new { Product = p, Name = p.AllSupplier!.SupplierName })
+                .Take(2000)
+                .ToListAsync();
+            if (batch.Count == 0) break;
+            foreach (var b in batch) b.Product.BrandName = b.Name.Trim();
+            await _context.SaveChangesAsync();
+            updated += batch.Count;
+            _context.ChangeTracker.Clear();
+        }
+        _log.LogInformation("AdminApp marka-doldur: {User} {Count} ürünün markası dolduruldu", User?.Identity?.Name ?? "?", updated);
+        return Ok(new { updated });
     }
 
     /// <summary>
