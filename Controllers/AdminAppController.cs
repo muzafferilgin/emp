@@ -37,11 +37,22 @@ public class AdminAppController : Controller
     }
 
     // Panel kendi giriş ekranını atlasın: gerçek admin oturumu zaten doğrulandı.
+    // Ayrıca önceki sürümlerden kalan uyumsuz velo_adm_* localStorage kayıtlarını bir kez temizle.
     private const string HeadScript =
-        "<script>try{sessionStorage.setItem(\"velo_admin\",\"1\");sessionStorage.setItem(\"velo_admin_u\",\"ENDER1\")}catch(e){}</script>";
+        "<script>try{" +
+        "if(localStorage.getItem(\"velo_adm_ver\")!==\"v4\"){" +
+        "for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(\"velo_adm_\")===0)localStorage.removeItem(k);}" +
+        "localStorage.setItem(\"velo_adm_ver\",\"v4\");}" +
+        "sessionStorage.setItem(\"velo_admin\",\"1\");sessionStorage.setItem(\"velo_admin_u\",\"ENDER1\");" +
+        "}catch(e){}</script>";
+
+    // html.adm-on body>*:not(#adm):not(#xpm)... kuralını geçmek için yüksek özgüllüklü stil
+    private const string OverlayStyle =
+        "<style>html.adm-on body>#emp-adm-back#emp-adm-back#emp-adm-back," +
+        "html.adm-on body>#emp-adm-pill#emp-adm-pill#emp-adm-pill{display:block!important}</style>";
 
     private const string BackLink =
-        "<a href=\"/Admin?classic=true\" style=\"position:fixed;right:14px;bottom:14px;z-index:2147483000;" +
+        "<a id=\"emp-adm-back\" href=\"/Admin?classic=true\" style=\"position:fixed;right:14px;bottom:14px;z-index:2147483000;" +
         "background:#0B2545;color:#fff;font:600 12.5px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;" +
         "text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)\">&larr; Gerçek admin</a>";
 
@@ -50,10 +61,10 @@ public class AdminAppController : Controller
         "font:600 12px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;";
 
     private const string LivePill =
-        "<div style=\"" + PillCss + "background:#128058;color:#fff\">Ürün/stok/maliyet ve OEM aramaları: GERÇEK veri (salt okunur): ürün, stok, OEM, müşteri, sipariş, cari</div>";
+        "<div id=\"emp-adm-pill\" style=\"" + PillCss + "background:#128058;color:#fff\">Ürün/stok/maliyet ve OEM aramaları: GERÇEK veri (salt okunur): ürün, stok, OEM, müşteri, sipariş, cari</div>";
 
     private const string DemoPill =
-        "<div style=\"" + PillCss + "background:#C8102E;color:#fff\">Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo</div>";
+        "<div id=\"emp-adm-pill\" style=\"" + PillCss + "background:#C8102E;color:#fff\">Veritabanı okunamadı veya ürün sayısı yetersiz · tüm veri demo</div>";
 
     [HttpGet("")]
     public async Task<IActionResult> Index()
@@ -81,7 +92,7 @@ public class AdminAppController : Controller
 
         var body = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
         if (body >= 0)
-            html = html.Insert(body, BackLink + (dbScript.Length > 0 ? LivePill : DemoPill));
+            html = html.Insert(body, OverlayStyle + BackLink + (dbScript.Length > 0 ? LivePill : DemoPill));
 
         Response.Headers["Cache-Control"] = "no-store";
         return Content(html, "text/html; charset=utf-8");
