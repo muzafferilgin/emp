@@ -508,7 +508,7 @@ public class AdminAppController : Controller
         var query = (q ?? "").Trim();
         var brandFilter = (brand ?? "").Trim();
         if (string.IsNullOrEmpty(query) && (string.IsNullOrEmpty(brandFilter) || brandFilter == "Tümü"))
-            return Ok(new { items = Array.Empty<object>() });
+            return Ok(new { items = Array.Empty<object>(), directCodes = Array.Empty<string>(), analogueCodes = Array.Empty<string>() });
 
         limit = Math.Clamp(limit, 1, 150);
         var clean = CleanCode(query);
@@ -517,7 +517,7 @@ public class AdminAppController : Controller
         if (!string.IsNullOrEmpty(brandFilter) && brandFilter != "Tümü")
             pq = pq.Where(p => p.BrandName == brandFilter);
 
-        var matchedKeys = new HashSet<string>();
+        var oemDirectKeys = new HashSet<string>();
         if (!string.IsNullOrEmpty(query))
         {
             if (clean.Length >= 2)
@@ -527,33 +527,125 @@ public class AdminAppController : Controller
                     .Where(o => o.ProductKey != null && (o.CleanedOemNumber == clean || (o.OemNumber != null && o.OemNumber == query)))
                     .Select(o => o.ProductKey!)
                     .Distinct()
-                    .Take(100)
+                    .Take(80)
                     .ToListAsync();
-                foreach (var k in oemKeys) matchedKeys.Add(k);
+                foreach (var k in oemKeys) oemDirectKeys.Add(k);
             }
 
             pq = pq.Where(p =>
                 (clean.Length >= 2 && p.CleanedProductNumber != null && (p.CleanedProductNumber == clean || p.CleanedProductNumber.StartsWith(clean)))
                 || (p.ProductNumber != null && EF.Functions.ILike(p.ProductNumber, "%" + query + "%"))
                 || (p.ProductName != null && EF.Functions.ILike(p.ProductName, "%" + query + "%"))
-                || (matchedKeys.Count > 0 && matchedKeys.Contains(p.ProductKey!)));
+                || (clean.Length >= 2 && p.CloneProductKey != null && EF.Functions.ILike(p.CloneProductKey, "%" + clean + "%"))
+                || (oemDirectKeys.Count > 0 && oemDirectKeys.Contains(p.ProductKey!)));
         }
 
-        var rows = await pq
+        var directRows = await pq
             .OrderByDescending(p => clean.Length >= 2 && p.CleanedProductNumber == clean)
             .ThenByDescending(p => (p.QuantityInStock ?? 0) > 0)
             .ThenByDescending(p => p.QuantityInStock ?? 0)
             .ThenBy(p => p.ProductNumber)
-            .Take(limit)
+            .Take(Math.Min(limit, 40))
             .Select(p => new
             {
                 p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
                 p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
-                p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit
+                p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit, p.CloneProductKey
             })
             .ToListAsync();
 
-        var keys = rows.Select(r => r.ProductKey!).ToList();
+        var directKeySet = new HashSet<string>(directRows.Select(r => r.ProductKey!));
+
+        // --- Açılış sayfasındaki (HomeController.Search) Klon + OEM Çapraz Referans Algoritması ---
+        var analogueKeySet = new HashSet<string>();
+        if (!string.IsNullOrEmpty(query) && directRows.Count > 0)
+        {
+            // 1) Çift yönlü CloneProductKey kümesi (klonun kaynağı + aynı kaynaktan klonlanan kardeşler)
+            var clusterKeys = new HashSet<string>(directKeySet);
+            foreach (var r in directRows)
+            {
+                if (!string.IsNullOrWhiteSpace(r.CloneProductKey))
+                {
+                    clusterKeys.Add(r.CloneProductKey!);
+                    if (!directKeySet.Contains(r.CloneProductKey!))
+                        analogueKeySet.Add(r.CloneProductKey!);
+                }
+            }
+
+            var cloneSiblings = await _context.Products
+                .AsNoTracking()
+                .Where(p => !p.IsDeleted && p.ProductKey != null && p.CloneProductKey != null && clusterKeys.Contains(p.CloneProductKey))
+                .Select(p => p.ProductKey!)
+                .Take(60)
+                .ToListAsync();
+            foreach (var sk in cloneSiblings)
+            {
+                clusterKeys.Add(sk);
+                if (!directKeySet.Contains(sk)) analogueKeySet.Add(sk);
+            }
+
+            // 2) Ortak OEM numaraları üzerinden muadil ürünler (direct + klon kaynağı ürünlerin OEM'leri)
+            var seedKeys = clusterKeys.Take(25).ToList();
+            var sharedOems = await _context.Oemnumbers
+                .AsNoTracking()
+                .Where(o => o.ProductKey != null && seedKeys.Contains(o.ProductKey) && o.CleanedOemNumber != null && o.CleanedOemNumber != "")
+                .Select(o => o.CleanedOemNumber!)
+                .Distinct()
+                .Take(40)
+                .ToListAsync();
+
+            if (sharedOems.Count > 0)
+            {
+                var oemAnalogueKeys = await _context.Oemnumbers
+                    .AsNoTracking()
+                    .Where(o => o.ProductKey != null && o.CleanedOemNumber != null && sharedOems.Contains(o.CleanedOemNumber))
+                    .Select(o => o.ProductKey!)
+                    .Distinct()
+                    .Take(80)
+                    .ToListAsync();
+                foreach (var ak in oemAnalogueKeys)
+                    if (!directKeySet.Contains(ak)) analogueKeySet.Add(ak);
+
+                // Bu muadillerin klonlarını da ekle
+                if (analogueKeySet.Count > 0)
+                {
+                    var anList = analogueKeySet.Take(60).ToList();
+                    var anClones = await _context.Products
+                        .AsNoTracking()
+                        .Where(p => !p.IsDeleted && p.ProductKey != null && p.CloneProductKey != null && anList.Contains(p.CloneProductKey))
+                        .Select(p => p.ProductKey!)
+                        .Take(40)
+                        .ToListAsync();
+                    foreach (var ck in anClones)
+                        if (!directKeySet.Contains(ck)) analogueKeySet.Add(ck);
+                }
+            }
+        }
+
+        var analogueRows = analogueKeySet.Count > 0
+            ? await _context.Products
+                .AsNoTracking()
+                .Where(p => !p.IsDeleted && p.ProductKey != null && analogueKeySet.Contains(p.ProductKey))
+                .OrderByDescending(p => (p.QuantityInStock ?? 0) > 0)
+                .ThenByDescending(p => p.QuantityInStock ?? 0)
+                .ThenBy(p => p.BrandName)
+                .ThenBy(p => p.ProductNumber)
+                .Take(80)
+                .Select(p => new
+                {
+                    p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
+                    p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
+                    p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit, p.CloneProductKey
+                })
+                .ToListAsync()
+            : directRows.Take(0).ToList();
+
+        var rows = directRows.Concat(analogueRows).ToList();
+        var keys = rows.Select(r => r.ProductKey!).Distinct().ToList();
+        var oemLookupKeys = rows.Select(r => r.ProductKey!)
+            .Concat(rows.Where(r => !string.IsNullOrWhiteSpace(r.CloneProductKey)).Select(r => r.CloneProductKey!))
+            .Distinct()
+            .ToList();
 
         var metaMap = new Dictionary<string, Dictionary<string, JsonElement>>();
         if (keys.Count > 0)
@@ -574,9 +666,9 @@ public class AdminAppController : Controller
             catch { }
         }
 
-        var oemRows = keys.Count > 0
+        var oemRows = oemLookupKeys.Count > 0
             ? await _context.Oemnumbers.AsNoTracking()
-                .Where(o => o.ProductKey != null && o.OemNumber != null && keys.Contains(o.ProductKey))
+                .Where(o => o.ProductKey != null && o.OemNumber != null && oemLookupKeys.Contains(o.ProductKey))
                 .Select(o => new { o.ProductKey, o.OemNumber, o.Manufacturer })
                 .ToListAsync()
             : new();
@@ -598,9 +690,16 @@ public class AdminAppController : Controller
             .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.RateDate).First().RateValue);
 
         var items = new List<object>();
+        var directCodes = new List<string>();
+        var analogueCodes = new List<string>();
+        var seenCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var x in rows)
         {
             var code = string.IsNullOrWhiteSpace(x.ProductNumber) ? x.ProductKey! : x.ProductNumber!.Trim();
+            if (!seenCodes.Add(code)) code = x.ProductKey!;
+            if (directKeySet.Contains(x.ProductKey!)) directCodes.Add(code);
+            else analogueCodes.Add(code);
+
             var netPrice = R2(x.BasePrice ?? 0);
             var listPrice = netPrice;
             var mainDepot = "Ana depo";
@@ -628,6 +727,7 @@ public class AdminAppController : Controller
                 ["grp"] = x.ProductGroup ?? ""
             };
             if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
+            if (!string.IsNullOrWhiteSpace(x.CloneProductKey)) cm["cloneKey"] = x.CloneProductKey!;
 
             if (metaMap.TryGetValue(x.ProductKey!, out var sm))
             {
@@ -663,18 +763,25 @@ public class AdminAppController : Controller
                 };
             }).ToList();
 
+            // Klon ürünün kendi OEM kaydı yoksa kaynak ürünün OEM'lerini miras al (HomeController ile aynı)
+            object oemsForProduct = oemByKey.TryGetValue(x.ProductKey!, out var oel) && oel.Count > 0
+                ? oel
+                : (!string.IsNullOrWhiteSpace(x.CloneProductKey) && oemByKey.TryGetValue(x.CloneProductKey!, out var cloneOel)
+                    ? cloneOel
+                    : Array.Empty<object>());
+
             items.Add(new
             {
                 productKey = x.ProductKey,
                 row = new object[] { x.ProductName ?? code, code, desc, x.BrandName ?? "", x.QuantityInStock ?? 0, mainDepot, "Aynı gün", listPrice, netPrice, "s" },
                 off = x.IsActive == false,
                 pm = cm,
-                oe = oemByKey.TryGetValue(x.ProductKey!, out var oel) ? (object)oel : Array.Empty<object>(),
+                oe = oemsForProduct,
                 mv = mvList
             });
         }
 
-        return Ok(new { items });
+        return Ok(new { items, directCodes, analogueCodes });
     }
 
     public class SaveProductCardRequest
