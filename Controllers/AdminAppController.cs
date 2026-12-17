@@ -498,7 +498,23 @@ public class AdminAppController : Controller
             });
         }
 
-        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, pk = pkMap, off = offMap, mv = mvMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList });
+        // Tüm aktif parça üreticileri / markalar (Ürün klonla ve marka filtreleri için)
+        var allBrands = await _context.AllSuppliers
+            .AsNoTracking()
+            .Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.SupplierName))
+            .Select(s => s.SupplierName.Trim())
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync();
+        var brandSet = new HashSet<string>(allBrands, StringComparer.OrdinalIgnoreCase);
+        foreach (var pr in pRows)
+        {
+            var bn = (pr[3] as string ?? "").Trim();
+            if (!string.IsNullOrEmpty(bn) && brandSet.Add(bn)) allBrands.Add(bn);
+        }
+        allBrands.Sort(StringComparer.Create(new CultureInfo("tr-TR"), ignoreCase: true));
+
+        var json = JsonSerializer.Serialize(new { p = pRows, pm = pmMap, pk = pkMap, off = offMap, mv = mvMap, oe = oeMap, oq = oqList, dl = dlList, ord = ordList, pay = payList, brands = allBrands });
         // Varsayılan kodlayıcı < > & karakterlerini kaçırdığı için </script> kırılması olmaz.
         return "<script>window.__DB=" + json + ";</script>";
     }
