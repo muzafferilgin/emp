@@ -159,15 +159,16 @@ public class AdminAppController : Controller
         var products = await _context.Products
             .AsNoTracking()
             .Where(p => !p.IsDeleted && p.ProductKey != null
-                        && ((p.QuantityInStock ?? 0) > 0 || withMoves.Contains(p.ProductKey)))
-            .OrderByDescending(p => p.QuantityInStock ?? 0)
+                        && ((p.QuantityInStock ?? 0) > 0 || p.CloneProductKey != null || withMoves.Contains(p.ProductKey)))
+            .OrderByDescending(p => p.CloneProductKey != null)
+            .ThenByDescending(p => p.QuantityInStock ?? 0)
             .ThenBy(p => p.ProductKey)
             .Take(MaxProducts)
             .Select(p => new
             {
                 p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
                 p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
-                p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit
+                p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit, p.CloneProductKey, p.CreatedAt
             })
             .ToListAsync();
 
@@ -185,7 +186,7 @@ public class AdminAppController : Controller
                 {
                     p.ProductKey, p.ProductNumber, p.ProductName, p.ProDescription,
                     p.BrandName, p.QuantityInStock, p.BasePrice, p.BaseCurrency, p.EanNumber,
-                    p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit
+                    p.IsActive, p.ProductGroup, p.QuantityUnit, p.PackagingUnit, p.CloneProductKey, p.CreatedAt
                 })
                 .ToListAsync();
             products.AddRange(extra);
@@ -280,6 +281,13 @@ public class AdminAppController : Controller
                 if (!string.IsNullOrEmpty(c.LastDate)) cm["lastd"] = c.LastDate;
             }
             if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
+            if (!string.IsNullOrWhiteSpace(x.CloneProductKey))
+            {
+                var cTs = x.CreatedAt.HasValue
+                    ? new DateTimeOffset(DateTime.SpecifyKind(x.CreatedAt.Value, DateTimeKind.Utc)).ToUnixTimeMilliseconds()
+                    : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                cm["cl"] = new { s = new[] { x.CloneProductKey! }, t = cTs, pub = x.IsActive != false ? 1 : 0 };
+            }
 
             if (metaMap.TryGetValue(x.ProductKey!, out var savedMeta))
             {
@@ -727,7 +735,18 @@ public class AdminAppController : Controller
                 ["grp"] = x.ProductGroup ?? ""
             };
             if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
-            if (!string.IsNullOrWhiteSpace(x.CloneProductKey)) cm["cloneKey"] = x.CloneProductKey!;
+            if (!string.IsNullOrWhiteSpace(x.CloneProductKey))
+            {
+                var cTs = x.CreatedAt.HasValue
+                    ? new DateTimeOffset(DateTime.SpecifyKind(x.CreatedAt.Value, DateTimeKind.Utc)).ToUnixTimeMilliseconds()
+                    : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                cm["cl"] = new { s = new[] { x.CloneProductKey! }, t = cTs, pub = x.IsActive != false ? 1 : 0 };
+            }
+            if (!string.IsNullOrWhiteSpace(x.CloneProductKey))
+            {
+                cm["cloneKey"] = x.CloneProductKey!;
+                cm["cl"] = new { s = new[] { x.CloneProductKey! }, t = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), pub = x.IsActive != false ? 1 : 0 };
+            }
 
             if (metaMap.TryGetValue(x.ProductKey!, out var sm))
             {
