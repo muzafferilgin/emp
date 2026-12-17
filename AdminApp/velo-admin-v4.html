@@ -8660,7 +8660,7 @@ A.addEventListener("click",function(e){var el=e.target.closest("[data-act]");if(
  case"dnmore":AD.dnn=(AD.dnn||100)+100;render(1);break;
  case"dnxl":xl("denetim-kayitlari",["Zaman","Kullanıcı","İşlem"],dnList().map(function(l){return [DT(l.t),l.u,l.m]}),id=="c"?"c":"x");break;
  case"tcview":if(CU().r!="sup")break;window.__tcV=true;log("Trade CRM sayfası görüntülendi (yönetici)");go(tcFirst());break;
- case"logout":log("Panelden çıkış yapıldı");try{sessionStorage.removeItem("velo_admin");sessionStorage.removeItem("velo_admin_u")}catch(x){}try{history.replaceState(null,"",location.pathname)}catch(x){}location.reload();break;
+ case"logout":log("Panelden çıkış yapıldı");try{sessionStorage.removeItem("velo_admin");sessionStorage.removeItem("velo_admin_u");sessionStorage.removeItem("velo_auth");sessionStorage.removeItem("velo_adm_goto");localStorage.removeItem("velo_auth")}catch(x){}window.location.replace("/Account/Logout");break;
  case"close":if($("adov").innerHTML)closeDr();else if(AD.pd){AD.pd=null;render(1)}else if(AD.dd){AD.dd=null;render(1)}break;
  case"ord":ordDr(id);break;
  case"ordc":ordDr(id,1);break;
