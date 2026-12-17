@@ -737,13 +737,6 @@ public class AdminAppController : Controller
             if (!string.IsNullOrWhiteSpace(x.EanNumber)) cm["bc"] = x.EanNumber!.Trim();
             if (!string.IsNullOrWhiteSpace(x.CloneProductKey))
             {
-                var cTs = x.CreatedAt.HasValue
-                    ? new DateTimeOffset(DateTime.SpecifyKind(x.CreatedAt.Value, DateTimeKind.Utc)).ToUnixTimeMilliseconds()
-                    : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                cm["cl"] = new { s = new[] { x.CloneProductKey! }, t = cTs, pub = x.IsActive != false ? 1 : 0 };
-            }
-            if (!string.IsNullOrWhiteSpace(x.CloneProductKey))
-            {
                 cm["cloneKey"] = x.CloneProductKey!;
                 cm["cl"] = new { s = new[] { x.CloneProductKey! }, t = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), pub = x.IsActive != false ? 1 : 0 };
             }
