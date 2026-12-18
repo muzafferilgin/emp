@@ -354,6 +354,51 @@
                 <div class="p-3" style="background: var(--v-sf);">
                     <!-- Tab 1: Kriterler (Criteria) -->
                     <div class="global-tab-pane" id="tabCriteria">
+                        @{
+                            var supList = ViewBag.SupersededBy as List<EMP.Models.Product> ?? new List<EMP.Models.Product>();
+                            var kitList = ViewBag.KitComponents as List<(EMP.Models.Product Product, int Quantity, string? Note)> ?? new List<(EMP.Models.Product, int, string?)>();
+                            var accList = ViewBag.Accessories as List<(EMP.Models.Product Product, string? Note)> ?? new List<(EMP.Models.Product, string?)>();
+                        }
+                        @if (supList.Any())
+                        {
+                            <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3" style="border-radius:10px; font-size:13px;">
+                                <div><i class="fas fa-exclamation-triangle me-1"></i><strong>Yerine geçen güncel ürün:</strong>
+                                    @foreach (var sp in supList)
+                                    {
+                                        <a href="/Home/Details?productKey=@Uri.EscapeDataString(sp.ProductKey ?? "")" class="badge bg-dark text-white text-decoration-none ms-1">@sp.BrandName @sp.ProductNumber</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @if (kitList.Any())
+                        {
+                            <div class="mb-3 p-2 border rounded" style="background: var(--v-bg);">
+                                <div class="fw-bold small mb-2" style="color: var(--v-nv);"><i class="fas fa-boxes me-1"></i>Set / Kit İçeriği (@kitList.Count parça)</div>
+                                <div class="d-flex flex-column gap-1">
+                                    @foreach (var kc in kitList)
+                                    {
+                                        <a href="/Home/Details?productKey=@Uri.EscapeDataString(kc.Product.ProductKey ?? "")" class="d-flex justify-content-between align-items-center text-decoration-none px-2 py-1 rounded bg-white border" style="font-size:12.5px; color: var(--v-ink);">
+                                            <span><strong>@kc.Quantity ×</strong> <span class="font-monospace">@kc.Product.ProductNumber</span> — @kc.Product.ProductName</span>
+                                            <span class="text-muted small">@kc.Product.BrandName</span>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @if (accList.Any())
+                        {
+                            <div class="mb-3 p-2 border rounded" style="background: #f0fdf4;">
+                                <div class="fw-bold small mb-2" style="color: #0e6a48;"><i class="fas fa-plus-circle me-1"></i>Birlikte Önerilen Tamamlayıcı Ürünler</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var ac in accList)
+                                    {
+                                        <a href="/Home/Details?productKey=@Uri.EscapeDataString(ac.Product.ProductKey ?? "")" class="badge bg-white text-dark border text-decoration-none px-2 py-2" style="font-size:12px;">
+                                            <span class="font-monospace fw-bold">@ac.Product.ProductNumber</span> · @ac.Product.ProductName @(string.IsNullOrEmpty(ac.Note) ? "" : $"({ac.Note})")
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
                         <div class="table-responsive" style="max-height: 280px;">
                             <table class="table table-sm table-striped mb-0 text-start align-middle" style="font-size: 13px;">
                                 <tbody>

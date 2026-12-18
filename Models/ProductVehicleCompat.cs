@@ -19,6 +19,12 @@ public partial class ProductVehicleCompat
 
     public string? CompatibilityNotes { get; set; }
 
+    /// <summary>
+    /// Araca özel montaj/kullanım kısıtı (TecDoc LA_CRITERIA karşılığı — örn. "Ön aks; ABS'li; Şasi no ... sonrası")
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.Schema.Column("usage_criteria")]
+    public string? UsageCriteria { get; set; }
+
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public string? VehicleBrand { get; set; }
 

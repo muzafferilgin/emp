@@ -573,6 +573,7 @@ public class AdminAppController : Controller
 
             pq = pq.Where(p =>
                 (clean.Length >= 2 && p.CleanedProductNumber != null && (p.CleanedProductNumber == clean || p.CleanedProductNumber.StartsWith(clean)))
+                || (clean.Length >= 6 && p.EanNumber != null && p.EanNumber == clean)
                 || (p.ProductNumber != null && EF.Functions.ILike(p.ProductNumber, "%" + query + "%"))
                 || (p.ProductName != null && EF.Functions.ILike(p.ProductName, "%" + query + "%"))
                 || (clean.Length >= 2 && p.CloneProductKey != null && EF.Functions.ILike(p.CloneProductKey, "%" + clean + "%"))
@@ -621,6 +622,28 @@ public class AdminAppController : Controller
             {
                 clusterKeys.Add(sk);
                 if (!directKeySet.Contains(sk)) analogueKeySet.Add(sk);
+            }
+
+            // 1.5) Yerine geçen ürün (ProductSupersessions) yönlendirmesi
+            var supList = await _context.ProductSupersessions
+                .AsNoTracking()
+                .Where(s => (clean.Length >= 2 && s.CleanedOldNumber == clean)
+                            || clusterKeys.Contains(s.OldProductKey)
+                            || clusterKeys.Contains(s.NewProductKey))
+                .Take(40)
+                .ToListAsync();
+            foreach (var sr in supList)
+            {
+                if (!string.IsNullOrEmpty(sr.NewProductKey) && !directKeySet.Contains(sr.NewProductKey))
+                {
+                    clusterKeys.Add(sr.NewProductKey);
+                    analogueKeySet.Add(sr.NewProductKey);
+                }
+                if (!string.IsNullOrEmpty(sr.OldProductKey) && !directKeySet.Contains(sr.OldProductKey))
+                {
+                    clusterKeys.Add(sr.OldProductKey);
+                    analogueKeySet.Add(sr.OldProductKey);
+                }
             }
 
             // 2) Ortak OEM numaraları üzerinden muadil ürünler (direct + klon kaynağı ürünlerin OEM'leri)
@@ -982,6 +1005,37 @@ public class AdminAppController : Controller
             existingMeta.UpdatedBy = User.Identity?.Name ?? "SuperAdmin";
         }
 
+        // Stok kartındaki "Yerine geçen ürün" (rep) alanını dbo."ProductSupersessions" tablosuyla senkronize et
+        if (metaDict.TryGetValue("rep", out var repObj))
+        {
+            var repCode = repObj?.ToString()?.Trim() ?? "";
+            var existingSups = await _context.ProductSupersessions.Where(s => s.OldProductKey == prod.ProductKey).ToListAsync();
+            if (string.IsNullOrEmpty(repCode))
+            {
+                if (existingSups.Count > 0) _context.ProductSupersessions.RemoveRange(existingSups);
+            }
+            else
+            {
+                var repClean = CleanCode(repCode);
+                var targetProd = await _context.Products.AsNoTracking()
+                    .FirstOrDefaultAsync(p => !p.IsDeleted && (p.ProductKey == repCode || p.ProductNumber == repCode || p.CleanedProductNumber == repClean));
+                if (targetProd != null && targetProd.ProductKey != prod.ProductKey)
+                {
+                    if (existingSups.Count > 0) _context.ProductSupersessions.RemoveRange(existingSups);
+                    _context.ProductSupersessions.Add(new ProductSupersession
+                    {
+                        OldProductKey = prod.ProductKey!,
+                        OldProductNumber = prod.ProductNumber ?? prod.ProductKey,
+                        CleanedOldNumber = CleanCode(prod.ProductNumber ?? prod.ProductKey),
+                        NewProductKey = targetProd.ProductKey!,
+                        NewProductNumber = targetProd.ProductNumber ?? targetProd.ProductKey,
+                        Reason = "Stok kartı yerine geçen ürün tanımı",
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
+        }
+
         await _context.SaveChangesAsync();
         return Ok(new { ok = true, created, productKey = prod.ProductKey, code = prod.ProductNumber ?? prod.ProductKey });
     }
@@ -1121,5 +1175,125 @@ public class AdminAppController : Controller
 
         await _context.SaveChangesAsync();
         return Ok(new { ok = true, count = wanted.Count });
+    }
+
+    [HttpGet("api/products/relations")]
+    public async Task<IActionResult> GetProductRelations([FromQuery] string? productKey, [FromQuery] string? code)
+    {
+        var pk = (productKey ?? "").Trim();
+        if (string.IsNullOrEmpty(pk) && !string.IsNullOrWhiteSpace(code))
+        {
+            var c = code.Trim();
+            pk = await _context.Products.AsNoTracking()
+                .Where(p => !p.IsDeleted && (p.ProductKey == c || p.ProductNumber == c))
+                .Select(p => p.ProductKey!)
+                .FirstOrDefaultAsync() ?? "";
+        }
+        if (string.IsNullOrEmpty(pk))
+            return Ok(new { supersessions = Array.Empty<object>(), components = Array.Empty<object>(), accessories = Array.Empty<object>() });
+
+        var sups = await _context.ProductSupersessions.AsNoTracking()
+            .Where(s => s.OldProductKey == pk || s.NewProductKey == pk)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync();
+        var comps = await _context.ProductComponents.AsNoTracking()
+            .Where(c => c.ParentProductKey == pk)
+            .OrderBy(c => c.SeqNo)
+            .ToListAsync();
+        var accs = await _context.ProductAccessories.AsNoTracking()
+            .Where(a => a.ProductKey == pk)
+            .OrderBy(a => a.SeqNo)
+            .ToListAsync();
+
+        return Ok(new { supersessions = sups, components = comps, accessories = accs });
+    }
+
+    public class ProductRelationRequest
+    {
+        public string Type { get; set; } = ""; // "component", "accessory", "supersession"
+        public string Action { get; set; } = "add"; // "add", "remove"
+        public string ProductKey { get; set; } = "";
+        public string TargetCode { get; set; } = "";
+        public int Quantity { get; set; } = 1;
+        public string? Note { get; set; }
+        public int? Id { get; set; }
+    }
+
+    [HttpPost("api/products/relations")]
+    public async Task<IActionResult> SaveProductRelation([FromBody] ProductRelationRequest req)
+    {
+        if (req == null || string.IsNullOrWhiteSpace(req.Type))
+            return BadRequest(new { ok = false, error = "İlişki türü gerekli." });
+
+        var type = req.Type.Trim().ToLowerInvariant();
+        if (req.Action == "remove" && req.Id.HasValue)
+        {
+            if (type == "component")
+            {
+                var row = await _context.ProductComponents.FindAsync(req.Id.Value);
+                if (row != null) _context.ProductComponents.Remove(row);
+            }
+            else if (type == "accessory")
+            {
+                var row = await _context.ProductAccessories.FindAsync(req.Id.Value);
+                if (row != null) _context.ProductAccessories.Remove(row);
+            }
+            else if (type == "supersession")
+            {
+                var row = await _context.ProductSupersessions.FindAsync(req.Id.Value);
+                if (row != null) _context.ProductSupersessions.Remove(row);
+            }
+            await _context.SaveChangesAsync();
+            return Ok(new { ok = true });
+        }
+
+        if (string.IsNullOrWhiteSpace(req.ProductKey) || string.IsNullOrWhiteSpace(req.TargetCode))
+            return BadRequest(new { ok = false, error = "Kaynak ürün ve hedef ürün kodu zorunludur." });
+
+        var tCode = req.TargetCode.Trim();
+        var tClean = CleanCode(tCode);
+        var target = await _context.Products.AsNoTracking()
+            .FirstOrDefaultAsync(p => !p.IsDeleted && (p.ProductKey == tCode || p.ProductNumber == tCode || p.CleanedProductNumber == tClean));
+        if (target == null)
+            return NotFound(new { ok = false, error = "Hedef ürün veritabanında bulunamadı: " + tCode });
+
+        if (type == "component")
+        {
+            _context.ProductComponents.Add(new ProductComponent
+            {
+                ParentProductKey = req.ProductKey.Trim(),
+                ComponentProductKey = target.ProductKey!,
+                Quantity = Math.Max(1, req.Quantity),
+                Note = req.Note?.Trim(),
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+        else if (type == "accessory")
+        {
+            _context.ProductAccessories.Add(new ProductAccessory
+            {
+                ProductKey = req.ProductKey.Trim(),
+                AccessoryProductKey = target.ProductKey!,
+                Note = req.Note?.Trim(),
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+        else if (type == "supersession")
+        {
+            var src = await _context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.ProductKey == req.ProductKey.Trim());
+            _context.ProductSupersessions.Add(new ProductSupersession
+            {
+                OldProductKey = req.ProductKey.Trim(),
+                OldProductNumber = src?.ProductNumber ?? req.ProductKey.Trim(),
+                CleanedOldNumber = CleanCode(src?.ProductNumber ?? req.ProductKey.Trim()),
+                NewProductKey = target.ProductKey!,
+                NewProductNumber = target.ProductNumber ?? target.ProductKey,
+                Reason = req.Note?.Trim(),
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return Ok(new { ok = true, targetProductKey = target.ProductKey, targetCode = target.ProductNumber });
     }
 }

@@ -441,6 +441,54 @@ public class HomeController : Controller
                 var cloneMasterKeys = directMatched.Where(x => !string.IsNullOrEmpty(x.CloneProductKey)).Select(x => x.CloneProductKey!).Distinct().ToList();
                 var allClusterKeys = matchedKeys.Union(cloneMasterKeys).Union(oemProductKeys).Distinct().ToList();
 
+                // 4. Yerine geçen ürün (Supersession) yönlendirmesi: eski kod arandığında güncel kodu da sonuçlara ekle
+                var supRows = await _context.ProductSupersessions
+                    .AsNoTracking()
+                    .Where(s =>
+                        (cleanedQuery.Length >= 2 && s.CleanedOldNumber == cleanedQuery) ||
+                        (allClusterKeys.Count > 0 && (allClusterKeys.Contains(s.OldProductKey) || allClusterKeys.Contains(s.NewProductKey))))
+                    .Take(50)
+                    .ToListAsync();
+                if (supRows.Count > 0)
+                {
+                    foreach (var sr in supRows)
+                    {
+                        if (!string.IsNullOrEmpty(sr.NewProductKey) && !allClusterKeys.Contains(sr.NewProductKey))
+                            allClusterKeys.Add(sr.NewProductKey);
+                        if (!string.IsNullOrEmpty(sr.OldProductKey) && !allClusterKeys.Contains(sr.OldProductKey))
+                            allClusterKeys.Add(sr.OldProductKey);
+                    }
+                    var hitSup = supRows.FirstOrDefault(s =>
+                        (!string.IsNullOrEmpty(s.CleanedOldNumber) && s.CleanedOldNumber == cleanedQuery) ||
+                        matchedKeys.Contains(s.OldProductKey));
+                    if (hitSup != null)
+                        ViewBag.SupersededNotice = $"Aradığınız kod ({hitSup.OldProductNumber ?? query}) yerine geçen güncel parça: {hitSup.NewProductNumber ?? hitSup.NewProductKey}";
+                }
+
+                // 5. 2. seviye IAM -> OEM -> IAM çapraz referans genişletmesi (dar kod aramalarında)
+                if (allClusterKeys.Count > 0 && allClusterKeys.Count <= 25)
+                {
+                    var seedOems = await _context.Oemnumbers
+                        .AsNoTracking()
+                        .Where(o => o.ProductKey != null && allClusterKeys.Contains(o.ProductKey) && o.CleanedOemNumber != null && o.CleanedOemNumber != "")
+                        .Select(o => o.CleanedOemNumber!)
+                        .Distinct()
+                        .Take(40)
+                        .ToListAsync();
+                    if (seedOems.Count > 0)
+                    {
+                        var crossKeys = await _context.Oemnumbers
+                            .AsNoTracking()
+                            .Where(o => o.ProductKey != null && o.CleanedOemNumber != null && seedOems.Contains(o.CleanedOemNumber))
+                            .Select(o => o.ProductKey!)
+                            .Distinct()
+                            .Take(150)
+                            .ToListAsync();
+                        foreach (var ck in crossKeys)
+                            if (!allClusterKeys.Contains(ck)) allClusterKeys.Add(ck);
+                    }
+                }
+
                 baseQuery = productsSource.Where(p =>
                     allClusterKeys.Contains(p.ProductKey) ||
                     (p.CloneProductKey != null && allClusterKeys.Contains(p.CloneProductKey))
@@ -1315,6 +1363,42 @@ public class HomeController : Controller
             .Include(a => a.TargetProduct)
                 .ThenInclude(p => p.AllSupplier)
             .ToListAsync();
+
+        // Yerine geçen ürün (Supersessions), Set/Kit içeriği (Components) ve Tamamlayıcı Aksesuarlar (Accessories)
+        var pkLookup = product.ProductKey!;
+        var supByKeys = await _context.ProductSupersessions.AsNoTracking()
+            .Where(s => s.OldProductKey == pkLookup)
+            .ToListAsync();
+        var supNewKeys = supByKeys.Select(s => s.NewProductKey).Distinct().ToList();
+        ViewBag.SupersededBy = supNewKeys.Count > 0
+            ? await _context.Products.AsNoTracking().Where(p => !p.IsDeleted && p.ProductKey != null && supNewKeys.Contains(p.ProductKey)).ToListAsync()
+            : new List<Product>();
+
+        var compRows = await _context.ProductComponents.AsNoTracking()
+            .Where(c => c.ParentProductKey == pkLookup)
+            .OrderBy(c => c.SeqNo)
+            .ToListAsync();
+        var compKeys = compRows.Select(c => c.ComponentProductKey).Distinct().ToList();
+        var compProds = compKeys.Count > 0
+            ? await _context.Products.AsNoTracking().Where(p => !p.IsDeleted && p.ProductKey != null && compKeys.Contains(p.ProductKey)).ToDictionaryAsync(p => p.ProductKey!)
+            : new Dictionary<string, Product>();
+        ViewBag.KitComponents = compRows
+            .Where(c => compProds.ContainsKey(c.ComponentProductKey))
+            .Select(c => (Product: compProds[c.ComponentProductKey], Quantity: c.Quantity, Note: c.Note))
+            .ToList();
+
+        var accRows = await _context.ProductAccessories.AsNoTracking()
+            .Where(a => a.ProductKey == pkLookup)
+            .OrderBy(a => a.SeqNo)
+            .ToListAsync();
+        var accKeys = accRows.Select(a => a.AccessoryProductKey).Distinct().ToList();
+        var accProds = accKeys.Count > 0
+            ? await _context.Products.AsNoTracking().Where(p => !p.IsDeleted && p.IsActive == true && p.ProductKey != null && accKeys.Contains(p.ProductKey)).ToDictionaryAsync(p => p.ProductKey!)
+            : new Dictionary<string, Product>();
+        ViewBag.Accessories = accRows
+            .Where(a => accProds.ContainsKey(a.AccessoryProductKey))
+            .Select(a => (Product: accProds[a.AccessoryProductKey], Note: a.Note))
+            .ToList();
 
         var viewModel = new ProductDetailViewModel
         {
